@@ -1,0 +1,30 @@
+{
+  "note": "Plain-language loan purposes shown to the officer. 'suggest' lists JNGT activity ids to offer, best match first. Mapping is ECO's own (draft).",
+  "purposes": [
+    {"id": "solar", "icon": "☀️", "label": "Solar panels or solar water heater", "label_ar": "ألواح شمسية أو سخان مياه شمسي",
+     "suggest": ["energy.solar_pv", "cat.energy.a10", "cat.energy.a2"]},
+    {"id": "equipment", "icon": "❄️", "label": "Efficient equipment: AC, lighting, insulation, windows, motors", "label_ar": "معدات موفرة للطاقة",
+     "suggest": ["construction.ee_equipment", "cat.manufacturing.a6", "cat.manufacturing.a7"]},
+    {"id": "renovation", "icon": "🏚️", "label": "Renovating an existing building", "label_ar": "تجديد مبنى قائم",
+     "suggest": ["construction.building_retrofit", "construction.ee_equipment"]},
+    {"id": "new_building", "icon": "🏗️", "label": "Building a new building or home", "label_ar": "بناء مبنى أو منزل جديد",
+     "suggest": ["construction.new_buildings", "cat.construction.a2"]},
+    {"id": "car", "icon": "🚗", "label": "A car, van or motorbike", "label_ar": "سيارة أو مركبة صغيرة",
+     "suggest": ["transport.passenger_vehicles"]},
+    {"id": "freight", "icon": "🚚", "label": "Trucks or a freight fleet", "label_ar": "شاحنات أو أسطول نقل",
+     "suggest": ["transport.road_freight", "cat.transport.a2"]},
+    {"id": "water", "icon": "💧", "label": "Water saving, irrigation or wastewater", "label_ar": "توفير المياه أو الري أو معالجة المياه",
+     "suggest": ["cat.agriculture.a1", "cat.water_waste.a2", "cat.water_waste.a3", "cat.water_waste.a5", "cat.manufacturing.a7"]},
+    {"id": "factory", "icon": "🏭", "label": "Factory production line or industrial process", "label_ar": "خط إنتاج أو عملية صناعية",
+     "suggest": ["cat.manufacturing.a6", "cat.manufacturing.a9", "cat.manufacturing.a12", "cat.manufacturing.a13", "cat.manufacturing.a4"]},
+    {"id": "farm", "icon": "🌾", "label": "Farm, livestock or forestry", "label_ar": "زراعة أو ثروة حيوانية",
+     "suggest": ["cat.agriculture.a1", "cat.agriculture.a4", "cat.agriculture.a3"]},
+    {"id": "tourism", "icon": "🏨", "label": "Hotel, eco-lodge or tourism project", "label_ar": "فندق أو مشروع سياحي",
+     "suggest": ["cat.tourism.a1", "cat.tourism.a2", "construction.ee_equipment", "energy.solar_pv"]},
+    {"id": "other", "icon": "🔎", "label": "Something else: search all JNGT activities", "label_ar": "شيء آخر: ابحث في جميع الأنشطة",
+     "suggest": []},
+    {"id": "general", "icon": "💼", "label": "Working capital or general business use", "label_ar": "رأس مال عامل أو استخدام عام",
+     "purpose_type": "general"},
+    {"id": "unknown", "icon": "❓", "label": "Not known yet", "label_ar": "غير معروف بعد", "purpose_type": "unknown"}
+  ]
+}

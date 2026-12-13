@@ -9,7 +9,7 @@
  "source_ref": "JNGT Jan 2026, s.4.10 Construction, Activity 1, printed pp.119-121 (PDF pp.131-133).",
  "verification": {
   "status": "draft",
-  "note": "Added 13 Dec 2026 from the official JNGT PDF, prompted by the JLGC training cases (Day 1). Printed page = PDF page - 12. Suf to verify; see rules/VERIFY.md Part 1c."
+  "note": "Added 13 Dec 2026 from the official JNGT PDF. Printed page = PDF page - 12. Suf to verify; see rules/VERIFY.md Part A."
  },
  "amber_sunset_year": 2030,
  "amber_sunset_ref": "JNGT printed pp.119-120 (PDF pp.131-132): Amber 'available until the specified sunset date of 2030'; 'After 2030, new buildings are eligible only under the Green criteria'.",

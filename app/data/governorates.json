@@ -1,0 +1,80 @@
+{
+ "source": "CBJ Annex 2, sheet 'Physical  Risks' (Template 2), columns A-B",
+ "governorates": {
+  "Capital Governorate": [
+   "Qasabah Amman (Capital Department)",
+   "Marka",
+   "Al-Qwesmeh",
+   "University",
+   "Wadi As-sir",
+   "Sahab",
+   "Al-Jizah",
+   "Muwaqqar",
+   "Naour"
+  ],
+  "Irbid Governorate": [
+   "Qasabah Irbid (Capital Department)",
+   "Ar-Ramtha",
+   "Kourah",
+   "Bani Kinanah",
+   "Aghwar Al-Shamaliyyeh",
+   "Bani Obaid",
+   "Al-Mazar Al-Shamali",
+   "Taybeh",
+   "Wasatieh"
+  ],
+  "Balqa' Governorate": [
+   "Qasabah Salt (Capital Department)",
+   "Ash-Shunah Al-Janubiyah",
+   "Deir Alla",
+   "Ain Al-Basha",
+   "Mahis and Fuheis"
+  ],
+  "Karak Governorate": [
+   "Qasabah Karak (Capital Department)",
+   "Al-Mazar Al-Janubi",
+   "Al-Qasr",
+   "Aghwar Al-Janubiyah",
+   "Aii",
+   "Faqou'",
+   "Qatraneh"
+  ],
+  "Ma'an Governorate": [
+   "Qasabah Ma'an (Capital Department)",
+   "Patra",
+   "Shoubak",
+   "Husseiniya"
+  ],
+  "Zarqa Governorate": [
+   "Qasabah Zarqa (Capital Department)",
+   "Ar-Rusayfah",
+   "Al-Hashimiyah"
+  ],
+  "Mafraq Governorate": [
+   "Qasabah Mafraq (Capital Department)",
+   "Badiah Shamaliyah",
+   "Badiah Shamaliyah Gharbiyah",
+   "Rwaished"
+  ],
+  "Tafilah Governorate": [
+   "Qasabah Tafilah (Capital Department)",
+   "Busaira",
+   "Al-Hasa"
+  ],
+  "Madaba Governorate": [
+   "Qasabah Madaba (Capital Department)",
+   "Dhiban"
+  ],
+  "Jerash Governorate": [
+   "Qasabah Jerash (Capital Department)"
+  ],
+  "Ajloun Governorate": [
+   "Qasabah Ajloun (Capital Department)",
+   "Kofranjah"
+  ],
+  "Aqaba Governorate": [
+   "Qasabah Aqaba (Capital Department)",
+   "Al-Quwairah"
+  ]
+ }
+}

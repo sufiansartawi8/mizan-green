@@ -1,30 +1,36 @@
 {% extends "base.html" %}
 {% block body %}
-<h1>{{ loan.bank_ref }}: <span class="pill {{ res.verdict.value }}" style="font-size:18px">{{ t(VERDICT_LABEL[res.verdict.value]) }}</span></h1>
-<p class="mute">{{ loan.borrower_name }} · {{ t(loan.borrower_type.value) }} · {{ "{:,.0f}".format(loan.amount_jod) }} JD · granted {{ loan.granted_on }}<br>
-{% if act %}{{ act.sector }} / {{ act.name }} · JNGT code: {{ act.jngt_code }}{% else %}{{ res.activity_name }}{% endif %}
-{% if loan.eligible_amount_jod is not none %}<br>{{ t("Eligible amount (JD)") }}: {{ "{:,.0f}".format(loan.eligible_amount_jod) }}{% endif %}</p>
-<div class="card"><h2>{{ t("Green credit score") }}: <span class="big">{{ res.green_score if res.green_score is not none else "—" }}</span>/100</h2>
-<table>{% for b in res.score_breakdown %}<tr><td>{{ b.kind }}</td><td>{{ b.passed }}/{{ b.total }}</td><td><small>× {{ b.weight }}</small></td></tr>{% endfor %}</table>
-<small>{{ t("Weighted share of taxonomy criteria met. Contribution criteria count double. Red = 0; missing answers = no score.") }}</small></div>
+<div class="hero {{ res.verdict.value }}">
+<div class="sub">{{ loan.bank_ref }} · {{ loan.borrower_name }} · {{ t(loan.borrower_type.value) }}</div>
+<h1>{{ t(VERDICT_LABEL[res.verdict.value]) }}</h1>
+<div class="sub">{% if act %}{{ act.name_ar if lang=='ar' and act.name_ar else act.name }}{% else %}{{ t(res.activity_name) }}{% endif %}</div>
+</div>
+<div class="tiles" style="margin-bottom:14px">
+<div class="tile score"><div class="ring" style="--p:{{ res.green_score or 0 }}"><span>{{ res.green_score if res.green_score is not none else "—" }}</span></div><div><b>{{ t("Green credit score") }}</b><br><small>/100</small></div></div>
+<div class="tile"><small>{{ t("Loan") }}</small><div class="big">{{ "{:,.0f}".format(loan.amount_jod) }}</div><small>JD{% if loan.eligible_amount_jod is not none %} · {{ t("eligible") }} {{ "{:,.0f}".format(loan.eligible_amount_jod) }}{% endif %}</small></div>
+{% if impact.tco2e is defined %}<div class="tile"><small>{{ t("Impact estimate") }}</small><div class="big">{{ impact.tco2e }}</div><small>tCO₂e/{{ t("yr") }} <span class="pill draft">{{ t("draft") }}</span></small></div>{% endif %}
+</div>
 {% if res.uses_draft_rules %}<div class="banner">{{ t("Result uses draft rules. Verify before relying on it.") }}</div>{% endif %}
-<div class="card"><h2>{{ t("Why") }}</h2>
+{% set failed = res.results|selectattr("passed", "sameas", false)|list %}
+{% set pending = res.results|selectattr("passed", "none")|list %}
+{% if failed or pending %}<div class="card"><h2>{{ t("What stops it being green") }}</h2>
+{% for r in failed %}<p><span class="bad">✗</span> <b>{{ r.description }}</b><br><small>{{ r.message }} · {{ r.source_ref }}</small></p>{% endfor %}
+{% for r in pending %}<p><span class="na">?</span> <b>{{ r.description }}</b><br><small>{{ r.message }}</small></p>{% endfor %}
+</div>{% endif %}
+<div class="card"><details {% if not (failed or pending) %}open{% endif %}><summary>{{ t("All criteria checked") }} ({{ res.results|length }})</summary>
 <table>
-<tr><th></th><th>{{ t('Criterion') }}</th><th>Source</th></tr>
 {% for r in res.results %}
 <tr><td class="{{ 'ok' if r.passed else ('na' if r.passed is none else 'bad') }}">{{ '✓' if r.passed else ('?' if r.passed is none else '✗') }}</td>
-<td>{{ r.description }}{% if not r.passed %}<br><small>{{ r.message }}</small>{% endif %}<br>
-<small>{{ r.kind }}{% if r.basis == 'eco' %} · {{ t("ECO interpretation") }}{% endif %}</small></td>
-<td><small>{{ r.source_ref }}</small><br><span class="pill {{ r.status.value }}">{{ t(r.status.value) }}</span></td></tr>
-{% endfor %}
-</table></div>
-{% if act %}<div class="card"><h2>{{ t('Documents to collect') }}</h2><ul>{% for d in act.required_documents %}<li>{{ d }}</li>{% endfor %}</ul></div>
-<div class="card"><h2>{{ t('Impact estimate') }}</h2>
-{% if impact.kwh %}
+<td>{{ r.description }}<br><small>{{ r.kind }}{% if r.basis == 'eco' %} · {{ t("ECO interpretation") }}{% endif %} · {{ r.source_ref }}</small></td>
+<td><span class="pill {{ r.status.value }}">{{ t(r.status.value) }}</span></td></tr>
+{% endfor %}</table>
+{% if res.score_breakdown %}<p class="mute"><small>{{ t("Score") }}: {% for b in res.score_breakdown %}{{ b.kind }} {{ b.passed }}/{{ b.total }} ×{{ b.weight }}{% if not loop.last %} · {% endif %}{% endfor %}. {{ t("Weighted share of taxonomy criteria met. Contribution criteria count double. Red = 0; missing answers = no score.") }}</small></p>{% endif %}
+</details></div>
+{% if act and act.required_documents %}<div class="card"><h2>{{ t("Documents to collect") }}</h2>
+{% for d in act.required_documents %}<label style="font-weight:400;display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" style="width:auto;margin-top:4px"> {{ d }}</label>{% endfor %}</div>{% endif %}
+{% if impact.kwh %}<div class="card"><h2>{{ t("Impact estimate") }}</h2>
 <p>{{ "{:,.0f}".format(impact.kwh) }} {{ t("kWh/yr of grid electricity displaced (generated or saved).") }}</p>
-{% if impact.tco2e is defined %}<p class="big">{{ impact.tco2e }} {{ t("tCO2e/yr avoided") }}</p><small>Grid factor: {{ grid_ef }} kg/kWh <span class="pill draft">draft</span> ({{ impact.ef_source }})</small>
-{% else %}<p class="mute">tCO₂e: official Jordan grid emission factor Not found. Set it once sourced.</p>{% endif %}
-{% else %}<p class="mute">{{ t("No generation or saving estimate entered.") }}</p>{% endif %}
-<small>{{ t('Impact is a bank benefit, not a CBJ Template 3 field.') }}</small></div>
-{% endif %}<a class="btn" href="/new">{{ t('Screen another') }}</a> <a class="btn" href="/report">{{ t('Template 3') }}</a>
+{% if impact.tco2e is defined %}<small>{{ grid_ef }} kg/kWh · {{ impact.ef_source }}</small>{% endif %}
+<p><small>{{ t("Impact is a bank benefit, not a CBJ Template 3 field.") }}</small></p></div>{% endif %}
+<div class="cta"><a class="btn" href="/start">{{ t("Screen another") }}</a> <a class="btn alt" href="/report">{{ t("CBJ Template 3") }}</a></div>
 {% endblock %}

@@ -1,0 +1,185 @@
+{% extends "base.html" %}
+{% block title %}{{ t("New screening") }} · Mizan Green{% endblock %}
+{% block body %}
+<div class="wiz">
+  <div class="progress"><div id="bar"></div></div>
+  <div id="step" class="card wcard"></div>
+  <div class="navrow">
+    <button type="button" class="ghost" id="back">← {{ t("Back") }}</button>
+    <span id="count" class="mute"></span>
+  </div>
+</div>
+<form id="submit" method="post" action="/submit" hidden></form>
+<script id="data" type="application/json">{{ payload|tojson }}</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const T = D.t, AR = D.lang === 'ar';
+const tr = s => T[s] || s;
+const A = D.activities;                      // id -> activity
+const S = { answers: {} };                   // wizard state
+const el = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const nm = a => (AR && a.name_ar) ? a.name_ar : a.name;
+const lbl = f => (AR && f.label_ar) ? f.label_ar : f.label;
+
+// ---------- step definitions ----------
+function steps() {
+  const st = [stBorrowerType, stBasics, stSector, stGovernorate, stAmount, stPurpose];
+  const p = D.purposes.find(x => x.id === S.purpose);
+  if (p && p.purpose_type) return st.concat([stReview]);
+  st.push(stActivity);
+  if (S.activity) {
+    A[S.activity].inputs.forEach((f, i) => st.push(() => stQuestion(f, i)));
+    st.push(stEligible);
+  }
+  return st.concat([stReview]);
+}
+let idx = 0;
+function go(d) { idx = Math.max(0, Math.min(idx + d, steps().length - 1)); render(); }
+function render() {
+  const st = steps(); const box = document.getElementById('step');
+  box.innerHTML = ''; box.appendChild(st[idx]());
+  document.getElementById('bar').style.width = Math.round(100 * (idx + 1) / st.length) + '%';
+  document.getElementById('count').textContent = (idx + 1) + ' / ' + st.length;
+  document.getElementById('back').style.visibility = idx ? 'visible' : 'hidden';
+  const first = box.querySelector('input,select'); if (first) first.focus({preventScroll: true});
+  window.scrollTo(0, 0);
+}
+document.getElementById('back').onclick = () => go(-1);
+
+function choices(title, sub, opts, key, after) {
+  const n = el(`<div><h1>${title}</h1>${sub ? `<p class="mute">${sub}</p>` : ''}<div class="choices"></div></div>`);
+  const c = n.querySelector('.choices');
+  opts.forEach(o => {
+    const b = el(`<button type="button" class="choice ${S[key] === o.v ? 'sel' : ''}">${o.icon ? `<span class="ic">${o.icon}</span>` : ''}<span><b>${esc(o.l)}</b>${o.d ? `<small>${esc(o.d)}</small>` : ''}</span></button>`);
+    b.onclick = () => { S[key] = o.v; if (after) after(o.v); go(1); };
+    c.appendChild(b);
+  });
+  return n;
+}
+function fields(title, sub, inner, ok) {
+  const n = el(`<div><h1>${title}</h1>${sub ? `<p class="mute">${sub}</p>` : ''}${inner}<button type="button" class="next">${tr('Continue')} →</button></div>`);
+  n.querySelector('.next').onclick = () => { if (ok(n) !== false) go(1); };
+  n.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); n.querySelector('.next').click(); } });
+  return n;
+}
+const err = (n, m) => { let e = n.querySelector('.err'); if (!e) { e = el('<p class="err"></p>'); n.insertBefore(e, n.querySelector('.next')); } e.textContent = m; return false; };
+
+// 1. borrower type
+function stBorrowerType() {
+  return choices(tr('Who is borrowing?'), tr('Start with the customer. The tool suggests the taxonomy activity later.'), [
+    {v: 'sme', icon: '🏪', l: tr('Small or medium business (MSME)')},
+    {v: 'corporate', icon: '🏢', l: tr('Large company')},
+    {v: 'individual', icon: '👤', l: tr('Individual / household')},
+  ], 'btype');
+}
+// 2. basics
+function stBasics() {
+  return fields(tr('Borrower and loan reference'), '',
+    `<label>${tr('Borrower name')}</label><input id="bn" value="${esc(S.bname)}" autocomplete="off">
+     <label>${tr('Loan reference')}</label><input id="br" value="${esc(S.bref)}" placeholder="e.g. SME-2026-0142" autocomplete="off">`,
+    n => { S.bname = n.querySelector('#bn').value.trim(); S.bref = n.querySelector('#br').value.trim();
+           if (!S.bname || !S.bref) return err(n, tr('Both fields are needed.')); });
+}
+// 3. CBJ sector
+function stSector() {
+  if (!S.section && S.btype === 'individual') S.section = 'Personal Loans | Personal Loans';
+  let opts = '', last = '';
+  D.sections.forEach(s => { if (s.sector !== last) { if (last) opts += '</optgroup>'; opts += `<optgroup label="${esc(s.sector)}">`; last = s.sector; }
+    const v = s.sector + ' | ' + s.section; opts += `<option value="${esc(v)}" ${S.section === v ? 'selected' : ''}>${esc(s.section)}</option>`; });
+  return fields(tr("Borrower's CBJ sector"), tr('As the bank already reports it (CBJ Annex 2, Template 1).'),
+    `<select id="sec"><option value="">${tr('Select…')}</option>${opts}</optgroup></select>`,
+    n => { S.section = n.querySelector('#sec').value; });
+}
+// 4. governorate
+function stGovernorate() {
+  const g = Object.keys(D.governorates);
+  return fields(tr('Where is the project?'), tr('Governorate (CBJ Annex 2, Template 2). Optional.'),
+    `<select id="gov"><option value="">${tr('Select…')}</option>${g.map(x => `<option ${S.gov === x ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>`,
+    n => { S.gov = n.querySelector('#gov').value; });
+}
+// 5. amount
+function stAmount() {
+  return fields(tr('Loan amount'), '',
+    `<label>${tr('Amount (JD)')}</label><input id="amt" type="number" inputmode="decimal" min="1" value="${esc(S.amount)}">
+     <label>${tr('Date granted')}</label><input id="dt" type="date" value="${esc(S.date || D.today)}">`,
+    n => { S.amount = n.querySelector('#amt').value; S.date = n.querySelector('#dt').value;
+           if (!(+S.amount > 0)) return err(n, tr('Enter the loan amount.')); });
+}
+// 6. purpose
+function stPurpose() {
+  return choices(tr('What will the loan pay for?'), tr('Pick the closest. Plain words are fine.'),
+    D.purposes.map(p => ({v: p.id, icon: p.icon, l: (AR && p.label_ar) ? p.label_ar : p.label})), 'purpose',
+    v => { if (S._p !== v) { S.activity = null; S.answers = {}; } S._p = v; });
+}
+// 7. activity suggestions
+function stActivity() {
+  const p = D.purposes.find(x => x.id === S.purpose);
+  const ids = (p.suggest || []).filter(i => A[i]);
+  const n = el(`<div><h1>${tr('Which JNGT activity fits?')}</h1><p class="mute">${ids.length ? tr('Suggested from what the loan pays for. Confirm one.') : tr('Search all 51 taxonomy activities.')}</p>
+    <div class="choices" id="sug"></div>
+    <details ${ids.length ? '' : 'open'}><summary>${tr('Search all activities')}</summary><input id="q" placeholder="${tr('Type a word, e.g. wind, battery, hotel')}"><div class="choices" id="all"></div></details></div>`);
+  const card = id => { const a = A[id];
+    const b = el(`<button type="button" class="choice ${S.activity === id ? 'sel' : ''}"><span><b>${esc(nm(a))}</b><small>${esc(a.sector)} · ${a.tier === 'guided' ? tr('Guided questions') : tr('Catalogue check')}</small></span></button>`);
+    b.onclick = () => { if (S.activity !== id) S.answers = {}; S.activity = id; go(1); }; return b; };
+  ids.forEach(id => n.querySelector('#sug').appendChild(card(id)));
+  const all = n.querySelector('#all'), q = n.querySelector('#q');
+  const fill = () => { all.innerHTML = ''; const w = q.value.toLowerCase();
+    D.order.filter(id => !w || (A[id].name + ' ' + A[id].sector + ' ' + (A[id].description || '')).toLowerCase().includes(w)).slice(0, 25).forEach(id => all.appendChild(card(id))); };
+  q.oninput = fill; fill();
+  return n;
+}
+// 8. one question per screen
+function stQuestion(f, i) {
+  const a = A[S.activity], key = f.key, cur = S.answers[key];
+  const ct = (a.criteria_text && i === 0) ? Object.entries(a.criteria_text).filter(([k, v]) => v && k !== 'dnsh')
+      .map(([k, v]) => `<details><summary><span class="pill ${k}">${k.toUpperCase()}</span> ${tr('JNGT text')}</summary><p class="quote">${esc(v)}</p></details>`).join('') : '';
+  const head = `<p class="kicker">${esc(nm(a))}</p><h1>${esc(lbl(f))}${f.unit ? ` <small>(${esc(f.unit)})</small>` : ''}</h1>${f.help ? `<p class="mute">${esc(f.help)}</p>` : ''}${ct}`;
+  if (f.type === 'boolean' || f.type === 'select') {
+    const opts = f.type === 'boolean' ? [{v: true, l: tr('Yes')}, {v: false, l: tr('No')}] : f.options.map(o => ({v: o, l: o}));
+    const n = el(`<div>${head}<div class="choices"></div></div>`); const c = n.querySelector('.choices');
+    opts.concat([{v: null, l: tr('Not sure yet / evidence pending'), pend: true}]).forEach(o => {
+      const b = el(`<button type="button" class="choice ${o.pend ? 'pend' : ''} ${cur === o.v && (o.v !== null || key in S.answers) ? 'sel' : ''}"><span><b>${esc(o.l)}</b></span></button>`);
+      b.onclick = () => { S.answers[key] = o.v; go(1); }; c.appendChild(b); });
+    return n;
+  }
+  return fields(head.replace('<h1>', '<h1 class="h1q">'), '', `<input id="v" type="${f.type === 'number' ? 'number' : 'text'}" inputmode="decimal" value="${esc(cur)}">${f.required === false ? `<p class="mute"><small>${tr('optional')}</small></p>` : ''}`,
+    n => { const v = n.querySelector('#v').value; S.answers[key] = v === '' ? null : v; });
+}
+// 9. eligible share
+function stEligible() {
+  const n = el(`<div><h1>${tr('Does the whole loan pay for this?')}</h1><p class="mute">${tr('If part of it pays for something else, only the green part counts in Template 3.')}</p>
+    <div class="choices"><button type="button" class="choice ${S.mixed === false ? 'sel' : ''}" id="all"><span><b>${tr('Yes, all of it')}</b></span></button>
+    <button type="button" class="choice ${S.mixed ? 'sel' : ''}" id="part"><span><b>${tr('No, only part of it')}</b></span></button></div>
+    <div id="pa" ${S.mixed ? '' : 'hidden'}><label>${tr('Eligible amount (JD)')}</label><input id="ea" type="number" inputmode="decimal" value="${esc(S.eligible)}"><button type="button" class="next">${tr('Continue')} →</button></div></div>`);
+  n.querySelector('#all').onclick = () => { S.mixed = false; S.eligible = ''; go(1); };
+  n.querySelector('#part').onclick = () => { S.mixed = true; n.querySelector('#pa').hidden = false; n.querySelector('#ea').focus(); };
+  n.querySelector('.next').onclick = () => { const v = +n.querySelector('#ea').value; if (!(v >= 0 && v <= +S.amount)) return err(n, tr('Enter an amount between 0 and the loan amount.')); S.eligible = v; go(1); };
+  return n;
+}
+// 10. review + submit
+function stReview() {
+  const p = D.purposes.find(x => x.id === S.purpose), a = S.activity ? A[S.activity] : null;
+  const pending = a ? a.inputs.filter(f => S.answers[f.key] === null || S.answers[f.key] === undefined).length : 0;
+  const n = el(`<div><h1>${tr('Check and screen')}</h1><table class="review">
+    <tr><td>${tr('Borrower')}</td><td>${esc(S.bname)} · ${tr(S.btype)}</td></tr>
+    <tr><td>${tr('Loan')}</td><td>${esc(S.bref)} · ${Number(S.amount).toLocaleString()} JD${S.mixed ? ` (${tr('eligible')}: ${Number(S.eligible).toLocaleString()})` : ''}</td></tr>
+    <tr><td>${tr('Pays for')}</td><td>${esc((AR && p.label_ar) ? p.label_ar : p.label)}</td></tr>
+    ${a ? `<tr><td>${tr('JNGT activity')}</td><td>${esc(nm(a))}</td></tr>` : ''}
+    ${pending ? `<tr><td colspan="2"><span class="pill insufficient_information">${pending} ${tr('answers pending')}</span></td></tr>` : ''}
+    </table><button type="button" class="next big">${tr('Screen this loan')} ✓</button></div>`);
+  n.querySelector('.next').onclick = submit;
+  return n;
+}
+function submit() {
+  const f = document.getElementById('submit'), p = D.purposes.find(x => x.id === S.purpose);
+  const add = (k, v) => { if (v === undefined || v === null || v === '') return; const i = document.createElement('input'); i.name = k; i.value = v; f.appendChild(i); };
+  add('borrower_type', S.btype); add('borrower_name', S.bname); add('bank_ref', S.bref); add('cbj_section', S.section);
+  add('governorate', S.gov); add('amount_jod', S.amount); add('granted_on', S.date); add('purpose', p.label);
+  add('purpose_type', p.purpose_type || 'asset'); add('activity_id', S.activity); if (S.mixed) add('eligible_amount_jod', S.eligible);
+  Object.entries(S.answers).forEach(([k, v]) => add('a_' + k, v === true ? 'yes' : v === false ? 'no' : v));
+  f.submit();
+}
+render();
+</script>
+{% endblock %}

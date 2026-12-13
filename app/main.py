@@ -37,6 +37,55 @@ def _seed():
     seed_if_empty()
 
 CBJ_SECTIONS = json.loads((BASE / "data" / "cbj_sections.json").read_text(encoding="utf-8"))["sections"]
+GOVERNORATES = json.loads((BASE / "data" / "governorates.json").read_text(encoding="utf-8"))["governorates"]
+PURPOSES = json.loads((BASE / "data" / "purposes.json").read_text(encoding="utf-8"))["purposes"]
+
+
+@app.get("/start", response_class=HTMLResponse)
+def start(request: Request):
+    """TurboTax-style guided screening: borrower first, then purpose, then activity."""
+    from .i18n import AR
+    lang = request.cookies.get("lang", "en")
+    guided, catalogue = visible_activities()
+    order = [a.id for a in guided] + [a.id for v in catalogue.values() for a in v]
+    acts = load_activities()
+    payload = {
+        "lang": lang, "t": AR if lang == "ar" else {}, "today": date.today().isoformat(),
+        "sections": CBJ_SECTIONS, "governorates": GOVERNORATES, "order": order,
+        "purposes": [p for p in PURPOSES if all(i in acts for i in p.get("suggest", []))] ,
+        "activities": {i: {
+            "name": acts[i].name, "name_ar": acts[i].name_ar, "sector": acts[i].sector, "tier": acts[i].tier,
+            "description": acts[i].description, "criteria_text": acts[i].criteria_text,
+            "inputs": [f.model_dump() for f in acts[i].inputs]} for i in order},
+    }
+    return templates.TemplateResponse(request, "wizard.html", {"payload": payload})
+
+
+@app.post("/submit")
+async def submit(request: Request):
+    form = await request.form()
+    purpose_type = form.get("purpose_type", "asset")
+    act = load_activities().get(form.get("activity_id") or "") if purpose_type == "asset" else None
+    answers = {}
+    if act:
+        for f in act.inputs:
+            v = form.get("a_" + f.key)
+            if f.type == "boolean":
+                v = {"yes": True, "no": False}.get(v)
+            answers[f.key] = v if v not in ("", None) else None
+    sec = form.get("cbj_section") or ""
+    cbj_sector, _, cbj_section = sec.partition(" | ")
+    loan = LoanRequest(
+        bank_ref=form["bank_ref"], borrower_name=form["borrower_name"], borrower_type=form["borrower_type"],
+        activity_id=act.id if act else None, purpose_type=purpose_type if act or purpose_type != "asset" else "unknown",
+        cbj_sector=cbj_sector or None, cbj_section=cbj_section or None, governorate=form.get("governorate") or None,
+        amount_jod=float(form["amount_jod"]),
+        eligible_amount_jod=float(form["eligible_amount_jod"]) if form.get("eligible_amount_jod") else None,
+        granted_on=date.fromisoformat(form.get("granted_on") or date.today().isoformat()),
+        purpose=form.get("purpose") or None, answers=answers,
+    )
+    res = screen(loan)
+    return RedirectResponse(f"/loan/{db.save(loan, res)}", status_code=303)
 
 # Grid emission factor: env var overrides the draft value in data/parameters.json.
 _PARAMS = json.loads((BASE / "data" / "parameters.json").read_text(encoding="utf-8"))
@@ -76,7 +125,7 @@ def healthz():
 def home(request: Request):
     guided, catalogue = visible_activities()
     return templates.TemplateResponse(request, "home.html", {
-        "activities": guided, "catalogue": catalogue,
+        "activities": guided, "catalogue": catalogue, "activity_count": 51,
         "loans": db.all_loans()[:10],
     })
 

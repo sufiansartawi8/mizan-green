@@ -95,7 +95,8 @@ def test_arabic_ui(tmp_path, monkeypatch):
     with TestClient(app) as c:
         c.cookies.set("lang", "ar")
         r = c.get("/")
-        assert 'dir="rtl"' in r.text and "تحقق من مطابقة القرض" in r.text
+        assert 'dir="rtl"' in r.text and "بدء عملية التحقق من القرض" in r.text
+        assert c.get("/start").status_code == 200
         assert c.get("/screen/energy.solar_pv").status_code == 200
         assert c.get("/loan/1").status_code == 200
         assert c.get("/report").status_code == 200
@@ -150,6 +151,16 @@ def test_triage_web(tmp_path, monkeypatch):
     from app.main import app
     with TestClient(app) as c:
         assert c.get("/new").status_code == 200
+        assert c.get("/start").status_code == 200
+        r = c.post("/submit", data={"borrower_type": "individual", "borrower_name": "H", "bank_ref": "Z1",
+                                    "amount_jod": "28000", "purpose_type": "asset", "activity_id": "transport.passenger_vehicles",
+                                    "governorate": "Irbid Governorate", "a_vehicle_category": "M1 passenger car",
+                                    "a_powertrain": "Battery electric (BEV)", "a_condition": "New", "a_type_approved": "yes",
+                                    "a_battery_eol": "yes", "a_mss_ok": "yes", "a_proceeds_to_vehicle": "yes"})
+        assert r.status_code == 200 and "Green (aligned)" in r.text
+        r = c.post("/submit", data={"borrower_type": "sme", "borrower_name": "W", "bank_ref": "Z2",
+                                    "amount_jod": "5000", "purpose_type": "general"})
+        assert "Out of scope" in r.text
         r = c.post("/new", data={"purpose_type": "asset", "activity_id": "energy.solar_pv"})
         assert r.status_code == 200 and "/screen/energy.solar_pv" in str(r.url)
         r = c.post("/new", data={"purpose_type": "general", "bank_ref": "WC1", "borrower_name": "X",

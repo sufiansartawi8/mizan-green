@@ -4,33 +4,69 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}Mizan Green{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--g:#1f6f43;--a:#b7791f;--r:#b00020;--bg:#f6f7f5;--ink:#1b1f1c;--mute:#5d665f;--line:#dfe3df}
-*{box-sizing:border-box}body{margin:0;font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--g);color:#fff;padding:12px 16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-header a{color:#fff;text-decoration:none;font-weight:600}header .brand{font-size:18px;margin-right:auto}
-main{max-width:760px;margin:0 auto;padding:16px}
-.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 14px}
-h1{font-size:22px;margin:4px 0 12px}h2{font-size:18px;margin:0 0 10px}
-label{display:block;font-weight:600;margin:12px 0 4px}small,.mute{color:var(--mute)}
-input,select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font-size:16px;background:#fff}
-.yn{display:flex;gap:8px}.yn label{flex:1;font-weight:400;border:1px solid var(--line);border-radius:8px;padding:10px;margin:0}
-.yn input{width:auto;margin-right:6px}
-button,.btn{display:inline-block;background:var(--g);color:#fff;border:0;border-radius:8px;padding:12px 18px;font-size:16px;font-weight:600;text-decoration:none;margin-top:16px}
-.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
-.green{background:#e3f2e8;color:var(--g)}.amber{background:#fdf0dc;color:var(--a)}.red{background:#fbe3e6;color:var(--r)}.out_of_scope{background:#e8ecf3;color:#3b4a66}.insufficient_information{background:#eceeed;color:var(--mute)}
-.draft{background:#fff3cd;color:#7a5b00}.verified{background:#e3f2e8;color:var(--g)}
-.banner{background:#fff3cd;border:1px solid #f0d78c;border-radius:8px;padding:10px 12px;font-size:14px;margin-bottom:14px}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:start;vertical-align:top}
-.ok{color:var(--g);font-weight:700}.bad{color:var(--r);font-weight:700}.na{color:var(--mute);font-weight:700}
+/* ECO Consult palette (ecoconsult.jo): cyan #00b9f1, charcoal #333 / slate #455560. Traffic-light colours kept for verdicts. */
+:root{--eco:#00b9f1;--eco-d:#0094c4;--char:#2f3336;--slate:#455560;--bg:#f4f7f9;--ink:#222;--mute:#66727c;--line:#dde4ea;
+--g:#1e8e4e;--a:#c98a12;--r:#c62828;--radius:14px}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.5 Almarai,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--char);color:#fff;padding:10px 16px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;border-bottom:4px solid var(--eco)}
+header a{color:#fff;text-decoration:none;font-weight:700;font-size:15px}header a:hover{color:var(--eco)}
+.brand{display:flex;align-items:center;gap:10px;margin-inline-end:auto}
+.brand img{height:30px}.brand .pn{font-size:18px;font-weight:800;border-inline-start:1px solid #6b7780;padding-inline-start:10px}
+.brand .pn span{color:var(--eco)}
+main{max-width:720px;margin:0 auto;padding:18px 14px 60px}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin:0 0 14px;box-shadow:0 1px 3px rgba(20,40,60,.05)}
+h1{font-size:24px;line-height:1.25;margin:4px 0 10px;font-weight:800}h2{font-size:18px;margin:0 0 10px}
+label{display:block;font-weight:700;margin:14px 0 6px}small,.mute{color:var(--mute)}
+input,select{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:10px;font:inherit;background:#fff}
+input:focus,select:focus{outline:none;border-color:var(--eco);box-shadow:0 0 0 3px rgba(0,185,241,.18)}
+button,.btn{display:inline-block;background:var(--eco);color:#fff;border:0;border-radius:10px;padding:13px 20px;font:inherit;font-weight:800;text-decoration:none;cursor:pointer;margin-top:16px}
+button:hover,.btn:hover{background:var(--eco-d)}.btn.alt{background:#fff;color:var(--slate);border:1.5px solid var(--line)}
+.ghost{background:none;color:var(--slate);padding:8px 0;margin:0}.ghost:hover{background:none;color:var(--eco)}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;letter-spacing:.2px}
+.green{background:#e2f4ea;color:var(--g)}.amber{background:#fdf1dc;color:#9a6a08}.red{background:#fde6e6;color:var(--r)}
+.out_of_scope{background:#e9eef3;color:var(--slate)}.insufficient_information{background:#eef0f2;color:var(--mute)}
+.draft{background:#fff4cc;color:#7a5b00}.verified{background:#e2f4ea;color:var(--g)}.dnsh{background:#e6f7fd;color:var(--eco-d)}
+.banner{background:#e6f7fd;border-inline-start:4px solid var(--eco);border-radius:8px;padding:9px 12px;font-size:13px;margin-bottom:16px;color:var(--slate)}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:9px 6px;text-align:start;vertical-align:top}
+.ok{color:var(--g);font-weight:800}.bad{color:var(--r);font-weight:800}.na{color:var(--mute);font-weight:800}
 .big{font-size:28px;font-weight:800}
+/* wizard */
+.progress{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-bottom:14px}#bar{height:100%;background:var(--eco);transition:width .25s}
+.wcard{min-height:340px;padding:24px 20px}.navrow{display:flex;justify-content:space-between;align-items:center}
+.choices{display:grid;gap:10px;margin-top:16px}
+.choice{display:flex;gap:14px;align-items:center;text-align:start;width:100%;background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:15px 16px;margin:0;font-weight:400}
+.choice:hover{background:#f2fbfe;border-color:var(--eco)}.choice.sel{border-color:var(--eco);background:#e6f7fd}
+.choice b{display:block;font-weight:700}.choice small{display:block;margin-top:2px}.choice .ic{font-size:26px;line-height:1}
+.choice.pend{border-style:dashed;color:var(--mute)}.choice.pend b{font-weight:400}
+.next{width:100%;margin-top:22px;padding:15px}.next.big{font-size:18px}
+.kicker{color:var(--eco-d);font-weight:800;font-size:13px;text-transform:uppercase;letter-spacing:.4px;margin:0}
+.quote{white-space:pre-line;font-size:13px;background:#f7f9fb;border-radius:8px;padding:10px;color:var(--slate)}
+details summary{cursor:pointer;margin:10px 0;color:var(--slate);font-weight:700}
+.err{color:var(--r);font-weight:700;margin:10px 0 0}.review td:first-child{color:var(--mute);width:34%}
+/* result */
+.hero{border-radius:var(--radius);padding:22px;color:#fff;margin-bottom:14px}
+.hero.green{background:linear-gradient(135deg,#1e8e4e,#26a35d)}.hero.amber{background:linear-gradient(135deg,#c98a12,#e0a526)}
+.hero.red{background:linear-gradient(135deg,#b71c1c,#d84343)}.hero.out_of_scope{background:linear-gradient(135deg,#455560,#62737f)}
+.hero.insufficient_information{background:linear-gradient(135deg,#6b7780,#8b969e)}
+.hero h1{margin:2px 0 4px;color:#fff}.hero .sub{opacity:.92;font-size:14px}
+.score{display:flex;align-items:center;gap:16px}.ring{--p:0;width:86px;height:86px;border-radius:50%;flex:none;display:grid;place-items:center;
+background:conic-gradient(var(--eco) calc(var(--p)*1%),#e6ecf0 0)}.ring span{background:#fff;width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:22px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px}.tile .big{font-size:24px}
+.cta{display:flex;gap:10px;flex-wrap:wrap}
+footer{max-width:720px;margin:0 auto;padding:0 14px 30px;color:var(--mute);font-size:12px}
 </style>
 </head>
 <body>
-<header><a class="brand" href="/">Mizan Green</a><a href="/report">{{ t('Template 3') }}</a><a href="/rules">Rules</a></header>
+<header><a class="brand" href="/"><img src="https://www.ecoconsult.jo/themes/custom/ecoconsult/logo.svg" alt="ECO Consult"><span class="pn">{{ "ميزان" if lang=='ar' else "Mizan" }} <span>{{ "الأخضر" if lang=='ar' else "Green" }}</span></span></a><a href="/start">{{ t("New screening") }}</a><a href="/report">{{ t("Template 3") }}</a><a href="/rules">{{ t("Rules") }}</a><a href="/lang/{{ 'en' if lang=='ar' else 'ar' }}">{{ "English" if lang=='ar' else "العربية" }}</a></header>
 <main>
 <div class="banner">{{ t("Demo build. Taxonomy rules are draft until verified against the JNGT PDF. Not for credit decisions.") }}</div>
 {% block body %}{% endblock %}
 </main>
+<footer>Mizan Green · ECO Consult · {{ t("Demo build") }}</footer>
 </body>
 </html>
