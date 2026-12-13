@@ -64,6 +64,7 @@ def test_template3_stock_and_flow():
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
+    monkeypatch.setenv("DEMO_SEED", "0")
     monkeypatch.setattr("app.db.DB_PATH", str(tmp_path / "t.db"))
     from app.main import app
     return TestClient(app)

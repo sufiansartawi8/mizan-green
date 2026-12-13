@@ -21,6 +21,12 @@ templates.env.globals["VERDICT_LABEL"] = VERDICT_LABEL
 
 app = FastAPI(title="Mizan Green")
 
+
+@app.on_event("startup")
+def _seed():
+    from .demo import seed_if_empty
+    seed_if_empty()
+
 CBJ_SECTIONS = json.loads((BASE / "data" / "cbj_sections.json").read_text(encoding="utf-8"))["sections"]
 
 # Grid emission factor: env var overrides the draft value in data/parameters.json.

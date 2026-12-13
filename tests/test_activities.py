@@ -75,3 +75,14 @@ def test_catalogue_screen_outcomes():
     assert r.verdict == Verdict.green
     r = screen(mk("cat.agriculture.a1", sc_outcome=green, dnsh_ok=False, mss_ok=True))
     assert r.verdict == Verdict.red
+
+
+def test_demo_cases(tmp_path, monkeypatch):
+    monkeypatch.setattr("app.db.DB_PATH", str(tmp_path / "d.db"))
+    from app import db
+    from app.demo import seed_if_empty
+    assert seed_if_empty() == 8
+    got = {l.bank_ref: r.verdict.value for l, r in db.all_loans()}
+    assert got == {"DEMO-01": "green", "DEMO-02": "green", "DEMO-03": "red", "DEMO-04": "green",
+                   "DEMO-05": "red", "DEMO-06": "green", "DEMO-07": "amber", "DEMO-08": "red"}
+    assert seed_if_empty() == 0
