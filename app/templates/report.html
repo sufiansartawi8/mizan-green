@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>CBJ Template 3: Green Finance Report</h1>
+<form class="card" method="get">
+<label>Period end</label><input type="date" name="period_end" value="{{ period_end }}">
+<label>Total credit facilities (JD) <small>for the % shares</small></label><input type="number" step="any" name="total" value="{{ total or '' }}">
+<button>Update</button>
+</form>
+<div class="card">
+<p class="mute">Half-year {{ f.period_start }} to {{ f.period_end }} · {{ f.n_aligned }} aligned of {{ f.n_screened }} screened · Green only counts as aligned</p>
+<table>
+<tr><th>Item</th><th>Thousand JD</th><th>% of facilities</th></tr>
+<tr><td>Taxonomy-aligned green facilities: stock</td><td class="big">{{ f.stock_kjod }}</td><td>{{ f.share(f.stock_jod) if total else '—' }}</td></tr>
+<tr><td>Taxonomy-aligned green facilities: half-year flow</td><td class="big">{{ f.flow_kjod }}</td><td>{{ f.share(f.flow_jod) if total else '—' }}</td></tr>
+</table>
+<small>Layout provisional until matched to the official Annex 2 sheet.</small><br>
+<a class="btn" href="/report/template3.xlsx?period_end={{ period_end }}{% if total %}&total={{ total }}{% endif %}">Download Excel</a>
+</div>
+{% endblock %}

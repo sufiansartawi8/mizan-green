@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>Screen a loan request</h1>
+<div class="card">
+<p class="mute">Pick the JNGT activity the loan finances.</p>
+{% for a in activities %}
+<p><a class="btn" style="margin-top:0" href="/screen/{{ a.id }}">{{ a.sector }}: {{ a.name.split(':')[0] }}</a>
+<span class="pill {{ a.verification.status.value }}">{{ a.verification.status.value }}</span></p>
+{% endfor %}
+</div>
+{% if loans %}
+<div class="card"><h2>Recent screenings</h2>
+<table>{% for loan, res in loans %}
+<tr><td><a href="/loan/{{ loan.id }}">{{ loan.bank_ref }}</a><br><small>{{ loan.borrower_name }} · {{ loan.borrower_type.value }}</small></td>
+<td>{{ "{:,.0f}".format(loan.amount_jod) }} JD</td>
+<td><span class="pill {{ res.verdict.value }}">{{ VERDICT_LABEL[res.verdict.value] }}</span></td></tr>
+{% endfor %}</table></div>
+{% endif %}
+{% endblock %}

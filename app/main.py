@@ -1,0 +1,136 @@
+"""Mizan Green web app (FastAPI + Jinja, phone-first)."""
+from __future__ import annotations
+
+import os
+from datetime import date
+from pathlib import Path
+
+from fastapi import FastAPI, Form, HTTPException, Request
+from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from fastapi.templating import Jinja2Templates
+
+from . import db
+from .engine import load_activities, screen
+from .models import BorrowerType, LoanRequest, ScreeningResult
+from .template3 import VERDICT_LABEL, build_xlsx, compute
+
+BASE = Path(__file__).parent
+templates = Jinja2Templates(directory=BASE / "templates")
+templates.env.globals["VERDICT_LABEL"] = VERDICT_LABEL
+
+app = FastAPI(title="Mizan Green")
+
+# Official Jordan grid emission factor: Not found. Leave unset until sourced.
+GRID_EF = os.environ.get("GRID_EF_KG_PER_KWH")
+
+
+def impact(loan: LoanRequest) -> dict:
+    kwh = loan.answers.get("annual_generation_kwh")
+    if not kwh:
+        return {}
+    out = {"kwh": float(kwh)}
+    if GRID_EF:
+        out["tco2e"] = round(float(kwh) * float(GRID_EF) / 1000, 1)
+        out["ef_source"] = os.environ.get("GRID_EF_SOURCE", "source not set")
+    return out
+
+
+@app.get("/healthz")
+def healthz():
+    return {"ok": True, "activities": len(load_activities())}
+
+
+@app.get("/", response_class=HTMLResponse)
+def home(request: Request):
+    return templates.TemplateResponse(request, "home.html", {
+        "activities": load_activities().values(),
+        "loans": db.all_loans()[:10],
+    })
+
+
+@app.get("/screen/{activity_id}", response_class=HTMLResponse)
+def screen_form(request: Request, activity_id: str):
+    act = load_activities().get(activity_id)
+    if not act:
+        raise HTTPException(404)
+    return templates.TemplateResponse(request, "screen.html", {
+        "act": act, "borrower_types": [b.value for b in BorrowerType],
+        "today": date.today().isoformat(),
+    })
+
+
+@app.post("/screen/{activity_id}")
+async def screen_submit(request: Request, activity_id: str):
+    act = load_activities().get(activity_id)
+    if not act:
+        raise HTTPException(404)
+    form = await request.form()
+    answers = {}
+    for f in act.inputs:
+        v = form.get(f.key)
+        if f.type == "boolean":
+            v = {"yes": True, "no": False}.get(v)  # unanswered -> None
+        answers[f.key] = v if v not in ("", None) else None
+    loan = LoanRequest(
+        bank_ref=form["bank_ref"], borrower_name=form["borrower_name"],
+        borrower_type=form["borrower_type"], activity_id=activity_id,
+        cbj_sector=form.get("cbj_sector") or None, cbj_section=form.get("cbj_section") or None,
+        amount_jod=float(form["amount_jod"]),
+        granted_on=date.fromisoformat(form.get("granted_on") or date.today().isoformat()),
+        purpose=form.get("purpose") or None, answers=answers,
+    )
+    res = screen(loan)
+    loan_id = db.save(loan, res)
+    return RedirectResponse(f"/loan/{loan_id}", status_code=303)
+
+
+@app.post("/api/screen", response_model=ScreeningResult)
+def api_screen(loan: LoanRequest):
+    """JSON API: screen without saving (for bank system integration / tests)."""
+    try:
+        return screen(loan)
+    except KeyError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.get("/loan/{loan_id}", response_class=HTMLResponse)
+def loan_view(request: Request, loan_id: int):
+    got = db.get(loan_id)
+    if not got:
+        raise HTTPException(404)
+    loan, res = got
+    act = load_activities()[res.activity_id]
+    return templates.TemplateResponse(request, "result.html", {
+        "loan": loan, "res": res, "act": act, "impact": impact(loan), "grid_ef": GRID_EF,
+    })
+
+
+@app.get("/report", response_class=HTMLResponse)
+def report(request: Request, period_end: str | None = None, total: float | None = None):
+    pe = date.fromisoformat(period_end) if period_end else date.today()
+    pairs = db.all_loans()
+    return templates.TemplateResponse(request, "report.html", {
+        "f": compute(pairs, pe, total), "pairs": pairs, "period_end": pe.isoformat(),
+        "total": total,
+    })
+
+
+@app.get("/report/template3.xlsx")
+def report_xlsx(period_end: str | None = None, total: float | None = None):
+    pe = date.fromisoformat(period_end) if period_end else date.today()
+    data = build_xlsx(db.all_loans(), pe, total)
+    return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": f'attachment; filename="template3_{pe}.xlsx"'})
+
+
+@app.get("/rules", response_class=HTMLResponse)
+def rules(request: Request):
+    return templates.TemplateResponse(request, "rules.html", {"activities": load_activities().values()})
+
+
+@app.post("/admin/reset")
+def reset(token: str = Form(...)):
+    if token != os.environ.get("ADMIN_TOKEN", "") or not token:
+        raise HTTPException(403)
+    db.clear()
+    return RedirectResponse("/", status_code=303)

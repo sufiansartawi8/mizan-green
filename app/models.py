@@ -1,0 +1,159 @@
+"""Data model for Mizan Green.
+
+Three layers:
+  1. Taxonomy data  - Activity -> Criterion (rule). Every item carries a
+     source_ref (JNGT clause/page) and a status: "draft" until a human
+     verifies it against the official PDF.
+  2. Loan data      - LoanRequest with activity-specific answers.
+  3. Output         - ScreeningResult per loan, RegisterRow per loan, aggregated into the
+     CBJ Annex 2 Template 3 export.
+"""
+from __future__ import annotations
+
+from datetime import UTC, date, datetime
+from enum import Enum
+from typing import Any, Literal, Optional
+
+from pydantic import BaseModel, Field
+
+
+class RuleStatus(str, Enum):
+    draft = "draft"          # encoded from secondary reading, NOT verified
+    verified = "verified"    # checked against JNGT PDF by a named person
+
+
+class Operator(str, Enum):
+    eq = "eq"
+    ne = "ne"
+    gte = "gte"
+    lte = "lte"
+    gt = "gt"
+    lt = "lt"
+    in_ = "in"
+    not_in = "not_in"
+    is_true = "is_true"
+    is_false = "is_false"
+
+
+class Verification(BaseModel):
+    status: RuleStatus = RuleStatus.draft
+    verified_by: Optional[str] = None
+    verified_on: Optional[date] = None
+    note: Optional[str] = None
+
+
+class InputField(BaseModel):
+    """A question the credit officer answers for this activity."""
+    key: str
+    label: str
+    label_ar: Optional[str] = None
+    type: Literal["number", "boolean", "select", "text"]
+    unit: Optional[str] = None
+    options: Optional[list[str]] = None
+    required: bool = True
+    help: Optional[str] = None
+
+
+class Criterion(BaseModel):
+    """One machine-checkable taxonomy condition."""
+    id: str
+    field: str
+    operator: Operator
+    value: Any = None
+    kind: Literal["eligibility", "technical", "dnsh", "mss", "exclusion", "evidence"]
+    # what failing this criterion means: red (not aligned) or amber (transitional)
+    on_fail: Literal["red", "amber"] = "red"
+    # "jngt" = taken from taxonomy text; "eco" = ECO interpretation for MSME/retail
+    # loans where JNGT gives no simplified method. Must be disclosed as such.
+    basis: Literal["jngt", "eco"] = "jngt"
+    description: str
+    fail_message: str
+    source_ref: str = "Not found"   # JNGT clause / article / page
+    verification: Verification = Field(default_factory=Verification)
+
+
+class Activity(BaseModel):
+    id: str                          # internal id, e.g. "energy.solar_pv"
+    jngt_code: str = "Not found"     # activity code as printed in JNGT
+    sector: str
+    name: str
+    name_ar: Optional[str] = None
+    objective: str = "Climate change mitigation"
+    description: str
+    source_ref: str = "Not found"
+    verification: Verification = Field(default_factory=Verification)
+    inputs: list[InputField]
+    criteria: list[Criterion]
+    required_documents: list[str] = []
+
+
+class BorrowerType(str, Enum):
+    corporate = "corporate"
+    sme = "sme"
+    individual = "individual"
+
+
+class LoanRequest(BaseModel):
+    id: Optional[int] = None
+    bank_ref: str
+    borrower_name: str
+    borrower_type: BorrowerType
+    activity_id: str
+    cbj_sector: Optional[str] = None     # CBJ Annex 2 Template 1 sector
+    cbj_section: Optional[str] = None    # CBJ Annex 2 Template 1 section
+    governorate: Optional[str] = None
+    amount_jod: float = Field(gt=0)
+    outstanding_jod: Optional[float] = None   # for stock; defaults to amount
+    granted_on: date = Field(default_factory=date.today)  # for semi-annual flow
+    tenor_months: Optional[int] = None
+    purpose: Optional[str] = None
+    answers: dict[str, Any] = {}
+    created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+
+class Verdict(str, Enum):
+    """JNGT traffic-light outcome (Green / Amber / Red), plus a data gap state."""
+    green = "green"                  # aligned
+    amber = "amber"                  # transitional, e.g. retrofits >=20% (JNGT pp.124-125, draft)
+    red = "red"                      # not aligned
+    insufficient = "insufficient_information"
+
+
+class CriterionResult(BaseModel):
+    criterion_id: str
+    kind: str
+    description: str
+    passed: Optional[bool]           # None = answer missing
+    message: str
+    source_ref: str
+    basis: str
+    status: RuleStatus
+
+
+class ScreeningResult(BaseModel):
+    loan_id: Optional[int] = None
+    activity_id: str
+    activity_name: str
+    jngt_code: str
+    verdict: Verdict
+    results: list[CriterionResult]
+    uses_draft_rules: bool
+    missing_fields: list[str] = []
+    screened_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+
+class RegisterRow(BaseModel):
+    """Loan-level line behind the Template 3 aggregates (audit trail)."""
+    bank_ref: str
+    borrower_type: str
+    cbj_sector: str
+    cbj_section: str
+    jngt_sector: str
+    activity: str
+    jngt_code: str
+    amount_jod: float
+    outstanding_jod: float
+    granted_on: str
+    verdict: str
+    rule_status: str
+    screened_at: str

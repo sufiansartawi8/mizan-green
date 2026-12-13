@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ act.name }}</h1>
+<p class="mute">{{ act.description }}<br><small>Source: {{ act.source_ref }}</small></p>
+<form method="post" class="card">
+<h2>Loan</h2>
+<label>Loan reference</label><input name="bank_ref" required placeholder="e.g. SME-2026-0142">
+<label>Borrower name</label><input name="borrower_name" required>
+<label>Borrower type</label>
+<select name="borrower_type">{% for b in borrower_types %}<option value="{{ b }}">{{ b|upper if b=='sme' else b|capitalize }}</option>{% endfor %}</select>
+<label>Amount (JD)</label><input name="amount_jod" type="number" step="any" min="1" required>
+<label>Date granted</label><input name="granted_on" type="date" value="{{ today }}">
+<label>CBJ sector (Annex 2, Template 1)</label><input name="cbj_sector" placeholder="List loads when the Annex 2 seed arrives">
+<label>CBJ section</label><input name="cbj_section">
+<h2 style="margin-top:22px">Taxonomy questions</h2>
+{% for f in act.inputs %}
+<label>{{ f.label }}{% if f.unit %} ({{ f.unit }}){% endif %}{% if not f.required %} <small>optional</small>{% endif %}</label>
+{% if f.label_ar %}<small dir="rtl">{{ f.label_ar }}</small>{% endif %}
+{% if f.type == 'select' %}
+<select name="{{ f.key }}"><option value="">Select…</option>{% for o in f.options %}<option>{{ o }}</option>{% endfor %}</select>
+{% elif f.type == 'boolean' %}
+<div class="yn"><label><input type="radio" name="{{ f.key }}" value="yes">Yes</label><label><input type="radio" name="{{ f.key }}" value="no">No</label></div>
+{% else %}
+<input name="{{ f.key }}" type="{{ 'number' if f.type=='number' else 'text' }}" step="any">
+{% endif %}
+{% if f.help %}<small>{{ f.help }}</small>{% endif %}
+{% endfor %}
+<button type="submit">Screen</button>
+</form>
+{% endblock %}
