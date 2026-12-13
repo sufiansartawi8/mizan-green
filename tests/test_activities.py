@@ -17,7 +17,7 @@ def test_all_rule_files_load():
 
 
 def test_ee_top_class_green_and_low_class_red():
-    ok = dict(equipment_type="LED lighting", label_class="JSMO label: one of the two highest populated classes",
+    ok = dict(equipment_type="Efficient lighting", no_fossil_increase=True, label_class="JSMO label: one of the two highest populated classes",
               proceeds_to_equipment=True, dnsh_declaration=True)
     assert screen(mk("construction.ee_equipment", **ok)).verdict == Verdict.green
     ok["label_class"] = "JSMO label: lower class"
@@ -25,15 +25,18 @@ def test_ee_top_class_green_and_low_class_red():
 
 
 def test_retrofit_amber_and_red():
-    base = dict(energy_audit=True, proceeds_to_retrofit=True, dnsh_declaration=True)
+    base = dict(method_ok=True, floor_area_m2=400, proceeds_to_retrofit=True, dnsh_declaration=True,
+                meets_new_build=False)
     assert screen(mk("construction.building_retrofit", energy_reduction_pct=25, **base)).verdict == Verdict.amber
+    base2 = {**base, "meets_new_build": True}
+    assert screen(mk("construction.building_retrofit", energy_reduction_pct=45, **base2)).verdict == Verdict.green
     assert screen(mk("construction.building_retrofit", energy_reduction_pct=12, **base)).verdict == Verdict.red
 
 
 def test_ev_green_hybrid_red():
     assert screen(mk("transport.passenger_vehicles", powertrain="Battery electric (BEV)",
-                     condition="New", proceeds_to_vehicle=True)).verdict == Verdict.green
+                     condition="New", proceeds_to_vehicle=True, category="M1 passenger car", dnsh_declaration=True)).verdict == Verdict.green
     assert screen(mk("transport.passenger_vehicles", powertrain="Hybrid (HEV)",
-                     condition="New", proceeds_to_vehicle=True)).verdict == Verdict.red
+                     condition="New", proceeds_to_vehicle=True, category="M1 passenger car", dnsh_declaration=True)).verdict == Verdict.red
     assert screen(mk("transport.passenger_vehicles", powertrain="Plug-in hybrid (PHEV)",
-                     condition="New", proceeds_to_vehicle=True)).verdict == Verdict.red
+                     condition="New", proceeds_to_vehicle=True, category="M1 passenger car", dnsh_declaration=True)).verdict == Verdict.red
