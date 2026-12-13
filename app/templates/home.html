@@ -1,19 +1,16 @@
 {% extends "base.html" %}
 {% block body %}
-<div class="card" style="padding:26px 22px">
+<section class="card" style="padding:30px 24px">
 <p class="kicker">{{ t("Green loan screening for Jordanian banks") }}</p>
-<h1 style="font-size:28px">{{ t("Is this loan green under the Jordan National Green Taxonomy?") }}</h1>
+<h1>{{ t("Is this loan green under the Jordan National Green Taxonomy?") }}</h1>
 <p class="mute">{{ t("Answer a few questions about the borrower and what the loan pays for. Get a Green, Amber or Red result with reasons, a green credit score, the documents to collect, and the figures for CBJ Template 3.") }}</p>
-<div class="cta"><a class="btn" href="/start">{{ t("Start a screening") }} →</a><a class="btn alt" href="/report">{{ t("CBJ Template 3") }}</a></div>
-</div>
-{% set counts = {} %}
+<div class="cta" style="margin-top:18px"><a class="btn" href="/start">{{ t("Start a screening") }}</a><a class="btn alt" href="/report">{{ t("CBJ Template 3") }}</a></div>
+</section>
 {% if loans %}
-<div class="card"><h2>{{ t("Recent screenings") }}</h2>
-<table>{% for loan, res in loans %}
-<tr><td><a href="/loan/{{ loan.id }}"><b>{{ loan.bank_ref }}</b></a><br><small>{{ loan.borrower_name }} · {{ t(loan.borrower_type.value) }}</small></td>
-<td>{{ "{:,.0f}".format(loan.amount_jod) }} JD</td>
-<td><span class="pill {{ res.verdict.value }}">{{ t(VERDICT_LABEL[res.verdict.value]) }}</span>{% if res.green_score is not none %}<br><small>{{ res.green_score }}/100</small>{% endif %}</td></tr>
-{% endfor %}</table></div>
+<section class="card"><h2>{{ t("Recent screenings") }}</h2>
+<div class="list">{% for loan, res in loans %}
+<a href="/loan/{{ loan.id }}"><span><b>{{ loan.borrower_name }}</b><small>{{ loan.bank_ref }} · {{ "{:,.0f}".format(loan.amount_jod) }} JD</small></span>
+<span class="pill {{ res.verdict.value }}">{{ t(VERDICT_LABEL[res.verdict.value]).split(' (')[0] }}</span></a>
+{% endfor %}</div></section>
 {% endif %}
-<p class="mute"><small>{{ activity_count }} {{ t("JNGT activities covered") }} · <a href="/rules">{{ t("Rule library") }}</a></small></p>
 {% endblock %}

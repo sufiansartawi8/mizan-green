@@ -1,36 +1,32 @@
 {% extends "base.html" %}
 {% block body %}
 <div class="hero {{ res.verdict.value }}">
-<div class="sub">{{ loan.bank_ref }} · {{ loan.borrower_name }} · {{ t(loan.borrower_type.value) }}</div>
+<div class="sub">{{ loan.borrower_name }} · {{ loan.bank_ref }}</div>
 <h1>{{ t(VERDICT_LABEL[res.verdict.value]) }}</h1>
 <div class="sub">{% if act %}{{ act.name_ar if lang=='ar' and act.name_ar else act.name }}{% else %}{{ t(res.activity_name) }}{% endif %}</div>
 </div>
-<div class="tiles" style="margin-bottom:14px">
-<div class="tile score"><div class="ring" style="--p:{{ res.green_score or 0 }}"><span>{{ res.green_score if res.green_score is not none else "—" }}</span></div><div><b>{{ t("Green credit score") }}</b><br><small>/100</small></div></div>
-<div class="tile"><small>{{ t("Loan") }}</small><div class="big">{{ "{:,.0f}".format(loan.amount_jod) }}</div><small>JD{% if loan.eligible_amount_jod is not none %} · {{ t("eligible") }} {{ "{:,.0f}".format(loan.eligible_amount_jod) }}{% endif %}</small></div>
-{% if impact.tco2e is defined %}<div class="tile"><small>{{ t("Impact estimate") }}</small><div class="big">{{ impact.tco2e }}</div><small>tCO₂e/{{ t("yr") }} <span class="pill draft">{{ t("draft") }}</span></small></div>{% endif %}
+<div class="tiles">
+<div class="tile score"><div class="ring" style="--p:{{ res.green_score or 0 }}"><span>{{ res.green_score if res.green_score is not none else "—" }}</span></div><div><b>{{ t("Green credit score") }}</b><br><small>{{ t("out of 100") }}</small></div></div>
+<div class="tile"><small>{{ t("Counts in Template 3") }}</small><div class="big">{% if res.verdict.value == 'green' %}{{ "{:,.0f}".format(loan.eligible_amount_jod if loan.eligible_amount_jod is not none else loan.amount_jod) }}{% else %}0{% endif %}</div><small>JD / {{ "{:,.0f}".format(loan.amount_jod) }}</small></div>
+{% if impact.tco2e is defined %}<div class="tile"><small>{{ t("Impact estimate") }}</small><div class="big">{{ impact.tco2e }}</div><small>tCO₂e / {{ t("yr") }} · {{ t("draft") }}</small></div>{% endif %}
 </div>
-{% if res.uses_draft_rules %}<div class="banner">{{ t("Result uses draft rules. Verify before relying on it.") }}</div>{% endif %}
 {% set failed = res.results|selectattr("passed", "sameas", false)|list %}
 {% set pending = res.results|selectattr("passed", "none")|list %}
-{% if failed or pending %}<div class="card"><h2>{{ t("What stops it being green") }}</h2>
-{% for r in failed %}<p><span class="bad">✗</span> <b>{{ r.description }}</b><br><small>{{ r.message }} · {{ r.source_ref }}</small></p>{% endfor %}
-{% for r in pending %}<p><span class="na">?</span> <b>{{ r.description }}</b><br><small>{{ r.message }}</small></p>{% endfor %}
-</div>{% endif %}
-<div class="card"><details {% if not (failed or pending) %}open{% endif %}><summary>{{ t("All criteria checked") }} ({{ res.results|length }})</summary>
-<table>
+{% if failed or pending %}<section class="card"><h2>{{ t("What stops it being green") }}</h2>
+{% for r in failed %}<div class="issue"><span class="ic bad">✗</span><div><b>{{ r.description }}</b><br><small>{{ r.message }}</small></div></div>{% endfor %}
+{% for r in pending %}<div class="issue"><span class="ic na">?</span><div><b>{{ r.description }}</b><br><small>{{ t("Evidence pending") }}</small></div></div>{% endfor %}
+</section>{% endif %}
+{% if act and act.required_documents %}<section class="card"><h2>{{ t("Documents to collect") }}</h2>
+{% for d in act.required_documents %}<label class="check"><input type="checkbox"> <span>{{ d }}</span></label>{% endfor %}</section>{% endif %}
+<section class="card"><details><summary>{{ t("All criteria checked") }} ({{ res.results|length }})</summary>
+<div class="table"><table>
 {% for r in res.results %}
-<tr><td class="{{ 'ok' if r.passed else ('na' if r.passed is none else 'bad') }}">{{ '✓' if r.passed else ('?' if r.passed is none else '✗') }}</td>
-<td>{{ r.description }}<br><small>{{ r.kind }}{% if r.basis == 'eco' %} · {{ t("ECO interpretation") }}{% endif %} · {{ r.source_ref }}</small></td>
-<td><span class="pill {{ r.status.value }}">{{ t(r.status.value) }}</span></td></tr>
-{% endfor %}</table>
-{% if res.score_breakdown %}<p class="mute"><small>{{ t("Score") }}: {% for b in res.score_breakdown %}{{ b.kind }} {{ b.passed }}/{{ b.total }} ×{{ b.weight }}{% if not loop.last %} · {% endif %}{% endfor %}. {{ t("Weighted share of taxonomy criteria met. Contribution criteria count double. Red = 0; missing answers = no score.") }}</small></p>{% endif %}
-</details></div>
-{% if act and act.required_documents %}<div class="card"><h2>{{ t("Documents to collect") }}</h2>
-{% for d in act.required_documents %}<label style="font-weight:400;display:flex;gap:10px;align-items:flex-start;margin:8px 0"><input type="checkbox" style="width:auto;margin-top:4px"> {{ d }}</label>{% endfor %}</div>{% endif %}
-{% if impact.kwh %}<div class="card"><h2>{{ t("Impact estimate") }}</h2>
-<p>{{ "{:,.0f}".format(impact.kwh) }} {{ t("kWh/yr of grid electricity displaced (generated or saved).") }}</p>
-{% if impact.tco2e is defined %}<small>{{ grid_ef }} kg/kWh · {{ impact.ef_source }}</small>{% endif %}
-<p><small>{{ t("Impact is a bank benefit, not a CBJ Template 3 field.") }}</small></p></div>{% endif %}
-<div class="cta"><a class="btn" href="/start">{{ t("Screen another") }}</a> <a class="btn alt" href="/report">{{ t("CBJ Template 3") }}</a></div>
+<tr><td class="{{ 'ok' if r.passed else ('na' if r.passed is none else 'bad') }}" style="width:28px">{{ '✓' if r.passed else ('?' if r.passed is none else '✗') }}</td>
+<td>{{ r.description }}<br><small>{{ r.source_ref }}{% if r.basis == 'eco' %} · {{ t("ECO interpretation") }}{% endif %}</small></td></tr>
+{% endfor %}</table></div>
+{% if res.score_breakdown %}<p class="help" style="margin-top:12px">{{ t("Weighted share of taxonomy criteria met. Contribution criteria count double. Red = 0; missing answers = no score.") }}</p>{% endif %}
+{% if impact.kwh %}<p class="help">{{ "{:,.0f}".format(impact.kwh) }} {{ t("kWh/yr of grid electricity displaced (generated or saved).") }}{% if impact.tco2e is defined %} {{ grid_ef }} kg/kWh · {{ impact.ef_source }}{% endif %}</p>{% endif %}
+{% if res.uses_draft_rules %}<p class="help">{{ t("Result uses draft rules. Verify before relying on it.") }}</p>{% endif %}
+</details></section>
+<div class="cta"><a class="btn" href="/start">{{ t("Screen another") }}</a><a class="btn alt" href="/report">{{ t("CBJ Template 3") }}</a></div>
 {% endblock %}

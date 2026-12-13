@@ -1,20 +1,17 @@
 {% extends "base.html" %}
 {% block body %}
-<h1>{{ t('CBJ Template 3: Green Finance Report') }}</h1>
-<form class="card" method="get">
-<label>{{ t('Period end') }}</label><input type="date" name="period_end" value="{{ period_end }}">
-<label>{{ t('Bank name') }}</label><input name="bank" value="{{ bank or '' }}">
-<label>{{ t("Total credit facilities (JD)") }}</label><input type="number" step="any" name="total" value="{{ total or '' }}">
-<button>{{ t("Update") }}</button>
-</form>
-<div class="card">
-<p class="mute">Half-year {{ f.period_start }} to {{ f.period_end }} · {{ f.n_aligned }} aligned of {{ f.n_screened }} screened · Green only counts as aligned</p>
-<table>
-<tr><th>Item</th><th>{{ t('Thousand JD') }}</th><th>{{ t('% of facilities') }}</th></tr>
-<tr><td>{{ t('Taxonomy-aligned green facilities: stock') }}</td><td class="big">{{ f.stock_kjod }}</td><td>{{ f.share(f.stock_jod) if total else '—' }}</td></tr>
-<tr><td>{{ t('Taxonomy-aligned green facilities: half-year flow') }}</td><td class="big">{{ f.flow_kjod }}</td><td>{{ f.share(f.flow_jod) if total else '—' }}</td></tr>
-</table>
-<small>Download fills the official CBJ Annex 2 workbook (Template 3 rows 5-6). Rows 11-12 (green finance incl. bonds and sukuk) need data the tool doesn't hold.</small><br>
-<a class="btn" href="/report/template3.xlsx?period_end={{ period_end }}{% if total %}&total={{ total }}{% endif %}{% if bank %}&bank={{ bank|urlencode }}{% endif %}">{{ t('Download CBJ Annex 2') }}</a>
+<h1>{{ t("CBJ Template 3: Green Finance Report") }}</h1>
+<p class="mute">{{ f.period_start }} – {{ f.period_end }} · {{ t("Green (aligned)") }}: {{ f.n_aligned }} / {{ f.n_screened }}</p>
+<div class="tiles">
+<div class="tile"><small>{{ t("Taxonomy-aligned green facilities: stock") }}</small><div class="big">{{ f.stock_kjod }}</div><small>{{ t("Thousand JD") }}{% if total %} · {{ f.share(f.stock_jod) }}%{% endif %}</small></div>
+<div class="tile"><small>{{ t("Taxonomy-aligned green facilities: half-year flow") }}</small><div class="big">{{ f.flow_kjod }}</div><small>{{ t("Thousand JD") }}{% if total %} · {{ f.share(f.flow_jod) }}%{% endif %}</small></div>
 </div>
+<form class="card" method="get">
+<label for="pe" style="margin-top:0">{{ t("Period end") }}</label><input id="pe" type="date" name="period_end" value="{{ period_end }}">
+<label for="tot">{{ t("Total credit facilities (JD)") }}</label><input id="tot" type="number" inputmode="decimal" step="any" name="total" value="{{ total or '' }}">
+<label for="bk">{{ t("Bank name") }}</label><input id="bk" name="bank" value="{{ bank or '' }}">
+<div class="cta" style="margin-top:20px"><button>{{ t("Update") }}</button>
+<a class="btn alt" href="/report/template3.xlsx?period_end={{ period_end }}{% if total %}&total={{ total }}{% endif %}{% if bank %}&bank={{ bank|urlencode }}{% endif %}">{{ t("Download CBJ Annex 2") }}</a></div>
+</form>
+<p class="help">{{ t("Download fills the official CBJ Annex 2 workbook (Template 3 rows 5-6). Only Green counts as aligned. Rows 11-12 (green finance incl. bonds and sukuk) need data the tool doesn't hold.") }}</p>
 {% endblock %}
