@@ -40,7 +40,7 @@
     "No, or no fleet data provided",
     "Not applicable: zero-emission vehicle"
    ],
-   "help": "Needs the age of every truck in the fleet, the new trucks, and what happens to the old ones. Leave blank if the bank has not asked yet."
+   "help": "JNGT sets no number (p.105). The Transport Sector Strategic Plan 2024-2028 reports an average truck age of 19.2 years (Q2 2023, p.8) and an aim to lower it, with no numeric target found. Answer Yes only if the bank holds a written target and fleet data showing it is met. Leave blank if not asked yet."
   },
   {
    "key": "fleet_size",
@@ -129,7 +129,7 @@
    "on_fail": "red",
    "description": "Amber: average age of the road freight fleet is consistent with the fleet renewal targets in the Transport Sector Strategic Plan (2024-2028); after 2028 the latest national targets apply. Target value: Not found in JNGT.",
    "fail_message": "Fleet-age target not met or not evidenced: Red. Newer or more fuel-efficient diesel trucks alone do not qualify.",
-   "source_ref": "JNGT printed p.105 (PDF p.117), Transport Act.3, Amber metric; target value in MoT Transport Sector Strategic Plan 2024-2028 [ref 88]: Not found in JNGT",
+   "source_ref": "JNGT printed p.105 (PDF p.117), Transport Act.3, Amber metric. Numeric target: Not found in JNGT; Not found in MoT Transport Sector Strategic Plan 2024-2028 (English v3, read online 13 Dec 2026: baseline average truck age 19.2 years, p.8, to verify)",
    "verification": {
     "status": "draft"
    }

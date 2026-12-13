@@ -138,9 +138,9 @@
    "kind": "exclusion",
    "basis": "eco",
    "on_fail": "red",
-   "description": "A new fossil-fuel boiler or heater is not screened as green equipment, even if more efficient or replacing diesel with gas. JNGT text only says measures 'should not lead to an increase in the consumption of fossil fuels by the buildings'; the stricter reading (no fossil lock-in) follows the ECO/GIZ training position.",
-   "fail_message": "Fossil-fuel boiler or heater: Red. Efficiency alone does not qualify equipment that keeps the building on fossil fuel (ECO reading).",
-   "source_ref": "ECO interpretation of JNGT printed p.127 (PDF p.139), Act.4 DNSH Climate Change Mitigation. Explicit ban on fossil boilers: Not found",
+   "description": "A new fossil-fuel boiler or heater is not screened as green equipment, even if more efficient or replacing diesel with gas. JNGT generic DNSH for mitigation: the activity must not lead to long-term dependence ('lock-in') on GHG-intensive fossil fuel infrastructure where lower-emissions alternatives are economically feasible (example given: long-lived diesel generation where renewables are available). Activity-specific DNSH: measures should not increase the building's fossil fuel consumption. JNGT does not name boilers; applying the lock-in test to gas and diesel boilers (heat pumps and solar thermal being available alternatives) is an ECO reading.",
+   "fail_message": "Fossil-fuel boiler or heater: Red. It keeps the building on fossil fuel where lower-emission alternatives exist (JNGT Box 4-2 lock-in test, ECO reading).",
+   "source_ref": "JNGT Box 4-2 Generic DNSH for Climate Change Mitigation, bullet 1, printed p.18 (PDF p.30); Construction Act.4 DNSH Climate Change Mitigation 'Generic criteria + Specific criteria', printed p.127 (PDF p.139). Boilers named explicitly: Not found (ECO reading)",
    "verification": {
     "status": "draft"
    }
