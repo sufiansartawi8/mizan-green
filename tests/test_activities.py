@@ -16,27 +16,42 @@ def test_all_rule_files_load():
         assert all(c.field in fields for c in a.criteria), a.id
 
 
+EE_OK = dict(equipment_type="LED or other efficient lighting",
+             label_class="JSMO label: one of the two highest populated classes",
+             no_fossil_increase=True, water_fixtures="No water appliances", hazardous_ok=True,
+             cd_waste="Negligible or none (equipment swap only)", climate_risk_screen=True,
+             mss_ok=True, proceeds_to_equipment=True)
+
+RETRO_SMALL_AMBER = dict(certification="Lower rating or none", reduction_20="Yes, demonstrated",
+                         reduction_method="Utility data adjusted for occupancy/weather (building < 1,000 m²)",
+                         water_fixtures="No water appliances", hazardous_ok=True,
+                         cd_waste="At least 40% by weight reused or recycled", climate_risk_screen=True,
+                         env_compliance=True, mss_ok=True, proceeds_to_retrofit=True)
+
+EV_OK = dict(vehicle_category="M1 passenger car", powertrain="Battery electric (BEV)", condition="New",
+             type_approved=True, battery_eol=True, mss_ok=True, proceeds_to_vehicle=True)
+
+
 def test_ee_top_class_green_and_low_class_red():
-    ok = dict(equipment_type="Efficient lighting", no_fossil_increase=True, label_class="JSMO label: one of the two highest populated classes",
-              proceeds_to_equipment=True, dnsh_declaration=True)
-    assert screen(mk("construction.ee_equipment", **ok)).verdict == Verdict.green
-    ok["label_class"] = "JSMO label: lower class"
-    assert screen(mk("construction.ee_equipment", **ok)).verdict == Verdict.red
+    assert screen(mk("construction.ee_equipment", **EE_OK)).verdict == Verdict.green
+    assert screen(mk("construction.ee_equipment", **{**EE_OK, "label_class": "JSMO label: lower class"})).verdict == Verdict.red
+    assert screen(mk("construction.ee_equipment", **{**EE_OK, "no_fossil_increase": False})).verdict == Verdict.red
 
 
-def test_retrofit_amber_and_red():
-    base = dict(method_ok=True, floor_area_m2=400, proceeds_to_retrofit=True, dnsh_declaration=True,
-                meets_new_build=False)
-    assert screen(mk("construction.building_retrofit", energy_reduction_pct=25, **base)).verdict == Verdict.amber
-    base2 = {**base, "meets_new_build": True}
-    assert screen(mk("construction.building_retrofit", energy_reduction_pct=45, **base2)).verdict == Verdict.green
-    assert screen(mk("construction.building_retrofit", energy_reduction_pct=12, **base)).verdict == Verdict.red
+def test_retrofit_amber_green_red():
+    assert screen(mk("construction.building_retrofit", **RETRO_SMALL_AMBER)).verdict == Verdict.amber
+    green = {**RETRO_SMALL_AMBER, "certification": "Jordanian EPC A or A+ (RSS)",
+             "reduction_20": "Not needed: Green certification achieved",
+             "reduction_method": "Not needed: Green certification achieved"}
+    assert screen(mk("construction.building_retrofit", **green)).verdict == Verdict.green
+    big_bills = {**RETRO_SMALL_AMBER, "reduction_method": "Utility data only, building >= 1,000 m²"}
+    assert screen(mk("construction.building_retrofit", **big_bills)).verdict == Verdict.red
+    low = {**RETRO_SMALL_AMBER, "reduction_20": "No or not demonstrated"}
+    assert screen(mk("construction.building_retrofit", **low)).verdict == Verdict.red
 
 
-def test_ev_green_hybrid_red():
-    assert screen(mk("transport.passenger_vehicles", powertrain="Battery electric (BEV)",
-                     condition="New", proceeds_to_vehicle=True, category="M1 passenger car", dnsh_declaration=True)).verdict == Verdict.green
-    assert screen(mk("transport.passenger_vehicles", powertrain="Hybrid (HEV)",
-                     condition="New", proceeds_to_vehicle=True, category="M1 passenger car", dnsh_declaration=True)).verdict == Verdict.red
-    assert screen(mk("transport.passenger_vehicles", powertrain="Plug-in hybrid (PHEV)",
-                     condition="New", proceeds_to_vehicle=True, category="M1 passenger car", dnsh_declaration=True)).verdict == Verdict.red
+def test_vehicles():
+    assert screen(mk("transport.passenger_vehicles", **EV_OK)).verdict == Verdict.green
+    for change in [{"powertrain": "Hybrid (HEV)"}, {"powertrain": "Plug-in hybrid (PHEV)"},
+                   {"condition": "Used"}, {"vehicle_category": "Other (bus, truck, heavy vehicle)"}]:
+        assert screen(mk("transport.passenger_vehicles", **{**EV_OK, **change})).verdict == Verdict.red, change

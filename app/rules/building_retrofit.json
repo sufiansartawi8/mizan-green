@@ -1,137 +1,304 @@
 {
-  "id": "construction.building_retrofit",
-  "jngt_code": "Construction Activity 3 (ISIC F.4100, F.4330)",
-  "sector": "Construction and buildings",
-  "name": "Renovation/improvement of existing buildings",
-  "name_ar": "تجديد المباني القائمة لتحسين كفاءة الطاقة",
-  "objective": "Climate change mitigation",
-  "description": "Whole-building energy renovation: insulation, glazing, HVAC, controls, lighting.",
-  "source_ref": "JNGT Jan 2026, Construction Act.3, printed pp.124-125 (PDF pp.136-137)",
-  "verification": {
-    "status": "draft",
-    "note": "Re-read from the JNGT PDF on 13 Dec. Suf to verify."
+ "id": "construction.building_retrofit",
+ "jngt_code": "Construction (ISIC F), Activity 3",
+ "sector": "Construction",
+ "name": "Renovation / improvement of existing buildings",
+ "name_ar": "تجديد وتحسين المباني القائمة",
+ "objective": "Climate change mitigation",
+ "description": "Renovation, rehabilitation or improvement of existing residential and non-residential buildings: structural upgrades (F.4100) and interior/system upgrades (F.4330). Partial upgrades of single systems go under construction.ee_equipment unless the whole building meets the thresholds.",
+ "source_ref": "JNGT Jan 2026, s.4.10 Construction, Activity 3, printed pp.124-125 (PDF pp.136-137). Green = New Buildings Green criteria, printed p.119 (PDF p.131).",
+ "verification": {
+  "status": "draft",
+  "note": "Re-encoded 13 Dec 2026 from the official JNGT PDF (sha256 e0bbd698...). Printed page = PDF page - 12. Suf to verify; see rules/ee_retrofit_ev_checklist.md."
+ },
+ "inputs": [
+  {
+   "key": "certification",
+   "label": "Certification after renovation",
+   "label_ar": "الشهادة بعد التجديد",
+   "type": "select",
+   "options": [
+    "EDGE Level 3 (Zero Carbon)",
+    "LEED Gold or Platinum",
+    "Green Building Evaluation Label 3 stars",
+    "BREEAM Very Good or above",
+    "Jordan Green Building Guide Level A",
+    "Jordanian EPC A or A+ (RSS)",
+    "Lower rating or none"
+   ],
+   "help": "Green requires the renovated building to meet the New Buildings Green criteria."
   },
-  "inputs": [
-    {
-      "key": "meets_new_build",
-      "label": "After renovation, the building meets the JNGT criteria for taxonomy-aligned new construction (energy, water, resilience)",
-      "label_ar": "المبنى بعد التجديد يحقق معايير المباني الجديدة",
-      "type": "boolean"
-    },
-    {
-      "key": "energy_reduction_pct",
-      "label": "Reduction in whole-building primary energy demand or GHG intensity vs before",
-      "label_ar": "نسبة خفض الطلب على الطاقة الأولية للمبنى",
-      "type": "number",
-      "unit": "%",
-      "help": "Whole-building level, from utility data adjusted for occupancy and weather."
-    },
-    {
-      "key": "floor_area_m2",
-      "label": "Gross floor area",
-      "type": "number",
-      "unit": "m²"
-    },
-    {
-      "key": "method_ok",
-      "label": "Reduction shown by utility data (<1000 m²) or Jordanian EPC / RSS BEP Tool (≥1000 m²)",
-      "label_ar": "طريقة إثبات الخفض",
-      "type": "boolean"
-    },
-    {
-      "key": "baseline_kwh",
-      "label": "Baseline annual energy use",
-      "type": "number",
-      "unit": "kWh/yr",
-      "required": false
-    },
-    {
-      "key": "proceeds_to_retrofit",
-      "label": "All loan proceeds finance the renovation measures",
-      "type": "boolean"
-    },
-    {
-      "key": "dnsh_declaration",
-      "label": "Borrower DNSH and safeguards declaration signed",
-      "type": "boolean"
-    }
-  ],
-  "criteria": [
-    {
-      "id": "retro.sc.amber_20",
-      "field": "energy_reduction_pct",
-      "operator": "gte",
-      "value": 20,
-      "kind": "technical",
-      "basis": "jngt",
-      "on_fail": "red",
-      "description": "At least 20% reduction in whole-building primary energy demand or GHG intensity (Amber, sunset 2035).",
-      "fail_message": "Below 20% at whole-building level: Red. Single-equipment upgrades may fit Construction Act.4 instead.",
-      "source_ref": "JNGT Construction Act.3, Amber, printed p.124",
-      "verification": {
-        "status": "draft"
-      }
-    },
-    {
-      "id": "retro.evid.method",
-      "field": "method_ok",
-      "operator": "is_true",
-      "kind": "evidence",
-      "basis": "jngt",
-      "on_fail": "red",
-      "description": "Reduction demonstrated with utility data; buildings ≥1000 m² use a recognised method (Jordanian EPC or RSS BEP Tool).",
-      "fail_message": "Reduction not demonstrated with an accepted method.",
-      "source_ref": "JNGT Construction Act.3, Amber, printed p.124",
-      "verification": {
-        "status": "draft"
-      }
-    },
-    {
-      "id": "retro.sc.green_new_build",
-      "field": "meets_new_build",
-      "operator": "is_true",
-      "kind": "technical",
-      "basis": "jngt",
-      "on_fail": "amber",
-      "description": "Green: renovated building meets the criteria for taxonomy-aligned new construction. Partial upgrades are not Green.",
-      "fail_message": "Does not meet new-build criteria: at most Amber.",
-      "source_ref": "JNGT Construction Act.3, Green, printed p.124",
-      "verification": {
-        "status": "draft"
-      }
-    },
-    {
-      "id": "retro.eco.use_of_proceeds",
-      "field": "proceeds_to_retrofit",
-      "operator": "is_true",
-      "kind": "eligibility",
-      "basis": "eco",
-      "description": "Use of proceeds limited to the renovation (ECO interpretation).",
-      "fail_message": "Part of the loan finances other works.",
-      "source_ref": "ECO interpretation",
-      "verification": {
-        "status": "draft"
-      }
-    },
-    {
-      "id": "retro.dnsh.declaration",
-      "field": "dnsh_declaration",
-      "operator": "is_true",
-      "kind": "dnsh",
-      "basis": "eco",
-      "description": "DNSH (as New Buildings; biodiversity generic) and minimum safeguards covered by borrower declaration (ECO simplified approach).",
-      "fail_message": "DNSH/safeguards declaration missing.",
-      "source_ref": "JNGT Construction Act.3 DNSH, printed pp.124-125; ECO checklist",
-      "verification": {
-        "status": "draft"
-      }
-    }
-  ],
-  "required_documents": [
-    "12+ months of utility bills before renovation (baseline)",
-    "Post-renovation estimate or measured data",
-    "Jordanian EPC or RSS BEP Tool output for buildings ≥1000 m²",
-    "Bill of quantities",
-    "Signed borrower DNSH and safeguards declaration"
-  ]
+  {
+   "key": "reduction_20",
+   "label": "Whole-building primary energy demand or GHG intensity reduced by at least 20% vs before renovation",
+   "label_ar": "انخفاض الطلب على الطاقة الأولية بنسبة 20٪ على الأقل",
+   "type": "select",
+   "options": [
+    "Yes, demonstrated",
+    "No or not demonstrated",
+    "Not needed: Green certification achieved"
+   ]
+  },
+  {
+   "key": "reduction_method",
+   "label": "How the reduction is shown",
+   "label_ar": "طريقة إثبات الانخفاض",
+   "type": "select",
+   "options": [
+    "Utility data adjusted for occupancy/weather (building < 1,000 m²)",
+    "Jordanian EPC or RSS BEP Tool",
+    "Utility data only, building >= 1,000 m²",
+    "Not needed: Green certification achieved",
+    "No evidence"
+   ]
+  },
+  {
+   "key": "energy_reduction_pct",
+   "label": "Estimated reduction",
+   "label_ar": "نسبة الانخفاض المقدرة",
+   "type": "number",
+   "unit": "%",
+   "required": false,
+   "help": "For the impact estimate."
+  },
+  {
+   "key": "baseline_kwh",
+   "label": "Baseline annual energy use",
+   "label_ar": "استهلاك الطاقة السنوي الأساسي",
+   "type": "number",
+   "unit": "kWh/yr",
+   "required": false
+  },
+  {
+   "key": "water_fixtures",
+   "label": "If water appliances are installed, do they meet JSMO standards (e.g. JS 1945:2011) or a recognised water label?",
+   "label_ar": "هل تطابق الأدوات الصحية المواصفات",
+   "type": "select",
+   "options": [
+    "Yes",
+    "No",
+    "No water appliances"
+   ]
+  },
+  {
+   "key": "hazardous_ok",
+   "label": "No asbestos in materials; hazardous waste per Reg. 68/2020; indoor air quality met after works",
+   "label_ar": "لا أسبستوس وجودة الهواء الداخلي",
+   "type": "boolean",
+   "required": true
+  },
+  {
+   "key": "cd_waste",
+   "label": "Construction/demolition waste from the works",
+   "label_ar": "مخلفات البناء والهدم",
+   "type": "select",
+   "options": [
+    "At least 40% by weight reused or recycled",
+    "Less than 40% reused or recycled"
+   ]
+  },
+  {
+   "key": "climate_risk_screen",
+   "label": "Physical climate risks screened and material ones addressed",
+   "label_ar": "تم فحص مخاطر المناخ المادية",
+   "type": "boolean",
+   "required": true
+  },
+  {
+   "key": "env_compliance",
+   "label": "EIA done if required (Reg. 37/2005); not in/near a sensitive area without assessment",
+   "label_ar": "تقييم الأثر البيئي إن لزم",
+   "type": "boolean",
+   "required": true
+  },
+  {
+   "key": "mss_ok",
+   "label": "Borrower passes bank's existing KYC/E&S due diligence: labour and OSH law compliance, no severe violations",
+   "label_ar": "اجتياز العناية الواجبة: الامتثال لقانون العمل والسلامة المهنية",
+   "type": "boolean",
+   "required": true
+  },
+  {
+   "key": "proceeds_to_retrofit",
+   "label": "All loan proceeds finance the renovation",
+   "label_ar": "كامل التمويل مخصص للتجديد",
+   "type": "boolean",
+   "required": true
+  }
+ ],
+ "criteria": [
+  {
+   "id": "retro.sc.green",
+   "field": "certification",
+   "operator": "in",
+   "kind": "technical",
+   "basis": "jngt",
+   "on_fail": "amber",
+   "description": "Green: renovated building meets the New Buildings Green criteria (third-party certification listed, or Jordanian EPC A/A+). Failing this caps the result at Amber.",
+   "fail_message": "Building does not meet New Buildings Green criteria: Amber at best.",
+   "source_ref": "JNGT printed p.124 (PDF p.136), Act.3 Green; New Buildings Green, printed p.119 (PDF p.131)",
+   "verification": {
+    "status": "draft"
+   },
+   "value": [
+    "EDGE Level 3 (Zero Carbon)",
+    "LEED Gold or Platinum",
+    "Green Building Evaluation Label 3 stars",
+    "BREEAM Very Good or above",
+    "Jordan Green Building Guide Level A",
+    "Jordanian EPC A or A+ (RSS)"
+   ]
+  },
+  {
+   "id": "retro.sc.amber_20",
+   "field": "reduction_20",
+   "operator": "in",
+   "kind": "technical",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "Amber (sunset 2035): at least 20% reduction in whole-building primary energy demand or GHG intensity vs pre-renovation. No certification needed for Amber.",
+   "fail_message": "Neither Green certification nor a demonstrated 20% reduction. Not aligned.",
+   "source_ref": "JNGT printed p.124 (PDF p.136), Act.3 Amber",
+   "verification": {
+    "status": "draft"
+   },
+   "value": [
+    "Yes, demonstrated",
+    "Not needed: Green certification achieved"
+   ]
+  },
+  {
+   "id": "retro.evid.method",
+   "field": "reduction_method",
+   "operator": "in",
+   "kind": "evidence",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "The 20% reduction is shown at whole-building level with adjusted utility data; buildings >= 1,000 m² use a recognised method such as Jordanian EPC or RSS BEP Tool.",
+   "fail_message": "Reduction method not acceptable for this building size.",
+   "source_ref": "JNGT printed p.124 (PDF p.136), Act.3 Amber, paras 2-3",
+   "verification": {
+    "status": "draft"
+   },
+   "value": [
+    "Utility data adjusted for occupancy/weather (building < 1,000 m²)",
+    "Jordanian EPC or RSS BEP Tool",
+    "Not needed: Green certification achieved"
+   ]
+  },
+  {
+   "id": "retro.dnsh.water",
+   "field": "water_fixtures",
+   "operator": "in",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH water (via New Buildings): water appliances meet JSMO standards (e.g. JS 1945:2011) or a recognised label.",
+   "fail_message": "Water appliances do not meet JSMO/label standards.",
+   "source_ref": "Act.3 DNSH 'See above', printed pp.124-125; New Buildings DNSH, printed pp.120-121 (PDF pp.132-133), Sustainable Water",
+   "verification": {
+    "status": "draft"
+   },
+   "value": [
+    "Yes",
+    "No water appliances"
+   ]
+  },
+  {
+   "id": "retro.dnsh.pollution",
+   "field": "hazardous_ok",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH pollution (via New Buildings): no asbestos, hazardous substances per Reg. 68/2020, indoor air quality met post-works.",
+   "fail_message": "Hazardous-substance / IAQ compliance not evidenced.",
+   "source_ref": "New Buildings DNSH, printed pp.120-121 (PDF pp.132-133), Pollution",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "retro.dnsh.circular",
+   "field": "cd_waste",
+   "operator": "in",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH circular economy (via New Buildings): at least 40% by weight of non-hazardous C&D waste reused/recycled.",
+   "fail_message": "C&D waste recycling below 40%.",
+   "source_ref": "New Buildings DNSH, printed pp.120-121 (PDF pp.132-133), Circular Economy",
+   "verification": {
+    "status": "draft"
+   },
+   "value": [
+    "At least 40% by weight reused or recycled"
+   ]
+  },
+  {
+   "id": "retro.dnsh.adaptation",
+   "field": "climate_risk_screen",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH adaptation (via New Buildings = generic): proportionate physical climate risk screening.",
+   "fail_message": "No climate risk screening.",
+   "source_ref": "JNGT Box 4-3, printed pp.18-19; New Buildings DNSH Adaptation 'Generic', printed p.120",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "retro.dnsh.biodiversity",
+   "field": "env_compliance",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH biodiversity (generic): EIA where required; assessment and mitigation for sensitive sites.",
+   "fail_message": "EIA/sensitive-site assessment not evidenced.",
+   "source_ref": "JNGT Act.3 DNSH Biodiversity 'Generic', printed p.125; Box 4-7 printed p.20",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "retro.mss",
+   "field": "mss_ok",
+   "operator": "is_true",
+   "kind": "mss",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "Minimum Social Safeguards at enterprise level. SMEs: labour and OSH law compliance, no severe violations. Banks may rely on existing CDD/E&S systems. MSS failure = not aligned.",
+   "fail_message": "MSS not met: not aligned regardless of SC/DNSH.",
+   "source_ref": "JNGT Box 4-1, printed p.17 (PDF p.29); MSS failure rule printed p.3 (PDF p.15)",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "retro.eco.use_of_proceeds",
+   "field": "proceeds_to_retrofit",
+   "operator": "is_true",
+   "kind": "eligibility",
+   "basis": "eco",
+   "on_fail": "red",
+   "description": "Use of proceeds limited to the renovation (ECO interpretation).",
+   "fail_message": "Part of the loan finances other items. Report only the renovation share.",
+   "source_ref": "ECO interpretation. JNGT s.1.6 printed pp.7-8; MSME method: Not found",
+   "verification": {
+    "status": "draft"
+   }
+  }
+ ],
+ "required_documents": [
+  "Green: certificate (EDGE L3, LEED Gold+, GBEL 3*, BREEAM VG+, JGBG A) or EPC A/A+ [p.119]",
+  "Amber: before/after whole-building energy or GHG intensity, 12 months utility bills adjusted; EPC or BEP Tool if >= 1,000 m² [p.124]",
+  "Bill of quantities for the renovation [use of proceeds]",
+  "Contractor statement: no asbestos, waste recycling share, IAQ [pp.120-121]",
+  "Water fixture JSMO/label proof, if any [p.120]",
+  "EIA approval if required [Box 4-7 p.20]",
+  "Bank's existing KYC / E&S due-diligence record [Box 4-1 p.17]"
+ ]
 }

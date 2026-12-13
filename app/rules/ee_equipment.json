@@ -1,134 +1,262 @@
 {
-  "id": "construction.ee_equipment",
-  "jngt_code": "Construction Activity 4, Green B (ISIC F.4220, F.4321, F.4322, F.4329, S.7110)",
-  "sector": "Construction and buildings",
-  "name": "Energy-saving equipment: installation, maintenance and repair",
-  "name_ar": "معدات موفرة للطاقة: الشراء والتركيب",
-  "objective": "Climate change mitigation",
-  "description": "Efficient appliances and building equipment (air-conditioners, heat pumps, LED lighting, motors, solar water heaters) for businesses or households.",
-  "source_ref": "JNGT Jan 2026, Construction Act.4, printed pp.126-127 (PDF pp.138-139)",
-  "verification": {
-    "status": "draft",
-    "note": "Re-read from the JNGT PDF on 13 Dec. Suf to verify."
+ "id": "construction.ee_equipment",
+ "jngt_code": "Construction (ISIC F), Activity 4, Green B",
+ "sector": "Construction",
+ "name": "Installation of energy-efficient equipment (measures where proof is required)",
+ "name_ar": "تركيب معدات موفرة للطاقة",
+ "objective": "Climate change mitigation",
+ "description": "Installation, maintenance and repair of energy- or water-saving equipment within or adjacent to buildings: efficient HVAC, lighting, windows, doors, insulation and similar. Solar PV and solar water heaters go under energy.solar_pv; EV chargers are Green A of this activity.",
+ "source_ref": "JNGT Jan 2026, s.4.10 Construction, Activity 4, Green B, printed pp.126-127 (PDF pp.138-139). ISIC F.4220, F.4321, F.4322, F.4329, S.7110 (non-exhaustive).",
+ "verification": {
+  "status": "draft",
+  "note": "Re-encoded 13 Dec 2026 from the official JNGT PDF (sha256 e0bbd698...). Printed page = PDF page - 12. Suf to verify; see rules/ee_retrofit_ev_checklist.md."
+ },
+ "inputs": [
+  {
+   "key": "equipment_type",
+   "label": "What is financed",
+   "label_ar": "ما الذي يتم تمويله",
+   "type": "select",
+   "options": [
+    "Air-conditioner / heat pump / HVAC",
+    "LED or other efficient lighting",
+    "Energy-efficient windows or external doors",
+    "Insulation of walls, roof, floors",
+    "Other equipment reducing electricity, gas or water use",
+    "Solar PV or solar water heater (use the solar activity)"
+   ]
   },
-  "inputs": [
-    {
-      "key": "equipment_type",
-      "label": "Equipment type",
-      "label_ar": "نوع المعدات",
-      "type": "select",
-      "options": [
-        "Air-conditioner / heat pump",
-        "Efficient lighting",
-        "Efficient windows or external doors",
-        "Insulation of envelope",
-        "Water-saving equipment",
-        "Other building equipment"
-      ]
-    },
-    {
-      "key": "label_class",
-      "label": "Energy label",
-      "label_ar": "ملصق كفاءة الطاقة",
-      "type": "select",
-      "options": [
-        "JSMO label: one of the two highest populated classes",
-        "No JSMO label: meets recognised international benchmark (EU Ecodesign/Energy Label, ASHRAE 90.1, Eurovent, ENERGY STAR)",
-        "No label or benchmark exists: best available technology in Jordan market",
-        "JSMO label: lower class",
-        "Does not meet any of the above"
-      ]
-    },
-    {
-      "key": "annual_saving_kwh",
-      "label": "Expected annual electricity saving",
-      "label_ar": "التوفير السنوي المتوقع",
-      "type": "number",
-      "unit": "kWh/yr",
-      "required": false,
-      "help": "Supplier estimate vs the equipment replaced. Impact estimate only."
-    },
-    {
-      "key": "no_fossil_increase",
-      "label": "Measure does not increase the building's fossil fuel consumption",
-      "type": "boolean"
-    },
-    {
-      "key": "proceeds_to_equipment",
-      "label": "All loan proceeds finance the efficient equipment",
-      "label_ar": "كامل التمويل مخصص للمعدات",
-      "type": "boolean"
-    },
-    {
-      "key": "dnsh_declaration",
-      "label": "Borrower DNSH and safeguards declaration signed (incl. disposal of replaced equipment and refrigerants)",
-      "label_ar": "إقرار المقترض بعدم الإضرار والضمانات",
-      "type": "boolean"
-    }
-  ],
-  "criteria": [
-    {
-      "id": "ee.tech.label",
-      "field": "label_class",
-      "operator": "in",
-      "value": [
-        "JSMO label: one of the two highest populated classes",
-        "No JSMO label: meets recognised international benchmark (EU Ecodesign/Energy Label, ASHRAE 90.1, Eurovent, ENERGY STAR)",
-        "No label or benchmark exists: best available technology in Jordan market"
-      ],
-      "kind": "technical",
-      "basis": "jngt",
-      "description": "Installed product is in the two highest populated JSMO classes, or meets a recognised international benchmark, or (where none exists) is best available technology in Jordan.",
-      "fail_message": "Equipment is not in the top two populated label classes and has no recognised benchmark.",
-      "source_ref": "JNGT Construction Act.4, Green B, printed pp.126-127",
-      "verification": {
-        "status": "draft"
-      }
-    },
-    {
-      "id": "ee.dnsh.no_fossil_increase",
-      "field": "no_fossil_increase",
-      "operator": "is_true",
-      "kind": "dnsh",
-      "basis": "jngt",
-      "description": "Measure does not increase fossil fuel consumption of the building.",
-      "fail_message": "Measure increases fossil fuel use: Red.",
-      "source_ref": "JNGT Construction Act.4 DNSH (mitigation), printed p.127",
-      "verification": {
-        "status": "draft"
-      }
-    },
-    {
-      "id": "ee.elig.use_of_proceeds",
-      "field": "proceeds_to_equipment",
-      "operator": "is_true",
-      "kind": "eligibility",
-      "basis": "eco",
-      "description": "Use of proceeds limited to the efficient equipment (ECO interpretation; no JNGT MSME method).",
-      "fail_message": "Part of the loan finances other items. Only the equipment share can be reported as green.",
-      "source_ref": "ECO interpretation",
-      "verification": {
-        "status": "draft"
-      }
-    },
-    {
-      "id": "ee.dnsh.declaration",
-      "field": "dnsh_declaration",
-      "operator": "is_true",
-      "kind": "dnsh",
-      "basis": "eco",
-      "description": "DNSH and minimum safeguards covered by borrower declaration (ECO simplified approach).",
-      "fail_message": "DNSH/safeguards declaration missing.",
-      "source_ref": "JNGT generic DNSH pp.18-21 (summary only, unverified); ECO checklist",
-      "verification": {
-        "status": "draft"
-      }
-    }
-  ],
-  "required_documents": [
-    "Supplier invoice or quotation with model numbers",
-    "JSMO energy label or international benchmark certificate for each item",
-    "Supplier estimate of energy saving vs replaced equipment",
-    "Signed borrower DNSH and safeguards declaration"
-  ]
+  {
+   "key": "label_class",
+   "label": "Efficiency proof for the installed product",
+   "label_ar": "إثبات كفاءة المنتج",
+   "type": "select",
+   "options": [
+    "JSMO label: one of the two highest populated classes",
+    "JSMO label: lower class",
+    "No JSMO label: meets a recognised international benchmark (EU Energy Label/Ecodesign, ASHRAE 90.1, Eurovent, ENERGY STAR or comparable)",
+    "No label or benchmark exists: best available technology in the Jordanian market (evidence on file)",
+    "No proof"
+   ]
+  },
+  {
+   "key": "annual_saving_kwh",
+   "label": "Estimated annual saving",
+   "label_ar": "التوفير السنوي المقدر",
+   "type": "number",
+   "unit": "kWh/yr",
+   "required": false,
+   "help": "Supplier estimate. Impact estimate only, not alignment."
+  },
+  {
+   "key": "no_fossil_increase",
+   "label": "Measure does not increase the building's fossil fuel use (e.g. not a new gas or diesel boiler)",
+   "label_ar": "لا يزيد الإجراء من استهلاك الوقود الأحفوري",
+   "type": "boolean",
+   "required": true
+  },
+  {
+   "key": "water_fixtures",
+   "label": "If water appliances (taps, showers, WCs) are installed, do they meet JSMO standards (e.g. JS 1945:2011) or a recognised water label?",
+   "label_ar": "هل تطابق الأدوات الصحية المواصفات",
+   "type": "select",
+   "options": [
+    "Yes",
+    "No",
+    "No water appliances"
+   ]
+  },
+  {
+   "key": "hazardous_ok",
+   "label": "No asbestos; hazardous materials and refrigerants handled per Hazardous Waste Regulation 68/2020 and Montreal Protocol",
+   "label_ar": "لا أسبستوس والتعامل مع المواد الخطرة حسب الأنظمة",
+   "type": "boolean",
+   "required": true
+  },
+  {
+   "key": "cd_waste",
+   "label": "Construction/demolition waste from the works",
+   "label_ar": "مخلفات البناء والهدم",
+   "type": "select",
+   "options": [
+    "At least 40% by weight reused or recycled",
+    "Less than 40% reused or recycled",
+    "Negligible or none (equipment swap only)"
+   ]
+  },
+  {
+   "key": "climate_risk_screen",
+   "label": "Physical climate risks screened (heat, dust, flood) and material ones addressed",
+   "label_ar": "تم فحص مخاطر المناخ المادية",
+   "type": "boolean",
+   "required": true
+  },
+  {
+   "key": "mss_ok",
+   "label": "Borrower passes bank's existing KYC/E&S due diligence: labour and OSH law compliance, no severe violations",
+   "label_ar": "اجتياز العناية الواجبة: الامتثال لقانون العمل والسلامة المهنية",
+   "type": "boolean",
+   "required": true
+  },
+  {
+   "key": "proceeds_to_equipment",
+   "label": "All loan proceeds finance the qualifying equipment",
+   "label_ar": "كامل التمويل مخصص للمعدات المؤهلة",
+   "type": "boolean",
+   "required": true
+  }
+ ],
+ "criteria": [
+  {
+   "id": "ee.scope.type",
+   "field": "equipment_type",
+   "operator": "not_in",
+   "kind": "eligibility",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "Equipment is in scope of Act.4 Green B (equipment that decreases building operational emissions or water/gas/electricity use; windows, doors, lighting, insulation listed). Solar is screened under energy.solar_pv.",
+   "fail_message": "Solar systems: screen under the solar PV activity instead.",
+   "source_ref": "JNGT printed p.127 (PDF p.139), Act.4 Green B, 'Measures covered include (non-exhaustive)'",
+   "verification": {
+    "status": "draft"
+   },
+   "value": [
+    "Solar PV or solar water heater (use the solar activity)"
+   ]
+  },
+  {
+   "id": "ee.sc.efficiency_proof",
+   "field": "label_class",
+   "operator": "in",
+   "kind": "technical",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "Installed product is in the two highest populated JSMO efficiency classes; or meets a recognised international benchmark; or, where no label/benchmark exists, performs consistent with best available technology in the Jordanian market.",
+   "fail_message": "Efficiency proof missing or product in a lower class. Not aligned.",
+   "source_ref": "JNGT printed pp.126-127 (PDF pp.138-139), Act.4 Green B (i), (ii) and fallback. Amber: N/A",
+   "verification": {
+    "status": "draft"
+   },
+   "value": [
+    "JSMO label: one of the two highest populated classes",
+    "No JSMO label: meets a recognised international benchmark (EU Energy Label/Ecodesign, ASHRAE 90.1, Eurovent, ENERGY STAR or comparable)",
+    "No label or benchmark exists: best available technology in the Jordanian market (evidence on file)"
+   ]
+  },
+  {
+   "id": "ee.dnsh.mitigation",
+   "field": "no_fossil_increase",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH mitigation (specific): measures must not increase the building's fossil fuel consumption.",
+   "fail_message": "Measure increases fossil fuel use. Not aligned.",
+   "source_ref": "JNGT printed p.127 (PDF p.139), Act.4 DNSH Climate Change Mitigation, specific",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "ee.dnsh.water",
+   "field": "water_fixtures",
+   "operator": "in",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH water (via New Buildings): water appliances comply with JSMO standards (e.g. JS 1945:2011) or a recognised water-efficiency label.",
+   "fail_message": "Water appliances do not meet JSMO/label standards.",
+   "source_ref": "JNGT Act.4 DNSH 'See above (New Buildings)', printed p.127; New Buildings DNSH, printed pp.120-121 (PDF pp.132-133), Sustainable Water",
+   "verification": {
+    "status": "draft"
+   },
+   "value": [
+    "Yes",
+    "No water appliances"
+   ]
+  },
+  {
+   "id": "ee.dnsh.pollution",
+   "field": "hazardous_ok",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH pollution (via New Buildings + generic): no asbestos; hazardous substances per Reg. 68/2020; no substances restricted under Montreal Protocol etc.",
+   "fail_message": "Hazardous-substance compliance not evidenced.",
+   "source_ref": "New Buildings DNSH, printed pp.120-121 (PDF pp.132-133), Pollution; generic Box 4-5 printed pp.19-20",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "ee.dnsh.circular",
+   "field": "cd_waste",
+   "operator": "in",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH circular economy (via New Buildings): at least 40% of non-hazardous C&D waste reused/recycled. ECO reading: an equipment swap with negligible waste passes under the generic proportionality note.",
+   "fail_message": "C&D waste recycling below 40%.",
+   "source_ref": "New Buildings DNSH, printed pp.120-121 (PDF pp.132-133), Circular Economy; proportionality Box 4-6 printed p.20 (ECO reading for negligible waste)",
+   "verification": {
+    "status": "draft"
+   },
+   "value": [
+    "At least 40% by weight reused or recycled",
+    "Negligible or none (equipment swap only)"
+   ]
+  },
+  {
+   "id": "ee.dnsh.adaptation",
+   "field": "climate_risk_screen",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH adaptation (generic, via New Buildings): proportionate physical climate risk screening.",
+   "fail_message": "No climate risk screening.",
+   "source_ref": "JNGT Box 4-3, printed pp.18-19 (PDF pp.30-31)",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "ee.mss",
+   "field": "mss_ok",
+   "operator": "is_true",
+   "kind": "mss",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "Minimum Social Safeguards at enterprise level. SMEs: labour and OSH law compliance, no severe violations. Banks may rely on existing CDD/E&S systems. MSS failure = not aligned.",
+   "fail_message": "MSS not met: not aligned regardless of SC/DNSH.",
+   "source_ref": "JNGT Box 4-1, printed p.17 (PDF p.29); MSS failure rule printed p.3 (PDF p.15)",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "ee.eco.use_of_proceeds",
+   "field": "proceeds_to_equipment",
+   "operator": "is_true",
+   "kind": "eligibility",
+   "basis": "eco",
+   "on_fail": "red",
+   "description": "Use of proceeds limited to qualifying equipment (ECO; JNGT has no MSME method but allows simplified assessments for SMEs, s.1.6).",
+   "fail_message": "Part of the loan finances other items. Report only the qualifying share.",
+   "source_ref": "ECO interpretation. JNGT s.1.6 printed pp.7-8; MSME method: Not found",
+   "verification": {
+    "status": "draft"
+   }
+  }
+ ],
+ "required_documents": [
+  "Supplier invoice/quotation with model numbers [Act.4 Green B, p.127]",
+  "JSMO energy label, international benchmark certificate, or BAT evidence per item [p.126-127 Green B]",
+  "Statement that no fossil-fuel equipment is added [p.127 DNSH mitigation]",
+  "Water fixture JSMO/label proof, if any installed [p.120]",
+  "Contractor note on waste handling and no asbestos [pp.120-121]",
+  "Borrower declaration on climate-risk screening [Box 4-3, pp.18-19]",
+  "Bank's existing KYC / E&S due-diligence record [Box 4-1 p.17]"
+ ]
 }

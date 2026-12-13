@@ -1,151 +1,206 @@
 {
-  "id": "transport.passenger_vehicles",
-  "jngt_code": "Transportation Activity 1 (ISIC C.2910, G.4510, H.4922, N.7710)",
-  "sector": "Transport",
-  "name": "Transport by passenger and commercial road vehicles (M1, N1, L1-L7)",
-  "name_ar": "سيارات الركاب والمركبات التجارية الخفيفة",
-  "objective": "Climate change mitigation",
-  "description": "Purchase or lease of passenger cars and light commercial vehicles by businesses or individuals.",
-  "source_ref": "JNGT Jan 2026, Transportation Act.1, printed pp.101-102 (PDF pp.113-114)",
-  "verification": {
-    "status": "draft",
-    "note": "Re-read from the JNGT PDF on 13 Dec. Hybrids are not named; they are Red because tailpipe CO2 is not zero. Suf to verify."
+ "id": "transport.passenger_vehicles",
+ "jngt_code": "Transportation (ISIC H), Activity 1",
+ "sector": "Transportation",
+ "name": "Transport by passenger and commercial road vehicles (M1, N1, L-category)",
+ "name_ar": "النقل بالمركبات الخاصة والتجارية",
+ "objective": "Climate change mitigation",
+ "description": "Manufacturing, purchasing, financing, leasing, renting and operating passenger cars (M1), light commercial vehicles (N1) and two-, three- and four-wheel L-category vehicles.",
+ "source_ref": "JNGT Jan 2026, s.4.8 Transportation, Activity 1, printed pp.101-102 (PDF pp.113-114). ISIC C.2910, G.4510, H.4922, N.7710.",
+ "verification": {
+  "status": "draft",
+  "note": "Re-encoded 13 Dec 2026 from the official JNGT PDF (sha256 e0bbd698...). Printed page = PDF page - 12. Suf to verify; see rules/ee_retrofit_ev_checklist.md."
+ },
+ "inputs": [
+  {
+   "key": "vehicle_category",
+   "label": "Vehicle category",
+   "label_ar": "فئة المركبة",
+   "type": "select",
+   "options": [
+    "M1 passenger car",
+    "N1 light commercial vehicle",
+    "L-category (2/3/4-wheel)",
+    "Other (bus, truck, heavy vehicle)"
+   ]
   },
-  "inputs": [
-    {
-      "key": "powertrain",
-      "label": "Powertrain",
-      "label_ar": "نوع المحرك",
-      "type": "select",
-      "options": [
-        "Battery electric (BEV)",
-        "Hydrogen fuel cell (FCEV)",
-        "Plug-in hybrid (PHEV)",
-        "Hybrid (HEV)",
-        "Petrol / diesel"
-      ]
-    },
-    {
-      "key": "category",
-      "label": "Vehicle category",
-      "type": "select",
-      "options": [
-        "M1 passenger car",
-        "N1 light commercial vehicle",
-        "L1-L7 two/three/four-wheeler",
-        "Other (bus, truck)"
-      ]
-    },
-    {
-      "key": "condition",
-      "label": "New or used",
-      "label_ar": "جديدة أم مستعملة",
-      "type": "select",
-      "options": [
-        "New",
-        "Used"
-      ]
-    },
-    {
-      "key": "annual_km",
-      "label": "Expected annual distance",
-      "label_ar": "المسافة السنوية المتوقعة",
-      "type": "number",
-      "unit": "km/yr",
-      "required": false
-    },
-    {
-      "key": "proceeds_to_vehicle",
-      "label": "All loan proceeds finance the vehicle",
-      "label_ar": "كامل التمويل مخصص للمركبة",
-      "type": "boolean"
-    },
-    {
-      "key": "dnsh_declaration",
-      "label": "Dealer/borrower confirms DNSH: vehicle meets Jordan vehicle instructions, UNECE R51 noise, UNECE R117 tyres, battery requirements, end-of-life waste handling; safeguards",
-      "type": "boolean"
-    }
-  ],
-  "criteria": [
-    {
-      "id": "ev.elig.category",
-      "field": "category",
-      "operator": "in",
-      "value": [
-        "M1 passenger car",
-        "N1 light commercial vehicle",
-        "L1-L7 two/three/four-wheeler"
-      ],
-      "kind": "eligibility",
-      "basis": "jngt",
-      "description": "Vehicle is M1, N1 or L-category.",
-      "fail_message": "Other vehicle categories fall under a different activity.",
-      "source_ref": "JNGT Transportation Act.1, Description, printed p.101",
-      "verification": {
-        "status": "draft"
-      }
-    },
-    {
-      "id": "ev.tech.zero_tailpipe",
-      "field": "powertrain",
-      "operator": "in",
-      "value": [
-        "Battery electric (BEV)",
-        "Hydrogen fuel cell (FCEV)"
-      ],
-      "kind": "technical",
-      "basis": "jngt",
-      "description": "Zero direct (tailpipe) CO2 emissions. Amber is N/A, so any vehicle with tailpipe emissions (incl. hybrids, PHEV) is Red.",
-      "fail_message": "Vehicle has tailpipe emissions (hybrid or combustion): Red under JNGT.",
-      "source_ref": "JNGT Transportation Act.1, Green, printed p.101",
-      "verification": {
-        "status": "draft"
-      }
-    },
-    {
-      "id": "ev.elig.new",
-      "field": "condition",
-      "operator": "eq",
-      "value": "New",
-      "kind": "eligibility",
-      "basis": "jngt",
-      "description": "Green applies to new electric vehicles; existing vehicles are excluded.",
-      "fail_message": "Used vehicle: not covered by the Green metric (Red).",
-      "source_ref": "JNGT Transportation Act.1, Green ('all new electric vehicles') and Amber note, printed p.101",
-      "verification": {
-        "status": "draft"
-      }
-    },
-    {
-      "id": "ev.elig.use_of_proceeds",
-      "field": "proceeds_to_vehicle",
-      "operator": "is_true",
-      "kind": "eligibility",
-      "basis": "eco",
-      "description": "Use of proceeds limited to the vehicle (ECO interpretation).",
-      "fail_message": "Part of the loan finances other items.",
-      "source_ref": "ECO interpretation",
-      "verification": {
-        "status": "draft"
-      }
-    },
-    {
-      "id": "ev.dnsh.declaration",
-      "field": "dnsh_declaration",
-      "operator": "is_true",
-      "kind": "dnsh",
-      "basis": "eco",
-      "description": "Specific DNSH (pollution, circular economy) and safeguards covered by dealer/borrower declaration (ECO simplified approach).",
-      "fail_message": "DNSH/safeguards declaration missing.",
-      "source_ref": "JNGT Transportation Act.1 DNSH, printed pp.101-102; ECO checklist",
-      "verification": {
-        "status": "draft"
-      }
-    }
-  ],
-  "required_documents": [
-    "Dealer invoice or quotation with make, model and powertrain",
-    "Vehicle specification sheet (powertrain, tailpipe CO2 g/km)",
-    "Customs or registration document showing first registration (new)"
-  ]
+  {
+   "key": "powertrain",
+   "label": "Powertrain",
+   "label_ar": "نوع المحرك",
+   "type": "select",
+   "options": [
+    "Battery electric (BEV)",
+    "Hydrogen fuel cell (FCEV)",
+    "Plug-in hybrid (PHEV)",
+    "Hybrid (HEV)",
+    "Petrol / diesel"
+   ]
+  },
+  {
+   "key": "condition",
+   "label": "New or used",
+   "label_ar": "جديدة أم مستعملة",
+   "type": "select",
+   "options": [
+    "New",
+    "Used"
+   ]
+  },
+  {
+   "key": "annual_km",
+   "label": "Expected annual distance",
+   "label_ar": "المسافة السنوية المتوقعة",
+   "type": "number",
+   "unit": "km/yr",
+   "required": false,
+   "help": "For the impact estimate."
+  },
+  {
+   "key": "type_approved",
+   "label": "Vehicle registered/approved under Jordan's 2020 Vehicle Equipment Instructions (Traffic Law 49/2008); manufacturer spec shows battery safety (UN GTR), UNECE R51 noise and R117 tyre compliance",
+   "label_ar": "المركبة مرخصة ومطابقة للمواصفات الفنية",
+   "type": "boolean",
+   "required": true
+  },
+  {
+   "key": "battery_eol",
+   "label": "Dealer/manufacturer battery take-back or end-of-life arrangement",
+   "label_ar": "ترتيب لإعادة تدوير البطارية",
+   "type": "boolean",
+   "required": true
+  },
+  {
+   "key": "mss_ok",
+   "label": "Borrower passes bank's existing KYC/E&S due diligence: labour and OSH law compliance, no severe violations",
+   "label_ar": "اجتياز العناية الواجبة: الامتثال لقانون العمل والسلامة المهنية",
+   "type": "boolean",
+   "required": true
+  },
+  {
+   "key": "proceeds_to_vehicle",
+   "label": "All loan proceeds finance the vehicle",
+   "label_ar": "كامل التمويل مخصص للمركبة",
+   "type": "boolean",
+   "required": true
+  }
+ ],
+ "criteria": [
+  {
+   "id": "ev.scope.category",
+   "field": "vehicle_category",
+   "operator": "in",
+   "kind": "eligibility",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "Activity covers M1, N1 and L-category vehicles only.",
+   "fail_message": "Vehicle category not covered by this activity. Heavy vehicles and buses: check other transport activities.",
+   "source_ref": "JNGT printed p.101 (PDF p.113), Act.1 Description",
+   "verification": {
+    "status": "draft"
+   },
+   "value": [
+    "M1 passenger car",
+    "N1 light commercial vehicle",
+    "L-category (2/3/4-wheel)"
+   ]
+  },
+  {
+   "id": "ev.sc.zero_tailpipe",
+   "field": "powertrain",
+   "operator": "in",
+   "kind": "technical",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "Green: direct (tailpipe) CO2 emissions are zero. Amber: N/A. Hybrids and plug-in hybrids are Red.",
+   "fail_message": "Not zero tailpipe CO2: Red (no Amber tier for vehicles).",
+   "source_ref": "JNGT printed p.101 (PDF p.113), Act.1 Green and Amber 'N/A'",
+   "verification": {
+    "status": "draft"
+   },
+   "value": [
+    "Battery electric (BEV)",
+    "Hydrogen fuel cell (FCEV)"
+   ]
+  },
+  {
+   "id": "ev.sc.new",
+   "field": "condition",
+   "operator": "eq",
+   "kind": "eligibility",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "Green 'applies to all new electric vehicles'. Treatment of used EVs: Not found (draft treats as not aligned).",
+   "fail_message": "Used vehicle: JNGT Green wording covers new EVs only.",
+   "source_ref": "JNGT printed p.101 (PDF p.113), Act.1 Green, sentence 2",
+   "verification": {
+    "status": "draft"
+   },
+   "value": "New"
+  },
+  {
+   "id": "ev.dnsh.pollution",
+   "field": "type_approved",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH pollution (specific): JS 1140 and Environment Protection Law 52/2006; UNECE R51 noise; 2020 Vehicle Equipment Instructions (Traffic Law 49/2008); hazardous materials per Reg. 68/2020; battery per UN GTR; tyres UNECE R117. ECO proxy: Jordanian registration plus manufacturer spec.",
+   "fail_message": "Vehicle compliance not evidenced.",
+   "source_ref": "JNGT printed pp.101-102 (PDF pp.113-114), Act.1 DNSH Pollution; ECO proxy",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "ev.dnsh.circular",
+   "field": "battery_eol",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH circular economy (specific): lifecycle waste management per Laws 52/2006 and 16/2020; batteries and components reused/recycled where possible.",
+   "fail_message": "No battery end-of-life arrangement.",
+   "source_ref": "JNGT printed p.102 (PDF p.114), Act.1 DNSH Circular Economy",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "ev.mss",
+   "field": "mss_ok",
+   "operator": "is_true",
+   "kind": "mss",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "Minimum Social Safeguards at enterprise level. SMEs: labour and OSH law compliance, no severe violations. Banks may rely on existing CDD/E&S systems. MSS failure = not aligned.",
+   "fail_message": "MSS not met: not aligned regardless of SC/DNSH.",
+   "source_ref": "JNGT Box 4-1, printed p.17 (PDF p.29); MSS failure rule printed p.3 (PDF p.15)",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "ev.eco.use_of_proceeds",
+   "field": "proceeds_to_vehicle",
+   "operator": "is_true",
+   "kind": "eligibility",
+   "basis": "eco",
+   "on_fail": "red",
+   "description": "Use of proceeds limited to the vehicle (ECO interpretation).",
+   "fail_message": "Part of the loan finances other items.",
+   "source_ref": "ECO interpretation; MSME method: Not found",
+   "verification": {
+    "status": "draft"
+   }
+  }
+ ],
+ "required_documents": [
+  "Dealer invoice/quotation: make, model, category (M1/N1/L), powertrain [p.101]",
+  "Vehicle spec sheet showing zero tailpipe CO2 [p.101 Green]",
+  "Proof of new vehicle: customs/first registration [p.101 'new']",
+  "Registration under Jordan vehicle equipment instructions; manufacturer battery-safety, noise and tyre compliance [p.101-102 DNSH Pollution]",
+  "Dealer battery take-back terms [p.102 DNSH CE]",
+  "Bank's existing KYC / E&S due-diligence record [Box 4-1 p.17]"
+ ]
 }
