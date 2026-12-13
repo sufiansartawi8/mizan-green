@@ -10,8 +10,10 @@
 <select name="borrower_type">{% for b in borrower_types %}<option value="{{ b }}">{{ b|upper if b=='sme' else b|capitalize }}</option>{% endfor %}</select>
 <label>Amount (JD)</label><input name="amount_jod" type="number" step="any" min="1" required>
 <label>Date granted</label><input name="granted_on" type="date" value="{{ today }}">
-<label>CBJ sector (Annex 2, Template 1)</label><input name="cbj_sector" placeholder="List loads when the Annex 2 seed arrives">
-<label>CBJ section</label><input name="cbj_section">
+<label>CBJ sector and section <small>(Annex 2, Template 1)</small></label>
+<select name="cbj_section"><option value="">Select…</option>
+{% for s in sections %}{% if loop.first or s.sector != loop.previtem.sector %}{% if not loop.first %}</optgroup>{% endif %}<optgroup label="{{ s.sector }}">{% endif %}
+<option value="{{ s.sector }} | {{ s.section }}">{{ s.section }}</option>{% endfor %}</optgroup></select>
 <h2 style="margin-top:22px">Taxonomy questions</h2>
 {% for f in act.inputs %}
 <label>{{ f.label }}{% if f.unit %} ({{ f.unit }}){% endif %}{% if not f.required %} <small>optional</small>{% endif %}</label>

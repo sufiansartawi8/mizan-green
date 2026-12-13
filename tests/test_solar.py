@@ -73,3 +73,22 @@ def test_web_flow(client):
     x = client.get("/report/template3.xlsx?period_end=2026-12-31&total=1000000")
     assert x.status_code == 200 and x.content[:2] == b"PK"
     assert client.get("/rules").status_code == 200
+
+
+def test_official_annex2_filled(client):
+    from io import BytesIO
+    from openpyxl import load_workbook
+    form = {"bank_ref": "W2", "borrower_name": "Web Co", "borrower_type": "individual",
+            "amount_jod": "50000", "granted_on": "2026-12-01", "technology": "Solar PV only",
+            "capacity_kwp": "10", "scheme": "Net metering", "grid_permit": "yes",
+            "safety_compliant": "yes", "proceeds_to_pv": "yes", "dnsh_declaration": "yes",
+            "cbj_section": "Housing sector | Residential"}
+    client.post("/screen/energy.solar_pv", data=form)
+    x = client.get("/report/template3.xlsx?period_end=2026-12-31&total=1000000&bank=Demo%20Bank")
+    wb = load_workbook(BytesIO(x.content))
+    ws = wb["Green Finance Report "]
+    assert ws["B5"].value == 50.0 and ws["B6"].value == 50.0
+    assert abs(ws["C5"].value - 0.05) < 1e-9
+    assert wb["Introduction"]["C15"].value == "Demo Bank"
+    reg = wb["Mizan loan register"]
+    assert reg.cell(2, 3).value == "Housing sector"

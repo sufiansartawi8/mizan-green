@@ -25,6 +25,7 @@ bank_ref, borrower_name, borrower_type (corporate|sme|individual), activity_id, 
 - Template 3: aligned (Green only, pending CBJ definition) stock at period end and half-year flow, in thousand JD and % of total credit facilities. Loan register sheet = audit trail.
 
 ## Open items
-- Template 3 official row labels/cells: from `cbj_annex2_seed.json` (not yet uploaded).
+- Template 3 is written into the official CBJ Annex 2 workbook (`app/data/cbj_annex2_template.xlsx`, sheet `Green Finance Report `, cells B5:C6). Rows 11-12 (green finance incl. bonds/sukuk, vs total assets) left blank.
+- CBJ sector/section list: `app/data/cbj_sections.json`, from Annex 2 sheet `Transition Risks` rows 8-57 (13 sectors, 50 sections). Note: "Cars Financing" has only fuel-powered and hybrid sections; no EV section (where EV loans go: Not found).
 - Whether Amber counts as "taxonomy-aligned" in Template 3: Not found.
 - Grid emission factor: Not found.

@@ -1,14 +1,13 @@
 """CBJ Annex 2 Template 3 ("Green Finance Report") export.
 
-What we know (from Suf's Annex 2 xlsx, via the prior-chat extraction; verify):
+Source: CBJ Annex 2 xlsx, sheet 'Green Finance Report ', rows 3-17:
   Template 3 asks for taxonomy-aligned green credit facilities as
   (a) stock at period end and (b) semi-annual flow, each in thousand JD and as
   a share of total credit facilities; then wider green finance vs total assets.
   Filed half-yearly under CBJ Disclosure and Reporting Regulations No. 1 of 2026.
 
-PROVISIONAL until cbj_annex2_seed.json is loaded:
-  * exact row labels / cell positions of the official sheet
-  * whether Amber counts as "taxonomy-aligned" (default: Green only)
+Layout: filled into the official CBJ Annex 2 workbook (app/data/cbj_annex2_template.xlsx).
+Open: whether Amber counts as "taxonomy-aligned" (default: Green only) - Not found.
 """
 from __future__ import annotations
 
@@ -16,8 +15,10 @@ from dataclasses import dataclass
 from datetime import date
 from io import BytesIO
 
-from openpyxl import Workbook
-from openpyxl.styles import Font, PatternFill
+from pathlib import Path
+
+from openpyxl import load_workbook
+from openpyxl.styles import Font
 
 from .engine import load_activities
 from .models import LoanRequest, RegisterRow, ScreeningResult, Verdict
@@ -96,35 +97,40 @@ def compute(pairs: list[tuple[LoanRequest, ScreeningResult]], period_end: date,
     return Template3Figures(start, end, stock, flow, total_facilities_jod, n, len(pairs))
 
 
-def build_xlsx(pairs, period_end: date, total_facilities_jod: float | None = None) -> bytes:
-    f = compute(pairs, period_end, total_facilities_jod)
-    wb = Workbook()
-    ws = wb.active
-    ws.title = "Green Finance Report"
-    red = Font(bold=True, color="B00020")
-    ws.append(["CBJ Annex 2 - Template 3: Green Finance Report"])
-    ws["A1"].font = Font(bold=True, size=13)
-    ws.append(["PROVISIONAL LAYOUT: row labels to be matched to the official Annex 2 sheet. Rules are DRAFT until verified."])
-    ws["A2"].font = red
-    ws.append([f"Reporting period: {f.period_start} to {f.period_end}"])
-    ws.append([])
-    ws.append(["Item", "Thousand JD", "% of total credit facilities"])
-    for c in ws[5]:
-        c.font = Font(bold=True, color="FFFFFF")
-        c.fill = PatternFill("solid", fgColor="1F6F43")
-    ws.append(["Taxonomy-aligned green credit facilities: stock (period end)", f.stock_kjod, f.share(f.stock_jod)])
-    ws.append(["Taxonomy-aligned green credit facilities: flow (half-year)", f.flow_kjod, f.share(f.flow_jod)])
-    ws.append(["Wider green finance vs total assets", "Not computed", "Not computed"])
-    ws.append([])
-    ws.append([f"Aligned facilities counted: {f.n_aligned} of {f.n_screened} screened. Aligned = Green only."])
-    if not total_facilities_jod:
-        ws.append(["Total credit facilities not entered: shares left blank."])
-        ws.cell(ws.max_row, 1).font = red
-    ws.column_dimensions["A"].width = 62
-    ws.column_dimensions["B"].width = 14
-    ws.column_dimensions["C"].width = 28
+ANNEX2_PATH = Path(__file__).parent / "data" / "cbj_annex2_template.xlsx"
+T3_SHEET = "Green Finance Report "   # trailing space as in the CBJ file
 
-    reg = wb.create_sheet("Loan register")
+
+def build_xlsx(pairs, period_end: date, total_facilities_jod: float | None = None,
+               bank_name: str | None = None) -> bytes:
+    """Fill the official CBJ Annex 2 workbook, sheet 'Green Finance Report ' (Template 3).
+
+    Cells (Annex 2 xlsx, Template 3 sheet):
+      B5/C5  direct green credit facilities, stock: thousand JD / % of total facilities
+      B6/C6  same, semi-annual flow
+      B11/C11, B12/C12 green finance incl. bonds/sukuk/shares vs total assets:
+             left blank: needs non-lending data the tool does not hold.
+    Introduction sheet: C15 bank name, C20 report date.
+    """
+    f = compute(pairs, period_end, total_facilities_jod)
+    wb = load_workbook(ANNEX2_PATH)
+    ws = wb[T3_SHEET]
+    ws["B5"] = f.stock_kjod
+    ws["B6"] = f.flow_kjod
+    if total_facilities_jod:
+        ws["C5"] = f.share(f.stock_jod) / 100
+        ws["C6"] = f.share(f.flow_jod) / 100
+        ws["C5"].number_format = ws["C6"].number_format = "0.00%"
+    ws["A14"] = (f"Prepared by Mizan Green (demo, DRAFT rules). Period {f.period_start} to {f.period_end}. "
+                 f"{f.n_aligned} of {f.n_screened} screened facilities aligned (Green only). "
+                 "Rows 11-12 not filled: need non-lending green finance data.")
+    ws["A14"].font = Font(italic=True, color="B00020")
+    intro = wb["Introduction"]
+    if bank_name:
+        intro["C15"] = bank_name
+    intro["C20"] = f.period_end.isoformat()
+
+    reg = wb.create_sheet("Mizan loan register")
     cols = list(RegisterRow.model_fields)
     reg.append(cols)
     for c in reg[1]:

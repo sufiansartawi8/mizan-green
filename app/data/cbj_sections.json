@@ -1,0 +1,255 @@
+{
+ "source": "CBJ Annex 2 (annex_2_climate_risk_reporting_.xlsx), sheet 'Transition Risks', rows 8-57",
+ "sections": [
+  {
+   "sector": "Agriculture sector",
+   "section": "Citrus, Fruit, Grains, and Vegetables",
+   "row": 8
+  },
+  {
+   "sector": "Agriculture sector",
+   "section": "Agricultural Materials and Equipment Trading",
+   "row": 9
+  },
+  {
+   "sector": "Industrial sector",
+   "section": "Food and beverage",
+   "row": 10
+  },
+  {
+   "sector": "Industrial sector",
+   "section": "Ready-to-wear Clothing",
+   "row": 11
+  },
+  {
+   "sector": "Industrial sector",
+   "section": "Paper and Paper Products",
+   "row": 12
+  },
+  {
+   "sector": "Industrial sector",
+   "section": "Industrial Chemicals",
+   "row": 13
+  },
+  {
+   "sector": "Industrial sector",
+   "section": "Petroleum Refining",
+   "row": 14
+  },
+  {
+   "sector": "Industrial sector",
+   "section": "Plastic Products",
+   "row": 15
+  },
+  {
+   "sector": "Industrial sector",
+   "section": "Glass and Glass Products",
+   "row": 16
+  },
+  {
+   "sector": "Industrial sector",
+   "section": "Cement and Lime",
+   "row": 17
+  },
+  {
+   "sector": "Industrial sector",
+   "section": "Basic Metal Products",
+   "row": 18
+  },
+  {
+   "sector": "Industrial sector",
+   "section": "Electrical Machinery and Equipment",
+   "row": 19
+  },
+  {
+   "sector": "Industrial sector",
+   "section": "Miscellaneous Industries",
+   "row": 20
+  },
+  {
+   "sector": "Industrial sector",
+   "section": "Mining",
+   "row": 21
+  },
+  {
+   "sector": "Industrial sector",
+   "section": "Alternative Energy Industries",
+   "row": 22
+  },
+  {
+   "sector": "Construction, excluding the housing sector",
+   "section": "Private Organizations, Companies and Firms",
+   "row": 23
+  },
+  {
+   "sector": "Construction, excluding the housing sector",
+   "section": "Contracting and Construction Companies",
+   "row": 24
+  },
+  {
+   "sector": "Construction, excluding the housing sector",
+   "section": "Building Materials and Sanitary Ware Companies",
+   "row": 25
+  },
+  {
+   "sector": "Construction, excluding the housing sector",
+   "section": "Co-operative Housing Associations",
+   "row": 26
+  },
+  {
+   "sector": "Housing sector",
+   "section": "Residential",
+   "row": 27
+  },
+  {
+   "sector": "Housing sector",
+   "section": "Commercial",
+   "row": 28
+  },
+  {
+   "sector": "General Trading sector",
+   "section": "Food Trading",
+   "row": 29
+  },
+  {
+   "sector": "General Trading sector",
+   "section": "Tobacco and Alcoholic Beverages Trading",
+   "row": 30
+  },
+  {
+   "sector": "General Trading sector",
+   "section": "Motor Vehicles, Spare Parts and Other Goods Trading",
+   "row": 31
+  },
+  {
+   "sector": "General Trading sector",
+   "section": "Electrical Machinery and Tools Trading",
+   "row": 32
+  },
+  {
+   "sector": "General Trading sector",
+   "section": "Fabrics, Clothing and Footwear Trading",
+   "row": 33
+  },
+  {
+   "sector": "General Trading sector",
+   "section": "Medicines and Chemicals Trading",
+   "row": 34
+  },
+  {
+   "sector": "General Trading sector",
+   "section": "Alternative Energy Equipment Trading",
+   "row": 35
+  },
+  {
+   "sector": "General Trading sector",
+   "section": "Other Commercial Activities",
+   "row": 36
+  },
+  {
+   "sector": "Trade Financing",
+   "section": "Domestic Trade Financing",
+   "row": 37
+  },
+  {
+   "sector": "Trade Financing",
+   "section": "Foreign Trade Financing",
+   "row": 38
+  },
+  {
+   "sector": "Trade Financing",
+   "section": "Exports",
+   "row": 39
+  },
+  {
+   "sector": "Trade Financing",
+   "section": "Imports",
+   "row": 40
+  },
+  {
+   "sector": "Transport services, including air transport",
+   "section": "Railways and Road Transport",
+   "row": 41
+  },
+  {
+   "sector": "Transport services, including air transport",
+   "section": "Air Transport",
+   "row": 42
+  },
+  {
+   "sector": "Transport services, including air transport",
+   "section": "Ports and Maritime Transport",
+   "row": 43
+  },
+  {
+   "sector": "Tourism, Hotels and Restaurants",
+   "section": "Hotels, Restaurants, and Amusement Parks",
+   "row": 44
+  },
+  {
+   "sector": "Tourism, Hotels and Restaurants",
+   "section": "Tourist Services and Parks",
+   "row": 45
+  },
+  {
+   "sector": "Tourism, Hotels and Restaurants",
+   "section": "Other Tourist Services",
+   "row": 46
+  },
+  {
+   "sector": "Services and Public Facilities",
+   "section": "Water and Electricity",
+   "row": 47
+  },
+  {
+   "sector": "Services and Public Facilities",
+   "section": "Telecommunications",
+   "row": 48
+  },
+  {
+   "sector": "Services and Public Facilities",
+   "section": "Educational, Healthcare, and Cultural Institutions",
+   "row": 49
+  },
+  {
+   "sector": "Services and Public Facilities",
+   "section": "Religious and Charitable Organisations",
+   "row": 50
+  },
+  {
+   "sector": "Services and Public Facilities",
+   "section": "Other Services (Car Parks)",
+   "row": 51
+  },
+  {
+   "sector": "Financial Services",
+   "section": "Financial Brokerage Firms",
+   "row": 52
+  },
+  {
+   "sector": "Financial Services",
+   "section": "Other",
+   "row": 53
+  },
+  {
+   "sector": "Cars Financing",
+   "section": "Including: Fuel-powered Cars",
+   "row": 54
+  },
+  {
+   "sector": "Cars Financing",
+   "section": "Including: Hybrid cars",
+   "row": 55
+  },
+  {
+   "sector": "Personal Loans",
+   "section": "Personal Loans",
+   "row": 56
+  },
+  {
+   "sector": "Other",
+   "section": "Other",
+   "row": 57
+  }
+ ]
+}

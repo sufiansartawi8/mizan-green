@@ -1,6 +1,7 @@
 """Mizan Green web app (FastAPI + Jinja, phone-first)."""
 from __future__ import annotations
 
+import json
 import os
 from datetime import date
 from pathlib import Path
@@ -19,6 +20,8 @@ templates = Jinja2Templates(directory=BASE / "templates")
 templates.env.globals["VERDICT_LABEL"] = VERDICT_LABEL
 
 app = FastAPI(title="Mizan Green")
+
+CBJ_SECTIONS = json.loads((BASE / "data" / "cbj_sections.json").read_text(encoding="utf-8"))["sections"]
 
 # Official Jordan grid emission factor: Not found. Leave unset until sourced.
 GRID_EF = os.environ.get("GRID_EF_KG_PER_KWH")
@@ -55,7 +58,7 @@ def screen_form(request: Request, activity_id: str):
         raise HTTPException(404)
     return templates.TemplateResponse(request, "screen.html", {
         "act": act, "borrower_types": [b.value for b in BorrowerType],
-        "today": date.today().isoformat(),
+        "today": date.today().isoformat(), "sections": CBJ_SECTIONS,
     })
 
 
@@ -71,10 +74,12 @@ async def screen_submit(request: Request, activity_id: str):
         if f.type == "boolean":
             v = {"yes": True, "no": False}.get(v)  # unanswered -> None
         answers[f.key] = v if v not in ("", None) else None
+    sec = form.get("cbj_section") or ""
+    cbj_sector, _, cbj_section = sec.partition(" | ")
     loan = LoanRequest(
         bank_ref=form["bank_ref"], borrower_name=form["borrower_name"],
         borrower_type=form["borrower_type"], activity_id=activity_id,
-        cbj_sector=form.get("cbj_sector") or None, cbj_section=form.get("cbj_section") or None,
+        cbj_sector=cbj_sector or None, cbj_section=cbj_section or None,
         amount_jod=float(form["amount_jod"]),
         granted_on=date.fromisoformat(form.get("granted_on") or date.today().isoformat()),
         purpose=form.get("purpose") or None, answers=answers,
@@ -106,19 +111,20 @@ def loan_view(request: Request, loan_id: int):
 
 
 @app.get("/report", response_class=HTMLResponse)
-def report(request: Request, period_end: str | None = None, total: float | None = None):
+def report(request: Request, period_end: str | None = None, total: float | None = None,
+           bank: str | None = None):
     pe = date.fromisoformat(period_end) if period_end else date.today()
     pairs = db.all_loans()
     return templates.TemplateResponse(request, "report.html", {
         "f": compute(pairs, pe, total), "pairs": pairs, "period_end": pe.isoformat(),
-        "total": total,
+        "total": total, "bank": bank,
     })
 
 
 @app.get("/report/template3.xlsx")
-def report_xlsx(period_end: str | None = None, total: float | None = None):
+def report_xlsx(period_end: str | None = None, total: float | None = None, bank: str | None = None):
     pe = date.fromisoformat(period_end) if period_end else date.today()
-    data = build_xlsx(db.all_loans(), pe, total)
+    data = build_xlsx(db.all_loans(), pe, total, bank)
     return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": f'attachment; filename="template3_{pe}.xlsx"'})
 
