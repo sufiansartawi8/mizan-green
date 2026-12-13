@@ -102,7 +102,8 @@
    "label": "Physical climate risks screened and material ones addressed",
    "label_ar": "تم فحص مخاطر المناخ المادية",
    "type": "boolean",
-   "required": true
+   "required": true,
+   "help": "Four-step screen from the official JNGT FAQs (pp.13-14): 1) look up the site's hazards on thinkhazard.org; 2) ask whether the asset is sensitive to them; 3) check trends on the World Bank Climate Change Knowledge Portal (or ESCWA RICCAR); 4) list the design measures that deal with the material ones. A 1-2 page note is enough for a mid-size project (FAQ Example 1, p.10); one line is enough for small, short-lived assets (FAQ Example 3, p.11)."
   },
   {
    "key": "env_compliance",
@@ -286,7 +287,7 @@
    "on_fail": "red",
    "description": "Use of proceeds limited to the renovation (ECO interpretation).",
    "fail_message": "Part of the loan finances other items. Report only the renovation share.",
-   "source_ref": "ECO interpretation. JNGT s.1.6 printed pp.7-8; MSME method: Not found",
+   "source_ref": "Official JNGT FAQs 3.6 (p.8): part of a financing can be aligned; identify which part is assessed, what proportion is aligned and on what basis. FAQ 3.2 (p.7): the financed asset or use of proceeds must be clearly identifiable. JNGT s.1.6 printed pp.7-8. Splitting by supplier invoice lines is the ECO method.",
    "verification": {
     "status": "draft"
    }

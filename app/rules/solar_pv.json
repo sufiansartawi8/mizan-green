@@ -1,105 +1,309 @@
 {
-  "id": "energy.solar_pv",
-  "jngt_code": "Energy (ISIC D), Activity 1",
-  "sector": "Energy",
-  "name": "Energy generation with solar photovoltaic technology (incl. solar heating/cooling)",
-  "name_ar": "توليد الطاقة بتقنية الخلايا الشمسية الكهروضوئية (بما في ذلك التسخين والتبريد الشمسي)",
-  "objective": "Climate change mitigation",
-  "description": "Construction or operation (including sales, installation, maintenance and repair) of facilities producing electricity from solar PV, or heating/cooling from solar-based technologies. Covers rooftop and ground-mounted PV and solar water heaters for businesses and households.",
-  "source_ref": "JNGT Jan 2026, s.4.6 Energy, Activity 1, printed p.74 (PDF p.86). ISIC D.3510. Installation-specific conditions from Construction Activity 4 (Green A), printed p.126 (PDF p.138).",
-  "verification": {"status": "draft", "note": "Re-encoded 13 Dec 2026 from the official PDF (reformjo.org, 171 pp., sha256 e0bbd698...). Supersedes earlier draft that cited p.75 (that page is Activity 2, CSP). Suf to verify each criterion; see rules/solar_pv_checklist.md."},
-  "inputs": [
-    {"key": "technology", "label": "What is financed", "label_ar": "ما الذي يتم تمويله", "type": "select",
-     "options": ["Solar PV", "Solar PV + battery storage", "Solar water heater / solar thermal", "Solar PV + diesel/fossil backup (hybrid)", "Other"]},
-    {"key": "capacity_kwp", "label": "System capacity (kWp, or kWth for solar thermal)", "label_ar": "قدرة النظام", "type": "number", "unit": "kWp"},
-    {"key": "annual_generation_kwh", "label": "Expected annual generation", "label_ar": "التوليد السنوي المتوقع", "type": "number", "unit": "kWh/yr", "required": false,
-     "help": "Supplier yield estimate. Used for the impact estimate only, not for alignment."},
-    {"key": "mounting", "label": "Where is it installed", "label_ar": "موقع التركيب", "type": "select",
-     "options": ["On or adjacent to a building (rooftop, carport, façade)", "Ground-mounted / standalone site"]},
-    {"key": "grid_permit", "label": "Grid-connection approval and permits obtained, or not required (off-grid)", "label_ar": "موافقة الربط على الشبكة والتصاريح أو غير مطلوبة", "type": "boolean"},
-    {"key": "safety_good_practice", "label": "Installation meets electrical safety standards and recognised design/installation good practice (certified installer)", "label_ar": "التركيب مطابق لمعايير السلامة الكهربائية والممارسات الجيدة", "type": "boolean"},
-    {"key": "durable_components", "label": "Supplier assessed durability/recyclability of modules and components (datasheets, warranties on file)", "label_ar": "تم تقييم متانة المكونات وقابليتها لإعادة التدوير", "type": "boolean"},
-    {"key": "pv_end_of_life", "label": "End-of-life plan for panels (supplier take-back or licensed recycler/disposal)", "label_ar": "خطة نهاية العمر للألواح", "type": "boolean"},
-    {"key": "battery_waste_plan", "label": "Battery end-of-life / waste management plan", "label_ar": "خطة إدارة نفايات البطاريات", "type": "select",
-     "options": ["Yes", "No", "No battery financed"]},
-    {"key": "climate_risk_screen", "label": "Physical climate risks screened (heat, dust/sandstorm, flood) and material ones addressed in design", "label_ar": "تم فحص مخاطر المناخ المادية", "type": "boolean"},
-    {"key": "env_compliance", "label": "Complies with environmental, water and waste law; no EIA required, or EIA done and measures implemented", "label_ar": "الامتثال للقوانين البيئية وتقييم الأثر البيئي إن لزم", "type": "boolean"},
-    {"key": "sensitive_area", "label": "Site is in or near a protected/biodiversity-sensitive area", "label_ar": "الموقع داخل أو قرب منطقة حساسة بيئياً", "type": "select",
-     "options": ["No", "Yes, assessment done and mitigation in place", "Yes, no assessment"]},
-    {"key": "mss_ok", "label": "Borrower passes bank's existing KYC/E&S due diligence: labour and OSH law compliance, no severe violations", "label_ar": "اجتياز العناية الواجبة: الامتثال لقانون العمل والسلامة المهنية", "type": "boolean"},
-    {"key": "proceeds_to_solar", "label": "All loan proceeds finance the solar system (no other assets)", "label_ar": "كامل التمويل مخصص للنظام الشمسي", "type": "boolean"}
-  ],
-  "criteria": [
-    {"id": "solar.sc.technology", "field": "technology", "operator": "in",
-     "value": ["Solar PV", "Solar PV + battery storage", "Solar water heater / solar thermal"],
-     "kind": "eligibility", "basis": "jngt",
-     "description": "SC (Green): the activity generates electricity, heating or cooling using solar PV or other solar energy-based technologies. Amber: N/A.",
-     "fail_message": "Not a solar-only system. Fossil backup is not part of this activity: split the loan and report only the solar share (ECO approach).",
-     "source_ref": "JNGT printed p.74 (PDF p.86), Energy Act.1, Green metric; Amber 'N/A'; Red = non-compliance with Green", "verification": {"status": "draft"}},
-    {"id": "solar.data.capacity", "field": "capacity_kwp", "operator": "gt", "value": 0,
-     "kind": "evidence", "basis": "eco",
-     "description": "Installed capacity stated (data-quality check, not a JNGT threshold; JNGT sets no size threshold).",
-     "fail_message": "Capacity missing or zero.",
-     "source_ref": "ECO data check; no capacity threshold in JNGT p.74", "verification": {"status": "draft"}},
-    {"id": "solar.tech.grid_permit", "field": "grid_permit", "operator": "is_true",
-     "kind": "technical", "basis": "jngt",
-     "description": "Installation complies with applicable grid-connection and permitting requirements.",
-     "fail_message": "Grid-connection approval or permit not evidenced.",
-     "source_ref": "JNGT printed p.126 (PDF p.138), Construction Act.4, Green A, bullet 1. Not stated in Energy Act.1 (p.74).", "verification": {"status": "draft"}},
-    {"id": "solar.tech.safety", "field": "safety_good_practice", "operator": "is_true",
-     "kind": "technical", "basis": "jngt",
-     "description": "Installation complies with electrical safety standards and follows recognised good practice for system design and installation used in Jordan's market.",
-     "fail_message": "Electrical safety / installation good practice not evidenced.",
-     "source_ref": "JNGT printed p.126 (PDF p.138), Construction Act.4, Green A, bullet 1", "verification": {"status": "draft"}},
-    {"id": "solar.dnsh.ce.durability", "field": "durable_components", "operator": "is_true",
-     "kind": "dnsh", "basis": "jngt",
-     "description": "DNSH circular economy (specific): availability of durable, recyclable, easy-to-dismantle equipment assessed and used where feasible.",
-     "fail_message": "No evidence that component durability/recyclability was considered.",
-     "source_ref": "JNGT printed p.74 (PDF p.86), Energy Act.1, DNSH Circular Economy, specific bullet 1", "verification": {"status": "draft"}},
-    {"id": "solar.dnsh.ce.end_of_life", "field": "pv_end_of_life", "operator": "is_true",
-     "kind": "dnsh", "basis": "jngt",
-     "description": "DNSH circular economy (specific): end-of-life management for PV panels in line with recycling standards and best practice.",
-     "fail_message": "No end-of-life arrangement for panels.",
-     "source_ref": "JNGT printed p.74 (PDF p.86), Energy Act.1, DNSH Circular Economy, specific bullet 2; generic Box 4-6 printed p.20", "verification": {"status": "draft"}},
-    {"id": "solar.dnsh.ce.battery", "field": "battery_waste_plan", "operator": "in", "value": ["Yes", "No battery financed"],
-     "kind": "dnsh", "basis": "jngt",
-     "description": "If storage is financed: waste management plan ensuring maximal reuse/recycling at end of life (Storage of electricity, DNSH circular economy).",
-     "fail_message": "Battery financed without a waste management plan.",
-     "source_ref": "JNGT printed p.86 (PDF p.98), Energy Act.10, DNSH Circular Economy, specific", "verification": {"status": "draft"}},
-    {"id": "solar.dnsh.adaptation", "field": "climate_risk_screen", "operator": "is_true",
-     "kind": "dnsh", "basis": "jngt",
-     "description": "DNSH adaptation (generic): proportionate physical climate risk screening; material risks addressed. Qualitative evidence acceptable for small projects (ECO reading of proportionality).",
-     "fail_message": "No climate risk screening.",
-     "source_ref": "JNGT Box 4-3, printed pp.18-19 (PDF pp.30-31); proportionality s.1.6 printed pp.7-8", "verification": {"status": "draft"}},
-    {"id": "solar.dnsh.env_compliance", "field": "env_compliance", "operator": "is_true",
-     "kind": "dnsh", "basis": "jngt",
-     "description": "DNSH water, pollution, circular economy, biodiversity (generic): complies with water law/permits, Environment Protection Law 6/2017, Waste Management Framework Law 16/2020; EIA under Reg. 37/2005 done if required.",
-     "fail_message": "Environmental/water/waste compliance or required EIA not evidenced.",
-     "source_ref": "JNGT Boxes 4-4, 4-5, 4-6, 4-7, printed pp.19-20 (PDF pp.31-32)", "verification": {"status": "draft"}},
-    {"id": "solar.dnsh.biodiversity", "field": "sensitive_area", "operator": "in", "value": ["No", "Yes, assessment done and mitigation in place"],
-     "kind": "dnsh", "basis": "jngt",
-     "description": "DNSH biodiversity (generic): sites in/near RSCN reserves, UNESCO sites, KBAs or ASEZA zones need an appropriate assessment and mitigation.",
-     "fail_message": "Site in or near a sensitive area with no assessment.",
-     "source_ref": "JNGT Box 4-7, printed p.20 (PDF p.32)", "verification": {"status": "draft"}},
-    {"id": "solar.mss", "field": "mss_ok", "operator": "is_true",
-     "kind": "mss", "basis": "jngt",
-     "description": "Minimum Social Safeguards at enterprise level. SMEs: compliance with labour and OSH law and no severe violations. Banks may rely on existing CDD and E&S systems. MSS failure = not aligned.",
-     "fail_message": "MSS not met: not aligned regardless of SC/DNSH.",
-     "source_ref": "JNGT Box 4-1, printed p.17 (PDF p.29); MSS failure rule printed p.3 (PDF p.15)", "verification": {"status": "draft"}},
-    {"id": "solar.eco.use_of_proceeds", "field": "proceeds_to_solar", "operator": "is_true",
-     "kind": "eligibility", "basis": "eco",
-     "description": "Use of proceeds limited to the eligible activity. JNGT gives no MSME/retail use-of-proceeds method; it allows 'simplified or proxy-based assessments' for small projects and SMEs.",
-     "fail_message": "Part of the loan finances other assets. Report only the solar share as aligned.",
-     "source_ref": "ECO interpretation. JNGT s.1.6 printed pp.7-8 (PDF pp.19-20) on simplified assessments; specific MSME method: Not found", "verification": {"status": "draft"}}
-  ],
-  "required_documents": [
-    "Supplier quotation: capacity (kWp/kWth), component list, split of any non-solar items [p.74; use of proceeds]",
-    "Module and inverter datasheets with safety certifications and warranties [p.126 Green A; p.74 DNSH CE]",
-    "Distribution company approval for net metering/wheeling, or permit; or off-grid statement [p.126 Green A]",
-    "Installer qualification or certificate of completion [p.126 Green A]",
-    "Supplier take-back or recycling commitment for panels (and batteries, if any) [p.74; p.86]",
-    "EIA approval if required under Reg. 37/2005, mainly ground-mounted sites [Box 4-7 p.20]",
-    "Borrower declaration covering climate-risk screening, environmental compliance and site sensitivity [Boxes 4-3 to 4-7, pp.18-20; ECO proportional approach]",
-    "Bank's existing KYC / E&S due-diligence record [Box 4-1 p.17]"
-  ]
+ "id": "energy.solar_pv",
+ "jngt_code": "Energy (ISIC D), Activity 1",
+ "sector": "Energy",
+ "name": "Energy generation with solar photovoltaic technology (incl. solar heating/cooling)",
+ "name_ar": "توليد الطاقة بتقنية الخلايا الشمسية الكهروضوئية (بما في ذلك التسخين والتبريد الشمسي)",
+ "objective": "Climate change mitigation",
+ "description": "Construction or operation (including sales, installation, maintenance and repair) of facilities producing electricity from solar PV, or heating/cooling from solar-based technologies. Covers rooftop and ground-mounted PV and solar water heaters for businesses and households.",
+ "source_ref": "JNGT Jan 2026, s.4.6 Energy, Activity 1, printed p.74 (PDF p.86). ISIC D.3510. Installation-specific conditions from Construction Activity 4 (Green A), printed p.126 (PDF p.138).",
+ "verification": {
+  "status": "draft",
+  "note": "Re-encoded 13 Dec 2026 from the official PDF (reformjo.org, 171 pp., sha256 e0bbd698...). Supersedes earlier draft that cited p.75 (that page is Activity 2, CSP). Suf to verify each criterion; see rules/solar_pv_checklist.md."
+ },
+ "inputs": [
+  {
+   "key": "technology",
+   "label": "What is financed",
+   "label_ar": "ما الذي يتم تمويله",
+   "type": "select",
+   "options": [
+    "Solar PV",
+    "Solar PV + battery storage",
+    "Solar water heater / solar thermal",
+    "Solar PV + diesel/fossil backup (hybrid)",
+    "Other"
+   ]
+  },
+  {
+   "key": "capacity_kwp",
+   "label": "System capacity (kWp, or kWth for solar thermal)",
+   "label_ar": "قدرة النظام",
+   "type": "number",
+   "unit": "kWp"
+  },
+  {
+   "key": "annual_generation_kwh",
+   "label": "Expected annual generation",
+   "label_ar": "التوليد السنوي المتوقع",
+   "type": "number",
+   "unit": "kWh/yr",
+   "required": false,
+   "help": "Supplier yield estimate. Used for the impact estimate only, not for alignment."
+  },
+  {
+   "key": "mounting",
+   "label": "Where is it installed",
+   "label_ar": "موقع التركيب",
+   "type": "select",
+   "options": [
+    "On or adjacent to a building (rooftop, carport, façade)",
+    "Ground-mounted / standalone site"
+   ]
+  },
+  {
+   "key": "grid_permit",
+   "label": "Grid-connection approval and permits obtained, or not required (off-grid)",
+   "label_ar": "موافقة الربط على الشبكة والتصاريح أو غير مطلوبة",
+   "type": "boolean"
+  },
+  {
+   "key": "safety_good_practice",
+   "label": "Installation meets electrical safety standards and recognised design/installation good practice (certified installer)",
+   "label_ar": "التركيب مطابق لمعايير السلامة الكهربائية والممارسات الجيدة",
+   "type": "boolean"
+  },
+  {
+   "key": "durable_components",
+   "label": "Supplier assessed durability/recyclability of modules and components (datasheets, warranties on file)",
+   "label_ar": "تم تقييم متانة المكونات وقابليتها لإعادة التدوير",
+   "type": "boolean"
+  },
+  {
+   "key": "pv_end_of_life",
+   "label": "End-of-life plan for panels (supplier take-back or licensed recycler/disposal)",
+   "label_ar": "خطة نهاية العمر للألواح",
+   "type": "boolean",
+   "help": "Accepted evidence per official JNGT FAQs Example 1 (p.10): the manufacturer's datasheet or warranty, plus a brief written statement that end-of-life panels will go to an authorised recycler."
+  },
+  {
+   "key": "battery_waste_plan",
+   "label": "Battery end-of-life / waste management plan",
+   "label_ar": "خطة إدارة نفايات البطاريات",
+   "type": "select",
+   "options": [
+    "Yes",
+    "No",
+    "No battery financed"
+   ]
+  },
+  {
+   "key": "climate_risk_screen",
+   "label": "Physical climate risks screened (heat, dust/sandstorm, flood) and material ones addressed in design",
+   "label_ar": "تم فحص مخاطر المناخ المادية",
+   "type": "boolean",
+   "help": "Four-step screen from the official JNGT FAQs (pp.13-14): 1) look up the site's hazards on thinkhazard.org; 2) ask whether the asset is sensitive to them; 3) check trends on the World Bank Climate Change Knowledge Portal (or ESCWA RICCAR); 4) list the design measures that deal with the material ones. A 1-2 page note is enough for a mid-size project (FAQ Example 1, p.10); one line is enough for small, short-lived assets (FAQ Example 3, p.11)."
+  },
+  {
+   "key": "env_compliance",
+   "label": "Complies with environmental, water and waste law; no EIA required, or EIA done and measures implemented",
+   "label_ar": "الامتثال للقوانين البيئية وتقييم الأثر البيئي إن لزم",
+   "type": "boolean"
+  },
+  {
+   "key": "sensitive_area",
+   "label": "Site is in or near a protected/biodiversity-sensitive area",
+   "label_ar": "الموقع داخل أو قرب منطقة حساسة بيئياً",
+   "type": "select",
+   "options": [
+    "No",
+    "Yes, assessment done and mitigation in place",
+    "Yes, no assessment"
+   ]
+  },
+  {
+   "key": "mss_ok",
+   "label": "Borrower passes bank's existing KYC/E&S due diligence: labour and OSH law compliance, no severe violations",
+   "label_ar": "اجتياز العناية الواجبة: الامتثال لقانون العمل والسلامة المهنية",
+   "type": "boolean"
+  },
+  {
+   "key": "proceeds_to_solar",
+   "label": "All loan proceeds finance the solar system (no other assets)",
+   "label_ar": "كامل التمويل مخصص للنظام الشمسي",
+   "type": "boolean"
+  }
+ ],
+ "criteria": [
+  {
+   "id": "solar.sc.technology",
+   "field": "technology",
+   "operator": "in",
+   "value": [
+    "Solar PV",
+    "Solar PV + battery storage",
+    "Solar water heater / solar thermal"
+   ],
+   "kind": "eligibility",
+   "basis": "jngt",
+   "description": "SC (Green): the activity generates electricity, heating or cooling using solar PV or other solar energy-based technologies. Amber: N/A.",
+   "fail_message": "Not a solar-only system. Fossil backup is not part of this activity: split the loan and report only the solar share (ECO approach).",
+   "source_ref": "JNGT printed p.74 (PDF p.86), Energy Act.1, Green metric; Amber 'N/A'; Red = non-compliance with Green",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "solar.data.capacity",
+   "field": "capacity_kwp",
+   "operator": "gt",
+   "value": 0,
+   "kind": "evidence",
+   "basis": "eco",
+   "description": "Installed capacity stated (data-quality check, not a JNGT threshold; JNGT sets no size threshold).",
+   "fail_message": "Capacity missing or zero.",
+   "source_ref": "ECO data check; no capacity threshold in JNGT p.74",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "solar.tech.grid_permit",
+   "field": "grid_permit",
+   "operator": "is_true",
+   "kind": "technical",
+   "basis": "jngt",
+   "description": "Installation complies with applicable grid-connection and permitting requirements.",
+   "fail_message": "Grid-connection approval or permit not evidenced.",
+   "source_ref": "JNGT printed p.126 (PDF p.138), Construction Act.4, Green A, bullet 1. Not stated in Energy Act.1 (p.74).",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "solar.tech.safety",
+   "field": "safety_good_practice",
+   "operator": "is_true",
+   "kind": "technical",
+   "basis": "jngt",
+   "description": "Installation complies with electrical safety standards and follows recognised good practice for system design and installation used in Jordan's market.",
+   "fail_message": "Electrical safety / installation good practice not evidenced.",
+   "source_ref": "JNGT printed p.126 (PDF p.138), Construction Act.4, Green A, bullet 1",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "solar.dnsh.ce.durability",
+   "field": "durable_components",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "description": "DNSH circular economy (specific): availability of durable, recyclable, easy-to-dismantle equipment assessed and used where feasible.",
+   "fail_message": "No evidence that component durability/recyclability was considered.",
+   "source_ref": "JNGT printed p.74 (PDF p.86), Energy Act.1, DNSH Circular Economy, specific bullet 1",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "solar.dnsh.ce.end_of_life",
+   "field": "pv_end_of_life",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "description": "DNSH circular economy (specific): end-of-life management for PV panels in line with recycling standards and best practice.",
+   "fail_message": "No end-of-life arrangement for panels.",
+   "source_ref": "JNGT printed p.74 (PDF p.86), Energy Act.1, DNSH Circular Economy, specific bullet 2; generic Box 4-6 printed p.20",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "solar.dnsh.ce.battery",
+   "field": "battery_waste_plan",
+   "operator": "in",
+   "value": [
+    "Yes",
+    "No battery financed"
+   ],
+   "kind": "dnsh",
+   "basis": "jngt",
+   "description": "If storage is financed: waste management plan ensuring maximal reuse/recycling at end of life (Storage of electricity, DNSH circular economy).",
+   "fail_message": "Battery financed without a waste management plan.",
+   "source_ref": "JNGT printed p.86 (PDF p.98), Energy Act.10, DNSH Circular Economy, specific",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "solar.dnsh.adaptation",
+   "field": "climate_risk_screen",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "description": "DNSH adaptation (generic): proportionate physical climate risk screening; material risks addressed. Qualitative evidence acceptable for small projects (ECO reading of proportionality).",
+   "fail_message": "No climate risk screening.",
+   "source_ref": "JNGT Box 4-3, printed pp.18-19 (PDF pp.30-31); proportionality s.1.6 printed pp.7-8",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "solar.dnsh.env_compliance",
+   "field": "env_compliance",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "description": "DNSH water, pollution, circular economy, biodiversity (generic): complies with water law/permits, Environment Protection Law 6/2017, Waste Management Framework Law 16/2020; EIA under Reg. 37/2005 done if required.",
+   "fail_message": "Environmental/water/waste compliance or required EIA not evidenced.",
+   "source_ref": "JNGT Boxes 4-4, 4-5, 4-6, 4-7, printed pp.19-20 (PDF pp.31-32)",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "solar.dnsh.biodiversity",
+   "field": "sensitive_area",
+   "operator": "in",
+   "value": [
+    "No",
+    "Yes, assessment done and mitigation in place"
+   ],
+   "kind": "dnsh",
+   "basis": "jngt",
+   "description": "DNSH biodiversity (generic): sites in/near RSCN reserves, UNESCO sites, KBAs or ASEZA zones need an appropriate assessment and mitigation.",
+   "fail_message": "Site in or near a sensitive area with no assessment.",
+   "source_ref": "JNGT Box 4-7, printed p.20 (PDF p.32)",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "solar.mss",
+   "field": "mss_ok",
+   "operator": "is_true",
+   "kind": "mss",
+   "basis": "jngt",
+   "description": "Minimum Social Safeguards at enterprise level. SMEs: compliance with labour and OSH law and no severe violations. Banks may rely on existing CDD and E&S systems. MSS failure = not aligned.",
+   "fail_message": "MSS not met: not aligned regardless of SC/DNSH.",
+   "source_ref": "JNGT Box 4-1, printed p.17 (PDF p.29); MSS failure rule printed p.3 (PDF p.15)",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "solar.eco.use_of_proceeds",
+   "field": "proceeds_to_solar",
+   "operator": "is_true",
+   "kind": "eligibility",
+   "basis": "eco",
+   "description": "Use of proceeds limited to the eligible activity. JNGT gives no MSME/retail use-of-proceeds method; it allows 'simplified or proxy-based assessments' for small projects and SMEs.",
+   "fail_message": "Part of the loan finances other assets. Report only the solar share as aligned.",
+   "source_ref": "Official JNGT FAQs 3.6 (p.8): part of a financing can be aligned; identify which part is assessed, what proportion is aligned and on what basis. FAQ 3.2 (p.7): the financed asset or use of proceeds must be clearly identifiable. JNGT s.1.6 printed pp.7-8. Splitting by supplier invoice lines is the ECO method.",
+   "verification": {
+    "status": "draft"
+   }
+  }
+ ],
+ "required_documents": [
+  "Supplier quotation: capacity (kWp/kWth), component list, split of any non-solar items [p.74; use of proceeds]",
+  "Module and inverter datasheets with safety certifications and warranties [p.126 Green A; p.74 DNSH CE]",
+  "Distribution company approval for net metering/wheeling, or permit; or off-grid statement [p.126 Green A]",
+  "Installer qualification or certificate of completion [p.126 Green A]",
+  "Supplier take-back or recycling commitment for panels (and batteries, if any) [p.74; p.86]",
+  "EIA approval if required under Reg. 37/2005, mainly ground-mounted sites [Box 4-7 p.20]",
+  "Borrower declaration covering climate-risk screening, environmental compliance and site sensitivity [Boxes 4-3 to 4-7, pp.18-20; ECO proportional approach]",
+  "Bank's existing KYC / E&S due-diligence record [Box 4-1 p.17]"
+ ]
 }

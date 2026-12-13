@@ -61,14 +61,16 @@
    "label": "Vehicle registered/approved under Jordan's 2020 Vehicle Equipment Instructions (Traffic Law 49/2008); manufacturer spec shows battery safety (UN GTR), UNECE R51 noise and R117 tyre compliance",
    "label_ar": "المركبة مرخصة ومطابقة للمواصفات الفنية",
    "type": "boolean",
-   "required": true
+   "required": true,
+   "help": "Official JNGT FAQs Example 3 (p.11): most pollution criteria are built into a new EV through the manufacturer's type-approval. The bank checks the vehicle's type-approval; no separate analysis by an SME is needed."
   },
   {
    "key": "battery_eol",
    "label": "Dealer/manufacturer battery take-back or end-of-life arrangement",
    "label_ar": "ترتيب لإعادة تدوير البطارية",
    "type": "boolean",
-   "required": true
+   "required": true,
+   "help": "Official JNGT FAQs Example 3 (p.11): for an SME, a brief confirmation of the seller's battery and tyre take-back or disposal arrangement."
   },
   {
    "key": "mss_ok",
@@ -147,7 +149,7 @@
    "on_fail": "red",
    "description": "DNSH pollution (specific): JS 1140 and Environment Protection Law 52/2006; UNECE R51 noise; 2020 Vehicle Equipment Instructions (Traffic Law 49/2008); hazardous materials per Reg. 68/2020; battery per UN GTR; tyres UNECE R117. ECO proxy: Jordanian registration plus manufacturer spec.",
    "fail_message": "Vehicle compliance not evidenced.",
-   "source_ref": "JNGT printed pp.101-102 (PDF pp.113-114), Act.1 DNSH Pollution; ECO proxy",
+   "source_ref": "JNGT printed pp.101-102 (PDF pp.113-114), Act.1 DNSH Pollution. Evidence by vehicle type-approval: official JNGT FAQs Example 3 (p.11)",
    "verification": {
     "status": "draft"
    }
@@ -189,7 +191,7 @@
    "on_fail": "red",
    "description": "Use of proceeds limited to the vehicle (ECO interpretation).",
    "fail_message": "Part of the loan finances other items.",
-   "source_ref": "ECO interpretation; MSME method: Not found",
+   "source_ref": "Official JNGT FAQs 3.6 (p.8): part of a financing can be aligned; identify which part is assessed, what proportion is aligned and on what basis. FAQ 3.2 (p.7): the financed asset or use of proceeds must be clearly identifiable. JNGT s.1.6 printed pp.7-8. Splitting by supplier invoice lines is the ECO method.",
    "verification": {
     "status": "draft"
    }
@@ -199,8 +201,8 @@
   "Dealer invoice/quotation: make, model, category (M1/N1/L), powertrain [p.101]",
   "Vehicle spec sheet showing zero tailpipe CO2 [p.101 Green]",
   "Proof of new vehicle: customs/first registration [p.101 'new']",
-  "Registration under Jordan vehicle equipment instructions; manufacturer battery-safety, noise and tyre compliance [p.101-102 DNSH Pollution]",
-  "Dealer battery take-back terms [p.102 DNSH CE]",
+  "Vehicle type-approval / registration under Jordan vehicle equipment instructions [pp.101-102 DNSH Pollution; FAQ Example 3 p.11]",
+  "Seller confirmation of battery and tyre take-back [p.102 DNSH CE; FAQ Example 3 p.11]",
   "Bank's existing KYC / E&S due-diligence record [Box 4-1 p.17]"
  ]
 }
