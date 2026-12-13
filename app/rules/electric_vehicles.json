@@ -1,0 +1,41 @@
+{
+  "id": "transport.passenger_vehicles",
+  "jngt_code": "Not found",
+  "sector": "Transport",
+  "name": "Passenger cars and light commercial vehicles",
+  "name_ar": "سيارات الركاب والمركبات التجارية الخفيفة",
+  "objective": "Climate change mitigation",
+  "description": "Purchase or lease of passenger cars and light commercial vehicles by businesses or individuals.",
+  "source_ref": "JNGT Jan 2026, p.102 (page number from text extraction, unverified)",
+  "verification": {"status": "draft", "note": "Green = zero tailpipe CO2, new vehicles; no Amber tier. Hybrids are Red. From secondary reading; Suf to verify."},
+  "inputs": [
+    {"key": "powertrain", "label": "Powertrain", "label_ar": "نوع المحرك", "type": "select",
+     "options": ["Battery electric (BEV)", "Hydrogen fuel cell (FCEV)", "Plug-in hybrid (PHEV)", "Hybrid (HEV)", "Petrol / diesel"]},
+    {"key": "condition", "label": "New or used", "label_ar": "جديدة أم مستعملة", "type": "select", "options": ["New", "Used"]},
+    {"key": "annual_km", "label": "Expected annual distance", "label_ar": "المسافة السنوية المتوقعة", "type": "number", "unit": "km/yr", "required": false},
+    {"key": "proceeds_to_vehicle", "label": "All loan proceeds finance the vehicle", "label_ar": "كامل التمويل مخصص للمركبة", "type": "boolean"}
+  ],
+  "criteria": [
+    {"id": "ev.tech.zero_tailpipe", "field": "powertrain", "operator": "in",
+     "value": ["Battery electric (BEV)", "Hydrogen fuel cell (FCEV)"],
+     "kind": "technical", "basis": "jngt",
+     "description": "Zero direct (tailpipe) CO2 emissions. No Amber tier: hybrids and plug-in hybrids are not aligned.",
+     "fail_message": "Vehicle has tailpipe emissions (hybrid or combustion): Red under JNGT.",
+     "source_ref": "JNGT p.102 (unverified)", "verification": {"status": "draft"}},
+    {"id": "ev.elig.new", "field": "condition", "operator": "eq", "value": "New",
+     "kind": "eligibility", "basis": "jngt",
+     "description": "Criterion applies to new vehicles.",
+     "fail_message": "Used vehicle: outside the criterion as we read it. Verify whether used EVs qualify.",
+     "source_ref": "JNGT p.102 (unverified)", "verification": {"status": "draft"}},
+    {"id": "ev.elig.use_of_proceeds", "field": "proceeds_to_vehicle", "operator": "is_true",
+     "kind": "eligibility", "basis": "eco",
+     "description": "Use of proceeds limited to the vehicle (ECO interpretation).",
+     "fail_message": "Part of the loan finances other items.",
+     "source_ref": "ECO interpretation", "verification": {"status": "draft"}}
+  ],
+  "required_documents": [
+    "Dealer invoice or quotation with make, model and powertrain",
+    "Vehicle specification sheet (powertrain, tailpipe CO2 g/km)",
+    "Customs or registration document showing first registration (new)"
+  ]
+}

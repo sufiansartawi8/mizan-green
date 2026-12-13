@@ -33,6 +33,9 @@ class Operator(str, Enum):
     not_in = "not_in"
     is_true = "is_true"
     is_false = "is_false"
+    # Threshold not yet found in JNGT: always fails, so the criterion's on_fail
+    # decides the cap (e.g. Amber until the Green threshold is verified).
+    threshold_not_found = "threshold_not_found"
 
 
 class Verification(BaseModel):

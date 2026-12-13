@@ -17,8 +17,8 @@
 <div class="card"><h2>Documents to collect</h2><ul>{% for d in act.required_documents %}<li>{{ d }}</li>{% endfor %}</ul></div>
 <div class="card"><h2>Impact estimate</h2>
 {% if impact.kwh %}
-<p>{{ "{:,.0f}".format(impact.kwh) }} kWh/yr renewable generation.</p>
-{% if impact.tco2e is defined %}<p class="big">{{ impact.tco2e }} tCO₂e/yr avoided</p><small>Grid factor: {{ grid_ef }} kg/kWh ({{ impact.ef_source }})</small>
+<p>{{ "{:,.0f}".format(impact.kwh) }} kWh/yr of grid electricity displaced (generated or saved).</p>
+{% if impact.tco2e is defined %}<p class="big">{{ impact.tco2e }} tCO₂e/yr avoided</p><small>Grid factor: {{ grid_ef }} kg/kWh <span class="pill draft">draft</span> ({{ impact.ef_source }})</small>
 {% else %}<p class="mute">tCO₂e: official Jordan grid emission factor Not found. Set it once sourced.</p>{% endif %}
 {% else %}<p class="mute">No generation estimate entered.</p>{% endif %}
 <small>Impact is a bank benefit, not a CBJ Template 3 field.</small></div>

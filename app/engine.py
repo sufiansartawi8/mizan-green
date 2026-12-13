@@ -57,6 +57,8 @@ def _check(c: Criterion, v: Any) -> bool:
         return v is True
     if op == Operator.is_false:
         return v is False
+    if op == Operator.threshold_not_found:
+        return False
     raise ValueError(f"Unknown operator {op}")
 
 

@@ -1,0 +1,52 @@
+{
+  "id": "construction.building_retrofit",
+  "jngt_code": "Not found",
+  "sector": "Construction and buildings",
+  "name": "Renovation (retrofit) of existing buildings",
+  "name_ar": "تجديد المباني القائمة لتحسين كفاءة الطاقة",
+  "objective": "Climate change mitigation",
+  "description": "Whole-building energy renovation: insulation, glazing, HVAC, controls, lighting.",
+  "source_ref": "JNGT Jan 2026, pp.124-125 (page numbers from text extraction, unverified)",
+  "verification": {"status": "draft", "note": "Amber threshold (>=20%) from secondary reading. Green threshold Not found: results capped at Amber until verified."},
+  "inputs": [
+    {"key": "energy_reduction_pct", "label": "Reduction in whole-building energy demand or emissions intensity", "label_ar": "نسبة خفض الطلب على الطاقة للمبنى", "type": "number", "unit": "%",
+     "help": "From an energy audit: before vs after."},
+    {"key": "energy_audit", "label": "Energy audit (before/after estimate) on file", "label_ar": "تدقيق طاقة متوفر", "type": "boolean"},
+    {"key": "baseline_kwh", "label": "Baseline annual energy use", "label_ar": "الاستهلاك السنوي الأساسي", "type": "number", "unit": "kWh/yr", "required": false},
+    {"key": "proceeds_to_retrofit", "label": "All loan proceeds finance the retrofit measures", "label_ar": "كامل التمويل مخصص لأعمال التجديد", "type": "boolean"},
+    {"key": "dnsh_declaration", "label": "Borrower DNSH and safeguards declaration signed", "label_ar": "إقرار المقترض بعدم الإضرار والضمانات", "type": "boolean"}
+  ],
+  "criteria": [
+    {"id": "retro.tech.amber_20", "field": "energy_reduction_pct", "operator": "gte", "value": 20,
+     "kind": "technical", "basis": "jngt", "on_fail": "red",
+     "description": "Whole-building energy demand or emissions intensity reduced by at least 20% (Amber, valid until 2035).",
+     "fail_message": "Reduction below 20%: not aligned.",
+     "source_ref": "JNGT pp.124-125 (unverified)", "verification": {"status": "draft"}},
+    {"id": "retro.tech.green_threshold", "field": "energy_reduction_pct", "operator": "threshold_not_found",
+     "kind": "technical", "basis": "jngt", "on_fail": "amber",
+     "description": "Green-tier threshold for retrofits.",
+     "fail_message": "Green threshold Not found in our reading of JNGT; result capped at Amber until verified.",
+     "source_ref": "Not found", "verification": {"status": "draft"}},
+    {"id": "retro.evid.audit", "field": "energy_audit", "operator": "is_true",
+     "kind": "evidence", "basis": "eco",
+     "description": "Reduction evidenced by an energy audit.",
+     "fail_message": "No energy audit: reduction is unevidenced.",
+     "source_ref": "ECO interpretation", "verification": {"status": "draft"}},
+    {"id": "retro.elig.use_of_proceeds", "field": "proceeds_to_retrofit", "operator": "is_true",
+     "kind": "eligibility", "basis": "eco",
+     "description": "Use of proceeds limited to the retrofit measures (ECO interpretation).",
+     "fail_message": "Part of the loan finances other works.",
+     "source_ref": "ECO interpretation", "verification": {"status": "draft"}},
+    {"id": "retro.dnsh.declaration", "field": "dnsh_declaration", "operator": "is_true",
+     "kind": "dnsh", "basis": "eco",
+     "description": "DNSH and minimum safeguards covered by borrower declaration (ECO simplified approach).",
+     "fail_message": "DNSH/safeguards declaration missing.",
+     "source_ref": "JNGT generic DNSH pp.18-21 (summary only, unverified); ECO checklist", "verification": {"status": "draft"}}
+  ],
+  "required_documents": [
+    "Energy audit with before/after estimate",
+    "Bill of quantities for the retrofit measures",
+    "12 months of energy bills (baseline)",
+    "Signed borrower DNSH and safeguards declaration"
+  ]
+}

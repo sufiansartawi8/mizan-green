@@ -28,7 +28,7 @@ pip install pytest httpx && pytest -q
 | Env var | Meaning |
 |---|---|
 | `MIZAN_DB` | SQLite path (default `mizan.db`) |
-| `GRID_EF_KG_PER_KWH` | Official Jordan grid emission factor. **Not found yet: leave unset.** |
+| `GRID_EF_KG_PER_KWH` | Overrides the DRAFT grid factor in `app/data/parameters.json` (0.537, Jordan BTR p.13, unverified) |
 | `GRID_EF_SOURCE` | Citation for the factor |
 | `ADMIN_TOKEN` | Enables `POST /admin/reset` to clear demo data |
 

@@ -1,0 +1,45 @@
+{
+  "id": "construction.ee_equipment",
+  "jngt_code": "Construction Activity 4 (per JNGT table of contents; unverified)",
+  "sector": "Construction and buildings",
+  "name": "Energy-efficient equipment: purchase and installation",
+  "name_ar": "معدات موفرة للطاقة: الشراء والتركيب",
+  "objective": "Climate change mitigation",
+  "description": "Efficient appliances and building equipment (air-conditioners, heat pumps, LED lighting, motors, solar water heaters) for businesses or households.",
+  "source_ref": "JNGT Jan 2026, pp.126-127 (page numbers from text extraction, unverified)",
+  "verification": {"status": "draft", "note": "Encoded from a secondary reading. Suf to verify."},
+  "inputs": [
+    {"key": "equipment_type", "label": "Equipment type", "label_ar": "نوع المعدات", "type": "select",
+     "options": ["Air-conditioner / heat pump", "LED lighting", "Electric motor / VSD", "Solar water heater", "Refrigeration", "Other"]},
+    {"key": "label_class", "label": "Energy label", "label_ar": "ملصق كفاءة الطاقة", "type": "select",
+     "options": ["JSMO label: one of the two highest populated classes", "JSMO label: lower class", "No JSMO label: meets recognised international benchmark (e.g. ENERGY STAR, EU top class)", "No label or benchmark"]},
+    {"key": "annual_saving_kwh", "label": "Expected annual electricity saving", "label_ar": "التوفير السنوي المتوقع", "type": "number", "unit": "kWh/yr", "required": false,
+     "help": "Supplier estimate vs the equipment replaced. Impact estimate only."},
+    {"key": "proceeds_to_equipment", "label": "All loan proceeds finance the efficient equipment", "label_ar": "كامل التمويل مخصص للمعدات", "type": "boolean"},
+    {"key": "dnsh_declaration", "label": "Borrower DNSH and safeguards declaration signed (incl. disposal of replaced equipment and refrigerants)", "label_ar": "إقرار المقترض بعدم الإضرار والضمانات", "type": "boolean"}
+  ],
+  "criteria": [
+    {"id": "ee.tech.label", "field": "label_class", "operator": "in",
+     "value": ["JSMO label: one of the two highest populated classes", "No JSMO label: meets recognised international benchmark (e.g. ENERGY STAR, EU top class)"],
+     "kind": "technical", "basis": "jngt",
+     "description": "Equipment is in the two highest populated JSMO energy label classes, or meets a recognised international benchmark.",
+     "fail_message": "Equipment is not in the top two populated label classes and has no recognised benchmark.",
+     "source_ref": "JNGT pp.126-127 (unverified)", "verification": {"status": "draft"}},
+    {"id": "ee.elig.use_of_proceeds", "field": "proceeds_to_equipment", "operator": "is_true",
+     "kind": "eligibility", "basis": "eco",
+     "description": "Use of proceeds limited to the efficient equipment (ECO interpretation; no JNGT MSME method).",
+     "fail_message": "Part of the loan finances other items. Only the equipment share can be reported as green.",
+     "source_ref": "ECO interpretation", "verification": {"status": "draft"}},
+    {"id": "ee.dnsh.declaration", "field": "dnsh_declaration", "operator": "is_true",
+     "kind": "dnsh", "basis": "eco",
+     "description": "DNSH and minimum safeguards covered by borrower declaration (ECO simplified approach).",
+     "fail_message": "DNSH/safeguards declaration missing.",
+     "source_ref": "JNGT generic DNSH pp.18-21 (summary only, unverified); ECO checklist", "verification": {"status": "draft"}}
+  ],
+  "required_documents": [
+    "Supplier invoice or quotation with model numbers",
+    "JSMO energy label or international benchmark certificate for each item",
+    "Supplier estimate of energy saving vs replaced equipment",
+    "Signed borrower DNSH and safeguards declaration"
+  ]
+}

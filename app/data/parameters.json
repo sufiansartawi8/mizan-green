@@ -1,0 +1,8 @@
+{
+  "grid_ef_kg_per_kwh": {
+    "value": 0.537,
+    "unit": "kgCO2e/kWh",
+    "source_ref": "Jordan First Biennial Transparency Report, p.13, citing 4th National Communication (2023). Factor type (operating/combined margin) and year: Not found.",
+    "verification": {"status": "draft"}
+  }
+}

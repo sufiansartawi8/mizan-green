@@ -1,12 +1,12 @@
 {
   "id": "energy.solar_pv",
-  "jngt_code": "Not found",
+  "jngt_code": "Energy Activity 1 (per JNGT table of contents; unverified)",
   "sector": "Energy",
   "name": "Solar photovoltaic (PV): construction, operation, sale, installation, maintenance and repair",
   "name_ar": "الطاقة الشمسية الكهروضوئية: الإنشاء والتشغيل والبيع والتركيب والصيانة والإصلاح",
   "objective": "Climate change mitigation",
   "description": "Rooftop or ground-mounted solar PV for businesses or households, including net metering and wheeling.",
-  "source_ref": "JNGT Jan 2026, p.75 and pp.126-127 (page numbers from text extraction, unverified)",
+  "source_ref": "JNGT Jan 2026, Energy Activity 1, p.74 (TOC); related: Construction Activity 4 (installation of low-carbon technologies) p.126. Unverified",
   "verification": {"status": "draft", "note": "Encoded from a secondary reading of the JNGT. Suf to verify each criterion against the PDF."},
   "inputs": [
     {"key": "technology", "label": "What is financed", "label_ar": "ما الذي يتم تمويله", "type": "select",
@@ -27,7 +27,7 @@
      "kind": "eligibility", "basis": "jngt",
      "description": "Financed activity is solar PV (installed renewable equipment is eligible by nature).",
      "fail_message": "Not solar PV only. Fossil backup is not part of this activity: finance and report only the PV share.",
-     "source_ref": "JNGT p.75; pp.126-127 (unverified)", "verification": {"status": "draft"}},
+     "source_ref": "JNGT Energy Act.1 p.74; Construction Act.4 p.126 (unverified)", "verification": {"status": "draft"}},
     {"id": "solar.tech.capacity", "field": "capacity_kwp", "operator": "gt", "value": 0,
      "kind": "technical", "basis": "eco",
      "description": "Installed capacity stated (data-quality check, not a JNGT threshold).",

@@ -23,18 +23,25 @@ app = FastAPI(title="Mizan Green")
 
 CBJ_SECTIONS = json.loads((BASE / "data" / "cbj_sections.json").read_text(encoding="utf-8"))["sections"]
 
-# Official Jordan grid emission factor: Not found. Leave unset until sourced.
-GRID_EF = os.environ.get("GRID_EF_KG_PER_KWH")
+# Grid emission factor: env var overrides the draft value in data/parameters.json.
+_PARAMS = json.loads((BASE / "data" / "parameters.json").read_text(encoding="utf-8"))
+_EF = _PARAMS["grid_ef_kg_per_kwh"]
+GRID_EF = os.environ.get("GRID_EF_KG_PER_KWH") or _EF["value"]
+GRID_EF_SOURCE = os.environ.get("GRID_EF_SOURCE") or (
+    f"{_EF['verification']['status'].upper()}: {_EF['source_ref']}")
 
 
 def impact(loan: LoanRequest) -> dict:
-    kwh = loan.answers.get("annual_generation_kwh")
+    a = loan.answers
+    kwh = a.get("annual_generation_kwh") or a.get("annual_saving_kwh")
+    if not kwh and a.get("baseline_kwh") and a.get("energy_reduction_pct"):
+        kwh = float(a["baseline_kwh"]) * float(a["energy_reduction_pct"]) / 100
     if not kwh:
         return {}
     out = {"kwh": float(kwh)}
     if GRID_EF:
         out["tco2e"] = round(float(kwh) * float(GRID_EF) / 1000, 1)
-        out["ef_source"] = os.environ.get("GRID_EF_SOURCE", "source not set")
+        out["ef_source"] = GRID_EF_SOURCE
     return out
 
 
