@@ -2,6 +2,13 @@
 {% block body %}
 <h1>{{ act.name }}</h1>
 <p class="mute">{{ act.description }}<br><small>Source: {{ act.source_ref }}</small></p>
+{% if act.criteria_text %}
+<div class="card"><h2>Taxonomy criteria (JNGT text)</h2>
+{% for k in ['green','amber','red','dnsh'] %}{% if act.criteria_text.get(k) %}
+<details{% if k=='green' %} open{% endif %}><summary><span class="pill {{ k if k!='dnsh' else 'draft' }}">{{ k|upper }}</span></summary>
+<p style="white-space:pre-line;font-size:14px">{{ act.criteria_text[k] }}</p></details>
+{% endif %}{% endfor %}</div>
+{% endif %}
 <form method="post" class="card">
 <h2>Loan</h2>
 <label>Loan reference</label><input name="bank_ref" required placeholder="e.g. SME-2026-0142">

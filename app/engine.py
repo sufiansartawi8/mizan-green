@@ -14,13 +14,36 @@ from .models import (
 RULES_DIR = Path(__file__).parent / "rules"
 
 
+# Catalogue entries that have a guided (detailed) version; hidden in the UI.
+GUIDED_TWINS = {
+    "cat.energy.a1": "energy.solar_pv",
+    "cat.construction.a3": "construction.building_retrofit",
+    "cat.construction.a4": "construction.ee_equipment",
+    "cat.transport.a1": "transport.passenger_vehicles",
+}
+
+
 @lru_cache
 def load_activities() -> dict[str, Activity]:
+    """Load every rules/*.json: a single Activity object or a list of them."""
     acts = {}
     for p in sorted(RULES_DIR.glob("*.json")):
-        a = Activity.model_validate(json.loads(p.read_text(encoding="utf-8")))
-        acts[a.id] = a
+        data = json.loads(p.read_text(encoding="utf-8"))
+        for item in data if isinstance(data, list) else [data]:
+            a = Activity.model_validate(item)
+            acts[a.id] = a
     return acts
+
+
+def visible_activities() -> tuple[list[Activity], dict[str, list[Activity]]]:
+    """Guided activities, and catalogue activities grouped by sector (twins hidden)."""
+    acts = load_activities()
+    guided = [a for a in acts.values() if a.tier == "guided"]
+    cat: dict[str, list[Activity]] = {}
+    for a in acts.values():
+        if a.tier == "catalogue" and GUIDED_TWINS.get(a.id) not in acts:
+            cat.setdefault(a.sector, []).append(a)
+    return guided, cat
 
 
 def _coerce(value: Any, ftype: str) -> Any:

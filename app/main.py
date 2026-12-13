@@ -11,7 +11,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 
 from . import db
-from .engine import load_activities, screen
+from .engine import load_activities, screen, visible_activities
 from .models import BorrowerType, LoanRequest, ScreeningResult
 from .template3 import VERDICT_LABEL, build_xlsx, compute
 
@@ -52,8 +52,9 @@ def healthz():
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
+    guided, catalogue = visible_activities()
     return templates.TemplateResponse(request, "home.html", {
-        "activities": load_activities().values(),
+        "activities": guided, "catalogue": catalogue,
         "loans": db.all_loans()[:10],
     })
 

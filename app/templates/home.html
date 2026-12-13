@@ -2,10 +2,18 @@
 {% block body %}
 <h1>Screen a loan request</h1>
 <div class="card">
-<p class="mute">Pick the JNGT activity the loan finances.</p>
+<p class="mute">Guided activities: step-by-step questions with impact estimate.</p>
 {% for a in activities %}
 <p><a class="btn" style="margin-top:0" href="/screen/{{ a.id }}">{{ a.sector }}: {{ a.name.split(':')[0] }}</a>
 <span class="pill {{ a.verification.status.value }}">{{ a.verification.status.value }}</span></p>
+{% endfor %}
+</div>
+<div class="card"><h2>All other JNGT activities</h2>
+<p class="mute">Catalogue tier: the officer checks the quoted taxonomy criteria and records the outcome. Draft until verified.</p>
+{% for sector, acts in catalogue.items() %}
+<details><summary><b>{{ sector }}</b> ({{ acts|length }})</summary><ul>
+{% for a in acts %}<li><a href="/screen/{{ a.id }}">{{ a.name }}</a></li>{% endfor %}
+</ul></details>
 {% endfor %}
 </div>
 {% if loans %}

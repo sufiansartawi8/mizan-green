@@ -55,3 +55,23 @@ def test_vehicles():
     for change in [{"powertrain": "Hybrid (HEV)"}, {"powertrain": "Plug-in hybrid (PHEV)"},
                    {"condition": "Used"}, {"vehicle_category": "Other (bus, truck, heavy vehicle)"}]:
         assert screen(mk("transport.passenger_vehicles", **{**EV_OK, **change})).verdict == Verdict.red, change
+
+
+def test_catalogue_loads_and_twins_hidden():
+    from app.engine import visible_activities
+    acts = load_activities()
+    assert sum(a.tier == "catalogue" for a in acts.values()) == 51
+    guided, cat = visible_activities()
+    shown = {a.id for v in cat.values() for a in v}
+    assert "cat.energy.a1" not in shown and "cat.agriculture.a1" in shown
+    assert len(shown) == 47
+
+
+def test_catalogue_screen_outcomes():
+    a = load_activities()["cat.agriculture.a1"]
+    sel = next(f for f in a.inputs if f.key == "sc_outcome")
+    green = next(o for o in sel.options if "Green" in o)
+    r = screen(mk("cat.agriculture.a1", sc_outcome=green, dnsh_ok=True, mss_ok=True))
+    assert r.verdict == Verdict.green
+    r = screen(mk("cat.agriculture.a1", sc_outcome=green, dnsh_ok=False, mss_ok=True))
+    assert r.verdict == Verdict.red

@@ -77,6 +77,9 @@ class Criterion(BaseModel):
 
 class Activity(BaseModel):
     id: str                          # internal id, e.g. "energy.solar_pv"
+    tier: Literal["guided", "catalogue"] = "guided"
+    # catalogue entries quote the JNGT metric text for the officer
+    criteria_text: Optional[dict[str, Optional[str]]] = None
     jngt_code: str = "Not found"     # activity code as printed in JNGT
     sector: str
     name: str
