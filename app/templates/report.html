@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ t("CBJ Template 3") }} · Mizan Green{% endblock %}
 {% block body %}
-<p class="kicker">{{ t("Reporting and compliance") }}</p>
+<p class="kicker">{{ staff_bank.name }} · {{ t("Reporting and compliance") }}</p>
 <h1>{{ t("CBJ Template 3: Green Finance Report") }}</h1>
 <p class="mute">{{ t("Annex 2 is the CBJ Excel workbook every bank files. Template 3 is its \"Green Finance Report\" sheet, filed half-yearly within two months of 30 June and 31 December (CBJ Regulations 1/2026, Art.12).") }}</p>
 <section class="card"><h2>{{ t("How the numbers get here") }}</h2>
@@ -27,9 +27,9 @@
 <form class="card" method="get"><h2>{{ t("Bank totals") }}</h2>
 <label for="pe" style="margin-top:0">{{ t("Period end") }}</label><input id="pe" type="date" name="period_end" value="{{ period_end }}">
 <label for="tot">{{ t("Total credit facilities (JD)") }}</label><input id="tot" type="number" inputmode="decimal" step="any" name="total" value="{{ total or '' }}">
-<label for="bk">{{ t("Bank name") }}</label><input id="bk" name="bank" value="{{ bank or '' }}">
+<label for="bk">{{ t("Bank name") }}</label><input id="bk" name="bank_name" value="{{ bank_name or '' }}">
 <div class="cta" style="margin-top:20px"><button>{{ t("Update") }}</button>
-<a class="btn alt" href="/report/template3.xlsx?period_end={{ period_end }}{% if total %}&total={{ total }}{% endif %}{% if bank %}&bank={{ bank|urlencode }}{% endif %}">{{ t("Download CBJ Annex 2") }}</a></div>
+<a class="btn alt" href="/report/template3.xlsx?period_end={{ period_end }}{% if total %}&total={{ total }}{% endif %}&bank={{ staff_bank.slug }}{% if bank_name %}&bank_name={{ bank_name|urlencode }}{% endif %}">{{ t("Download CBJ Annex 2") }}</a></div>
 </form>
 <section class="card"><h2>{{ t("Loans counted") }} ({{ counted|length }})</h2><div class="table"><table>
 <tr><th>{{ t("Loan") }}</th><th style="text-align:end">{{ t("Stock") }}</th><th style="text-align:end">{{ t("Flow") }}</th></tr>

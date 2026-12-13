@@ -27,8 +27,8 @@
 {% set borrower_docs = state.missing|rejectattr("source", "equalto", "bank")|list %}
 {% if borrower_docs %}<h2 style="font-size:17px;margin-top:18px">{{ t("Documents you will need") }}</h2>
 {% for d in borrower_docs %}<div class="issue"><span class="grade {{ d.grade }}">{{ d.grade }}</span><div>{{ t(d.label) }}{% if d.grade == 'D' %}<br><small>{{ t("You answered 'Not sure yet'") }}</small>{% endif %}</div></div>{% endfor %}
-<p class="help">{{ t("You can send your request now and add these later. Money is paid out against the documents.") }}</p>
-<a class="btn alt" style="width:100%" href="/b/{{ bank.slug }}/loan/{{ loan.id }}/docs">📷 {{ t("Upload documents") }}</a>{% endif %}
+<p class="help">{{ t("Send your request now. The bank asks for the rest once, before paying out.") }}</p>{% endif %}
+{% for k, ups in uploads.items() %}{% for u in ups %}<p class="ok" style="font-size:15px">✓ {{ t("Quote received") }}: {{ u.filename }}</p>{% endfor %}{% endfor %}
 {% if not meta.sent_at %}
 <form method="post" action="/b/{{ bank.slug }}/loan/{{ loan.id }}/send"><button class="next" style="margin-top:8px">{{ t("Send to my bank") }} →</button></form>
 <p class="help" style="margin-top:10px">{{ t("Your answers go to") }} {{ bank.name }}{{ t(". You will not fill in a bank form twice.") }}</p>
@@ -44,6 +44,6 @@
 {% if failed %}<section class="card"><h2>{{ t("Why") }}</h2>
 {% for r in failed %}<div class="issue"><span class="ic bad">✗</span><div><b>{{ r.message }}</b><br><small>{{ r.source_ref }}</small></div></div>{% endfor %}</section>{% endif %}
 {% endif %}
-<div class="cta"><a class="btn {{ 'alt' if ok else '' }}" href="/b/{{ bank.slug }}/start">{{ t("Check another project") }}</a></div>
+<div class="cta"><a class="btn {{ 'alt' if ok else '' }}" href="/apply">{{ t("Check another project") }}</a></div>
 <p class="help" style="margin-top:14px">{{ t("This is a pre-check against the Jordan National Green Taxonomy, not a credit decision. The bank decides on the loan.") }}</p>
 {% endblock %}

@@ -46,5 +46,8 @@
 {% if impact.kwh %}<p class="help">{{ "{:,.0f}".format(impact.kwh) }} {{ t("kWh/yr of grid electricity displaced (generated or saved).") }}{% if impact.tco2e is defined %} {{ grid_ef }} kg/kWh · {{ impact.ef_source }}{% endif %}</p>{% endif %}
 {% if res.uses_draft_rules %}<p class="help">{{ t("JNGT wording verified; ECO interpretations pending.") }}</p>{% endif %}
 </details></section>
-<div class="cta"><a class="btn" href="/loan/{{ loan.id }}/track">{{ t("Loan status and monitoring") }}</a><a class="btn alt" href="/officer">{{ t("Officer queue") }}</a><a class="btn alt" href="/start">{{ t("Screen another") }}</a></div>
+<section class="card later"><details><summary>{{ t("Later phase: after approval") }}</summary>
+<p class="help">{{ t("Not part of the pilot: disbursement against proof, Lapsed status, 6 and 12-month meter readings.") }}</p>
+<a class="btn alt" href="/loan/{{ loan.id }}/track">{{ t("Loan status and monitoring") }}</a></details></section>
+<div class="cta"><a class="btn" href="/officer">{{ t("Officer queue") }}</a><a class="btn alt" href="/start">{{ t("Screen another") }}</a></div>
 {% endblock %}

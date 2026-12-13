@@ -41,6 +41,8 @@ def _seed():
 CBJ_SECTIONS = json.loads((BASE / "data" / "cbj_sections.json").read_text(encoding="utf-8"))["sections"]
 GOVERNORATES = json.loads((BASE / "data" / "governorates.json").read_text(encoding="utf-8"))["governorates"]
 PURPOSES = json.loads((BASE / "data" / "purposes.json").read_text(encoding="utf-8"))["purposes"]
+ALLOWED_UPLOADS = {"image/jpeg", "image/png", "image/webp", "image/heic", "application/pdf"}
+MAX_UPLOAD = 5 * 1024 * 1024
 BANKS = json.loads((BASE / "data" / "banks.json").read_text(encoding="utf-8"))["banks"]
 
 
@@ -77,7 +79,7 @@ def start(request: Request):
     return _start_page(request, None)
 
 
-def _start_page(request: Request, bank: dict | None):
+def _start_page(request: Request, bank: dict | None, borrower: bool = False):
     """TurboTax-style guided screening: borrower first, then purpose, then activity.
 
     With a bank (its public link), the borrower fills it in: no loan reference, no CBJ
@@ -97,15 +99,25 @@ def _start_page(request: Request, bank: dict | None):
             "description": acts[i].description, "criteria_text": acts[i].criteria_text,
             "source_ref": acts[i].source_ref, "needs_pdf_table": i in PDF_TABLE_IDS,
             "inputs": [f.model_dump() for f in acts[i].inputs
-                       if not (bank and f.key in BANK_SIDE_FIELDS)]} for i in order},
+                       if not (borrower and f.key in BANK_SIDE_FIELDS)]} for i in order},
+        "borrower": borrower,
         "bank": {"slug": bank["slug"], "name": bank["name"]} if bank else None,
+        "banks": [{"slug": k, "name": v["name"], "name_ar": v.get("name_ar"), "tagline": v["tagline"],
+                   "logo": templates.env.from_string('{% from "_logo.html" import logo %}{{ logo(b, 40) }}').render(b=v)}
+                  for k, v in BANKS.items()] if borrower and not bank else [],
     }
     return templates.TemplateResponse(request, "wizard.html", {"payload": payload, "bank": bank})
 
 
+@app.get("/apply", response_class=HTMLResponse)
+def apply(request: Request):
+    """The one Mizan Green link for every bank: the SME picks its own bank first."""
+    return _start_page(request, None, borrower=True)
+
+
 @app.get("/b/{slug}/start", response_class=HTMLResponse)
 def bank_start(request: Request, slug: str):
-    return _start_page(request, _bank(slug))
+    return _start_page(request, _bank(slug), borrower=True)
 
 
 @app.post("/submit")
@@ -138,8 +150,37 @@ async def submit(request: Request):
     res = screen(loan)
     if bank:
         loan_id = db.save(loan, res, {"bank": bank["slug"], "channel": "borrower_link"})
+        quote = form.get("quote")
+        if quote is not None and getattr(quote, "filename", ""):
+            data = await quote.read()
+            ctype = (quote.content_type or "").lower()
+            if ctype in ALLOWED_UPLOADS and len(data) <= MAX_UPLOAD:
+                db.add_upload(loan_id, quote_key(act, res), Path(quote.filename).name[:120], ctype, data)
         return RedirectResponse(f"/b/{bank['slug']}/loan/{loan_id}", status_code=303)
-    return RedirectResponse(f"/loan/{db.save(loan, res)}", status_code=303)
+    return RedirectResponse(f"/loan/{db.save(loan, res, {'bank': staff_bank(request)['slug'], 'channel': 'officer'})}",
+                            status_code=303)
+
+
+def quote_key(act, res) -> str:
+    """The document a supplier/dealer/contractor quote proves, for this activity."""
+    from .evidence import documents
+    for d in documents(act, res, {}):
+        if "quotation" in d.label.lower():
+            return d.key
+    return "supplier-quotation"
+
+
+def staff_bank(request: Request) -> dict:
+    """Demo role switcher: which bank's officer/reporting view (no login in the demo)."""
+    slug = request.query_params.get("bank") or request.cookies.get("staff_bank") or next(iter(BANKS))
+    return _bank(slug if slug in BANKS else next(iter(BANKS)))
+
+
+def _staff(request: Request, name: str, ctx: dict):
+    sb = staff_bank(request)
+    r = templates.TemplateResponse(request, name, {**ctx, "staff_bank": sb, "all_banks": BANKS})
+    r.set_cookie("staff_bank", sb["slug"], max_age=3600 * 24 * 30)
+    return r
 
 # Grid emission factor: env var overrides the draft value in data/parameters.json.
 _PARAMS = json.loads((BASE / "data" / "parameters.json").read_text(encoding="utf-8"))
@@ -188,7 +229,7 @@ def home(request: Request):
         ("Solar loan whose proof never came: Lapsed", "DB-260801-044"),
         ("Working capital: Out of scope", "DEMO-09"),
     ) if ref in by_ref]
-    return templates.TemplateResponse(request, "home.html", {"sample": sample, "cases": cases})
+    return templates.TemplateResponse(request, "home.html", {"sample": sample, "cases": cases, "banks": BANKS})
 
 
 @app.get("/new", response_class=HTMLResponse)
@@ -219,7 +260,7 @@ async def new_loan_submit(request: Request):
         purpose=form.get("purpose") or None,
     )
     res = screen(loan)
-    loan_id = db.save(loan, res)
+    loan_id = db.save(loan, res, {"bank": staff_bank(request)["slug"], "channel": "officer"})
     return RedirectResponse(f"/loan/{loan_id}", status_code=303)
 
 
@@ -258,7 +299,7 @@ async def screen_submit(request: Request, activity_id: str):
         purpose=form.get("purpose") or None, answers=answers,
     )
     res = screen(loan)
-    loan_id = db.save(loan, res)
+    loan_id = db.save(loan, res, {"bank": staff_bank(request)["slug"], "channel": "officer"})
     return RedirectResponse(f"/loan/{loan_id}", status_code=303)
 
 
@@ -300,8 +341,6 @@ async def loan_checks(request: Request, loan_id: int):
     return RedirectResponse(f"/loan/{loan_id}#docs", status_code=303)
 
 
-ALLOWED_UPLOADS = {"image/jpeg", "image/png", "image/webp", "image/heic", "application/pdf"}
-MAX_UPLOAD = 5 * 1024 * 1024
 
 
 @app.get("/b/{slug}/loan/{loan_id}/docs", response_class=HTMLResponse)
@@ -457,14 +496,17 @@ def portfolio(request: Request):
 @app.get("/officer", response_class=HTMLResponse)
 def officer(request: Request):
     """Officer queue: files sent from the bank's link first, then every screening."""
+    sb = staff_bank(request)
     rows = []
     for loan, res, meta in db.all_files():
+        if meta.get("bank") != sb["slug"]:
+            continue          # each bank sees only the files sent to it
         st = _state(loan.id, res, meta)
         rows.append({"loan": loan, "res": res, "meta": meta, "state": st})
     incoming = [r for r in rows if r["meta"].get("sent_at")]
     incoming.sort(key=lambda r: r["meta"]["sent_at"], reverse=True)
     others = [r for r in rows if not r["meta"].get("sent_at")]
-    return templates.TemplateResponse(request, "officer.html", {"incoming": incoming, "others": others})
+    return _staff(request, "officer.html", {"incoming": incoming, "others": others})
 
 
 @app.get("/b/{slug}", response_class=HTMLResponse)
@@ -505,7 +547,7 @@ def bank_result(request: Request, slug: str, loan_id: int):
     return templates.TemplateResponse(request, "bank_result.html", {
         "bank": bank, "loan": loan, "res": res, "act": act, "meta": meta,
         "state": _state(loan_id, res, meta), "offer": offer_for(bank, res.activity_id),
-        "tips": suggestions(loan, res), "impact": impact(loan),
+        "tips": suggestions(loan, res), "impact": impact(loan), "uploads": db.uploads_for(loan_id),
     })
 
 
@@ -529,11 +571,13 @@ EXCLUDE_REASON = {
 
 @app.get("/report", response_class=HTMLResponse)
 def report(request: Request, period_end: str | None = None, total: float | None = None,
-           bank: str | None = None):
+           bank_name: str | None = None):
     from .template3 import eligible_share, half_year
     pe = date.fromisoformat(period_end) if period_end else date.today()
     start_, end_ = half_year(pe)
-    files = db.all_files()
+    sb = staff_bank(request)
+    bank = bank_name or sb["name"]
+    files = [f for f in db.all_files() if f[2].get("bank") == sb["slug"]]
     pairs = [(l, r) for l, r, _ in files]
     conf = confirmed_ids(files)
     counted, excluded = [], []
@@ -552,16 +596,19 @@ def report(request: Request, period_end: str | None = None, total: float | None 
             excluded.append((loan, EXCLUDE_REASON["insufficient_information"]))
         else:
             excluded.append((loan, EXCLUDE_REASON.get(res.verdict.value, res.verdict.value)))
-    return templates.TemplateResponse(request, "report.html", {
+    return _staff(request, "report.html", {
         "f": compute(pairs, pe, total, conf), "pairs": pairs, "period_end": pe.isoformat(),
-        "total": total, "bank": bank, "counted": counted, "excluded": excluded,
+        "total": total, "bank_name": bank, "counted": counted, "excluded": excluded,
     })
 
 
 @app.get("/report/template3.xlsx")
-def report_xlsx(period_end: str | None = None, total: float | None = None, bank: str | None = None):
+def report_xlsx(request: Request, period_end: str | None = None, total: float | None = None,
+                bank_name: str | None = None):
     pe = date.fromisoformat(period_end) if period_end else date.today()
-    files = db.all_files()
+    sb = staff_bank(request)
+    bank = bank_name or sb["name"]
+    files = [f for f in db.all_files() if f[2].get("bank") == sb["slug"]]
     data = build_xlsx([(l, r) for l, r, _ in files], pe, total, bank, confirmed_ids(files))
     return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": f'attachment; filename="template3_{pe}.xlsx"'})

@@ -85,8 +85,9 @@ def seed_if_empty() -> int:
                      activity_id="transport.passenger_vehicles", amount_jod=23000, governorate="Irbid",
                      granted_on=today, answers={**EV_OK, "powertrain": "Hybrid (HEV)", "mss_ok": None}), None),
     ]
+    banks = iter(["demo-bank", "juniper-bank", "basalt-bank"])
     for loan, sent in bank_files:
-        meta = {"bank": "demo-bank", "channel": "borrower_link"}
+        meta = {"bank": next(banks), "channel": "borrower_link"}
         if sent:
             meta["sent_at"] = sent
         db.save(loan, screen(loan), meta)
@@ -96,7 +97,7 @@ def seed_if_empty() -> int:
                          granted_on=date(2026, 8, 20), answers={**SOLAR_OK, "grid_permit": None})
     res = screen(lapsed)
     checked = {d.key: True for d in documents(load_activities()[lapsed.activity_id], res, {}) if d.grade != "D"}
-    db.save(lapsed, res, {"bank": "demo-bank", "channel": "borrower_link", "sent_at": "2026-08-02T08:00:00+00:00",
+    db.save(lapsed, res, {"bank": "olive-bank", "channel": "borrower_link", "sent_at": "2026-08-02T08:00:00+00:00",
                           "checked": checked, "approved_at": "2026-08-18", "disbursed_at": "2026-08-20",
                           "proof_deadline": "2026-11-18"})
     return len(CASES) + len(extra) + len(bank_files) + 1
@@ -107,7 +108,7 @@ def _save_checked(loan: LoanRequest) -> int:
     res = screen(loan)
     act = load_activities().get(res.activity_id or "")
     checked = {d.key: True for d in documents(act, res, {})}
-    meta = {"checked": checked, "channel": "officer"}
+    meta = {"checked": checked, "channel": "officer", "bank": "demo-bank"}
     if loan.bank_ref == "DEMO-01":   # monitored after disbursement: 6-month meter reading in
         meta |= {"approved_at": "2026-06-10", "disbursed_at": "2026-06-15", "reading_6m": 96500}
     return db.save(loan, res, meta)

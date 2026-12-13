@@ -1,34 +1,28 @@
 {% extends "base.html" %}
 {% block body %}
+{% from "_logo.html" import logo %}
 <section class="card" style="padding:28px 22px">
 <p class="kicker">{{ t("Green loan screening for Jordanian banks") }}</p>
-<h1>{{ t("From a borrower's question to the CBJ report, in one file") }}</h1>
-<p class="mute">{{ t("Three people use Mizan Green. Tap any step to open that screen with demo data.") }}</p>
+<h1>{{ t("One link for every bank. Five minutes for the SME. One click for the CBJ report.") }}</h1>
+<p class="mute">{{ t("No sign-in for SMEs. Banks need no IT project for a pilot.") }}</p>
+<div class="cta" style="margin-top:16px"><a class="btn" href="/apply">{{ t("Try it as an SME") }}</a></div>
 </section>
-{% set s = sample %}
 {% set roles = [
-  ("Borrower", "On the bank's own link. No bank forms.", [
-    ("Open the bank's link or QR", "/b/demo-bank"),
-    ("Answer short questions", "/b/demo-bank/start"),
-    ("See the bank's green offer and send it", "/b/demo-bank/loan/%s" % s if s else "/b/demo-bank"),
-    ("Upload documents from the phone", "/b/demo-bank/loan/%s/docs" % s if s else "/b/demo-bank")]),
-  ("Loan officer", "Reviews a pre-filled file instead of a form.", [
-    ("Officer queue: files from the link", "/officer"),
-    ("Check the file and verify documents", "/loan/%s" % s if s else "/officer"),
-    ("Approve, disburse against proof, monitor", "/loan/%s/track" % s if s else "/officer"),
-    ("Or screen a loan at the branch", "/start")]),
-  ("Reporting and compliance", "Half-yearly CBJ filing without retyping.", [
-    ("Green portfolio: status, sectors, impact", "/portfolio"),
-    ("Template 3: where every number comes from", "/report"),
-    ("Download the filled CBJ Annex 2 workbook", "/report/template3.xlsx")]),
+  ("1", "SME", "Open the link, pick your bank, answer short questions, add a photo of the quote, see the result.", "/apply", "Apply for a green loan"),
+  ("2", "Loan officer", "Opens a pre-screened file from the queue, checks the documents, sends it to credit as usual.", "/officer", "Open the officer queue"),
+  ("3", "Reporting", "Twice a year, downloads CBJ Annex 2 Template 3, already filled.", "/report", "Open Template 3"),
 ] %}
-{% set n = namespace(i=0) %}
-{% for role, sub, steps in roles %}
-<section class="card"><p class="kicker">{{ loop.index }} · {{ t(role) }}</p><p class="mute" style="margin-top:-4px">{{ t(sub) }}</p>
-<div class="choices" style="margin-top:8px">{% for label, href in steps %}{% set n.i = n.i + 1 %}
-<a class="choice" href="{{ href }}" style="text-decoration:none"><span><b><span class="flow-n">{{ n.i }}</span> {{ t(label) }}</b></span></a>{% endfor %}</div>
-</section>{% if not loop.last %}<div class="flow-arrow">↓</div>{% endif %}
+{% for n, role, what, href, cta in roles %}
+<a class="card choice" href="{{ href }}" style="text-decoration:none;display:flex;padding:20px"><span><span class="kicker"><span class="flow-n">{{ n }}</span>{{ t(role) }}</span><b style="margin-top:6px">{{ t(cta) }}</b><small>{{ t(what) }}</small></span></a>
+{% if not loop.last %}<div class="flow-arrow">↓</div>{% endif %}
 {% endfor %}
+<section class="card"><h2>{{ t("Banks in the demo") }}</h2>
+<div class="chips" style="gap:10px">{% for slug, b in banks.items() %}<span class="bankpick" style="gap:8px">{{ logo(b, 32) }}<b style="font-size:15px">{{ b.name }}</b></span>{% endfor %}</div>
+<p class="help" style="margin-top:12px">{{ t("All fictional. Adding a real bank means adding its name, logo and green products once.") }}</p></section>
 {% if cases %}<section class="card"><h2>{{ t("Try a case") }}</h2><div class="list">
 {% for label, id in cases %}<a href="/loan/{{ id }}"><span><b>{{ t(label) }}</b></span><span>›</span></a>{% endfor %}</div></section>{% endif %}
+<section class="card later"><details><summary>{{ t("Later phase, not in the pilot") }}</summary>
+<div class="list"><a href="/portfolio"><span><b>{{ t("Green portfolio: status, sectors, impact") }}</b></span><span>›</span></a>
+{% if sample %}<a href="/loan/{{ sample }}/track"><span><b>{{ t("Disbursement against proof, Lapsed, meter readings") }}</b></span><span>›</span></a>
+<a href="/b/demo-bank/loan/{{ sample }}/docs"><span><b>{{ t("Second round of document uploads") }}</b></span><span>›</span></a>{% endif %}</div></details></section>
 {% endblock %}

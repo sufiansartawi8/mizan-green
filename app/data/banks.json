@@ -1,5 +1,5 @@
 {
-  "_note": "FICTIONAL bank for the demo. No real bank names or logos (design doc, 'What stays out'). Terms are example values set by the bank, not Mizan Green figures.",
+  "_note": "FICTIONAL banks for the demo. No real bank names or logos: the banks are the judges and we have no partnerships. Logos are generated initials. Terms are example values a bank would set.",
   "banks": {
     "demo-bank": {
       "name": "Demo Bank",
@@ -12,21 +12,233 @@
       "tagline": "Green loans for homes and small businesses",
       "officer_name": "Green desk, Demo Bank",
       "products": [
-        {"activities": ["energy.solar_pv"], "name": "Solar Loan",
-         "finances": "Rooftop and ground solar PV, solar water heaters, battery storage",
-         "max_tenor_months": 84, "rate": "Set by the bank after review"},
-        {"activities": ["transport.passenger_vehicles"], "name": "Green Car Loan",
-         "finances": "New battery-electric and hydrogen cars",
-         "max_tenor_months": 84, "rate": "Set by the bank after review"},
-        {"activities": ["construction.ee_equipment", "construction.building_retrofit", "construction.new_buildings"],
-         "name": "Green Building Loan", "finances": "Efficient equipment, retrofits and certified green buildings",
-         "max_tenor_months": 120, "rate": "Set by the bank after review"},
-        {"activities": ["transport.road_freight"], "name": "Green Fleet Loan",
-         "finances": "Zero-emission trucks and fleet renewal",
-         "max_tenor_months": 72, "rate": "Set by the bank after review"},
-        {"activities": ["*"], "name": "Green Business Loan",
-         "finances": "Other activities in the Jordan National Green Taxonomy",
-         "max_tenor_months": 60, "rate": "Set by the bank after review"}
+        {
+          "activities": [
+            "energy.solar_pv"
+          ],
+          "name": "Solar Loan",
+          "finances": "Rooftop and ground solar PV, solar water heaters, battery storage",
+          "max_tenor_months": 84,
+          "rate": "Set by the bank after review"
+        },
+        {
+          "activities": [
+            "transport.passenger_vehicles"
+          ],
+          "name": "Green Car Loan",
+          "finances": "New battery-electric and hydrogen cars",
+          "max_tenor_months": 84,
+          "rate": "Set by the bank after review"
+        },
+        {
+          "activities": [
+            "construction.ee_equipment",
+            "construction.building_retrofit",
+            "construction.new_buildings"
+          ],
+          "name": "Green Building Loan",
+          "finances": "Efficient equipment, retrofits and certified green buildings",
+          "max_tenor_months": 120,
+          "rate": "Set by the bank after review"
+        },
+        {
+          "activities": [
+            "transport.road_freight"
+          ],
+          "name": "Green Fleet Loan",
+          "finances": "Zero-emission trucks and fleet renewal",
+          "max_tenor_months": 72,
+          "rate": "Set by the bank after review"
+        },
+        {
+          "activities": [
+            "*"
+          ],
+          "name": "Green Business Loan",
+          "finances": "Other activities in the Jordan National Green Taxonomy",
+          "max_tenor_months": 60,
+          "rate": "Set by the bank after review"
+        }
+      ]
+    },
+    "juniper-bank": {
+      "name": "Juniper Bank",
+      "name_ar": "بنك العرعر",
+      "fictional": true,
+      "colour": "#0f5c4a",
+      "colour_dark": "#0a4235",
+      "accent": "#1f9e7e",
+      "ref_prefix": "JB",
+      "tagline": "Green finance for growing businesses",
+      "officer_name": "Green desk, Juniper Bank",
+      "products": [
+        {
+          "activities": [
+            "energy.solar_pv"
+          ],
+          "name": "Solar Loan",
+          "finances": "Rooftop and ground solar PV, solar water heaters, battery storage",
+          "max_tenor_months": 84,
+          "rate": "Set by the bank after review"
+        },
+        {
+          "activities": [
+            "transport.passenger_vehicles"
+          ],
+          "name": "Green Car Loan",
+          "finances": "New battery-electric and hydrogen cars",
+          "max_tenor_months": 84,
+          "rate": "Set by the bank after review"
+        },
+        {
+          "activities": [
+            "construction.ee_equipment",
+            "construction.building_retrofit",
+            "construction.new_buildings"
+          ],
+          "name": "Green Building Loan",
+          "finances": "Efficient equipment, retrofits and certified green buildings",
+          "max_tenor_months": 120,
+          "rate": "Set by the bank after review"
+        },
+        {
+          "activities": [
+            "transport.road_freight"
+          ],
+          "name": "Green Fleet Loan",
+          "finances": "Zero-emission trucks and fleet renewal",
+          "max_tenor_months": 72,
+          "rate": "Set by the bank after review"
+        },
+        {
+          "activities": [
+            "*"
+          ],
+          "name": "Green Business Loan",
+          "finances": "Other activities in the Jordan National Green Taxonomy",
+          "max_tenor_months": 60,
+          "rate": "Set by the bank after review"
+        }
+      ]
+    },
+    "basalt-bank": {
+      "name": "Basalt Bank",
+      "name_ar": "بنك البازلت",
+      "fictional": true,
+      "colour": "#33373d",
+      "colour_dark": "#1f2226",
+      "accent": "#e0782b",
+      "ref_prefix": "BB",
+      "tagline": "Loans that cut your energy bill",
+      "officer_name": "Green desk, Basalt Bank",
+      "products": [
+        {
+          "activities": [
+            "energy.solar_pv"
+          ],
+          "name": "Solar Loan",
+          "finances": "Rooftop and ground solar PV, solar water heaters, battery storage",
+          "max_tenor_months": 84,
+          "rate": "Set by the bank after review"
+        },
+        {
+          "activities": [
+            "transport.passenger_vehicles"
+          ],
+          "name": "Green Car Loan",
+          "finances": "New battery-electric and hydrogen cars",
+          "max_tenor_months": 84,
+          "rate": "Set by the bank after review"
+        },
+        {
+          "activities": [
+            "construction.ee_equipment",
+            "construction.building_retrofit",
+            "construction.new_buildings"
+          ],
+          "name": "Green Building Loan",
+          "finances": "Efficient equipment, retrofits and certified green buildings",
+          "max_tenor_months": 120,
+          "rate": "Set by the bank after review"
+        },
+        {
+          "activities": [
+            "transport.road_freight"
+          ],
+          "name": "Green Fleet Loan",
+          "finances": "Zero-emission trucks and fleet renewal",
+          "max_tenor_months": 72,
+          "rate": "Set by the bank after review"
+        },
+        {
+          "activities": [
+            "*"
+          ],
+          "name": "Green Business Loan",
+          "finances": "Other activities in the Jordan National Green Taxonomy",
+          "max_tenor_months": 60,
+          "rate": "Set by the bank after review"
+        }
+      ]
+    },
+    "olive-bank": {
+      "name": "Olive Grove Bank",
+      "name_ar": "بنك بستان الزيتون",
+      "fictional": true,
+      "colour": "#5b6b1e",
+      "colour_dark": "#424e14",
+      "accent": "#8da32e",
+      "ref_prefix": "OG",
+      "tagline": "Green loans for homes and farms",
+      "officer_name": "Green desk, Olive Grove Bank",
+      "products": [
+        {
+          "activities": [
+            "energy.solar_pv"
+          ],
+          "name": "Solar Loan",
+          "finances": "Rooftop and ground solar PV, solar water heaters, battery storage",
+          "max_tenor_months": 84,
+          "rate": "Set by the bank after review"
+        },
+        {
+          "activities": [
+            "transport.passenger_vehicles"
+          ],
+          "name": "Green Car Loan",
+          "finances": "New battery-electric and hydrogen cars",
+          "max_tenor_months": 84,
+          "rate": "Set by the bank after review"
+        },
+        {
+          "activities": [
+            "construction.ee_equipment",
+            "construction.building_retrofit",
+            "construction.new_buildings"
+          ],
+          "name": "Green Building Loan",
+          "finances": "Efficient equipment, retrofits and certified green buildings",
+          "max_tenor_months": 120,
+          "rate": "Set by the bank after review"
+        },
+        {
+          "activities": [
+            "transport.road_freight"
+          ],
+          "name": "Green Fleet Loan",
+          "finances": "Zero-emission trucks and fleet renewal",
+          "max_tenor_months": 72,
+          "rate": "Set by the bank after review"
+        },
+        {
+          "activities": [
+            "*"
+          ],
+          "name": "Green Business Loan",
+          "finances": "Other activities in the Jordan National Green Taxonomy",
+          "max_tenor_months": 60,
+          "rate": "Set by the bank after review"
+        }
       ]
     }
   }

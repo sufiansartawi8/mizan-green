@@ -228,7 +228,7 @@ def test_workflow_pages(tmp_path, monkeypatch):
         assert len(links) > 12
         for u in links:
             assert c.get(u).status_code == 200, u
-        rep = c.get("/report").text
+        rep = c.get("/report?bank=olive-bank").text
         assert "Where each cell comes from" in rep and "Lapsed: proof not delivered" in rep
         assert "Madaba Olive Press" in c.get("/portfolio").text
         # borrower uploads a photo; officer sees it as received, to verify
@@ -247,3 +247,28 @@ def test_workflow_pages(tmp_path, monkeypatch):
         assert c.get(up).headers["content-type"] == "image/jpeg"
         r = c.post(f"/loan/{sid}/track", data={"action": "disburse"}, follow_redirects=True)
         assert "Missing proof due by" in r.text
+
+
+def test_one_link_mvp(tmp_path, monkeypatch):
+    """One Mizan Green link: SME picks a bank, uploads the quote once; only that bank sees the file."""
+    from fastapi.testclient import TestClient
+    monkeypatch.setenv("DEMO_SEED", "0")
+    monkeypatch.setattr("app.db.DB_PATH", str(tmp_path / "m.db"))
+    from app.main import app
+    from app.demo import SOLAR_OK
+    with TestClient(app) as c:
+        c.cookies.set("lang", "en")
+        w = c.get("/apply").text
+        assert "Juniper Bank" in w and "Olive Grove Bank" in w and "svg" in w
+        data = {"bank": "juniper-bank", "borrower_name": "Quote SME", "borrower_type": "sme", "amount_jod": "20000",
+                "purpose_type": "asset", "activity_id": "energy.solar_pv"}
+        data |= {"a_" + k: ("yes" if v is True else v) for k, v in SOLAR_OK.items() if k != "mss_ok"}
+        r = c.post("/submit", data=data, files={"quote": ("quote.pdf", b"%PDF-1.4 demo", "application/pdf")},
+                   follow_redirects=True)
+        assert "/b/juniper-bank/loan/1" in str(r.url) and "Quote received" in r.text and "Juniper Bank" in r.text
+        c.post("/b/juniper-bank/loan/1/send")
+        assert "Quote SME" in c.get("/officer?bank=juniper-bank").text
+        assert "Quote SME" not in c.get("/officer?bank=basalt-bank").text
+        assert "Demo mode, no login" in c.get("/officer").text
+        f = c.get("/loan/1").text
+        assert "quote.pdf" in f and "Received, to verify" in f

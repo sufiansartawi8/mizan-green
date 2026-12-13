@@ -1,8 +1,8 @@
 {% extends "base.html" %}
 {% block title %}{{ t("Officer queue") }} · Mizan Green{% endblock %}
 {% block body %}
-<h1>{{ t("Officer queue") }}</h1>
-<p class="mute">{{ t("Files arrive pre-filled from the bank's link. Open one, tick each document as checked, send to credit.") }}</p>
+{% from "_logo.html" import logo %}<div class="bankpick" style="margin-bottom:10px">{{ logo(staff_bank, 40) }}<div><p class="kicker" style="margin:0">{{ staff_bank.name }}</p><h1 style="margin:0">{{ t("Officer queue") }}</h1></div></div>
+<p class="mute">{{ t("Files arrive pre-filled from the Mizan Green link. Open one, tick each document as checked, send to credit.") }}</p>
 {% macro row(r) %}
 <a href="/loan/{{ r.loan.id }}"><span><b>{{ r.loan.borrower_name }}</b>
 <small>{{ r.loan.bank_ref }} · {{ "{:,.0f}".format(r.loan.amount_jod) }} JD{% if r.res.green_score is not none %} · {{ t("score") }} {{ r.res.green_score }}{% endif %}{% if r.state.missing %} · {{ r.state.missing|length }} {{ t("docs missing") }}{% endif %}{% if r.meta.to_credit_at %} · {{ t("sent to credit") }}{% endif %}</small></span>
@@ -11,7 +11,8 @@
 {% endmacro %}
 <section class="card"><h2>{{ t("New from borrowers") }} ({{ incoming|length }})</h2>
 {% if incoming %}<div class="list">{% for r in incoming %}{{ row(r) }}{% endfor %}</div>
-{% else %}<p class="mute">{{ t("Nothing yet. Try the") }} <a href="/b/demo-bank">{{ t("Demo Bank link") }}</a>.</p>{% endif %}</section>
+{% else %}<p class="mute">{{ t("Nothing yet. Try the") }} <a href="/apply">{{ t("Mizan Green link") }}</a>.</p>{% endif %}</section>
+<div class="cta" style="margin-bottom:14px"><a class="btn alt" href="/start">{{ t("Screen a loan at the branch") }}</a><a class="btn alt" href="/report">{{ t("CBJ Template 3") }}</a></div>
 <section class="card"><h2>{{ t("All screenings") }} ({{ others|length }})</h2>
 <div class="list">{% for r in others %}{{ row(r) }}{% endfor %}</div></section>
 {% endblock %}
