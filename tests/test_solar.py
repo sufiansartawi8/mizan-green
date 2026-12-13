@@ -7,9 +7,14 @@ from app.engine import screen
 from app.models import LoanRequest, Verdict
 from app.template3 import compute
 
-GOOD = {"technology": "Solar PV only", "capacity_kwp": 50, "scheme": "Net metering",
-        "grid_permit": True, "safety_compliant": True, "proceeds_to_pv": True,
-        "dnsh_declaration": True, "annual_generation_kwh": 85000}
+GOOD = {"technology": "Solar PV", "capacity_kwp": 50,
+        "mounting": "On or adjacent to a building (rooftop, carport, façade)",
+        "grid_permit": True, "safety_good_practice": True, "durable_components": True,
+        "pv_end_of_life": True, "battery_waste_plan": "No battery financed",
+        "climate_risk_screen": True, "env_compliance": True, "sensitive_area": "No",
+        "mss_ok": True, "proceeds_to_solar": True, "annual_generation_kwh": 85000}
+
+FORM = {k: ("yes" if v is True else str(v)) for k, v in GOOD.items()}
 
 
 def loan(**answers):
@@ -30,12 +35,16 @@ def test_fossil_hybrid_is_red():
     assert r.verdict == Verdict.red
 
 
+def test_battery_without_waste_plan_is_red():
+    assert screen(loan(technology="Solar PV + battery storage", battery_waste_plan="No")).verdict == Verdict.red
+
+
 def test_no_permit_is_red():
     assert screen(loan(grid_permit=False)).verdict == Verdict.red
 
 
 def test_missing_answer_is_insufficient():
-    assert screen(loan(safety_compliant=None)).verdict == Verdict.insufficient
+    assert screen(loan(safety_good_practice=None)).verdict == Verdict.insufficient
 
 
 def test_individual_borrower_supported():
@@ -64,9 +73,7 @@ def test_web_flow(client):
     assert client.get("/").status_code == 200
     assert client.get("/screen/energy.solar_pv").status_code == 200
     form = {"bank_ref": "W1", "borrower_name": "Web Co", "borrower_type": "sme",
-            "amount_jod": "25000", "granted_on": "2026-12-01", "technology": "Solar PV only",
-            "capacity_kwp": "30", "scheme": "Net metering", "grid_permit": "yes",
-            "safety_compliant": "yes", "proceeds_to_pv": "yes", "dnsh_declaration": "yes"}
+            "amount_jod": "25000", "granted_on": "2026-12-01", **FORM}
     r = client.post("/screen/energy.solar_pv", data=form, follow_redirects=True)
     assert r.status_code == 200 and "Green (aligned)" in r.text
     assert client.get("/report?period_end=2026-12-31").status_code == 200
@@ -79,9 +86,7 @@ def test_official_annex2_filled(client):
     from io import BytesIO
     from openpyxl import load_workbook
     form = {"bank_ref": "W2", "borrower_name": "Web Co", "borrower_type": "individual",
-            "amount_jod": "50000", "granted_on": "2026-12-01", "technology": "Solar PV only",
-            "capacity_kwp": "10", "scheme": "Net metering", "grid_permit": "yes",
-            "safety_compliant": "yes", "proceeds_to_pv": "yes", "dnsh_declaration": "yes",
+            "amount_jod": "50000", "granted_on": "2026-12-01", **FORM,
             "cbj_section": "Housing sector | Residential"}
     client.post("/screen/energy.solar_pv", data=form)
     x = client.get("/report/template3.xlsx?period_end=2026-12-31&total=1000000&bank=Demo%20Bank")
