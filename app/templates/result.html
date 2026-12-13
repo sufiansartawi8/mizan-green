@@ -1,26 +1,26 @@
 {% extends "base.html" %}
 {% block body %}
-<h1>{{ loan.bank_ref }}: <span class="pill {{ res.verdict.value }}" style="font-size:18px">{{ VERDICT_LABEL[res.verdict.value] }}</span></h1>
-<p class="mute">{{ loan.borrower_name }} · {{ loan.borrower_type.value }} · {{ "{:,.0f}".format(loan.amount_jod) }} JD · granted {{ loan.granted_on }}<br>
+<h1>{{ loan.bank_ref }}: <span class="pill {{ res.verdict.value }}" style="font-size:18px">{{ t(VERDICT_LABEL[res.verdict.value]) }}</span></h1>
+<p class="mute">{{ loan.borrower_name }} · {{ t(loan.borrower_type.value) }} · {{ "{:,.0f}".format(loan.amount_jod) }} JD · granted {{ loan.granted_on }}<br>
 {{ act.sector }} / {{ act.name }} · JNGT code: {{ act.jngt_code }}</p>
-{% if res.uses_draft_rules %}<div class="banner">Result uses <b>draft</b> rules. Verify before relying on it.</div>{% endif %}
-<div class="card"><h2>Why</h2>
+{% if res.uses_draft_rules %}<div class="banner">{{ t("Result uses draft rules. Verify before relying on it.") }}</div>{% endif %}
+<div class="card"><h2>{{ t("Why") }}</h2>
 <table>
-<tr><th></th><th>Criterion</th><th>Source</th></tr>
+<tr><th></th><th>{{ t('Criterion') }}</th><th>Source</th></tr>
 {% for r in res.results %}
 <tr><td class="{{ 'ok' if r.passed else ('na' if r.passed is none else 'bad') }}">{{ '✓' if r.passed else ('?' if r.passed is none else '✗') }}</td>
 <td>{{ r.description }}{% if not r.passed %}<br><small>{{ r.message }}</small>{% endif %}<br>
-<small>{{ r.kind }}{% if r.basis == 'eco' %} · ECO interpretation{% endif %}</small></td>
-<td><small>{{ r.source_ref }}</small><br><span class="pill {{ r.status.value }}">{{ r.status.value }}</span></td></tr>
+<small>{{ r.kind }}{% if r.basis == 'eco' %} · {{ t("ECO interpretation") }}{% endif %}</small></td>
+<td><small>{{ r.source_ref }}</small><br><span class="pill {{ r.status.value }}">{{ t(r.status.value) }}</span></td></tr>
 {% endfor %}
 </table></div>
-<div class="card"><h2>Documents to collect</h2><ul>{% for d in act.required_documents %}<li>{{ d }}</li>{% endfor %}</ul></div>
-<div class="card"><h2>Impact estimate</h2>
+<div class="card"><h2>{{ t('Documents to collect') }}</h2><ul>{% for d in act.required_documents %}<li>{{ d }}</li>{% endfor %}</ul></div>
+<div class="card"><h2>{{ t('Impact estimate') }}</h2>
 {% if impact.kwh %}
-<p>{{ "{:,.0f}".format(impact.kwh) }} kWh/yr of grid electricity displaced (generated or saved).</p>
-{% if impact.tco2e is defined %}<p class="big">{{ impact.tco2e }} tCO₂e/yr avoided</p><small>Grid factor: {{ grid_ef }} kg/kWh <span class="pill draft">draft</span> ({{ impact.ef_source }})</small>
+<p>{{ "{:,.0f}".format(impact.kwh) }} {{ t("kWh/yr of grid electricity displaced (generated or saved).") }}</p>
+{% if impact.tco2e is defined %}<p class="big">{{ impact.tco2e }} {{ t("tCO2e/yr avoided") }}</p><small>Grid factor: {{ grid_ef }} kg/kWh <span class="pill draft">draft</span> ({{ impact.ef_source }})</small>
 {% else %}<p class="mute">tCO₂e: official Jordan grid emission factor Not found. Set it once sourced.</p>{% endif %}
-{% else %}<p class="mute">No generation estimate entered.</p>{% endif %}
-<small>Impact is a bank benefit, not a CBJ Template 3 field.</small></div>
-<a class="btn" href="/screen/{{ act.id }}">Screen another</a> <a class="btn" href="/report">Template 3</a>
+{% else %}<p class="mute">{{ t("No generation or saving estimate entered.") }}</p>{% endif %}
+<small>{{ t('Impact is a bank benefit, not a CBJ Template 3 field.') }}</small></div>
+<a class="btn" href="/screen/{{ act.id }}">{{ t('Screen another') }}</a> <a class="btn" href="/report">{{ t('Template 3') }}</a>
 {% endblock %}

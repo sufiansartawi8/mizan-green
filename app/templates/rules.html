@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block body %}
-<h1>Rule library</h1>
+<h1>{{ t('Rule library') }}</h1>
 {% for a in activities %}
 <div class="card"><h2>{{ a.name }} <span class="pill {{ a.verification.status.value }}">{{ a.verification.status.value }}</span></h2>
 <p class="mute">{{ a.sector }} · JNGT code {{ a.jngt_code }} · {{ a.source_ref }}</p>

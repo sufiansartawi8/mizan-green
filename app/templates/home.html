@@ -1,15 +1,15 @@
 {% extends "base.html" %}
 {% block body %}
-<h1>Screen a loan request</h1>
+<h1>{{ t('Screen a loan request') }}</h1>
 <div class="card">
-<p class="mute">Guided activities: step-by-step questions with impact estimate.</p>
+<p class="mute">{{ t('Guided activities: step-by-step questions with impact estimate.') }}</p>
 {% for a in activities %}
-<p><a class="btn" style="margin-top:0" href="/screen/{{ a.id }}">{{ a.sector }}: {{ a.name.split(':')[0] }}</a>
-<span class="pill {{ a.verification.status.value }}">{{ a.verification.status.value }}</span></p>
+<p><a class="btn" style="margin-top:0" href="/screen/{{ a.id }}">{{ (a.name_ar if lang=='ar' and a.name_ar else a.name).split(':')[0] }}</a>
+<span class="pill {{ a.verification.status.value }}">{{ t(a.verification.status.value) }}</span></p>
 {% endfor %}
 </div>
-<div class="card"><h2>All other JNGT activities</h2>
-<p class="mute">Catalogue tier: the officer checks the quoted taxonomy criteria and records the outcome. Draft until verified.</p>
+<div class="card"><h2>{{ t('All other JNGT activities') }}</h2>
+<p class="mute">{{ t('Catalogue tier: the officer checks the quoted taxonomy criteria and records the outcome. Draft until verified.') }}</p>
 {% for sector, acts in catalogue.items() %}
 <details><summary><b>{{ sector }}</b> ({{ acts|length }})</summary><ul>
 {% for a in acts %}<li><a href="/screen/{{ a.id }}">{{ a.name }}</a></li>{% endfor %}
@@ -17,11 +17,11 @@
 {% endfor %}
 </div>
 {% if loans %}
-<div class="card"><h2>Recent screenings</h2>
+<div class="card"><h2>{{ t('Recent screenings') }}</h2>
 <table>{% for loan, res in loans %}
-<tr><td><a href="/loan/{{ loan.id }}">{{ loan.bank_ref }}</a><br><small>{{ loan.borrower_name }} · {{ loan.borrower_type.value }}</small></td>
+<tr><td><a href="/loan/{{ loan.id }}">{{ loan.bank_ref }}</a><br><small>{{ loan.borrower_name }} · {{ t(loan.borrower_type.value) }}</small></td>
 <td>{{ "{:,.0f}".format(loan.amount_jod) }} JD</td>
-<td><span class="pill {{ res.verdict.value }}">{{ VERDICT_LABEL[res.verdict.value] }}</span></td></tr>
+<td><span class="pill {{ res.verdict.value }}">{{ t(VERDICT_LABEL[res.verdict.value]) }}</span></td></tr>
 {% endfor %}</table></div>
 {% endif %}
 {% endblock %}

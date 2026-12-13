@@ -19,6 +19,15 @@ BASE = Path(__file__).parent
 templates = Jinja2Templates(directory=BASE / "templates")
 templates.env.globals["VERDICT_LABEL"] = VERDICT_LABEL
 
+
+def _lang_ctx(request):
+    lang = request.cookies.get("lang", "en")
+    from .i18n import make_t
+    return {"lang": lang, "t": make_t(lang)}
+
+
+templates.context_processors = [_lang_ctx]
+
 app = FastAPI(title="Mizan Green")
 
 
@@ -49,6 +58,13 @@ def impact(loan: LoanRequest) -> dict:
         out["tco2e"] = round(float(kwh) * float(GRID_EF) / 1000, 1)
         out["ef_source"] = GRID_EF_SOURCE
     return out
+
+
+@app.get("/lang/{code}")
+def set_lang(code: str, request: Request):
+    r = RedirectResponse(request.headers.get("referer") or "/", status_code=303)
+    r.set_cookie("lang", "ar" if code == "ar" else "en", max_age=3600 * 24 * 365)
+    return r
 
 
 @app.get("/healthz")

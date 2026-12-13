@@ -86,3 +86,17 @@ def test_demo_cases(tmp_path, monkeypatch):
     assert got == {"DEMO-01": "green", "DEMO-02": "green", "DEMO-03": "red", "DEMO-04": "green",
                    "DEMO-05": "red", "DEMO-06": "green", "DEMO-07": "amber", "DEMO-08": "red"}
     assert seed_if_empty() == 0
+
+
+def test_arabic_ui(tmp_path, monkeypatch):
+    monkeypatch.setattr("app.db.DB_PATH", str(tmp_path / "a.db"))
+    from fastapi.testclient import TestClient
+    from app.main import app
+    with TestClient(app) as c:
+        c.cookies.set("lang", "ar")
+        r = c.get("/")
+        assert 'dir="rtl"' in r.text and "تحقق من مطابقة القرض" in r.text
+        assert c.get("/screen/energy.solar_pv").status_code == 200
+        assert c.get("/loan/1").status_code == 200
+        assert c.get("/report").status_code == 200
+        assert c.get("/rules").status_code == 200
