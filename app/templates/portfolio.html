@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}{{ t("Portfolio") }} · Mizan Green{% endblock %}
+{% block body %}
+<h1>{{ t("Green portfolio") }}</h1>
+<p class="mute">{{ rows|length }} {{ t("screened loans") }} · {{ "{:,.0f}".format(total) }} JD</p>
+<div class="tiles">
+<div class="tile"><small>{{ t("Avoided emissions, confirmed loans") }}</small><div class="big">{{ tco2 }}</div><small>tCO₂e / {{ t("yr") }} · {{ t("draft grid factor") }}</small></div>
+<div class="tile"><small>{{ t("Energy generated or saved") }}</small><div class="big">{{ "{:,.0f}".format(kwh / 1000) }}</div><small>MWh / {{ t("yr") }}</small></div>
+</div>
+<section class="card"><h2>{{ t("By status") }}</h2><div class="table"><table>
+{% for k, b in statuses %}<tr><td><span class="pill {{ b.cls }}">{{ t(k) }}</span></td><td style="text-align:end">{{ b.n }}</td><td style="text-align:end">{{ "{:,.0f}".format(b.jod) }} JD</td></tr>{% endfor %}
+</table></div>
+<p class="help">{{ t("Only Confirmed Green counts in CBJ Template 3. Amber is transition, not fully green (JNGT FAQs Q2.5, p.5). Provisional loans are requiring further evidence (Q3.8, p.9).") }}</p></section>
+<section class="card"><h2>{{ t("By taxonomy sector") }}</h2><div class="table"><table>
+<tr><th>{{ t("Sector") }}</th><th style="text-align:end">{{ t("Loans") }}</th><th style="text-align:end">{{ t("Green share") }}</th></tr>
+{% for k, s in sectors %}<tr><td>{{ k }}</td><td style="text-align:end">{{ s.n }}</td><td style="text-align:end">{{ (100 * s.green / s.jod)|round|int }}%</td></tr>{% endfor %}
+</table></div></section>
+<section class="card"><h2>{{ t("All loans") }}</h2><div class="list">
+{% for r in rows %}<a href="/loan/{{ r.loan.id }}"><span><b>{{ r.loan.borrower_name }}</b><small>{{ r.loan.bank_ref }} · {{ r.sector }} · {{ "{:,.0f}".format(r.loan.amount_jod) }} JD</small></span>
+<span class="pill {{ 'lapsed' if r.state.status == 'lapsed' else (r.state.potential or r.res.verdict.value) }}">{{ t(r.state.headline) if r.state.headline else t(VERDICT_LABEL[r.res.verdict.value]).split(' (')[0] }}</span></a>{% endfor %}
+</div></section>
+<div class="cta"><a class="btn" href="/report">{{ t("CBJ Template 3") }}</a></div>
+{% endblock %}

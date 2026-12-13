@@ -1,16 +1,34 @@
 {% extends "base.html" %}
 {% block body %}
-<section class="card" style="padding:30px 24px">
+<section class="card" style="padding:28px 22px">
 <p class="kicker">{{ t("Green loan screening for Jordanian banks") }}</p>
-<h1>{{ t("Is this loan green under the Jordan National Green Taxonomy?") }}</h1>
-<p class="mute">{{ t("Answer a few questions about the borrower and what the loan pays for. Get a Green, Amber or Red result with reasons, a green credit score, the documents to collect, and the figures for CBJ Template 3.") }}</p>
-<div class="cta" style="margin-top:18px"><a class="btn" href="/start">{{ t("Start a screening") }}</a><a class="btn alt" href="/report">{{ t("CBJ Template 3") }}</a></div>
+<h1>{{ t("From a borrower's question to the CBJ report, in one file") }}</h1>
+<p class="mute">{{ t("Three people use Mizan Green. Tap any step to open that screen with demo data.") }}</p>
 </section>
-{% if loans %}
-<section class="card"><h2>{{ t("Recent screenings") }}</h2>
-<div class="list">{% for loan, res in loans %}
-<a href="/loan/{{ loan.id }}"><span><b>{{ loan.borrower_name }}</b><small>{{ loan.bank_ref }} · {{ "{:,.0f}".format(loan.amount_jod) }} JD</small></span>
-<span class="pill {{ res.verdict.value }}">{{ t(VERDICT_LABEL[res.verdict.value]).split(' (')[0] }}</span></a>
-{% endfor %}</div></section>
-{% endif %}
+{% set s = sample %}
+{% set roles = [
+  ("Borrower", "On the bank's own link. No bank forms.", [
+    ("Open the bank's link or QR", "/b/demo-bank"),
+    ("Answer short questions", "/b/demo-bank/start"),
+    ("See the bank's green offer and send it", "/b/demo-bank/loan/%s" % s if s else "/b/demo-bank"),
+    ("Upload documents from the phone", "/b/demo-bank/loan/%s/docs" % s if s else "/b/demo-bank")]),
+  ("Loan officer", "Reviews a pre-filled file instead of a form.", [
+    ("Officer queue: files from the link", "/officer"),
+    ("Check the file and verify documents", "/loan/%s" % s if s else "/officer"),
+    ("Approve, disburse against proof, monitor", "/loan/%s/track" % s if s else "/officer"),
+    ("Or screen a loan at the branch", "/start")]),
+  ("Reporting and compliance", "Half-yearly CBJ filing without retyping.", [
+    ("Green portfolio: status, sectors, impact", "/portfolio"),
+    ("Template 3: where every number comes from", "/report"),
+    ("Download the filled CBJ Annex 2 workbook", "/report/template3.xlsx")]),
+] %}
+{% set n = namespace(i=0) %}
+{% for role, sub, steps in roles %}
+<section class="card"><p class="kicker">{{ loop.index }} · {{ t(role) }}</p><p class="mute" style="margin-top:-4px">{{ t(sub) }}</p>
+<div class="choices" style="margin-top:8px">{% for label, href in steps %}{% set n.i = n.i + 1 %}
+<a class="choice" href="{{ href }}" style="text-decoration:none"><span><b><span class="flow-n">{{ n.i }}</span> {{ t(label) }}</b></span></a>{% endfor %}</div>
+</section>{% if not loop.last %}<div class="flow-arrow">↓</div>{% endif %}
+{% endfor %}
+{% if cases %}<section class="card"><h2>{{ t("Try a case") }}</h2><div class="list">
+{% for label, id in cases %}<a href="/loan/{{ id }}"><span><b>{{ t(label) }}</b></span><span>›</span></a>{% endfor %}</div></section>{% endif %}
 {% endblock %}

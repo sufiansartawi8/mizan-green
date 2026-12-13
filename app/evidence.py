@@ -134,7 +134,19 @@ def potential_verdict(res: ScreeningResult) -> str | None:
     return "amber" if any(r.passed is False for r in res.results) else "green"
 
 
-def file_state(act: Activity | None, res: ScreeningResult, checked: dict[str, bool] | None = None) -> FileState:
+PROOF_DAYS_DEFAULT = 90   # bank setting (example), days after first disbursement to deliver missing proof
+
+
+def is_lapsed(meta: dict | None, today=None) -> bool:
+    """Proof promised but not delivered by the deadline (design doc, 'Lapse rule')."""
+    from datetime import date
+    meta = meta or {}
+    dl = meta.get("proof_deadline")
+    return bool(dl) and (today or date.today()).isoformat() > dl
+
+
+def file_state(act: Activity | None, res: ScreeningResult, checked: dict[str, bool] | None = None,
+               meta: dict | None = None) -> FileState:
     docs = documents(act, res, checked or {})
     v = res.verdict.value
     if v in ("red", "out_of_scope"):
@@ -143,7 +155,11 @@ def file_state(act: Activity | None, res: ScreeningResult, checked: dict[str, bo
     if v == "insufficient_information":
         if pot is None:
             return FileState("unknown", "Unknown", None, docs)
+        if is_lapsed(meta):
+            return FileState("lapsed", "Lapsed", pot, docs)
         return FileState("provisional", f"Provisional {pot.title()}", pot, docs)
     if all(d.ok for d in docs):
         return FileState("confirmed", f"Confirmed {v.title()}", v, docs)
+    if is_lapsed(meta):
+        return FileState("lapsed", "Lapsed", v, docs)
     return FileState("provisional", f"Provisional {v.title()}", v, docs)

@@ -11,6 +11,15 @@ from .models import LoanRequest, ScreeningResult
 DB_PATH = os.environ.get("MIZAN_DB", "mizan.db")
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS uploads (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  loan_id INTEGER NOT NULL,
+  doc_key TEXT NOT NULL,
+  filename TEXT NOT NULL,
+  content_type TEXT NOT NULL,
+  data BLOB NOT NULL,
+  uploaded_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
 CREATE TABLE IF NOT EXISTS loans (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   payload TEXT NOT NULL,
@@ -84,3 +93,27 @@ def all_files() -> list[tuple[LoanRequest, ScreeningResult, dict]]:
 def clear() -> None:
     with conn() as c:
         c.execute("DELETE FROM loans")
+        c.execute("DELETE FROM uploads")
+
+
+def add_upload(loan_id: int, doc_key: str, filename: str, content_type: str, data: bytes) -> int:
+    with conn() as c:
+        return c.execute("INSERT INTO uploads (loan_id, doc_key, filename, content_type, data) VALUES (?,?,?,?,?)",
+                         (loan_id, doc_key, filename, content_type, data)).lastrowid
+
+
+def uploads_for(loan_id: int) -> dict[str, list[dict]]:
+    """doc_key -> [{id, filename, uploaded_at}] (no file bytes)."""
+    with conn() as c:
+        rows = c.execute("SELECT id, doc_key, filename, uploaded_at FROM uploads WHERE loan_id=? ORDER BY id",
+                         (loan_id,)).fetchall()
+    out: dict[str, list[dict]] = {}
+    for i, k, f, t in rows:
+        out.setdefault(k, []).append({"id": i, "filename": f, "uploaded_at": t})
+    return out
+
+
+def get_upload(upload_id: int):
+    with conn() as c:
+        return c.execute("SELECT loan_id, filename, content_type, data FROM uploads WHERE id=?",
+                         (upload_id,)).fetchone()

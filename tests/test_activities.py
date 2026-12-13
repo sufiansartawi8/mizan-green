@@ -81,7 +81,7 @@ def test_demo_cases(tmp_path, monkeypatch):
     monkeypatch.setattr("app.db.DB_PATH", str(tmp_path / "d.db"))
     from app import db
     from app.demo import seed_if_empty
-    assert seed_if_empty() == 13
+    assert seed_if_empty() == 14
     got = {l.bank_ref: r.verdict.value for l, r in db.all_loans() if l.bank_ref.startswith("DEMO")}
     assert got == {"DEMO-09": "out_of_scope", "DEMO-10": "green", "DEMO-01": "green", "DEMO-02": "green", "DEMO-03": "red", "DEMO-04": "green",
                    "DEMO-05": "red", "DEMO-06": "green", "DEMO-07": "amber", "DEMO-08": "red"}
@@ -95,7 +95,7 @@ def test_arabic_ui(tmp_path, monkeypatch):
     with TestClient(app) as c:
         c.cookies.set("lang", "ar")
         r = c.get("/")
-        assert 'dir="rtl"' in r.text and "بدء عملية التحقق من القرض" in r.text
+        assert 'dir="rtl"' in r.text and "ميزان" in r.text
         assert c.get("/start").status_code == 200
         assert c.get("/screen/energy.solar_pv").status_code == 200
         assert c.get("/loan/1").status_code == 200
@@ -213,3 +213,36 @@ def test_suggestions():
                      amount_jod=1, answers={**RETRO_AMBER, "reduction_20": "No or not demonstrated", "energy_reduction_pct": 15})
     tips = suggestions(rt, screen(rt))
     assert any("saves 15%" in t["text"] and "20%" in t["text"] for t in tips)
+
+
+def test_workflow_pages(tmp_path, monkeypatch):
+    """Every page on the home workflow map opens with demo data; lapsed loans leave Template 3."""
+    import re
+    from fastapi.testclient import TestClient
+    monkeypatch.setattr("app.db.DB_PATH", str(tmp_path / "w.db"))
+    from app.main import app
+    with TestClient(app) as c:
+        home = c.get("/").text
+        links = set(re.findall(r'href="(/[^"#]*)"', home))
+        assert len(links) > 12
+        for u in links:
+            assert c.get(u).status_code == 200, u
+        rep = c.get("/report").text
+        assert "Where each cell comes from" in rep and "Lapsed: proof not delivered" in rep
+        assert "Madaba Olive Press" in c.get("/portfolio").text
+        # borrower uploads a photo; officer sees it as received, to verify
+        sid = int(re.search(r'/b/demo-bank/loan/(\d+)/docs', home).group(1))
+        page = c.get(f"/b/demo-bank/loan/{sid}/docs").text
+        key = re.search(r'name="doc_key" value="([^"]+)"', page).group(1)
+        r = c.post(f"/b/demo-bank/loan/{sid}/docs", data={"doc_key": key},
+                   files={"file": ("quote.jpg", b"\xff\xd8\xff fake", "image/jpeg")}, follow_redirects=True)
+        assert "quote.jpg" in r.text
+        bad = c.post(f"/b/demo-bank/loan/{sid}/docs", data={"doc_key": key},
+                     files={"file": ("x.html", b"<script>", "text/html")}, follow_redirects=True)
+        assert "under 5 MB" in bad.text
+        f = c.get(f"/loan/{sid}").text
+        assert "Received, to verify" in f and "/upload/" in f
+        up = re.search(r'/upload/(\d+)', f).group(0)
+        assert c.get(up).headers["content-type"] == "image/jpeg"
+        r = c.post(f"/loan/{sid}/track", data={"action": "disburse"}, follow_redirects=True)
+        assert "Missing proof due by" in r.text

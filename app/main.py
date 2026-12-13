@@ -60,7 +60,7 @@ def offer_for(bank: dict, activity_id: str | None) -> dict:
 
 def _state(loan_id: int, res: ScreeningResult, meta: dict | None = None):
     meta = db.get_meta(loan_id) if meta is None else meta
-    return file_state(load_activities().get(res.activity_id or ""), res, meta.get("checked", {}))
+    return file_state(load_activities().get(res.activity_id or ""), res, meta.get("checked", {}), meta)
 
 
 def confirmed_ids(files) -> set[int]:
@@ -177,11 +177,18 @@ def healthz():
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
-    guided, catalogue = visible_activities()
-    return templates.TemplateResponse(request, "home.html", {
-        "activities": guided, "catalogue": catalogue, "activity_count": 51,
-        "loans": db.all_loans()[:10],
-    })
+    files = db.all_files()
+    by_ref = {l.bank_ref: l.id for l, _, _ in files}
+    bank_ids = [l.id for l, _, m in files if m.get("bank") == "demo-bank" and m.get("sent_at")]
+    sample = next((by_ref[r] for r in by_ref if r.endswith("-101")), bank_ids[-1] if bank_ids else None)
+    cases = [(label, by_ref[ref]) for label, ref in (
+        ("Solar, grid approval missing: Provisional Green", next((r for r in by_ref if r.endswith("-101")), "")),
+        ("Hybrid car: Red, with the electric alternative", next((r for r in by_ref if r.endswith("-103")), "")),
+        ("Retrofit saving 15%: Red, near-miss tip", "DEMO-08"),
+        ("Solar loan whose proof never came: Lapsed", "DB-260801-044"),
+        ("Working capital: Out of scope", "DEMO-09"),
+    ) if ref in by_ref]
+    return templates.TemplateResponse(request, "home.html", {"sample": sample, "cases": cases})
 
 
 @app.get("/new", response_class=HTMLResponse)
@@ -275,7 +282,7 @@ def loan_view(request: Request, loan_id: int):
     return templates.TemplateResponse(request, "result.html", {
         "loan": loan, "res": res, "act": act, "impact": impact(loan), "grid_ef": GRID_EF,
         "state": _state(loan_id, res, meta), "meta": meta, "tips": suggestions(loan, res),
-        "home_bank": BANKS.get(meta.get("bank", "")),
+        "home_bank": BANKS.get(meta.get("bank", "")), "uploads": db.uploads_for(loan_id),
     })
 
 
@@ -291,6 +298,160 @@ async def loan_checks(request: Request, loan_id: int):
         changes["to_credit_at"] = date.today().isoformat()
     db.update_meta(loan_id, **changes)
     return RedirectResponse(f"/loan/{loan_id}#docs", status_code=303)
+
+
+ALLOWED_UPLOADS = {"image/jpeg", "image/png", "image/webp", "image/heic", "application/pdf"}
+MAX_UPLOAD = 5 * 1024 * 1024
+
+
+@app.get("/b/{slug}/loan/{loan_id}/docs", response_class=HTMLResponse)
+def bank_docs(request: Request, slug: str, loan_id: int, err: str | None = None):
+    """Borrower uploads a photo or PDF for each document still needed."""
+    bank = _bank(slug)
+    got = db.get(loan_id)
+    meta = db.get_meta(loan_id)
+    if not got or meta.get("bank") != slug:
+        raise HTTPException(404)
+    loan, res = got
+    return templates.TemplateResponse(request, "bank_docs.html", {
+        "bank": bank, "loan": loan, "state": _state(loan_id, res, meta), "uploads": db.uploads_for(loan_id),
+        "err": err,
+    })
+
+
+@app.post("/b/{slug}/loan/{loan_id}/docs")
+async def bank_docs_upload(request: Request, slug: str, loan_id: int):
+    _bank(slug)
+    if db.get_meta(loan_id).get("bank") != slug:
+        raise HTTPException(404)
+    form = await request.form()
+    f = form.get("file")
+    key = form.get("doc_key") or ""
+    if not f or not getattr(f, "filename", ""):
+        return RedirectResponse(f"/b/{slug}/loan/{loan_id}/docs?err=nofile", status_code=303)
+    data = await f.read()
+    ctype = (f.content_type or "").lower()
+    if ctype not in ALLOWED_UPLOADS or len(data) > MAX_UPLOAD:
+        return RedirectResponse(f"/b/{slug}/loan/{loan_id}/docs?err=type", status_code=303)
+    db.add_upload(loan_id, key[:60], Path(f.filename).name[:120], ctype, data)
+    return RedirectResponse(f"/b/{slug}/loan/{loan_id}/docs#{key}", status_code=303)
+
+
+@app.get("/upload/{upload_id}")
+def get_upload(upload_id: int):
+    row = db.get_upload(upload_id)
+    if not row:
+        raise HTTPException(404)
+    _, name, ctype, data = row
+    disp = "inline" if ctype.startswith("image/") or ctype == "application/pdf" else "attachment"
+    return Response(data, media_type=ctype, headers={
+        "Content-Disposition": f'{disp}; filename="{name.replace(chr(34), "")}"',
+        "X-Content-Type-Options": "nosniff", "Content-Security-Policy": "sandbox"})
+
+
+def lifecycle(loan, res, meta, st) -> list[dict]:
+    """Steps of one loan file, design doc 'Workflow' and 'How missing items are handled'."""
+    docs_ok = sum(1 for d in st.docs if d.ok)
+    return [
+        {"name": "Screened", "done": True, "when": loan.created_at.date().isoformat(),
+         "note": f"{res.activity_name}"},
+        {"name": "Sent to the bank", "done": bool(meta.get("sent_at") or meta.get("channel") == "officer"),
+         "when": (meta.get("sent_at") or "")[:10],
+         "note": "From the bank's own link" if meta.get("channel") == "borrower_link" else "Entered by the officer"},
+        {"name": "Documents verified", "done": bool(st.docs) and docs_ok == len(st.docs),
+         "when": "", "note": f"{docs_ok} of {len(st.docs)} at grade A or B"},
+        {"name": "Approved by credit", "done": bool(meta.get("approved_at")), "when": meta.get("approved_at", ""),
+         "note": ("Subject to: " + "; ".join(st.conditions)) if meta.get("approved_at") and st.conditions else ""},
+        {"name": "Disbursed against proof", "done": bool(meta.get("disbursed_at")), "when": meta.get("disbursed_at", ""),
+         "note": f"Missing proof due by {meta['proof_deadline']}" if meta.get("proof_deadline") and st.missing else ""},
+        {"name": "6-month reading", "done": meta.get("reading_6m") is not None, "when": "", "note": ""},
+        {"name": "12-month reading", "done": meta.get("reading_12m") is not None, "when": "", "note": ""},
+    ]
+
+
+@app.get("/loan/{loan_id}/track", response_class=HTMLResponse)
+def loan_track(request: Request, loan_id: int):
+    got = db.get(loan_id)
+    if not got:
+        raise HTTPException(404)
+    loan, res = got
+    meta = db.get_meta(loan_id)
+    st = _state(loan_id, res, meta)
+    imp = impact(loan)
+    readings = []
+    for k, months in (("reading_6m", 6), ("reading_12m", 12)):
+        if meta.get(k) is not None and imp.get("kwh"):
+            est = imp["kwh"] * months / 12
+            readings.append({"months": months, "actual": meta[k], "estimate": round(est),
+                             "pct": round(100 * float(meta[k]) / est)})
+    return templates.TemplateResponse(request, "track.html", {
+        "loan": loan, "res": res, "meta": meta, "state": st, "steps": lifecycle(loan, res, meta, st),
+        "impact": imp, "readings": readings,
+    })
+
+
+@app.post("/loan/{loan_id}/track")
+async def loan_track_update(request: Request, loan_id: int):
+    """Officer steps: approve, disburse (starts the proof deadline), record meter readings."""
+    from datetime import timedelta
+    from .evidence import PROOF_DAYS_DEFAULT
+    if not db.get(loan_id):
+        raise HTTPException(404)
+    form = await request.form()
+    a = form.get("action")
+    today = date.today()
+    if a == "approve":
+        db.update_meta(loan_id, approved_at=today.isoformat())
+    elif a == "disburse":
+        db.update_meta(loan_id, disbursed_at=today.isoformat(),
+                       proof_deadline=(today + timedelta(days=PROOF_DAYS_DEFAULT)).isoformat())
+    elif a == "reading":
+        ch = {}
+        for k in ("reading_6m", "reading_12m"):
+            v = form.get(k)
+            if v not in (None, ""):
+                ch[k] = float(v)
+        db.update_meta(loan_id, **ch)
+    return RedirectResponse(f"/loan/{loan_id}/track", status_code=303)
+
+
+@app.get("/portfolio", response_class=HTMLResponse)
+def portfolio(request: Request):
+    """Book view: every screened loan by status, sector and impact."""
+    acts = load_activities()
+    rows, by_status, by_sector = [], {}, {}
+    kwh = tco2 = 0.0
+    for loan, res, meta in db.all_files():
+        st = _state(loan.id, res, meta)
+        key = st.headline if st.status in ("confirmed", "provisional", "lapsed") else VERDICT_LABEL[res.verdict.value].split(" (")[0]
+        if st.status == "lapsed":
+            cls = "lapsed"
+        elif st.status in ("confirmed", "provisional"):
+            cls = st.potential
+        else:
+            cls = res.verdict.value
+        b = by_status.setdefault(key, {"n": 0, "jod": 0.0, "cls": cls})
+        b["n"] += 1
+        b["jod"] += loan.amount_jod
+        act = acts.get(res.activity_id or "")
+        sec = act.sector if act else "No JNGT activity"
+        s2 = by_sector.setdefault(sec, {"n": 0, "jod": 0.0, "green": 0.0})
+        s2["n"] += 1
+        s2["jod"] += loan.amount_jod
+        if res.verdict.value == "green":
+            s2["green"] += loan.amount_jod
+        if st.status == "confirmed":
+            imp = impact(loan)
+            kwh += imp.get("kwh", 0)
+            tco2 += imp.get("tco2e", 0)
+        rows.append({"loan": loan, "res": res, "state": st, "sector": sec})
+    order = ["Confirmed Green", "Provisional Green", "Confirmed Amber", "Provisional Amber", "Lapsed", "Red",
+             "Out of scope", "Unknown"]
+    statuses = sorted(by_status.items(), key=lambda kv: order.index(kv[0]) if kv[0] in order else 99)
+    return templates.TemplateResponse(request, "portfolio.html", {
+        "rows": rows, "statuses": statuses, "sectors": sorted(by_sector.items(), key=lambda kv: -kv[1]["jod"]),
+        "total": sum(r["loan"].amount_jod for r in rows), "kwh": kwh, "tco2": round(tco2, 1),
+    })
 
 
 @app.get("/officer", response_class=HTMLResponse)
@@ -358,15 +519,42 @@ def bank_send(slug: str, loan_id: int):
     return RedirectResponse(f"/b/{slug}/loan/{loan_id}", status_code=303)
 
 
+EXCLUDE_REASON = {
+    "amber": "Amber: transition, not fully green (JNGT FAQs Q2.5, p.5)",
+    "red": "Red: not aligned",
+    "out_of_scope": "No JNGT activity financed (JNGT Table 3-2, p.16)",
+    "insufficient_information": "Requiring further evidence (JNGT FAQs Q3.8, p.9)",
+}
+
+
 @app.get("/report", response_class=HTMLResponse)
 def report(request: Request, period_end: str | None = None, total: float | None = None,
            bank: str | None = None):
+    from .template3 import eligible_share, half_year
     pe = date.fromisoformat(period_end) if period_end else date.today()
+    start_, end_ = half_year(pe)
     files = db.all_files()
     pairs = [(l, r) for l, r, _ in files]
+    conf = confirmed_ids(files)
+    counted, excluded = [], []
+    for loan, res, meta in files:
+        st = _state(loan.id, res, meta)
+        share = eligible_share(loan)
+        out = loan.outstanding_jod if loan.outstanding_jod is not None else loan.amount_jod
+        if loan.granted_on > end_:
+            excluded.append((loan, "Granted after the period end"))
+        elif st.status == "lapsed":
+            excluded.append((loan, "Lapsed: proof not delivered by the deadline"))
+        elif res.verdict.value == "green" and loan.id in conf:
+            counted.append({"loan": loan, "share": share, "stock": share * out,
+                            "flow": share * loan.amount_jod if start_ <= loan.granted_on <= end_ else 0.0})
+        elif res.verdict.value == "green":
+            excluded.append((loan, EXCLUDE_REASON["insufficient_information"]))
+        else:
+            excluded.append((loan, EXCLUDE_REASON.get(res.verdict.value, res.verdict.value)))
     return templates.TemplateResponse(request, "report.html", {
-        "f": compute(pairs, pe, total, confirmed_ids(files)), "pairs": pairs, "period_end": pe.isoformat(),
-        "total": total, "bank": bank,
+        "f": compute(pairs, pe, total, conf), "pairs": pairs, "period_end": pe.isoformat(),
+        "total": total, "bank": bank, "counted": counted, "excluded": excluded,
     })
 
 

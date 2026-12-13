@@ -27,7 +27,8 @@
 {% set borrower_docs = state.missing|rejectattr("source", "equalto", "bank")|list %}
 {% if borrower_docs %}<h2 style="font-size:17px;margin-top:18px">{{ t("Documents you will need") }}</h2>
 {% for d in borrower_docs %}<div class="issue"><span class="grade {{ d.grade }}">{{ d.grade }}</span><div>{{ t(d.label) }}{% if d.grade == 'D' %}<br><small>{{ t("You answered 'Not sure yet'") }}</small>{% endif %}</div></div>{% endfor %}
-<p class="help">{{ t("You can send your request now and add these later. Money is paid out against the documents.") }}</p>{% endif %}
+<p class="help">{{ t("You can send your request now and add these later. Money is paid out against the documents.") }}</p>
+<a class="btn alt" style="width:100%" href="/b/{{ bank.slug }}/loan/{{ loan.id }}/docs">📷 {{ t("Upload documents") }}</a>{% endif %}
 {% if not meta.sent_at %}
 <form method="post" action="/b/{{ bank.slug }}/loan/{{ loan.id }}/send"><button class="next" style="margin-top:8px">{{ t("Send to my bank") }} →</button></form>
 <p class="help" style="margin-top:10px">{{ t("Your answers go to") }} {{ bank.name }}{{ t(". You will not fill in a bank form twice.") }}</p>

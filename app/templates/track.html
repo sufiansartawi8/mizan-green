@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ t("Loan status") }} · {{ loan.bank_ref }}{% endblock %}
+{% block body %}
+<p class="kicker">{{ loan.borrower_name }} · {{ loan.bank_ref }}</p>
+<h1>{{ t("Loan status and monitoring") }}</h1>
+<p><span class="pill {{ 'lapsed' if state.status == 'lapsed' else (state.potential or res.verdict.value) }}">{{ t(state.headline) if state.headline else t(VERDICT_LABEL[res.verdict.value]) }}</span></p>
+<section class="card">
+{% for s in steps %}<div class="issue"><span class="ic {{ 'ok' if s.done else 'na' }}" style="background:{{ '#e3f4ea' if s.done else '#eef0f2' }}">{{ '✓' if s.done else loop.index }}</span>
+<div><b>{{ t(s.name) }}</b>{% if s.when %} <small>· {{ s.when }}</small>{% endif %}{% if s.note %}<br><small>{{ s.note }}</small>{% endif %}</div></div>{% endfor %}
+</section>
+{% if state.status == 'lapsed' %}<div class="banner"><b>{{ t("Lapsed.") }}</b> {{ t("Proof promised before disbursement did not arrive by") }} {{ meta.proof_deadline }}. {{ t("The loan drops out of the next Template 3 (CBJ Regulations 1/2026, Art.12, half-yearly).") }}</div>{% endif %}
+{% if res.verdict.value in ('green','amber','insufficient_information') %}
+<form class="card" method="post">
+<h2>{{ t("Officer steps") }}</h2>
+<div class="cta">
+<button name="action" value="approve" {{ 'disabled' if meta.approved_at }}>{{ '✓ ' + t('Approved') if meta.approved_at else t('Mark approved by credit') }}</button>
+<button class="btn alt" name="action" value="disburse" {{ 'disabled' if meta.disbursed_at }}>{{ '✓ ' + t('Disbursed') if meta.disbursed_at else t('Record disbursement') }}</button>
+</div>
+<p class="help" style="margin-top:10px">{{ t("Pay against proof: supplier quote before approval, invoice before paying the supplier, commissioning or delivery note before the last tranche. Missing proof is due 90 days after disbursement (example bank setting).") }}</p>
+</form>
+{% if impact.kwh %}
+<form class="card" method="post"><h2>{{ t("Meter readings") }}</h2>
+<p class="help">{{ t("The borrower sends a meter reading or photo at 6 and 12 months. The tool compares it with the estimate.") }} {{ t("Estimate") }}: {{ "{:,.0f}".format(impact.kwh) }} kWh/{{ t("yr") }}.</p>
+{% for r in readings %}<p><b>{{ r.months }} {{ t("months") }}:</b> {{ "{:,.0f}".format(r.actual) }} kWh vs {{ "{:,.0f}".format(r.estimate) }} {{ t("estimated") }} · <span class="pill {{ 'green' if r.pct >= 90 else 'amber' }}">{{ r.pct }}%</span></p>{% endfor %}
+<label>{{ t("6-month reading (kWh since start)") }}</label><input type="number" inputmode="decimal" name="reading_6m" value="{{ meta.reading_6m if meta.reading_6m is not none }}">
+<label>{{ t("12-month reading (kWh since start)") }}</label><input type="number" inputmode="decimal" name="reading_12m" value="{{ meta.reading_12m if meta.reading_12m is not none }}">
+<button class="next" name="action" value="reading">{{ t("Save readings") }}</button>
+</form>{% endif %}
+{% endif %}
+<div class="cta"><a class="btn alt" href="/loan/{{ loan.id }}">← {{ t("Back to the file") }}</a><a class="btn alt" href="/portfolio">{{ t("Portfolio") }}</a></div>
+{% endblock %}

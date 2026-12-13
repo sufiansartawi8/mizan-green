@@ -90,7 +90,16 @@ def seed_if_empty() -> int:
         if sent:
             meta["sent_at"] = sent
         db.save(loan, screen(loan), meta)
-    return len(CASES) + len(extra) + len(bank_files)
+    # Lapsed: disbursed in August, grid approval promised, never delivered by the 90-day deadline
+    lapsed = LoanRequest(bank_ref="DB-260801-044", borrower_name="Madaba Olive Press", borrower_type="sme",
+                         activity_id="energy.solar_pv", amount_jod=36000, governorate="Madaba",
+                         granted_on=date(2026, 8, 20), answers={**SOLAR_OK, "grid_permit": None})
+    res = screen(lapsed)
+    checked = {d.key: True for d in documents(load_activities()[lapsed.activity_id], res, {}) if d.grade != "D"}
+    db.save(lapsed, res, {"bank": "demo-bank", "channel": "borrower_link", "sent_at": "2026-08-02T08:00:00+00:00",
+                          "checked": checked, "approved_at": "2026-08-18", "disbursed_at": "2026-08-20",
+                          "proof_deadline": "2026-11-18"})
+    return len(CASES) + len(extra) + len(bank_files) + 1
 
 
 def _save_checked(loan: LoanRequest) -> int:
@@ -98,4 +107,7 @@ def _save_checked(loan: LoanRequest) -> int:
     res = screen(loan)
     act = load_activities().get(res.activity_id or "")
     checked = {d.key: True for d in documents(act, res, {})}
-    return db.save(loan, res, {"checked": checked, "channel": "officer"})
+    meta = {"checked": checked, "channel": "officer"}
+    if loan.bank_ref == "DEMO-01":   # monitored after disbursement: 6-month meter reading in
+        meta |= {"approved_at": "2026-06-10", "disbursed_at": "2026-06-15", "reading_6m": 96500}
+    return db.save(loan, res, meta)
