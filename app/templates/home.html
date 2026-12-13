@@ -21,7 +21,7 @@
 <table>{% for loan, res in loans %}
 <tr><td><a href="/loan/{{ loan.id }}">{{ loan.bank_ref }}</a><br><small>{{ loan.borrower_name }} · {{ t(loan.borrower_type.value) }}</small></td>
 <td>{{ "{:,.0f}".format(loan.amount_jod) }} JD</td>
-<td><span class="pill {{ res.verdict.value }}">{{ t(VERDICT_LABEL[res.verdict.value]) }}</span></td></tr>
+<td><span class="pill {{ res.verdict.value }}">{{ t(VERDICT_LABEL[res.verdict.value]) }}</span><br><small>{{ res.green_score if res.green_score is not none else "—" }}/100</small></td></tr>
 {% endfor %}</table></div>
 {% endif %}
 {% endblock %}

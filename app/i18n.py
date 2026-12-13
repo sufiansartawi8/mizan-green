@@ -58,6 +58,8 @@ AR = {
     "No generation or saving estimate entered.": "لم يتم إدخال أي تقدير للإنتاج أو التوفير.",
     "Impact is a bank benefit, not a CBJ Template 3 field.": "يُعد «التأثير» ميزة للبنك، وليس حقلًا في نموذج البنك المركزي.",
     "Item": "العنصر",
+    "Green credit score": "درجة الائتمان الخضراء",
+    "Weighted share of taxonomy criteria met. Contribution criteria count double. Red = 0; missing answers = no score.": "النسبة المرجحة لمعايير التصنيف التي تم استيفاؤها. تُحسب معايير المساهمة بضعف القيمة. الأحمر = 0؛ الإجابات الناقصة = لا توجد نقاط.",
 }
 VERDICT_EN = {"green": "Green (aligned)", "amber": "Amber (transitional)",
               "red": "Red (not aligned)", "insufficient_information": "Insufficient information"}

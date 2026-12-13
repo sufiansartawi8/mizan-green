@@ -3,6 +3,9 @@
 <h1>{{ loan.bank_ref }}: <span class="pill {{ res.verdict.value }}" style="font-size:18px">{{ t(VERDICT_LABEL[res.verdict.value]) }}</span></h1>
 <p class="mute">{{ loan.borrower_name }} · {{ t(loan.borrower_type.value) }} · {{ "{:,.0f}".format(loan.amount_jod) }} JD · granted {{ loan.granted_on }}<br>
 {{ act.sector }} / {{ act.name }} · JNGT code: {{ act.jngt_code }}</p>
+<div class="card"><h2>{{ t("Green credit score") }}: <span class="big">{{ res.green_score if res.green_score is not none else "—" }}</span>/100</h2>
+<table>{% for b in res.score_breakdown %}<tr><td>{{ b.kind }}</td><td>{{ b.passed }}/{{ b.total }}</td><td><small>× {{ b.weight }}</small></td></tr>{% endfor %}</table>
+<small>{{ t("Weighted share of taxonomy criteria met. Contribution criteria count double. Red = 0; missing answers = no score.") }}</small></div>
 {% if res.uses_draft_rules %}<div class="banner">{{ t("Result uses draft rules. Verify before relying on it.") }}</div>{% endif %}
 <div class="card"><h2>{{ t("Why") }}</h2>
 <table>

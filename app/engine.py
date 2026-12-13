@@ -4,7 +4,7 @@ from __future__ import annotations
 import json
 from functools import lru_cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 from .models import (
     Activity, Criterion, CriterionResult, LoanRequest, Operator, RuleStatus,
@@ -85,6 +85,31 @@ def _check(c: Criterion, v: Any) -> bool:
     raise ValueError(f"Unknown operator {op}")
 
 
+# Weight per criterion kind: substantial contribution counts double.
+KIND_WEIGHTS = {"eligibility": 2, "technical": 2, "exclusion": 2, "dnsh": 1, "mss": 1, "evidence": 1}
+
+
+def green_score(results: list[CriterionResult], verdict: Verdict) -> tuple[Optional[int], list[dict]]:
+    """Explainable 0-100 score: weighted share of criteria passed.
+
+    Red verdict -> 0 (a hard fail is never partly green). Missing answers -> None.
+    """
+    by_kind: dict[str, list[int]] = {}
+    for r in results:
+        b = by_kind.setdefault(r.kind, [0, 0])
+        b[1] += 1
+        b[0] += 1 if r.passed else 0
+    breakdown = [{"kind": k, "passed": p, "total": t, "weight": KIND_WEIGHTS.get(k, 1)}
+                 for k, (p, t) in by_kind.items()]
+    if verdict == Verdict.insufficient:
+        return None, breakdown
+    if verdict == Verdict.red:
+        return 0, breakdown
+    num = sum(b["passed"] * b["weight"] for b in breakdown)
+    den = sum(b["total"] * b["weight"] for b in breakdown) or 1
+    return round(100 * num / den), breakdown
+
+
 def screen(loan: LoanRequest) -> ScreeningResult:
     act = load_activities().get(loan.activity_id)
     if act is None:
@@ -122,7 +147,9 @@ def screen(loan: LoanRequest) -> ScreeningResult:
     uses_draft = act.verification.status == RuleStatus.draft or any(
         r.status == RuleStatus.draft for r in results)
 
+    score, breakdown = green_score(results, verdict)
     return ScreeningResult(
+        green_score=score, score_breakdown=breakdown,
         loan_id=loan.id, activity_id=act.id, activity_name=act.name,
         jngt_code=act.jngt_code, verdict=verdict, results=results,
         uses_draft_rules=uses_draft, missing_fields=missing,

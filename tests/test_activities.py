@@ -100,3 +100,12 @@ def test_arabic_ui(tmp_path, monkeypatch):
         assert c.get("/loan/1").status_code == 200
         assert c.get("/report").status_code == 200
         assert c.get("/rules").status_code == 200
+
+
+def test_green_score():
+    g = screen(mk("transport.passenger_vehicles", **EV_OK))
+    assert g.green_score == 100
+    assert screen(mk("transport.passenger_vehicles", **{**EV_OK, "powertrain": "Hybrid (HEV)"})).green_score == 0
+    a = screen(mk("construction.building_retrofit", **RETRO_SMALL_AMBER))
+    assert 0 < a.green_score < 100
+    assert screen(mk("transport.passenger_vehicles", **{**EV_OK, "mss_ok": None})).green_score is None

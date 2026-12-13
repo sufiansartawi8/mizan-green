@@ -145,6 +145,9 @@ class ScreeningResult(BaseModel):
     results: list[CriterionResult]
     uses_draft_rules: bool
     missing_fields: list[str] = []
+    # Green credit score 0-100 (T&C 1.1 objective 1). None if information is missing.
+    green_score: Optional[int] = None
+    score_breakdown: list[dict] = []
     screened_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
