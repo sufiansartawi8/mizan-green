@@ -58,8 +58,8 @@ function choices(title, sub, opts, key, after) {
   });
   return n;
 }
-function fields(title, sub, inner, ok) {
-  const n = el(`<div><h1>${title}</h1>${sub ? `<p class="mute">${sub}</p>` : ''}${inner}<button type="button" class="next">${tr('Continue')} →</button></div>`);
+function fields(title, sub, inner, ok, raw) {
+  const n = el(`<div>${raw ? title : `<h1>${title}</h1>`}${sub ? `<p class="mute">${sub}</p>` : ''}${inner}<button type="button" class="next">${tr('Continue')} →</button></div>`);
   n.querySelector('.next').onclick = () => { if (ok(n) !== false) go(1); };
   n.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); n.querySelector('.next').click(); } });
   return n;
@@ -144,8 +144,8 @@ function stQuestion(f, i) {
       b.onclick = () => { S.answers[key] = o.v; go(1); }; c.appendChild(b); });
     return n;
   }
-  return fields(head.replace('<h1>', '<h1 class="h1q">'), '', `<input id="v" type="${f.type === 'number' ? 'number' : 'text'}" inputmode="decimal" value="${esc(cur)}">${f.required === false ? `<p class="mute"><small>${tr('optional')}</small></p>` : ''}`,
-    n => { const v = n.querySelector('#v').value; S.answers[key] = v === '' ? null : v; });
+  return fields(head, '', `<input id="v" type="${f.type === 'number' ? 'number' : 'text'}" inputmode="decimal" value="${esc(cur)}">${f.required === false ? `<p class="mute"><small>${tr('optional')}</small></p>` : ''}`,
+    n => { const v = n.querySelector('#v').value; S.answers[key] = v === '' ? null : v; }, true);
 }
 // 9. eligible share
 function stEligible() {
