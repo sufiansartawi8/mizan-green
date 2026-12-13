@@ -135,7 +135,8 @@ function stQuestion(f, i) {
   const a = A[S.activity], key = f.key, cur = S.answers[key];
   const ct = (a.criteria_text && i === 0) ? Object.entries(a.criteria_text).filter(([k, v]) => v && k !== 'dnsh')
       .map(([k, v]) => `<details><summary><span class="pill ${k}">${k.toUpperCase()}</span> ${tr('JNGT text')}</summary><p class="quote">${esc(v)}</p></details>`).join('') : '';
-  const head = `<p class="kicker">${esc(nm(a))}</p><h1>${esc(lbl(f))}${f.unit ? ` <small>(${esc(f.unit)})</small>` : ''}</h1>${f.help ? `<p class="mute">${esc(f.help)}</p>` : ''}${ct}`;
+  const warn = (a.needs_pdf_table && i === 0) ? `<div class="banner">${tr('The threshold table for this activity is in the JNGT PDF and not shown here. Open:')} ${esc(a.source_ref)}</div>` : '';
+  const head = warn + `<p class="kicker">${esc(nm(a))}</p><h1>${esc(lbl(f))}${f.unit ? ` <small>(${esc(f.unit)})</small>` : ''}</h1>${f.help ? `<p class="mute">${esc(f.help)}</p>` : ''}${ct}`;
   if (f.type === 'boolean' || f.type === 'select') {
     const opts = f.type === 'boolean' ? [{v: true, l: tr('Yes')}, {v: false, l: tr('No')}] : f.options.map(o => ({v: o, l: o}));
     const n = el(`<div>${head}<div class="choices"></div></div>`); const c = n.querySelector('.choices');

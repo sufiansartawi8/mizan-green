@@ -41,6 +41,11 @@ GOVERNORATES = json.loads((BASE / "data" / "governorates.json").read_text(encodi
 PURPOSES = json.loads((BASE / "data" / "purposes.json").read_text(encoding="utf-8"))["purposes"]
 
 
+# Catalogue entries whose Green/Amber text points to a threshold table not in criteria_text.
+PDF_TABLE_IDS = {"cat.agriculture.a4", "cat.manufacturing.a2", "cat.manufacturing.a3",
+                 "cat.manufacturing.a4", "cat.manufacturing.a10"}
+
+
 @app.get("/start", response_class=HTMLResponse)
 def start(request: Request):
     """TurboTax-style guided screening: borrower first, then purpose, then activity."""
@@ -56,6 +61,7 @@ def start(request: Request):
         "activities": {i: {
             "name": acts[i].name, "name_ar": acts[i].name_ar, "sector": acts[i].sector, "tier": acts[i].tier,
             "description": acts[i].description, "criteria_text": acts[i].criteria_text,
+            "source_ref": acts[i].source_ref, "needs_pdf_table": i in PDF_TABLE_IDS,
             "inputs": [f.model_dump() for f in acts[i].inputs]} for i in order},
     }
     return templates.TemplateResponse(request, "wizard.html", {"payload": payload})

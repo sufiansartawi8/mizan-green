@@ -58,6 +58,7 @@ AR = {
     "No generation or saving estimate entered.": "لم يتم إدخال أي تقدير للإنتاج أو التوفير.",
     "Impact is a bank benefit, not a CBJ Template 3 field.": "يُعد «التأثير» ميزة للبنك، وليس حقلًا في نموذج البنك المركزي.",
     "Item": "العنصر",
+    "The threshold table for this activity is in the JNGT PDF and not shown here. Open:": "جدول القيم الحدية لهذا النشاط موجود في ملف PDF الخاص بـ JNGT ولم يتم عرضه هنا. افتح:",
     'All criteria checked': 'تم التحقق من جميع المعايير',
     'Answer a few questions about the borrower and what the loan pays for. Get a Green, Amber or Red result with reasons, a green credit score, the documents to collect, and the figures for CBJ Template 3.': 'أجب عن بعض الأسئلة المتعلقة بالمقترض والغرض من القرض. احصل على نتيجة باللون الأخضر أو الكهرماني أو الأحمر مع توضيح الأسباب، ودرجة الائتمان الخضراء، والمستندات المطلوب جمعها، والأرقام الخاصة بنموذج CBJ رقم 3.',
     'As the bank already reports it (CBJ Annex 2, Template 1).': 'كما يوردها البنك بالفعل (الملحق 2 من تقرير CBJ، النموذج 1).',
