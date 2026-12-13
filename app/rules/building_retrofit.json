@@ -300,5 +300,7 @@
   "Water fixture JSMO/label proof, if any [p.120]",
   "EIA approval if required [Box 4-7 p.20]",
   "Bank's existing KYC / E&S due-diligence record [Box 4-1 p.17]"
- ]
+ ],
+ "amber_sunset_year": 2035,
+ "amber_sunset_ref": "JNGT printed p.124 (PDF p.136): 'This option is available until the specified sunset date of 2035.'"
 }

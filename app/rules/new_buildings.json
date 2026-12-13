@@ -1,0 +1,304 @@
+{
+ "id": "construction.new_buildings",
+ "jngt_code": "Construction (ISIC F), Activity 1",
+ "sector": "Construction",
+ "name": "Construction of new buildings (climate change mitigation)",
+ "name_ar": "إنشاء مبانٍ جديدة (التخفيف من تغير المناخ)",
+ "objective": "Climate change mitigation",
+ "description": "Construction of new residential and non-residential buildings (ISIC F.4100). Alignment is shown by an independent third-party certificate or a Jordanian EPC, not by the efficiency of individual equipment.",
+ "source_ref": "JNGT Jan 2026, s.4.10 Construction, Activity 1, printed pp.119-121 (PDF pp.131-133).",
+ "verification": {
+  "status": "draft",
+  "note": "Added 13 Dec 2026 from the official JNGT PDF, prompted by the JLGC training cases (Day 1). Printed page = PDF page - 12. Suf to verify; see rules/VERIFY.md Part 1c."
+ },
+ "amber_sunset_year": 2030,
+ "amber_sunset_ref": "JNGT printed pp.119-120 (PDF pp.131-132): Amber 'available until the specified sunset date of 2030'; 'After 2030, new buildings are eligible only under the Green criteria'.",
+ "inputs": [
+  {
+   "key": "certification",
+   "label": "Certificate or EPC rating the building holds or is contractually designed to achieve",
+   "label_ar": "الشهادة أو تصنيف أداء الطاقة للمبنى",
+   "type": "select",
+   "options": [
+    "EDGE Level 3 (Zero Carbon)",
+    "LEED Gold or Platinum",
+    "Green Building Evaluation Label 3 stars",
+    "BREEAM Very Good or above",
+    "Jordan Green Building Guide Level A",
+    "Jordanian EPC A or A+ (RSS)",
+    "Jordanian EPC B (RSS)",
+    "LEED Silver",
+    "EDGE Level 2",
+    "Other certificate (comparable, on the CBI Buildings Criteria list)",
+    "None or lower rating"
+   ],
+   "help": "The JNGT list is non-exhaustive. A comparable certificate needs a reviewer decision, so it is screened as not yet evidenced."
+  },
+  {
+   "key": "third_party",
+   "label": "Certificate issued by an independent third party, or EPC issued/approved by a competent authority (RSS)",
+   "label_ar": "شهادة صادرة عن طرف ثالث مستقل",
+   "type": "boolean"
+  },
+  {
+   "key": "water_fixtures",
+   "label": "If water appliances are installed, do they meet JSMO standards (e.g. JS 1945:2011) or a recognised water label?",
+   "label_ar": "هل تطابق الأدوات الصحية المواصفات",
+   "type": "select",
+   "options": [
+    "Yes",
+    "No",
+    "No water appliances"
+   ]
+  },
+  {
+   "key": "hazardous_ok",
+   "label": "No asbestos in materials; hazardous waste per Reg. 68/2020; indoor air quality met after works",
+   "label_ar": "لا أسبستوس وجودة الهواء الداخلي",
+   "type": "boolean",
+   "required": true
+  },
+  {
+   "key": "cd_waste",
+   "label": "Construction/demolition waste from the works",
+   "label_ar": "مخلفات البناء والهدم",
+   "type": "select",
+   "options": [
+    "At least 40% by weight reused or recycled",
+    "Less than 40% reused or recycled"
+   ]
+  },
+  {
+   "key": "climate_risk_screen",
+   "label": "Physical climate risks screened and material ones addressed",
+   "label_ar": "تم فحص مخاطر المناخ المادية",
+   "type": "boolean",
+   "required": true
+  },
+  {
+   "key": "site_ok",
+   "label": "Not built on high-biodiversity greenfield land or forest; EIA done if required (Reg. 37/2005)",
+   "label_ar": "الموقع ليس أرضاً ذات قيمة تنوع حيوي عالية أو غابة",
+   "type": "boolean"
+  },
+  {
+   "key": "timber_70",
+   "label": "Timber used for structures, cladding and finishes",
+   "label_ar": "الأخشاب المستخدمة",
+   "type": "select",
+   "options": [
+    "At least 70% recycled/reused or FSC/PEFC certified",
+    "Less than 70%",
+    "No significant timber used"
+   ]
+  },
+  {
+   "key": "mss_ok",
+   "label": "Borrower passes bank's existing KYC/E&S due diligence: labour and OSH law compliance, no severe violations",
+   "label_ar": "اجتياز العناية الواجبة: الامتثال لقانون العمل والسلامة المهنية",
+   "type": "boolean",
+   "required": true
+  },
+  {
+   "key": "proceeds_to_building",
+   "label": "All loan proceeds finance the construction of this building",
+   "label_ar": "كامل التمويل مخصص لإنشاء المبنى",
+   "type": "boolean"
+  }
+ ],
+ "criteria": [
+  {
+   "id": "newb.sc.green",
+   "field": "certification",
+   "operator": "in",
+   "value": [
+    "EDGE Level 3 (Zero Carbon)",
+    "LEED Gold or Platinum",
+    "Green Building Evaluation Label 3 stars",
+    "BREEAM Very Good or above",
+    "Jordan Green Building Guide Level A",
+    "Jordanian EPC A or A+ (RSS)"
+   ],
+   "kind": "technical",
+   "basis": "jngt",
+   "on_fail": "amber",
+   "description": "Green: certified EDGE Level 3 (Zero Carbon), LEED Gold/Platinum, Green Building Evaluation Label 3 stars, BREEAM Very Good or above, Jordan Green Building Guide Level A, or a Jordanian EPC rated A or A+ issued by RSS.",
+   "fail_message": "Does not hold a Green-level certificate. Amber at most, and only until 2030.",
+   "source_ref": "JNGT printed p.119 (PDF p.131), Construction Act.1, Green metric",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "newb.sc.amber",
+   "field": "certification",
+   "operator": "in",
+   "value": [
+    "EDGE Level 3 (Zero Carbon)",
+    "LEED Gold or Platinum",
+    "Green Building Evaluation Label 3 stars",
+    "BREEAM Very Good or above",
+    "Jordan Green Building Guide Level A",
+    "Jordanian EPC A or A+ (RSS)",
+    "Jordanian EPC B (RSS)",
+    "LEED Silver",
+    "EDGE Level 2"
+   ],
+   "kind": "technical",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "Amber (until 2030): Jordanian EPC rating B issued by RSS, or LEED Silver, or EDGE Level 2.",
+   "fail_message": "No qualifying certificate or EPC rating. Not aligned. (JNGT prints Red as 'N/A' for this activity: new buildings must meet the Green metric.)",
+   "source_ref": "JNGT printed pp.119-120 (PDF pp.131-132), Construction Act.1, Amber metric and Red 'N/A'",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "newb.evid.third_party",
+   "field": "third_party",
+   "operator": "is_true",
+   "kind": "evidence",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "New buildings 'must be certified by an independent third party'; an EPC must be issued and approved by an official competent authority or third party.",
+   "fail_message": "Certificate is not from an independent third party / competent authority.",
+   "source_ref": "JNGT printed p.119 (PDF p.131), Construction Act.1, Green metric, first sentence and EPC paragraph",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "newb.dnsh.water",
+   "field": "water_fixtures",
+   "operator": "in",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH water (specific): water appliances meet JSMO standards (e.g. JS 1945:2011) or a recognised water-efficiency label.",
+   "fail_message": "Water appliances do not meet JSMO/label standards.",
+   "source_ref": "JNGT printed p.120 (PDF p.132), Construction Act.1 DNSH Sustainable Water",
+   "verification": {
+    "status": "draft"
+   },
+   "value": [
+    "Yes",
+    "No water appliances"
+   ]
+  },
+  {
+   "id": "newb.dnsh.pollution",
+   "field": "hazardous_ok",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH pollution (specific): no asbestos, hazardous substances per Reg. 68/2020, indoor air quality.",
+   "fail_message": "Hazardous-substance / IAQ compliance not evidenced.",
+   "source_ref": "JNGT printed pp.120-121 (PDF pp.132-133), Construction Act.1 DNSH Pollution",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "newb.dnsh.circular",
+   "field": "cd_waste",
+   "operator": "in",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH circular economy (specific): at least 40% by weight of non-hazardous construction and demolition waste reused or recycled.",
+   "fail_message": "C&D waste recycling below 40%.",
+   "source_ref": "JNGT printed pp.120-121 (PDF pp.132-133), Construction Act.1 DNSH Circular Economy",
+   "verification": {
+    "status": "draft"
+   },
+   "value": [
+    "At least 40% by weight reused or recycled"
+   ]
+  },
+  {
+   "id": "newb.dnsh.adaptation",
+   "field": "climate_risk_screen",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH adaptation (generic): proportionate physical climate risk screening.",
+   "fail_message": "No climate risk screening.",
+   "source_ref": "JNGT printed p.120 (PDF p.132), Act.1 DNSH Adaptation 'Generic criteria'; Box 4-3 printed pp.18-19",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "newb.dnsh.biodiversity.site",
+   "field": "site_ok",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH biodiversity (specific): not built on greenfield land of recognised high biodiversity value / habitat of endangered species, or on forest land. Generic: EIA where required.",
+   "fail_message": "Site is high-biodiversity greenfield or forest land, or required EIA missing.",
+   "source_ref": "JNGT printed p.121 (PDF p.133), Construction Act.1 DNSH Biodiversity, bullet 1; Box 4-7 printed p.20",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "newb.dnsh.biodiversity.timber",
+   "field": "timber_70",
+   "operator": "in",
+   "value": [
+    "At least 70% recycled/reused or FSC/PEFC certified",
+    "No significant timber used"
+   ],
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH biodiversity (specific): at least 70% of timber products for structures, cladding and finishes recycled/reused or from certified sustainably managed forests (FSC/PEFC or equivalent). 'No significant timber' is an ECO proportionality reading.",
+   "fail_message": "Timber sourcing below 70% certified or recycled.",
+   "source_ref": "JNGT printed p.121 (PDF p.133), Construction Act.1 DNSH Biodiversity, bullet 2",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "newb.mss",
+   "field": "mss_ok",
+   "operator": "is_true",
+   "kind": "mss",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "Minimum Social Safeguards at enterprise level. SMEs: labour and OSH law compliance, no severe violations. Banks may rely on existing CDD/E&S systems. MSS failure = not aligned.",
+   "fail_message": "MSS not met: not aligned regardless of SC/DNSH.",
+   "source_ref": "JNGT Box 4-1, printed p.17 (PDF p.29); MSS failure rule printed p.3 (PDF p.15)",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "newb.eco.use_of_proceeds",
+   "field": "proceeds_to_building",
+   "operator": "is_true",
+   "kind": "eligibility",
+   "basis": "eco",
+   "on_fail": "red",
+   "description": "Use of proceeds limited to the building's construction (ECO interpretation).",
+   "fail_message": "Part of the loan finances other items. Report only the construction share.",
+   "source_ref": "ECO interpretation. JNGT s.1.6 printed pp.7-8; MSME method: Not found",
+   "verification": {
+    "status": "draft"
+   }
+  }
+ ],
+ "required_documents": [
+  "Green: certificate (EDGE L3, LEED Gold/Platinum, GBEL 3 stars, BREEAM Very Good+, JGBG Level A) or RSS EPC A/A+ [p.119]",
+  "Amber until 2030: RSS EPC B, LEED Silver or EDGE Level 2 certificate [p.120]",
+  "For buildings not yet complete: design-stage/preliminary certificate and a covenant to deliver the final one [ECO approach; JNGT timing rule: Not found]",
+  "Contractor statement: no asbestos, C&D waste recycling share, timber sourcing [pp.120-121]",
+  "Water fixture JSMO/label proof [p.120]",
+  "Site: land-use/EIA approval where required [p.121; Box 4-7 p.20]",
+  "Bank's existing KYC / E&S due-diligence record [Box 4-1 p.17]"
+ ]
+}

@@ -1,0 +1,203 @@
+{
+ "id": "transport.road_freight",
+ "jngt_code": "Transportation (ISIC H), Activity 3",
+ "sector": "Transportation",
+ "name": "Low-carbon freight and cargo transport (road): trucks and freight fleets",
+ "name_ar": "نقل البضائع والشحن منخفض الكربون (بري): الشاحنات وأساطيل الشحن",
+ "objective": "Climate change mitigation",
+ "description": "Road freight operations (ISIC H.4923): haulage, refrigerated, heavy and bulk transport, tanker haulage, truck rental with driver. Use for truck purchases by freight operators. Cars, vans (N1) and motorcycles go under transport.passenger_vehicles. The Amber test is on the whole fleet, not the single truck.",
+ "source_ref": "JNGT Jan 2026, s.4.8 Transportation, Activity 3, printed pp.105-106 (PDF pp.117-118).",
+ "verification": {
+  "status": "draft",
+  "note": "Added 13 Dec 2026 from the official JNGT PDF, prompted by the JLGC training cases (Day 1). Printed page = PDF page - 12. Suf to verify; see rules/VERIFY.md Part 1c. The fleet renewal target itself is not printed in JNGT: Not found. It sits in the Ministry of Transport's Transport Sector Strategic Plan (2024-2028)."
+ },
+ "inputs": [
+  {
+   "key": "powertrain",
+   "label": "Powertrain of the vehicles financed",
+   "label_ar": "نوع محرك المركبات الممولة",
+   "type": "select",
+   "options": [
+    "Zero tailpipe CO2: battery electric, hydrogen or equivalent",
+    "Diesel or petrol",
+    "Hybrid",
+    "CNG / LNG / LPG"
+   ]
+  },
+  {
+   "key": "fossil_cargo",
+   "label": "Vehicles are dedicated to, or used primarily for, transporting fossil fuels (e.g. fuel tankers)",
+   "label_ar": "المركبات مخصصة لنقل الوقود الأحفوري",
+   "type": "boolean"
+  },
+  {
+   "key": "fleet_age_target",
+   "label": "Does the operator's whole fleet meet the national fleet renewal (average age) target after this purchase?",
+   "label_ar": "هل يحقق متوسط عمر الأسطول كاملاً أهداف التجديد الوطنية بعد الشراء؟",
+   "type": "select",
+   "options": [
+    "Yes: fleet average age after the purchase meets the Transport Sector Strategic Plan (2024-2028) renewal target, evidence on file",
+    "No, or no fleet data provided",
+    "Not applicable: zero-emission vehicle"
+   ],
+   "help": "Needs the age of every truck in the fleet, the new trucks, and what happens to the old ones. Leave blank if the bank has not asked yet."
+  },
+  {
+   "key": "fleet_size",
+   "label": "Number of trucks in the fleet after the purchase",
+   "label_ar": "عدد الشاحنات في الأسطول بعد الشراء",
+   "type": "number",
+   "required": false
+  },
+  {
+   "key": "fleet_avg_age",
+   "label": "Average fleet age after the purchase (years)",
+   "label_ar": "متوسط عمر الأسطول بعد الشراء",
+   "type": "number",
+   "unit": "years",
+   "required": false
+  },
+  {
+   "key": "type_approved",
+   "label": "Vehicles registered/approved under Jordan's 2020 Vehicle Equipment Instructions (Traffic Law 49/2008) and meet national emission, noise (UNECE R51) and tyre (R117) requirements",
+   "label_ar": "المركبة مرخصة ومطابقة للمواصفات الفنية",
+   "type": "boolean",
+   "required": true
+  },
+  {
+   "key": "waste_ok",
+   "label": "Operator handles lubricants, tyres and batteries safely and has an end-of-life route for replaced vehicles and parts",
+   "label_ar": "إدارة آمنة للزيوت والإطارات والبطاريات ونهاية عمر المركبات",
+   "type": "boolean"
+  },
+  {
+   "key": "mss_ok",
+   "label": "Borrower passes bank's existing KYC/E&S due diligence: labour and OSH law compliance, no severe violations",
+   "label_ar": "اجتياز العناية الواجبة: الامتثال لقانون العمل والسلامة المهنية",
+   "type": "boolean",
+   "required": true
+  },
+  {
+   "key": "proceeds_to_vehicles",
+   "label": "All loan proceeds finance the vehicles",
+   "label_ar": "كامل التمويل مخصص للمركبات",
+   "type": "boolean"
+  }
+ ],
+ "criteria": [
+  {
+   "id": "freight.sc.no_fossil_cargo",
+   "field": "fossil_cargo",
+   "operator": "is_false",
+   "kind": "exclusion",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "Vehicles must not be dedicated to fossil fuel transport (Green condition 2). 'Any vehicle used primarily for the transport of fossil fuels' is Red.",
+   "fail_message": "Vehicle carries fossil fuels: Red in all cases.",
+   "source_ref": "JNGT printed p.105 (PDF p.117), Transport Act.3, Green condition 2 and Red bullet 3",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "freight.sc.zero_tailpipe",
+   "field": "powertrain",
+   "operator": "in",
+   "value": [
+    "Zero tailpipe CO2: battery electric, hydrogen or equivalent"
+   ],
+   "kind": "technical",
+   "basis": "jngt",
+   "on_fail": "amber",
+   "description": "Green: direct (tailpipe) CO2 emissions are zero (fully electric, hydrogen or equivalent zero-emission vehicles).",
+   "fail_message": "Not zero-emission, so never Green. Amber only if the fleet-age test is met.",
+   "source_ref": "JNGT printed p.105 (PDF p.117), Transport Act.3, Green condition 1",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "freight.sc.amber_fleet_age",
+   "field": "fleet_age_target",
+   "operator": "in",
+   "value": [
+    "Yes: fleet average age after the purchase meets the Transport Sector Strategic Plan (2024-2028) renewal target, evidence on file",
+    "Not applicable: zero-emission vehicle"
+   ],
+   "kind": "technical",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "Amber: average age of the road freight fleet is consistent with the fleet renewal targets in the Transport Sector Strategic Plan (2024-2028); after 2028 the latest national targets apply. Target value: Not found in JNGT.",
+   "fail_message": "Fleet-age target not met or not evidenced: Red. Newer or more fuel-efficient diesel trucks alone do not qualify.",
+   "source_ref": "JNGT printed p.105 (PDF p.117), Transport Act.3, Amber metric; target value in MoT Transport Sector Strategic Plan 2024-2028 [ref 88]: Not found in JNGT",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "freight.dnsh.pollution",
+   "field": "type_approved",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH pollution (specific): national emission thresholds, JS 1140 and Environment Protection Law 52/2006; UNECE R51 noise; 2020 Vehicle Equipment Instructions; hazardous substances per Reg. 68/2020; tyres UNECE R117. ECO proxy: Jordanian registration plus manufacturer spec.",
+   "fail_message": "Vehicle compliance not evidenced.",
+   "source_ref": "JNGT printed pp.105-106 (PDF pp.117-118), Transport Act.3 DNSH Pollution; ECO proxy",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "freight.dnsh.circular",
+   "field": "waste_ok",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH circular economy and pollution (specific): waste managed through the vehicle lifecycle (Laws 52/2006 and 16/2020); tyres, batteries, electronics reused or recycled where possible; lubricants handled to prevent soil and water contamination.",
+   "fail_message": "No evidence of safe handling of oils, tyres, batteries or end-of-life vehicles.",
+   "source_ref": "JNGT printed p.106 (PDF p.118), Transport Act.3 DNSH Pollution bullet 4 and Circular Economy",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "freight.mss",
+   "field": "mss_ok",
+   "operator": "is_true",
+   "kind": "mss",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "Minimum Social Safeguards at enterprise level. SMEs: labour and OSH law compliance, no severe violations. Banks may rely on existing CDD/E&S systems. MSS failure = not aligned.",
+   "fail_message": "MSS not met: not aligned regardless of SC/DNSH.",
+   "source_ref": "JNGT Box 4-1, printed p.17 (PDF p.29); MSS failure rule printed p.3 (PDF p.15)",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
+   "id": "freight.eco.use_of_proceeds",
+   "field": "proceeds_to_vehicles",
+   "operator": "is_true",
+   "kind": "eligibility",
+   "basis": "eco",
+   "on_fail": "red",
+   "description": "Use of proceeds limited to the vehicles (ECO interpretation).",
+   "fail_message": "Part of the loan finances other items.",
+   "source_ref": "ECO interpretation; MSME method: Not found",
+   "verification": {
+    "status": "draft"
+   }
+  }
+ ],
+ "required_documents": [
+  "Dealer quotation/invoice: make, model, powertrain, number of vehicles [p.105]",
+  "Fleet register: age of every truck now, the new trucks, and average fleet age after the purchase [p.105 Amber]",
+  "What happens to the replaced trucks: scrapping or sale record [p.105 Amber; p.106 DNSH CE]",
+  "The fleet renewal target relied on, with its source page in the Transport Sector Strategic Plan 2024-2028 [p.105 Amber; value Not found in JNGT]",
+  "Statement of cargo carried: not fossil fuels [p.105 Green 2, Red]",
+  "Vehicle registration and manufacturer compliance sheet [pp.105-106 DNSH Pollution]",
+  "Bank's existing KYC / E&S due-diligence record [Box 4-1 p.17]"
+ ]
+}

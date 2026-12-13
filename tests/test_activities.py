@@ -64,7 +64,7 @@ def test_catalogue_loads_and_twins_hidden():
     guided, cat = visible_activities()
     shown = {a.id for v in cat.values() for a in v}
     assert "cat.energy.a1" not in shown and "cat.agriculture.a1" in shown
-    assert len(shown) == 47
+    assert len(shown) == 45  # 51 minus 6 guided twins
 
 
 def test_catalogue_screen_outcomes():

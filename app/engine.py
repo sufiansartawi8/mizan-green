@@ -20,6 +20,8 @@ GUIDED_TWINS = {
     "cat.construction.a3": "construction.building_retrofit",
     "cat.construction.a4": "construction.ee_equipment",
     "cat.transport.a1": "transport.passenger_vehicles",
+    "cat.construction.a1": "construction.new_buildings",
+    "cat.transport.a3": "transport.road_freight",
 }
 
 

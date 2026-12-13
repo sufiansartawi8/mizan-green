@@ -80,6 +80,8 @@ class Activity(BaseModel):
     tier: Literal["guided", "catalogue"] = "guided"
     # catalogue entries quote the JNGT metric text for the officer
     criteria_text: Optional[dict[str, Optional[str]]] = None
+    amber_sunset_year: Optional[int] = None   # stored; not yet enforced
+    amber_sunset_ref: Optional[str] = None
     jngt_code: str = "Not found"     # activity code as printed in JNGT
     sector: str
     name: str

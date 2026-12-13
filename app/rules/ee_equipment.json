@@ -22,8 +22,10 @@
     "LED or other efficient lighting",
     "Energy-efficient windows or external doors",
     "Insulation of walls, roof, floors",
+    "Controls and monitoring: occupancy/daylight sensors, building automation, zoned thermostats, smart or heat meters",
     "Other equipment reducing electricity, gas or water use",
-    "Solar PV or solar water heater (use the solar activity)"
+    "Solar PV or solar water heater (use the solar activity)",
+    "New boiler or heater burning diesel, gas or LPG"
    ]
   },
   {
@@ -35,9 +37,11 @@
     "JSMO label: one of the two highest populated classes",
     "JSMO label: lower class",
     "No JSMO label: meets a recognised international benchmark (EU Energy Label/Ecodesign, ASHRAE 90.1, Eurovent, ENERGY STAR or comparable)",
+    "Not applicable: control/monitoring equipment, eligible by function (no label exists)",
     "No label or benchmark exists: best available technology in the Jordanian market (evidence on file)",
     "No proof"
-   ]
+   ],
+   "help": "Controls and monitoring equipment is eligible by function. Every other product needs a label, benchmark or best-available-technology proof."
   },
   {
    "key": "annual_saving_kwh",
@@ -125,22 +129,40 @@
    ]
   },
   {
+   "id": "ee.eco.fossil_boiler",
+   "field": "equipment_type",
+   "operator": "not_in",
+   "value": [
+    "New boiler or heater burning diesel, gas or LPG"
+   ],
+   "kind": "exclusion",
+   "basis": "eco",
+   "on_fail": "red",
+   "description": "A new fossil-fuel boiler or heater is not screened as green equipment, even if more efficient or replacing diesel with gas. JNGT text only says measures 'should not lead to an increase in the consumption of fossil fuels by the buildings'; the stricter reading (no fossil lock-in) follows the ECO/GIZ training position.",
+   "fail_message": "Fossil-fuel boiler or heater: Red. Efficiency alone does not qualify equipment that keeps the building on fossil fuel (ECO reading).",
+   "source_ref": "ECO interpretation of JNGT printed p.127 (PDF p.139), Act.4 DNSH Climate Change Mitigation. Explicit ban on fossil boilers: Not found",
+   "verification": {
+    "status": "draft"
+   }
+  },
+  {
    "id": "ee.sc.efficiency_proof",
    "field": "label_class",
    "operator": "in",
    "kind": "technical",
    "basis": "jngt",
    "on_fail": "red",
-   "description": "Installed product is in the two highest populated JSMO efficiency classes; or meets a recognised international benchmark; or, where no label/benchmark exists, performs consistent with best available technology in the Jordanian market.",
+   "description": "Installed product is in the two highest populated JSMO efficiency classes; or meets a recognised international benchmark; or, where no label/benchmark exists, performs consistent with best available technology in the Jordanian market. Control and monitoring equipment (sensors, building automation, thermostats, heat/smart meters) is eligible by function and needs no label.",
    "fail_message": "Efficiency proof missing or product in a lower class. Not aligned.",
-   "source_ref": "JNGT printed pp.126-127 (PDF pp.138-139), Act.4 Green B (i), (ii) and fallback. Amber: N/A",
+   "source_ref": "JNGT printed pp.126-127 (PDF pp.138-139), Act.4 Green B (i), (ii) and fallback. Amber: N/A; enabling categories by function: Manufacturing Act.5 Green B, printed pp.54-55 (PDF pp.66-67), cross-referenced on p.127",
    "verification": {
     "status": "draft"
    },
    "value": [
     "JSMO label: one of the two highest populated classes",
     "No JSMO label: meets a recognised international benchmark (EU Energy Label/Ecodesign, ASHRAE 90.1, Eurovent, ENERGY STAR or comparable)",
-    "No label or benchmark exists: best available technology in the Jordanian market (evidence on file)"
+    "No label or benchmark exists: best available technology in the Jordanian market (evidence on file)",
+    "Not applicable: control/monitoring equipment, eligible by function (no label exists)"
    ]
   },
   {
