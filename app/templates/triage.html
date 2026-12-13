@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block body %}
+<h1>{{ t("New loan: what does it finance?") }}</h1>
+<form method="post" class="card" id="f">
+<label><input type="radio" name="purpose_type" value="asset" checked style="width:auto"> {{ t("A specific asset or project (solar, equipment, vehicle, building…)") }}</label>
+<select name="activity_id" id="act">
+<option value="">{{ t("Select…") }}</option>
+<optgroup label="{{ t('Guided') }}">{% for a in guided %}<option value="{{ a.id }}">{{ a.name_ar if lang=='ar' and a.name_ar else a.name }}</option>{% endfor %}</optgroup>
+{% for sector, acts in catalogue.items() %}<optgroup label="{{ sector }}">{% for a in acts %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}</optgroup>{% endfor %}
+</select>
+<label><input type="radio" name="purpose_type" value="general" style="width:auto"> {{ t("Working capital or general purpose (no specific asset)") }}</label>
+<label><input type="radio" name="purpose_type" value="unknown" style="width:auto"> {{ t("Not known yet") }}</label>
+<div id="basics">
+<p class="mute">{{ t("For working capital or unknown purpose, record the loan here:") }}</p>
+<label>{{ t("Loan reference") }}</label><input name="bank_ref">
+<label>{{ t("Borrower name") }}</label><input name="borrower_name">
+<label>{{ t("Borrower type") }}</label>
+<select name="borrower_type">{% for b in borrower_types %}<option value="{{ b }}">{{ t(b) if lang=='ar' else (b|upper if b=='sme' else b|capitalize) }}</option>{% endfor %}</select>
+<label>{{ t("Amount (JD)") }}</label><input name="amount_jod" type="number" step="any" min="1">
+<label>{{ t("Date granted") }}</label><input name="granted_on" type="date" value="{{ today }}">
+<label>{{ t("CBJ sector and section") }}</label>
+<select name="cbj_section"><option value="">{{ t("Select…") }}</option>
+{% for s in sections %}{% if loop.first or s.sector != loop.previtem.sector %}{% if not loop.first %}</optgroup>{% endif %}<optgroup label="{{ s.sector }}">{% endif %}
+<option value="{{ s.sector }} | {{ s.section }}">{{ s.section }}</option>{% endfor %}</optgroup></select>
+</div>
+<button type="submit">{{ t("Continue") }}</button>
+</form>
+<p class="mute"><small>{{ t("Out of scope means the activity is not in the JNGT: not harmful, not green (JNGT Table 3-2, p.16).") }}</small></p>
+{% endblock %}

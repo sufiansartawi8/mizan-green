@@ -112,7 +112,29 @@ def green_score(results: list[CriterionResult], verdict: Verdict) -> tuple[Optio
     return round(100 * num / den), breakdown
 
 
+TRIAGE = {
+    "general": (Verdict.out_of_scope, "Out of scope",
+                "General purpose / working capital: no JNGT activity is financed. Not harmful, not green (JNGT Table 3-2, printed p.16)."),
+    "unknown": (Verdict.insufficient, "Unknown",
+                "Use of proceeds not yet known. Hold as Unknown until the financed asset or project is identified."),
+}
+
+
+def triage(loan: LoanRequest) -> ScreeningResult:
+    """Purpose-first step: loans that finance no identifiable JNGT activity."""
+    verdict, name, msg = TRIAGE[loan.purpose_type]
+    return ScreeningResult(
+        loan_id=loan.id, activity_id=None, activity_name=name, jngt_code="-", verdict=verdict,
+        results=[CriterionResult(criterion_id="triage.purpose", kind="eligibility", description="Use of proceeds",
+                                 passed=None, message=msg, source_ref="JNGT Table 3-2, printed p.16",
+                                 basis="jngt", status=RuleStatus.draft)],
+        uses_draft_rules=True,
+    )
+
+
 def screen(loan: LoanRequest) -> ScreeningResult:
+    if loan.purpose_type in TRIAGE or not loan.activity_id:
+        return triage(loan if loan.purpose_type in TRIAGE else loan.model_copy(update={"purpose_type": "unknown"}))
     act = load_activities().get(loan.activity_id)
     if act is None:
         raise KeyError(f"Unknown activity {loan.activity_id}")

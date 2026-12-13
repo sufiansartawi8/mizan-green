@@ -106,7 +106,9 @@ class LoanRequest(BaseModel):
     bank_ref: str
     borrower_name: str
     borrower_type: BorrowerType
-    activity_id: str
+    activity_id: Optional[str] = None    # None when triaged out of scope / unknown
+    purpose_type: str = "asset"          # asset | general | unknown (triage)
+    eligible_amount_jod: Optional[float] = Field(default=None, ge=0)  # green share of a mixed loan; default = amount
     cbj_sector: Optional[str] = None     # CBJ Annex 2 Template 1 sector
     cbj_section: Optional[str] = None    # CBJ Annex 2 Template 1 section
     governorate: Optional[str] = None
@@ -124,7 +126,8 @@ class Verdict(str, Enum):
     green = "green"                  # aligned
     amber = "amber"                  # transitional, e.g. retrofits >=20% (JNGT pp.124-125, draft)
     red = "red"                      # not aligned
-    insufficient = "insufficient_information"
+    out_of_scope = "out_of_scope"    # activity not in JNGT (Table 3-2, printed p.16): not harmful, not green
+    insufficient = "insufficient_information"   # shown as "Unknown": evidence pending
 
 
 class CriterionResult(BaseModel):
@@ -140,7 +143,7 @@ class CriterionResult(BaseModel):
 
 class ScreeningResult(BaseModel):
     loan_id: Optional[int] = None
-    activity_id: str
+    activity_id: Optional[str] = None
     activity_name: str
     jngt_code: str
     verdict: Verdict
@@ -163,6 +166,7 @@ class RegisterRow(BaseModel):
     activity: str
     jngt_code: str
     amount_jod: float
+    eligible_amount_jod: float
     outstanding_jod: float
     granted_on: str
     verdict: str

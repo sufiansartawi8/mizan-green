@@ -81,9 +81,9 @@ def test_demo_cases(tmp_path, monkeypatch):
     monkeypatch.setattr("app.db.DB_PATH", str(tmp_path / "d.db"))
     from app import db
     from app.demo import seed_if_empty
-    assert seed_if_empty() == 8
+    assert seed_if_empty() == 10
     got = {l.bank_ref: r.verdict.value for l, r in db.all_loans()}
-    assert got == {"DEMO-01": "green", "DEMO-02": "green", "DEMO-03": "red", "DEMO-04": "green",
+    assert got == {"DEMO-09": "out_of_scope", "DEMO-10": "green", "DEMO-01": "green", "DEMO-02": "green", "DEMO-03": "red", "DEMO-04": "green",
                    "DEMO-05": "red", "DEMO-06": "green", "DEMO-07": "amber", "DEMO-08": "red"}
     assert seed_if_empty() == 0
 
@@ -109,3 +109,49 @@ def test_green_score():
     a = screen(mk("construction.building_retrofit", **RETRO_SMALL_AMBER))
     assert 0 < a.green_score < 100
     assert screen(mk("transport.passenger_vehicles", **{**EV_OK, "mss_ok": None})).green_score is None
+
+
+def test_triage_out_of_scope_and_unknown():
+    gen = LoanRequest(bank_ref="W", borrower_name="B", borrower_type="sme", purpose_type="general", amount_jod=50000)
+    assert screen(gen).verdict == Verdict.out_of_scope
+    unk = LoanRequest(bank_ref="U", borrower_name="B", borrower_type="sme", purpose_type="unknown", amount_jod=50000)
+    assert screen(unk).verdict == Verdict.insufficient
+
+
+def test_eligible_amount_split_in_template3():
+    from datetime import date
+    from app.template3 import compute
+    l = mk("transport.passenger_vehicles", **EV_OK)
+    l.amount_jod, l.eligible_amount_jod, l.granted_on = 40000, 30000, date(2026, 12, 1)
+    f = compute([(l, screen(l))], date(2026, 12, 31))
+    assert f.flow_jod == 30000 and f.stock_jod == 30000
+
+
+def test_training_cases_regression():
+    import json
+    from pathlib import Path
+    p = Path("/mnt/project-files/rules/tests/training_cases.json")
+    if not p.exists():
+        import pytest; pytest.skip("training cases not available")
+    cases = [c for c in json.loads(p.read_text())["cases"] if c.get("answers")]
+    acts = load_activities()
+    for c in cases:
+        if c["activity_id"] not in acts:
+            continue
+        r = screen(mk(c["activity_id"], **c["answers"]))
+        assert r.verdict.value == c["expected_verdict"], (c["id"], r.verdict.value)
+    assert len(cases) >= 11
+
+
+def test_triage_web(tmp_path, monkeypatch):
+    monkeypatch.setattr("app.db.DB_PATH", str(tmp_path / "w.db"))
+    monkeypatch.setenv("DEMO_SEED", "0")
+    from fastapi.testclient import TestClient
+    from app.main import app
+    with TestClient(app) as c:
+        assert c.get("/new").status_code == 200
+        r = c.post("/new", data={"purpose_type": "asset", "activity_id": "energy.solar_pv"})
+        assert r.status_code == 200 and "/screen/energy.solar_pv" in str(r.url)
+        r = c.post("/new", data={"purpose_type": "general", "bank_ref": "WC1", "borrower_name": "X",
+                                 "borrower_type": "sme", "amount_jod": "20000"})
+        assert r.status_code == 200 and "Out of scope" in r.text

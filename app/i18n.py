@@ -58,10 +58,23 @@ AR = {
     "No generation or saving estimate entered.": "لم يتم إدخال أي تقدير للإنتاج أو التوفير.",
     "Impact is a bank benefit, not a CBJ Template 3 field.": "يُعد «التأثير» ميزة للبنك، وليس حقلًا في نموذج البنك المركزي.",
     "Item": "العنصر",
+    "New loan: what does it finance?": "قرض جديد: ما الذي يُمول؟",
+    "A specific asset or project (solar, equipment, vehicle, building…)": "أصل أو مشروع معين (طاقة شمسية، معدات، مركبة، مبنى...)",
+    "Guided": "بإرشاد",
+    "Working capital or general purpose (no specific asset)": "رأس المال العامل أو للأغراض العامة (بدون أصول محددة)",
+    "Not known yet": "لم يُعرف بعد",
+    "For working capital or unknown purpose, record the loan here:": "سجل القرض هنا، سواء كان ذلك لرأس المال العامل أو لغرض غير محدد:",
+    "Continue": "تابع",
+    "Out of scope means the activity is not in the JNGT: not harmful, not green (JNGT Table 3-2, p.16).": "يعني مصطلح «خارج النطاق» أن النشاط غير مدرج في JNGT: فهو ليس ضارًا، وليس صديقًا للبيئة (الجدول 3-2 في JNGT، ص. 16).",
+    "Eligible amount (JD)": "جزء من المبلغ الذي يُعتبر «أخضر» (دينار أردني)",
+    "If only part of the loan finances this activity, enter that part. Only it counts in Template 3.": "إذا كان القرض يمول هذا النشاط جزئيًا فقط، فأدخل هذا الجزء. فهذا هو الجزء الوحيد الذي يُحتسب في النموذج 3.",
+    "New loan": "قرض جديد",
+    "Out of scope": "خارج النطاق",
+    "Unknown (information pending)": "غير معروف (المعلومات قيد التحديث)",
     "Green credit score": "درجة الائتمان الخضراء",
     "Weighted share of taxonomy criteria met. Contribution criteria count double. Red = 0; missing answers = no score.": "النسبة المرجحة لمعايير التصنيف التي تم استيفاؤها. تُحسب معايير المساهمة بضعف القيمة. الأحمر = 0؛ الإجابات الناقصة = لا توجد نقاط.",
 }
-VERDICT_EN = {"green": "Green (aligned)", "amber": "Amber (transitional)",
+VERDICT_EN_UNUSED = {"green": "Green (aligned)", "amber": "Amber (transitional)",
               "red": "Red (not aligned)", "insufficient_information": "Insufficient information"}
 
 

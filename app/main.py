@@ -81,6 +81,38 @@ def home(request: Request):
     })
 
 
+@app.get("/new", response_class=HTMLResponse)
+def new_loan(request: Request):
+    guided, catalogue = visible_activities()
+    return templates.TemplateResponse(request, "triage.html", {
+        "guided": guided, "catalogue": catalogue, "borrower_types": [b.value for b in BorrowerType],
+        "today": date.today().isoformat(), "sections": CBJ_SECTIONS,
+    })
+
+
+@app.post("/new")
+async def new_loan_submit(request: Request):
+    form = await request.form()
+    purpose = form.get("purpose_type", "asset")
+    if purpose == "asset":
+        act = form.get("activity_id")
+        if not act or act not in load_activities():
+            raise HTTPException(400, "Pick the JNGT activity the loan finances")
+        return RedirectResponse(f"/screen/{act}", status_code=303)
+    sec = form.get("cbj_section") or ""
+    cbj_sector, _, cbj_section = sec.partition(" | ")
+    loan = LoanRequest(
+        bank_ref=form["bank_ref"], borrower_name=form["borrower_name"], borrower_type=form["borrower_type"],
+        purpose_type=purpose, cbj_sector=cbj_sector or None, cbj_section=cbj_section or None,
+        amount_jod=float(form["amount_jod"]),
+        granted_on=date.fromisoformat(form.get("granted_on") or date.today().isoformat()),
+        purpose=form.get("purpose") or None,
+    )
+    res = screen(loan)
+    loan_id = db.save(loan, res)
+    return RedirectResponse(f"/loan/{loan_id}", status_code=303)
+
+
 @app.get("/screen/{activity_id}", response_class=HTMLResponse)
 def screen_form(request: Request, activity_id: str):
     act = load_activities().get(activity_id)
@@ -111,6 +143,7 @@ async def screen_submit(request: Request, activity_id: str):
         borrower_type=form["borrower_type"], activity_id=activity_id,
         cbj_sector=cbj_sector or None, cbj_section=cbj_section or None,
         amount_jod=float(form["amount_jod"]),
+        eligible_amount_jod=float(form["eligible_amount_jod"]) if form.get("eligible_amount_jod") else None,
         granted_on=date.fromisoformat(form.get("granted_on") or date.today().isoformat()),
         purpose=form.get("purpose") or None, answers=answers,
     )
@@ -134,7 +167,7 @@ def loan_view(request: Request, loan_id: int):
     if not got:
         raise HTTPException(404)
     loan, res = got
-    act = load_activities()[res.activity_id]
+    act = load_activities().get(res.activity_id or "")
     return templates.TemplateResponse(request, "result.html", {
         "loan": loan, "res": res, "act": act, "impact": impact(loan), "grid_ef": GRID_EF,
     })

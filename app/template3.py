@@ -29,7 +29,8 @@ VERDICT_LABEL = {
     "green": "Green (aligned)",
     "amber": "Amber (transitional)",
     "red": "Red (not aligned)",
-    "insufficient_information": "Insufficient information",
+    "out_of_scope": "Out of scope",
+    "insufficient_information": "Unknown (information pending)",
 }
 
 
@@ -63,16 +64,23 @@ class Template3Figures:
         return round(100 * v / self.total_facilities_jod, 2)
 
 
+def eligible_share(loan: LoanRequest) -> float:
+    if loan.eligible_amount_jod is None or not loan.amount_jod:
+        return 1.0
+    return min(loan.eligible_amount_jod / loan.amount_jod, 1.0)
+
+
 def register_row(loan: LoanRequest, res: ScreeningResult) -> RegisterRow:
-    act = load_activities()[res.activity_id]
+    act = load_activities().get(res.activity_id or "")
     return RegisterRow(
         bank_ref=loan.bank_ref,
         borrower_type=loan.borrower_type.value,
         cbj_sector=loan.cbj_sector or "",
         cbj_section=loan.cbj_section or "",
-        jngt_sector=act.sector,
-        activity=act.name,
-        jngt_code=act.jngt_code,
+        jngt_sector=act.sector if act else "-",
+        activity=act.name if act else res.activity_name,
+        jngt_code=act.jngt_code if act else "-",
+        eligible_amount_jod=round(loan.amount_jod * eligible_share(loan), 2),
         amount_jod=loan.amount_jod,
         outstanding_jod=loan.outstanding_jod if loan.outstanding_jod is not None else loan.amount_jod,
         granted_on=loan.granted_on.isoformat(),
@@ -91,9 +99,10 @@ def compute(pairs: list[tuple[LoanRequest, ScreeningResult]], period_end: date,
         if res.verdict not in ALIGNED_VERDICTS or loan.granted_on > end:
             continue
         n += 1
-        stock += loan.outstanding_jod if loan.outstanding_jod is not None else loan.amount_jod
+        share = eligible_share(loan)
+        stock += share * (loan.outstanding_jod if loan.outstanding_jod is not None else loan.amount_jod)
         if start <= loan.granted_on <= end:
-            flow += loan.amount_jod
+            flow += share * loan.amount_jod
     return Template3Figures(start, end, stock, flow, total_facilities_jod, n, len(pairs))
 
 

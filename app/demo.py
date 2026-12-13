@@ -57,4 +57,15 @@ def seed_if_empty() -> int:
                            amount_jod=amt, cbj_sector=sector, cbj_section=section,
                            granted_on=today, answers=answers)
         db.save(loan, screen(loan))
-    return len(CASES)
+    extra = [
+        LoanRequest(bank_ref="DEMO-09", borrower_name="Amman Textiles: working capital", borrower_type="sme",
+                    purpose_type="general", amount_jod=150000, cbj_sector="Industrial sector",
+                    cbj_section="Ready-to-wear Clothing", granted_on=today),
+        LoanRequest(bank_ref="DEMO-10", borrower_name="Bakery: solar + new oven (mixed loan)", borrower_type="sme",
+                    activity_id="energy.solar_pv", amount_jod=60000, eligible_amount_jod=38000,
+                    cbj_sector="Industrial sector", cbj_section="Food and beverage", granted_on=today,
+                    answers={**SOLAR_OK, "proceeds_to_solar": True, "capacity_kwp": 60, "annual_generation_kwh": 100000}),
+    ]
+    for loan in extra:
+        db.save(loan, screen(loan))
+    return len(CASES) + len(extra)
