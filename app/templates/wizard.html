@@ -24,14 +24,15 @@ const lbl = f => (AR && f.label_ar) ? f.label_ar : f.label;
 
 // ---------- step definitions ----------
 function steps() {
-  const st = [stBorrowerType, stBasics, stSector, stGovernorate, stAmount, stPurpose];
+  // Purpose comes second: it decides the outcome. Borrower details follow the taxonomy questions.
+  const st = [stBorrowerType, stPurpose];
   const p = D.purposes.find(x => x.id === S.purpose);
-  if (p && p.purpose_type) return st.concat([stReview]);
+  const tail = [stBasics, stSector, stGovernorate, stAmount];
+  if (p && p.purpose_type) return st.concat(tail, [stReview]);
   st.push(stActivity);
-  if (S.activity) {
-    A[S.activity].inputs.forEach((f, i) => st.push(() => stQuestion(f, i)));
-    st.push(stEligible);
-  }
+  if (S.activity) A[S.activity].inputs.forEach((f, i) => st.push(() => stQuestion(f, i)));
+  st.push(...tail);
+  if (S.activity) st.push(stEligible);
   return st.concat([stReview]);
 }
 let idx = 0;
