@@ -21,13 +21,14 @@ const el = (h) => { const d = document.createElement('div'); d.innerHTML = h; re
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const nm = a => (AR && a.name_ar) ? a.name_ar : a.name;
 const lbl = f => (AR && f.label_ar) ? f.label_ar : f.label;
+const B = D.bank;                            // set when opened from a bank's own link (borrower-facing)
 
 // ---------- step definitions ----------
 function steps() {
   // Purpose comes second: it decides the outcome. Borrower details follow the taxonomy questions.
   const st = [stBorrowerType, stPurpose];
   const p = D.purposes.find(x => x.id === S.purpose);
-  const tail = [stBasics, stSector, stGovernorate, stAmount];
+  const tail = B ? [stBasics, stGovernorate, stAmount] : [stBasics, stSector, stGovernorate, stAmount];
   if (p && p.purpose_type) return st.concat(tail, [stReview]);
   st.push(stActivity);
   if (S.activity) A[S.activity].inputs.forEach((f, i) => st.push(() => stQuestion(f, i)));
@@ -70,7 +71,7 @@ const err = (n, m) => { let e = n.querySelector('.err'); if (!e) { e = el('<p cl
 
 // 1. borrower type
 function stBorrowerType() {
-  return choices(tr('Who is borrowing?'), tr('Start with the customer. The tool suggests the taxonomy activity later.'), [
+  return choices(B ? tr('Who is applying?') : tr('Who is borrowing?'), B ? tr('A few quick questions. No documents needed to start.') : tr('Start with the customer. The tool suggests the taxonomy activity later.'), [
     {v: 'sme', l: tr('Small or medium business (MSME)')},
     {v: 'corporate', l: tr('Large company')},
     {v: 'individual', l: tr('Individual / household')},
@@ -78,6 +79,9 @@ function stBorrowerType() {
 }
 // 2. basics
 function stBasics() {
+  if (B) return fields(tr('Your name or business name'), tr('So the bank knows who the request is from.'),
+    `<input id="bn" value="${esc(S.bname)}" autocomplete="organization">`,
+    n => { S.bname = n.querySelector('#bn').value.trim(); if (!S.bname) return err(n, tr('Please enter a name.')); });
   return fields(tr('Borrower and loan reference'), '',
     `<label>${tr('Borrower name')}</label><input id="bn" value="${esc(S.bname)}" autocomplete="off">
      <label>${tr('Loan reference')}</label><input id="br" value="${esc(S.bref)}" placeholder="e.g. SME-2026-0142" autocomplete="off">`,
@@ -103,10 +107,10 @@ function stGovernorate() {
 }
 // 5. amount
 function stAmount() {
-  return fields(tr('Loan amount'), '',
+  return fields(B ? tr('How much do you want to borrow?') : tr('Loan amount'), '',
     `<label>${tr('Amount (JD)')}</label><input id="amt" type="number" inputmode="decimal" min="1" value="${esc(S.amount)}">
-     <label>${tr('Date granted')}</label><input id="dt" type="date" value="${esc(S.date || D.today)}">`,
-    n => { S.amount = n.querySelector('#amt').value; S.date = n.querySelector('#dt').value;
+     ${B ? '' : `<label>${tr('Date granted')}</label><input id="dt" type="date" value="${esc(S.date || D.today)}">`}`,
+    n => { S.amount = n.querySelector('#amt').value; S.date = B ? D.today : n.querySelector('#dt').value;
            if (!(+S.amount > 0)) return err(n, tr('Enter the loan amount.')); });
 }
 // 6. purpose
@@ -124,7 +128,7 @@ function stPurpose() {
 function stActivity() {
   const p = D.purposes.find(x => x.id === S.purpose);
   const ids = (p.suggest || []).filter(i => A[i]);
-  const n = el(`<div><h1>${tr('Which JNGT activity fits?')}</h1><p class="mute">${ids.length ? tr('Suggested from what the loan pays for. Confirm one.') : tr('Search all 51 taxonomy activities.')}</p>
+  const n = el(`<div><h1>${B ? tr('Which of these matches your project?') : tr('Which JNGT activity fits?')}</h1><p class="mute">${ids.length ? tr('Suggested from what the loan pays for. Confirm one.') : tr('Search all 51 taxonomy activities.')}</p>
     <div class="choices" id="sug"></div>
     <details class="more" ${ids.length ? '' : 'open'}><summary>${tr('Search all activities')}</summary><input id="q" placeholder="${tr('Type a word, e.g. wind, battery, hotel')}"><div class="choices" id="all"></div></details></div>`);
   const card = id => { const a = A[id];
@@ -158,7 +162,7 @@ function stQuestion(f, i) {
 }
 // 9. eligible share
 function stEligible() {
-  const n = el(`<div><h1>${tr('Does the whole loan pay for this?')}</h1><p class="mute">${tr('If part of it pays for something else, only the green part counts in Template 3.')}</p>
+  const n = el(`<div><h1>${tr('Does the whole loan pay for this?')}</h1><p class="mute">${B ? tr('Tell us if part of the money is for something else.') : tr('If part of it pays for something else, only the green part counts in Template 3.')}</p>
     <div class="choices"><button type="button" class="choice ${S.mixed === false ? 'sel' : ''}" id="all"><span><b>${tr('Yes, all of it')}</b></span></button>
     <button type="button" class="choice ${S.mixed ? 'sel' : ''}" id="part"><span><b>${tr('No, only part of it')}</b></span></button></div>
     <div id="pa" ${S.mixed ? '' : 'hidden'}><label>${tr('Eligible amount (JD)')}</label><input id="ea" type="number" inputmode="decimal" value="${esc(S.eligible)}"><button type="button" class="next">${tr('Continue')} →</button></div></div>`);
@@ -173,11 +177,11 @@ function stReview() {
   const pending = a ? a.inputs.filter(f => S.answers[f.key] === null || S.answers[f.key] === undefined).length : 0;
   const n = el(`<div><h1>${tr('Check and screen')}</h1><table class="review">
     <tr><td>${tr('Borrower')}</td><td>${esc(S.bname)} · ${tr(S.btype)}</td></tr>
-    <tr><td>${tr('Loan')}</td><td>${esc(S.bref)} · ${Number(S.amount).toLocaleString()} JD${S.mixed ? ` (${tr('eligible')}: ${Number(S.eligible).toLocaleString()})` : ''}</td></tr>
+    <tr><td>${tr('Loan')}</td><td>${B ? '' : esc(S.bref) + ' · '}${Number(S.amount).toLocaleString()} JD${S.mixed ? ` (${tr('eligible')}: ${Number(S.eligible).toLocaleString()})` : ''}</td></tr>
     <tr><td>${tr('Pays for')}</td><td>${esc((AR && p.label_ar) ? p.label_ar : p.label)}</td></tr>
     ${a ? `<tr><td>${tr('JNGT activity')}</td><td>${esc(nm(a))}</td></tr>` : ''}
     ${pending ? `<tr><td colspan="2"><span class="pill insufficient_information">${pending} ${tr('answers pending')}</span></td></tr>` : ''}
-    </table><button type="button" class="next big">${tr('Screen this loan')} ✓</button></div>`);
+    </table><button type="button" class="next big">${B ? tr('See my result') : tr('Screen this loan')} ✓</button></div>`);
   n.querySelector('.next').onclick = submit;
   return n;
 }
@@ -186,6 +190,7 @@ function submit() {
   const add = (k, v) => { if (v === undefined || v === null || v === '') return; const i = document.createElement('input'); i.name = k; i.value = v; f.appendChild(i); };
   add('borrower_type', S.btype); add('borrower_name', S.bname); add('bank_ref', S.bref); add('cbj_section', S.section);
   add('governorate', S.gov); add('amount_jod', S.amount); add('granted_on', S.date); add('purpose', p.label);
+  if (B) add('bank', B.slug);
   add('purpose_type', p.purpose_type || 'asset'); add('activity_id', S.activity); if (S.mixed) add('eligible_amount_jod', S.eligible);
   Object.entries(S.answers).forEach(([k, v]) => add('a_' + k, v === true ? 'yes' : v === false ? 'no' : v));
   f.submit();

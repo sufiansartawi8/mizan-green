@@ -8,7 +8,8 @@ import os
 from datetime import date
 
 from . import db
-from .engine import screen
+from .engine import load_activities, screen
+from .evidence import documents
 from .models import LoanRequest
 
 SOLAR_OK = {"technology": "Solar PV", "capacity_kwp": 120, "annual_generation_kwh": 200000,
@@ -44,7 +45,7 @@ CASES = [
     ("DEMO-06", "Petra View Hotel", "sme", "construction.ee_equipment", 32000, "Tourism, Hotels and Restaurants", "Hotels, Restaurants, and Amusement Parks", EE_OK),
     ("DEMO-07", "Clinic building retrofit", "sme", "construction.building_retrofit", 55000, "Services and Public Facilities", "Educational, Healthcare, and Cultural Institutions", RETRO_AMBER),
     ("DEMO-08", "Office retrofit, no evidence", "corporate", "construction.building_retrofit", 120000, "Construction, excluding the housing sector", "Private Organizations, Companies and Firms",
-     {**RETRO_AMBER, "reduction_20": "No or not demonstrated"}),
+     {**RETRO_AMBER, "reduction_20": "No or not demonstrated", "energy_reduction_pct": 15}),
 ]
 
 
@@ -56,7 +57,7 @@ def seed_if_empty() -> int:
         loan = LoanRequest(bank_ref=ref, borrower_name=name, borrower_type=btype, activity_id=act,
                            amount_jod=amt, cbj_sector=sector, cbj_section=section,
                            granted_on=today, answers=answers)
-        db.save(loan, screen(loan))
+        _save_checked(loan)
     extra = [
         LoanRequest(bank_ref="DEMO-09", borrower_name="Amman Textiles: working capital", borrower_type="sme",
                     purpose_type="general", amount_jod=150000, cbj_sector="Industrial sector",
@@ -67,5 +68,34 @@ def seed_if_empty() -> int:
                     answers={**SOLAR_OK, "proceeds_to_solar": True, "capacity_kwp": 60, "annual_generation_kwh": 100000}),
     ]
     for loan in extra:
-        db.save(loan, screen(loan))
-    return len(CASES) + len(extra)
+        _save_checked(loan)
+    # Files that came in through the fictional Demo Bank link (borrower-facing), unchecked.
+    stamp = f"{today:%y%m%d}"
+    bank_files = [
+        # Done-when check 1: solar with the grid approval still missing -> Provisional Green + condition
+        (LoanRequest(bank_ref=f"DB-{stamp}-101", borrower_name="Zarqa Print House", borrower_type="sme",
+                     activity_id="energy.solar_pv", amount_jod=42000, governorate="Zarqa", granted_on=today,
+                     answers={**SOLAR_OK, "capacity_kwp": 70, "annual_generation_kwh": 115000,
+                              "grid_permit": None, "mss_ok": None}), "2026-12-13T09:12:00+00:00"),
+        (LoanRequest(bank_ref=f"DB-{stamp}-102", borrower_name="Lina H. (electric car)", borrower_type="individual",
+                     activity_id="transport.passenger_vehicles", amount_jod=26000, governorate="Amman",
+                     granted_on=today, answers={**EV_OK, "mss_ok": None}), "2026-12-13T10:40:00+00:00"),
+        # Done-when check 2: hybrid -> Red with the electric alternative (not sent: nothing to offer)
+        (LoanRequest(bank_ref=f"DB-{stamp}-103", borrower_name="Omar K. (hybrid car)", borrower_type="individual",
+                     activity_id="transport.passenger_vehicles", amount_jod=23000, governorate="Irbid",
+                     granted_on=today, answers={**EV_OK, "powertrain": "Hybrid (HEV)", "mss_ok": None}), None),
+    ]
+    for loan, sent in bank_files:
+        meta = {"bank": "demo-bank", "channel": "borrower_link"}
+        if sent:
+            meta["sent_at"] = sent
+        db.save(loan, screen(loan), meta)
+    return len(CASES) + len(extra) + len(bank_files)
+
+
+def _save_checked(loan: LoanRequest) -> int:
+    """Officer-entered demo loans: every document already checked (Confirmed)."""
+    res = screen(loan)
+    act = load_activities().get(res.activity_id or "")
+    checked = {d.key: True for d in documents(act, res, {})}
+    return db.save(loan, res, {"checked": checked, "channel": "officer"})

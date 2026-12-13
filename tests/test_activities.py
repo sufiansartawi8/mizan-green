@@ -81,8 +81,8 @@ def test_demo_cases(tmp_path, monkeypatch):
     monkeypatch.setattr("app.db.DB_PATH", str(tmp_path / "d.db"))
     from app import db
     from app.demo import seed_if_empty
-    assert seed_if_empty() == 10
-    got = {l.bank_ref: r.verdict.value for l, r in db.all_loans()}
+    assert seed_if_empty() == 13
+    got = {l.bank_ref: r.verdict.value for l, r in db.all_loans() if l.bank_ref.startswith("DEMO")}
     assert got == {"DEMO-09": "out_of_scope", "DEMO-10": "green", "DEMO-01": "green", "DEMO-02": "green", "DEMO-03": "red", "DEMO-04": "green",
                    "DEMO-05": "red", "DEMO-06": "green", "DEMO-07": "amber", "DEMO-08": "red"}
     assert seed_if_empty() == 0
@@ -157,7 +157,7 @@ def test_triage_web(tmp_path, monkeypatch):
                                     "governorate": "Irbid Governorate", "a_vehicle_category": "M1 passenger car",
                                     "a_powertrain": "Battery electric (BEV)", "a_condition": "New", "a_type_approved": "yes",
                                     "a_battery_eol": "yes", "a_mss_ok": "yes", "a_proceeds_to_vehicle": "yes"})
-        assert r.status_code == 200 and "Green (aligned)" in r.text
+        assert r.status_code == 200 and "Provisional Green" in r.text
         r = c.post("/submit", data={"borrower_type": "sme", "borrower_name": "W", "bank_ref": "Z2",
                                     "amount_jod": "5000", "purpose_type": "general"})
         assert "Out of scope" in r.text
@@ -166,3 +166,50 @@ def test_triage_web(tmp_path, monkeypatch):
         r = c.post("/new", data={"purpose_type": "general", "bank_ref": "WC1", "borrower_name": "X",
                                  "borrower_type": "sme", "amount_jod": "20000"})
         assert r.status_code == 200 and "Out of scope" in r.text
+
+
+def test_bank_flow(tmp_path, monkeypatch):
+    """Demo Bank link -> borrower result with offer card -> Send to my bank -> officer queue."""
+    import re
+    from fastapi.testclient import TestClient
+    monkeypatch.setenv("DEMO_SEED", "0")
+    monkeypatch.setattr("app.db.DB_PATH", str(tmp_path / "b.db"))
+    from app.main import app
+    from app.demo import SOLAR_OK
+    with TestClient(app) as c:
+        assert c.get("/b/demo-bank").status_code == 200
+        assert c.get("/b/demo-bank/qr.svg").text.lstrip().startswith("<?xml")
+        w = c.get("/b/demo-bank/start").text
+        assert '"slug": "demo-bank"' in w and '"key": "mss_ok"' not in w   # bank-side check not asked
+        assert c.get("/b/nope").status_code == 404
+        data = {"bank": "demo-bank", "borrower_name": "Test SME", "borrower_type": "sme", "amount_jod": "30000",
+                "purpose_type": "asset", "activity_id": "energy.solar_pv"}
+        data |= {"a_" + k: ("yes" if v is True else v) for k, v in SOLAR_OK.items() if k not in ("grid_permit", "mss_ok")}
+        r = c.post("/submit", data=data, follow_redirects=True)
+        assert "/b/demo-bank/loan/1" in str(r.url)
+        assert "Provisional Green" in r.text and "Solar Loan" in r.text and "Send to my bank" in r.text
+        assert "Distribution company approval" in r.text           # missing grid approval listed (grade D)
+        assert "DB-" in r.text                                      # reference generated for the borrower
+        r = c.post("/b/demo-bank/loan/1/send", follow_redirects=True)
+        assert "Sent to" in r.text and "Send to my bank" not in r.text
+        q = c.get("/officer").text
+        assert "New from borrowers (1)" in q and "Test SME" in q
+        f = c.get("/loan/1").text
+        assert "Approved subject to:" in f and "via Demo Bank" in f
+        assert c.get("/b/demo-bank/loan/999").status_code == 404
+
+
+def test_suggestions():
+    from app.engine import screen
+    from app.models import LoanRequest
+    from app.suggest import suggestions
+    from app.demo import EV_OK, RETRO_AMBER
+    hy = LoanRequest(bank_ref="H", borrower_name="x", borrower_type="individual",
+                     activity_id="transport.passenger_vehicles", amount_jod=1, answers={**EV_OK, "powertrain": "Hybrid (HEV)"})
+    tips = suggestions(hy, screen(hy))
+    assert any("battery-electric" in t["text"] and "p.101" in t["source"] for t in tips)
+    assert not any("ban" in t["text"].lower() for t in tips)
+    rt = LoanRequest(bank_ref="R", borrower_name="x", borrower_type="sme", activity_id="construction.building_retrofit",
+                     amount_jod=1, answers={**RETRO_AMBER, "reduction_20": "No or not demonstrated", "energy_reduction_pct": 15})
+    tips = suggestions(rt, screen(rt))
+    assert any("saves 15%" in t["text"] and "20%" in t["text"] for t in tips)

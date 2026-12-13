@@ -9,7 +9,7 @@
  "source_ref": "JNGT Jan 2026, s.4.10 Construction, Activity 3, printed pp.124-125 (PDF pp.136-137). Green = New Buildings Green criteria, printed p.119 (PDF p.131).",
  "verification": {
   "status": "draft",
-  "note": "Re-encoded 13 Dec 2026 from the official JNGT PDF (sha256 e0bbd698...). Printed page = PDF page - 12. Suf to verify; see rules/ee_retrofit_ev_checklist.md."
+  "note": "JNGT wording signed off by Suf on 13 Dec 2026 (VERIFY Part A): 9 criteria verified. 1 criteria based on an ECO interpretation stay draft until Suf reviews the judgement calls (VERIFY Part D)."
  },
  "inputs": [
   {
@@ -139,7 +139,10 @@
    "fail_message": "Building does not meet New Buildings Green criteria: Amber at best.",
    "source_ref": "JNGT printed p.124 (PDF p.136), Act.3 Green; New Buildings Green, printed p.119 (PDF p.131)",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    },
    "value": [
     "EDGE Level 3 (Zero Carbon)",
@@ -161,7 +164,10 @@
    "fail_message": "Neither Green certification nor a demonstrated 20% reduction. Not aligned.",
    "source_ref": "JNGT printed p.124 (PDF p.136), Act.3 Amber",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    },
    "value": [
     "Yes, demonstrated",
@@ -179,7 +185,10 @@
    "fail_message": "Reduction method not acceptable for this building size.",
    "source_ref": "JNGT printed p.124 (PDF p.136), Act.3 Amber, paras 2-3",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    },
    "value": [
     "Utility data adjusted for occupancy/weather (building < 1,000 m²)",
@@ -198,7 +207,10 @@
    "fail_message": "Water appliances do not meet JSMO/label standards.",
    "source_ref": "Act.3 DNSH 'See above', printed pp.124-125; New Buildings DNSH, printed pp.120-121 (PDF pp.132-133), Sustainable Water",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    },
    "value": [
     "Yes",
@@ -216,7 +228,10 @@
    "fail_message": "Hazardous-substance / IAQ compliance not evidenced.",
    "source_ref": "New Buildings DNSH, printed pp.120-121 (PDF pp.132-133), Pollution",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {
@@ -230,7 +245,10 @@
    "fail_message": "C&D waste recycling below 40%.",
    "source_ref": "New Buildings DNSH, printed pp.120-121 (PDF pp.132-133), Circular Economy",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    },
    "value": [
     "At least 40% by weight reused or recycled"
@@ -247,7 +265,10 @@
    "fail_message": "No climate risk screening.",
    "source_ref": "JNGT Box 4-3, printed pp.18-19; New Buildings DNSH Adaptation 'Generic', printed p.120",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {
@@ -261,7 +282,10 @@
    "fail_message": "EIA/sensitive-site assessment not evidenced.",
    "source_ref": "JNGT Act.3 DNSH Biodiversity 'Generic', printed p.125; Box 4-7 printed p.20",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {
@@ -275,7 +299,10 @@
    "fail_message": "MSS not met: not aligned regardless of SC/DNSH.",
    "source_ref": "JNGT Box 4-1, printed p.17 (PDF p.29); MSS failure rule printed p.3 (PDF p.15)",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {

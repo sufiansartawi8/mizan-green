@@ -49,6 +49,8 @@ class Template3Figures:
     total_facilities_jod: float | None
     n_aligned: int
     n_screened: int
+    pending_jod: float = 0.0   # Green but still "requiring further evidence" (JNGT FAQs Q3.8 p.9): not counted
+    n_pending: int = 0
 
     @property
     def stock_kjod(self) -> float:
@@ -91,19 +93,28 @@ def register_row(loan: LoanRequest, res: ScreeningResult) -> RegisterRow:
 
 
 def compute(pairs: list[tuple[LoanRequest, ScreeningResult]], period_end: date,
-            total_facilities_jod: float | None = None) -> Template3Figures:
+            total_facilities_jod: float | None = None, confirmed: set[int] | None = None) -> Template3Figures:
+    """confirmed: ids of loans whose evidence is complete. None = count every Green loan.
+
+    With it, Green loans still missing proof are reported separately and not claimed as
+    aligned: "requiring further evidence" (JNGT FAQs v8 Q3.8, p.9).
+    """
     start, end = half_year(period_end)
-    stock = flow = 0.0
-    n = 0
+    stock = flow = pending = 0.0
+    n = n_pending = 0
     for loan, res in pairs:
         if res.verdict not in ALIGNED_VERDICTS or loan.granted_on > end:
+            continue
+        if confirmed is not None and loan.id not in confirmed:
+            n_pending += 1
+            pending += eligible_share(loan) * loan.amount_jod
             continue
         n += 1
         share = eligible_share(loan)
         stock += share * (loan.outstanding_jod if loan.outstanding_jod is not None else loan.amount_jod)
         if start <= loan.granted_on <= end:
             flow += share * loan.amount_jod
-    return Template3Figures(start, end, stock, flow, total_facilities_jod, n, len(pairs))
+    return Template3Figures(start, end, stock, flow, total_facilities_jod, n, len(pairs), pending, n_pending)
 
 
 ANNEX2_PATH = Path(__file__).parent / "data" / "cbj_annex2_template.xlsx"
@@ -111,7 +122,7 @@ T3_SHEET = "Green Finance Report "   # trailing space as in the CBJ file
 
 
 def build_xlsx(pairs, period_end: date, total_facilities_jod: float | None = None,
-               bank_name: str | None = None) -> bytes:
+               bank_name: str | None = None, confirmed: set[int] | None = None) -> bytes:
     """Fill the official CBJ Annex 2 workbook, sheet 'Green Finance Report ' (Template 3).
 
     Cells (Annex 2 xlsx, Template 3 sheet):
@@ -121,7 +132,7 @@ def build_xlsx(pairs, period_end: date, total_facilities_jod: float | None = Non
              left blank: needs non-lending data the tool does not hold.
     Introduction sheet: C15 bank name, C20 report date.
     """
-    f = compute(pairs, period_end, total_facilities_jod)
+    f = compute(pairs, period_end, total_facilities_jod, confirmed)
     wb = load_workbook(ANNEX2_PATH)
     ws = wb[T3_SHEET]
     ws["B5"] = f.stock_kjod
@@ -131,7 +142,8 @@ def build_xlsx(pairs, period_end: date, total_facilities_jod: float | None = Non
         ws["C6"] = f.share(f.flow_jod) / 100
         ws["C5"].number_format = ws["C6"].number_format = "0.00%"
     ws["A14"] = (f"Prepared by Mizan Green (demo, DRAFT rules). Period {f.period_start} to {f.period_end}. "
-                 f"{f.n_aligned} of {f.n_screened} screened facilities aligned (Green only). "
+                 f"{f.n_aligned} of {f.n_screened} screened facilities aligned (Confirmed Green only; "
+                 f"{f.n_pending} Green awaiting evidence not counted, JNGT FAQs Q3.8). "
                  "Rows 11-12 not filled: need non-lending green finance data.")
     ws["A14"].font = Font(italic=True, color="B00020")
     intro = wb["Introduction"]

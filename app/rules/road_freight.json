@@ -9,7 +9,7 @@
  "source_ref": "JNGT Jan 2026, s.4.8 Transportation, Activity 3, printed pp.105-106 (PDF pp.117-118).",
  "verification": {
   "status": "draft",
-  "note": "Added 13 Dec 2026 from the official JNGT PDF. Printed page = PDF page - 12. Suf to verify; see rules/VERIFY.md Part A. The fleet renewal target itself is not printed in JNGT: Not found. It sits in the Ministry of Transport's Transport Sector Strategic Plan (2024-2028)."
+  "note": "JNGT wording signed off by Suf on 13 Dec 2026 (VERIFY Part A): 6 criteria verified. 1 criteria based on an ECO interpretation stay draft until Suf reviews the judgement calls (VERIFY Part D)."
  },
  "inputs": [
   {
@@ -96,7 +96,10 @@
    "fail_message": "Vehicle carries fossil fuels: Red in all cases.",
    "source_ref": "JNGT printed p.105 (PDF p.117), Transport Act.3, Green condition 2 and Red bullet 3",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {
@@ -113,7 +116,10 @@
    "fail_message": "Not zero-emission, so never Green. Amber only if the fleet-age test is met.",
    "source_ref": "JNGT printed p.105 (PDF p.117), Transport Act.3, Green condition 1",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {
@@ -131,7 +137,10 @@
    "fail_message": "Fleet-age target not met or not evidenced: Red. Newer or more fuel-efficient diesel trucks alone do not qualify.",
    "source_ref": "JNGT printed p.105 (PDF p.117), Transport Act.3, Amber metric. Numeric target: Not found in JNGT; Not found in MoT Transport Sector Strategic Plan 2024-2028 (English v3, read online 13 Dec 2026: baseline average truck age 19.2 years, p.8, to verify)",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {
@@ -145,7 +154,10 @@
    "fail_message": "Vehicle compliance not evidenced.",
    "source_ref": "JNGT printed pp.105-106 (PDF pp.117-118), Transport Act.3 DNSH Pollution. Evidence by vehicle type-approval: by analogy with official JNGT FAQs Example 3 (p.11), which covers electric vans (ECO reading)",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {
@@ -159,7 +171,10 @@
    "fail_message": "No evidence of safe handling of oils, tyres, batteries or end-of-life vehicles.",
    "source_ref": "JNGT printed p.106 (PDF p.118), Transport Act.3 DNSH Pollution bullet 4 and Circular Economy",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {
@@ -173,7 +188,10 @@
    "fail_message": "MSS not met: not aligned regardless of SC/DNSH.",
    "source_ref": "JNGT Box 4-1, printed p.17 (PDF p.29); MSS failure rule printed p.3 (PDF p.15)",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {

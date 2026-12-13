@@ -1,0 +1,33 @@
+{
+  "_note": "FICTIONAL bank for the demo. No real bank names or logos (design doc, 'What stays out'). Terms are example values set by the bank, not Mizan Green figures.",
+  "banks": {
+    "demo-bank": {
+      "name": "Demo Bank",
+      "name_ar": "البنك التجريبي",
+      "fictional": true,
+      "colour": "#3b2a78",
+      "colour_dark": "#2a1d59",
+      "accent": "#6a4fd6",
+      "ref_prefix": "DB",
+      "tagline": "Green loans for homes and small businesses",
+      "officer_name": "Green desk, Demo Bank",
+      "products": [
+        {"activities": ["energy.solar_pv"], "name": "Solar Loan",
+         "finances": "Rooftop and ground solar PV, solar water heaters, battery storage",
+         "max_tenor_months": 84, "rate": "Set by the bank after review"},
+        {"activities": ["transport.passenger_vehicles"], "name": "Green Car Loan",
+         "finances": "New battery-electric and hydrogen cars",
+         "max_tenor_months": 84, "rate": "Set by the bank after review"},
+        {"activities": ["construction.ee_equipment", "construction.building_retrofit", "construction.new_buildings"],
+         "name": "Green Building Loan", "finances": "Efficient equipment, retrofits and certified green buildings",
+         "max_tenor_months": 120, "rate": "Set by the bank after review"},
+        {"activities": ["transport.road_freight"], "name": "Green Fleet Loan",
+         "finances": "Zero-emission trucks and fleet renewal",
+         "max_tenor_months": 72, "rate": "Set by the bank after review"},
+        {"activities": ["*"], "name": "Green Business Loan",
+         "finances": "Other activities in the Jordan National Green Taxonomy",
+         "max_tenor_months": 60, "rate": "Set by the bank after review"}
+      ]
+    }
+  }
+}

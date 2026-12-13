@@ -25,16 +25,19 @@ def conn():
     c = sqlite3.connect(DB_PATH)
     try:
         c.executescript(SCHEMA)
+        cols = [r[1] for r in c.execute("PRAGMA table_info(loans)")]
+        if "meta" not in cols:
+            c.execute("ALTER TABLE loans ADD COLUMN meta TEXT NOT NULL DEFAULT '{}'")
         yield c
         c.commit()
     finally:
         c.close()
 
 
-def save(loan: LoanRequest, result: ScreeningResult) -> int:
+def save(loan: LoanRequest, result: ScreeningResult, meta: dict | None = None) -> int:
     with conn() as c:
-        cur = c.execute("INSERT INTO loans (payload, result) VALUES (?, ?)",
-                        (loan.model_dump_json(), "{}"))
+        cur = c.execute("INSERT INTO loans (payload, result, meta) VALUES (?, ?, ?)",
+                        (loan.model_dump_json(), "{}", json.dumps(meta or {})))
         loan_id = cur.lastrowid
         result.loan_id = loan_id
         loan.id = loan_id
@@ -55,6 +58,27 @@ def all_loans() -> list[tuple[LoanRequest, ScreeningResult]]:
     with conn() as c:
         rows = c.execute("SELECT payload, result FROM loans ORDER BY id DESC").fetchall()
     return [(LoanRequest.model_validate_json(p), ScreeningResult.model_validate_json(r)) for p, r in rows]
+
+
+def get_meta(loan_id: int) -> dict:
+    """File state outside the screening: bank, channel, sent_at, document checks, officer notes."""
+    with conn() as c:
+        row = c.execute("SELECT meta FROM loans WHERE id=?", (loan_id,)).fetchone()
+    return json.loads(row[0] or "{}") if row else {}
+
+
+def update_meta(loan_id: int, **changes) -> dict:
+    meta = get_meta(loan_id) | changes
+    with conn() as c:
+        c.execute("UPDATE loans SET meta=? WHERE id=?", (json.dumps(meta), loan_id))
+    return meta
+
+
+def all_files() -> list[tuple[LoanRequest, ScreeningResult, dict]]:
+    with conn() as c:
+        rows = c.execute("SELECT payload, result, meta FROM loans ORDER BY id DESC").fetchall()
+    return [(LoanRequest.model_validate_json(p), ScreeningResult.model_validate_json(r), json.loads(m or "{}"))
+            for p, r, m in rows]
 
 
 def clear() -> None:

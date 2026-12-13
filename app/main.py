@@ -12,6 +12,8 @@ from fastapi.templating import Jinja2Templates
 
 from . import db
 from .engine import load_activities, screen, visible_activities
+from .evidence import BANK_SIDE_FIELDS, file_state
+from .suggest import suggestions
 from .models import BorrowerType, LoanRequest, ScreeningResult
 from .template3 import VERDICT_LABEL, build_xlsx, compute
 
@@ -39,6 +41,30 @@ def _seed():
 CBJ_SECTIONS = json.loads((BASE / "data" / "cbj_sections.json").read_text(encoding="utf-8"))["sections"]
 GOVERNORATES = json.loads((BASE / "data" / "governorates.json").read_text(encoding="utf-8"))["governorates"]
 PURPOSES = json.loads((BASE / "data" / "purposes.json").read_text(encoding="utf-8"))["purposes"]
+BANKS = json.loads((BASE / "data" / "banks.json").read_text(encoding="utf-8"))["banks"]
+
+
+def _bank(slug: str) -> dict:
+    b = BANKS.get(slug)
+    if not b:
+        raise HTTPException(404, "Unknown bank link")
+    return {"slug": slug, **b}
+
+
+def offer_for(bank: dict, activity_id: str | None) -> dict:
+    for p in bank["products"]:
+        if activity_id in p["activities"]:
+            return p
+    return next(p for p in bank["products"] if "*" in p["activities"])
+
+
+def _state(loan_id: int, res: ScreeningResult, meta: dict | None = None):
+    meta = db.get_meta(loan_id) if meta is None else meta
+    return file_state(load_activities().get(res.activity_id or ""), res, meta.get("checked", {}))
+
+
+def confirmed_ids(files) -> set[int]:
+    return {loan.id for loan, res, meta in files if _state(loan.id, res, meta).status == "confirmed"}
 
 
 # Catalogue entries whose Green/Amber text points to a threshold table not in criteria_text.
@@ -48,7 +74,15 @@ PDF_TABLE_IDS = {"cat.agriculture.a4", "cat.manufacturing.a2", "cat.manufacturin
 
 @app.get("/start", response_class=HTMLResponse)
 def start(request: Request):
-    """TurboTax-style guided screening: borrower first, then purpose, then activity."""
+    return _start_page(request, None)
+
+
+def _start_page(request: Request, bank: dict | None):
+    """TurboTax-style guided screening: borrower first, then purpose, then activity.
+
+    With a bank (its public link), the borrower fills it in: no loan reference, no CBJ
+    sector, and bank-side checks (KYC / E&S) are left to the officer.
+    """
     from .i18n import AR
     lang = request.cookies.get("lang", "en")
     guided, catalogue = visible_activities()
@@ -62,9 +96,16 @@ def start(request: Request):
             "name": acts[i].name, "name_ar": acts[i].name_ar, "sector": acts[i].sector, "tier": acts[i].tier,
             "description": acts[i].description, "criteria_text": acts[i].criteria_text,
             "source_ref": acts[i].source_ref, "needs_pdf_table": i in PDF_TABLE_IDS,
-            "inputs": [f.model_dump() for f in acts[i].inputs]} for i in order},
+            "inputs": [f.model_dump() for f in acts[i].inputs
+                       if not (bank and f.key in BANK_SIDE_FIELDS)]} for i in order},
+        "bank": {"slug": bank["slug"], "name": bank["name"]} if bank else None,
     }
-    return templates.TemplateResponse(request, "wizard.html", {"payload": payload})
+    return templates.TemplateResponse(request, "wizard.html", {"payload": payload, "bank": bank})
+
+
+@app.get("/b/{slug}/start", response_class=HTMLResponse)
+def bank_start(request: Request, slug: str):
+    return _start_page(request, _bank(slug))
 
 
 @app.post("/submit")
@@ -81,8 +122,12 @@ async def submit(request: Request):
             answers[f.key] = v if v not in ("", None) else None
     sec = form.get("cbj_section") or ""
     cbj_sector, _, cbj_section = sec.partition(" | ")
+    bank = _bank(form["bank"]) if form.get("bank") else None
+    bank_ref = form.get("bank_ref") or ""
+    if bank and not bank_ref:
+        bank_ref = f"{bank['ref_prefix']}-{date.today():%y%m%d}-{len(db.all_loans()) + 1:03d}"
     loan = LoanRequest(
-        bank_ref=form["bank_ref"], borrower_name=form["borrower_name"], borrower_type=form["borrower_type"],
+        bank_ref=bank_ref, borrower_name=form["borrower_name"], borrower_type=form["borrower_type"],
         activity_id=act.id if act else None, purpose_type=purpose_type if act or purpose_type != "asset" else "unknown",
         cbj_sector=cbj_sector or None, cbj_section=cbj_section or None, governorate=form.get("governorate") or None,
         amount_jod=float(form["amount_jod"]),
@@ -91,6 +136,9 @@ async def submit(request: Request):
         purpose=form.get("purpose") or None, answers=answers,
     )
     res = screen(loan)
+    if bank:
+        loan_id = db.save(loan, res, {"bank": bank["slug"], "channel": "borrower_link"})
+        return RedirectResponse(f"/b/{bank['slug']}/loan/{loan_id}", status_code=303)
     return RedirectResponse(f"/loan/{db.save(loan, res)}", status_code=303)
 
 # Grid emission factor: env var overrides the draft value in data/parameters.json.
@@ -223,18 +271,101 @@ def loan_view(request: Request, loan_id: int):
         raise HTTPException(404)
     loan, res = got
     act = load_activities().get(res.activity_id or "")
+    meta = db.get_meta(loan_id)
     return templates.TemplateResponse(request, "result.html", {
         "loan": loan, "res": res, "act": act, "impact": impact(loan), "grid_ef": GRID_EF,
+        "state": _state(loan_id, res, meta), "meta": meta, "tips": suggestions(loan, res),
+        "home_bank": BANKS.get(meta.get("bank", "")),
     })
+
+
+@app.post("/loan/{loan_id}/checks")
+async def loan_checks(request: Request, loan_id: int):
+    """Officer ticks each document as checked (grade C/D -> A/B)."""
+    if not db.get(loan_id):
+        raise HTTPException(404)
+    form = await request.form()
+    checked = {k[4:]: True for k in form if k.startswith("doc_")}
+    changes = {"checked": checked}
+    if form.get("action") == "to_credit":
+        changes["to_credit_at"] = date.today().isoformat()
+    db.update_meta(loan_id, **changes)
+    return RedirectResponse(f"/loan/{loan_id}#docs", status_code=303)
+
+
+@app.get("/officer", response_class=HTMLResponse)
+def officer(request: Request):
+    """Officer queue: files sent from the bank's link first, then every screening."""
+    rows = []
+    for loan, res, meta in db.all_files():
+        st = _state(loan.id, res, meta)
+        rows.append({"loan": loan, "res": res, "meta": meta, "state": st})
+    incoming = [r for r in rows if r["meta"].get("sent_at")]
+    incoming.sort(key=lambda r: r["meta"]["sent_at"], reverse=True)
+    others = [r for r in rows if not r["meta"].get("sent_at")]
+    return templates.TemplateResponse(request, "officer.html", {"incoming": incoming, "others": others})
+
+
+@app.get("/b/{slug}", response_class=HTMLResponse)
+def bank_home(request: Request, slug: str):
+    bank = _bank(slug)
+    link = str(request.url_for("bank_start", slug=slug))
+    if request.headers.get("x-forwarded-proto") == "https":
+        link = link.replace("http://", "https://", 1)
+    return templates.TemplateResponse(request, "bank_home.html", {"bank": bank, "link": link})
+
+
+@app.get("/b/{slug}/qr.svg")
+def bank_qr(request: Request, slug: str):
+    import io
+
+    import qrcode
+    import qrcode.image.svg
+    _bank(slug)
+    link = str(request.url_for("bank_start", slug=slug))
+    if request.headers.get("x-forwarded-proto") == "https":
+        link = link.replace("http://", "https://", 1)
+    buf = io.BytesIO()
+    qrcode.make(link, image_factory=qrcode.image.svg.SvgPathImage, border=2).save(buf)
+    return Response(buf.getvalue(), media_type="image/svg+xml")
+
+
+@app.get("/b/{slug}/loan/{loan_id}", response_class=HTMLResponse)
+def bank_result(request: Request, slug: str, loan_id: int):
+    bank = _bank(slug)
+    got = db.get(loan_id)
+    if not got:
+        raise HTTPException(404)
+    loan, res = got
+    meta = db.get_meta(loan_id)
+    if meta.get("bank") != slug:
+        raise HTTPException(404)
+    act = load_activities().get(res.activity_id or "")
+    return templates.TemplateResponse(request, "bank_result.html", {
+        "bank": bank, "loan": loan, "res": res, "act": act, "meta": meta,
+        "state": _state(loan_id, res, meta), "offer": offer_for(bank, res.activity_id),
+        "tips": suggestions(loan, res), "impact": impact(loan),
+    })
+
+
+@app.post("/b/{slug}/loan/{loan_id}/send")
+def bank_send(slug: str, loan_id: int):
+    _bank(slug)
+    if db.get_meta(loan_id).get("bank") != slug:
+        raise HTTPException(404)
+    from datetime import datetime, UTC
+    db.update_meta(loan_id, sent_at=datetime.now(UTC).isoformat(timespec="seconds"))
+    return RedirectResponse(f"/b/{slug}/loan/{loan_id}", status_code=303)
 
 
 @app.get("/report", response_class=HTMLResponse)
 def report(request: Request, period_end: str | None = None, total: float | None = None,
            bank: str | None = None):
     pe = date.fromisoformat(period_end) if period_end else date.today()
-    pairs = db.all_loans()
+    files = db.all_files()
+    pairs = [(l, r) for l, r, _ in files]
     return templates.TemplateResponse(request, "report.html", {
-        "f": compute(pairs, pe, total), "pairs": pairs, "period_end": pe.isoformat(),
+        "f": compute(pairs, pe, total, confirmed_ids(files)), "pairs": pairs, "period_end": pe.isoformat(),
         "total": total, "bank": bank,
     })
 
@@ -242,7 +373,8 @@ def report(request: Request, period_end: str | None = None, total: float | None 
 @app.get("/report/template3.xlsx")
 def report_xlsx(period_end: str | None = None, total: float | None = None, bank: str | None = None):
     pe = date.fromisoformat(period_end) if period_end else date.today()
-    data = build_xlsx(db.all_loans(), pe, total, bank)
+    files = db.all_files()
+    data = build_xlsx([(l, r) for l, r, _ in files], pe, total, bank, confirmed_ids(files))
     return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": f'attachment; filename="template3_{pe}.xlsx"'})
 

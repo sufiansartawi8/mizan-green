@@ -9,7 +9,7 @@
  "source_ref": "JNGT Jan 2026, s.4.10 Construction, Activity 4, Green B, printed pp.126-127 (PDF pp.138-139). ISIC F.4220, F.4321, F.4322, F.4329, S.7110 (non-exhaustive).",
  "verification": {
   "status": "draft",
-  "note": "Re-encoded 13 Dec 2026 from the official JNGT PDF (sha256 e0bbd698...). Printed page = PDF page - 12. Suf to verify; see rules/ee_retrofit_ev_checklist.md."
+  "note": "JNGT wording signed off by Suf on 13 Dec 2026 (VERIFY Part A): 8 criteria verified. 2 criteria based on an ECO interpretation stay draft until Suf reviews the judgement calls (VERIFY Part D)."
  },
  "inputs": [
   {
@@ -123,7 +123,10 @@
    "fail_message": "Solar systems: screen under the solar PV activity instead.",
    "source_ref": "JNGT printed p.127 (PDF p.139), Act.4 Green B, 'Measures covered include (non-exhaustive)'",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    },
    "value": [
     "Solar PV or solar water heater (use the solar activity)"
@@ -157,7 +160,10 @@
    "fail_message": "Efficiency proof missing or product in a lower class. Not aligned.",
    "source_ref": "JNGT printed pp.126-127 (PDF pp.138-139), Act.4 Green B (i), (ii) and fallback. Amber: N/A; enabling categories by function: Manufacturing Act.5 Green B, printed pp.54-55 (PDF pp.66-67), cross-referenced on p.127",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    },
    "value": [
     "JSMO label: one of the two highest populated classes",
@@ -177,7 +183,10 @@
    "fail_message": "Measure increases fossil fuel use. Not aligned.",
    "source_ref": "JNGT printed p.127 (PDF p.139), Act.4 DNSH Climate Change Mitigation, specific",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {
@@ -191,7 +200,10 @@
    "fail_message": "Water appliances do not meet JSMO/label standards.",
    "source_ref": "JNGT Act.4 DNSH 'See above (New Buildings)', printed p.127; New Buildings DNSH, printed pp.120-121 (PDF pp.132-133), Sustainable Water",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    },
    "value": [
     "Yes",
@@ -209,7 +221,10 @@
    "fail_message": "Hazardous-substance compliance not evidenced.",
    "source_ref": "New Buildings DNSH, printed pp.120-121 (PDF pp.132-133), Pollution; generic Box 4-5 printed pp.19-20",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {
@@ -223,7 +238,10 @@
    "fail_message": "C&D waste recycling below 40%.",
    "source_ref": "New Buildings DNSH, printed pp.120-121 (PDF pp.132-133), Circular Economy; proportionality Box 4-6 printed p.20 (ECO reading for negligible waste)",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    },
    "value": [
     "At least 40% by weight reused or recycled",
@@ -241,7 +259,10 @@
    "fail_message": "No climate risk screening.",
    "source_ref": "JNGT Box 4-3, printed pp.18-19 (PDF pp.30-31)",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {
@@ -255,7 +276,10 @@
    "fail_message": "MSS not met: not aligned regardless of SC/DNSH.",
    "source_ref": "JNGT Box 4-1, printed p.17 (PDF p.29); MSS failure rule printed p.3 (PDF p.15)",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {

@@ -9,7 +9,7 @@
  "source_ref": "JNGT Jan 2026, s.4.8 Transportation, Activity 1, printed pp.101-102 (PDF pp.113-114). ISIC C.2910, G.4510, H.4922, N.7710.",
  "verification": {
   "status": "draft",
-  "note": "Re-encoded 13 Dec 2026 from the official JNGT PDF (sha256 e0bbd698...). Printed page = PDF page - 12. Suf to verify; see rules/ee_retrofit_ev_checklist.md."
+  "note": "JNGT wording signed off by Suf on 13 Dec 2026 (VERIFY Part A): 6 criteria verified. 1 criteria based on an ECO interpretation stay draft until Suf reviews the judgement calls (VERIFY Part D)."
  },
  "inputs": [
   {
@@ -99,7 +99,10 @@
    "fail_message": "Vehicle category not covered by this activity. Heavy vehicles and buses: check other transport activities.",
    "source_ref": "JNGT printed p.101 (PDF p.113), Act.1 Description",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    },
    "value": [
     "M1 passenger car",
@@ -118,7 +121,10 @@
    "fail_message": "Not zero tailpipe CO2: Red (no Amber tier for vehicles).",
    "source_ref": "JNGT printed p.101 (PDF p.113), Act.1 Green and Amber 'N/A'",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    },
    "value": [
     "Battery electric (BEV)",
@@ -136,7 +142,10 @@
    "fail_message": "Used vehicle: JNGT Green wording covers new EVs only.",
    "source_ref": "JNGT printed p.101 (PDF p.113), Act.1 Green, sentence 2",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    },
    "value": "New"
   },
@@ -151,7 +160,10 @@
    "fail_message": "Vehicle compliance not evidenced.",
    "source_ref": "JNGT printed pp.101-102 (PDF pp.113-114), Act.1 DNSH Pollution. Evidence by vehicle type-approval: official JNGT FAQs Example 3 (p.11)",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {
@@ -165,7 +177,10 @@
    "fail_message": "No battery end-of-life arrangement.",
    "source_ref": "JNGT printed p.102 (PDF p.114), Act.1 DNSH Circular Economy",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {
@@ -179,7 +194,10 @@
    "fail_message": "MSS not met: not aligned regardless of SC/DNSH.",
    "source_ref": "JNGT Box 4-1, printed p.17 (PDF p.29); MSS failure rule printed p.3 (PDF p.15)",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {

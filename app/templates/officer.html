@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}{{ t("Officer queue") }} · Mizan Green{% endblock %}
+{% block body %}
+<h1>{{ t("Officer queue") }}</h1>
+<p class="mute">{{ t("Files arrive pre-filled from the bank's link. Open one, tick each document as checked, send to credit.") }}</p>
+{% macro row(r) %}
+<a href="/loan/{{ r.loan.id }}"><span><b>{{ r.loan.borrower_name }}</b>
+<small>{{ r.loan.bank_ref }} · {{ "{:,.0f}".format(r.loan.amount_jod) }} JD{% if r.res.green_score is not none %} · {{ t("score") }} {{ r.res.green_score }}{% endif %}{% if r.state.missing %} · {{ r.state.missing|length }} {{ t("docs missing") }}{% endif %}{% if r.meta.to_credit_at %} · {{ t("sent to credit") }}{% endif %}</small></span>
+{% if r.state.status in ('provisional','confirmed') %}<span class="pill {{ r.state.potential }}">{{ t(r.state.headline) }}</span>
+{% else %}<span class="pill {{ r.res.verdict.value }}">{{ t(VERDICT_LABEL[r.res.verdict.value]).split(' (')[0] }}</span>{% endif %}</a>
+{% endmacro %}
+<section class="card"><h2>{{ t("New from borrowers") }} ({{ incoming|length }})</h2>
+{% if incoming %}<div class="list">{% for r in incoming %}{{ row(r) }}{% endfor %}</div>
+{% else %}<p class="mute">{{ t("Nothing yet. Try the") }} <a href="/b/demo-bank">{{ t("Demo Bank link") }}</a>.</p>{% endif %}</section>
+<section class="card"><h2>{{ t("All screenings") }} ({{ others|length }})</h2>
+<div class="list">{% for r in others %}{{ row(r) }}{% endfor %}</div></section>
+{% endblock %}

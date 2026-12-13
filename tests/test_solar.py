@@ -1,3 +1,4 @@
+import re
 from datetime import date
 
 import pytest
@@ -76,7 +77,7 @@ def test_web_flow(client):
     form = {"bank_ref": "W1", "borrower_name": "Web Co", "borrower_type": "sme",
             "amount_jod": "25000", "granted_on": "2026-12-01", **FORM}
     r = client.post("/screen/energy.solar_pv", data=form, follow_redirects=True)
-    assert r.status_code == 200 and "Green (aligned)" in r.text
+    assert r.status_code == 200 and "Provisional Green" in r.text   # documents not yet checked
     assert client.get("/report?period_end=2026-12-31").status_code == 200
     x = client.get("/report/template3.xlsx?period_end=2026-12-31&total=1000000")
     assert x.status_code == 200 and x.content[:2] == b"PK"
@@ -90,6 +91,13 @@ def test_official_annex2_filled(client):
             "amount_jod": "50000", "granted_on": "2026-12-01", **FORM,
             "cbj_section": "Housing sector | Residential"}
     client.post("/screen/energy.solar_pv", data=form)
+    x = client.get("/report/template3.xlsx?period_end=2026-12-31&total=1000000&bank=Demo%20Bank")
+    assert load_workbook(BytesIO(x.content))["Green Finance Report "]["B5"].value == 0  # Provisional: not counted
+    page = client.get("/loan/1").text
+    keys = re.findall(r'name="(doc_[^"]+)"', page)
+    assert keys
+    r = client.post("/loan/1/checks", data={k: "on" for k in keys}, follow_redirects=True)
+    assert "Confirmed Green" in r.text
     x = client.get("/report/template3.xlsx?period_end=2026-12-31&total=1000000&bank=Demo%20Bank")
     wb = load_workbook(BytesIO(x.content))
     ws = wb["Green Finance Report "]

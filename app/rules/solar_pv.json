@@ -9,7 +9,7 @@
  "source_ref": "JNGT Jan 2026, s.4.6 Energy, Activity 1, printed p.74 (PDF p.86). ISIC D.3510. Installation-specific conditions from Construction Activity 4 (Green A), printed p.126 (PDF p.138).",
  "verification": {
   "status": "draft",
-  "note": "Re-encoded 13 Dec 2026 from the official PDF (reformjo.org, 171 pp., sha256 e0bbd698...). Supersedes earlier draft that cited p.75 (that page is Activity 2, CSP). Suf to verify each criterion; see rules/solar_pv_checklist.md."
+  "note": "JNGT wording signed off by Suf on 13 Dec 2026 (VERIFY Part A): 10 criteria verified. 2 criteria based on an ECO interpretation stay draft until Suf reviews the judgement calls (VERIFY Part D)."
  },
  "inputs": [
   {
@@ -140,7 +140,10 @@
    "fail_message": "Not a solar-only system. Fossil backup is not part of this activity: split the loan and report only the solar share (ECO approach).",
    "source_ref": "JNGT printed p.74 (PDF p.86), Energy Act.1, Green metric; Amber 'N/A'; Red = non-compliance with Green",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {
@@ -167,7 +170,10 @@
    "fail_message": "Grid-connection approval or permit not evidenced.",
    "source_ref": "JNGT printed p.126 (PDF p.138), Construction Act.4, Green A, bullet 1. Not stated in Energy Act.1 (p.74).",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {
@@ -180,7 +186,10 @@
    "fail_message": "Electrical safety / installation good practice not evidenced.",
    "source_ref": "JNGT printed p.126 (PDF p.138), Construction Act.4, Green A, bullet 1",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {
@@ -193,7 +202,10 @@
    "fail_message": "No evidence that component durability/recyclability was considered.",
    "source_ref": "JNGT printed p.74 (PDF p.86), Energy Act.1, DNSH Circular Economy, specific bullet 1",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {
@@ -206,7 +218,10 @@
    "fail_message": "No end-of-life arrangement for panels.",
    "source_ref": "JNGT printed p.74 (PDF p.86), Energy Act.1, DNSH Circular Economy, specific bullet 2; generic Box 4-6 printed p.20",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {
@@ -223,7 +238,10 @@
    "fail_message": "Battery financed without a waste management plan.",
    "source_ref": "JNGT printed p.86 (PDF p.98), Energy Act.10, DNSH Circular Economy, specific",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {
@@ -236,7 +254,10 @@
    "fail_message": "No climate risk screening.",
    "source_ref": "JNGT Box 4-3, printed pp.18-19 (PDF pp.30-31); proportionality s.1.6 printed pp.7-8",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {
@@ -249,7 +270,10 @@
    "fail_message": "Environmental/water/waste compliance or required EIA not evidenced.",
    "source_ref": "JNGT Boxes 4-4, 4-5, 4-6, 4-7, printed pp.19-20 (PDF pp.31-32)",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {
@@ -266,7 +290,10 @@
    "fail_message": "Site in or near a sensitive area with no assessment.",
    "source_ref": "JNGT Box 4-7, printed p.20 (PDF p.32)",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {
@@ -279,7 +306,10 @@
    "fail_message": "MSS not met: not aligned regardless of SC/DNSH.",
    "source_ref": "JNGT Box 4-1, printed p.17 (PDF p.29); MSS failure rule printed p.3 (PDF p.15)",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-13",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
    }
   },
   {

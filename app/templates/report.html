@@ -6,6 +6,7 @@
 <div class="tile"><small>{{ t("Taxonomy-aligned green facilities: stock") }}</small><div class="big">{{ f.stock_kjod }}</div><small>{{ t("Thousand JD") }}{% if total %} · {{ f.share(f.stock_jod) }}%{% endif %}</small></div>
 <div class="tile"><small>{{ t("Taxonomy-aligned green facilities: half-year flow") }}</small><div class="big">{{ f.flow_kjod }}</div><small>{{ t("Thousand JD") }}{% if total %} · {{ f.share(f.flow_jod) }}%{% endif %}</small></div>
 </div>
+{% if f.n_pending %}<div class="banner">{{ f.n_pending }} {{ t("Green loans") }} ({{ "{:,.0f}".format(f.pending_jod) }} JD) {{ t("still require further evidence and are not counted until their documents are checked (JNGT FAQs Q3.8, p.9).") }} <a href="/officer">{{ t("Officer queue") }}</a></div>{% endif %}
 <form class="card" method="get">
 <label for="pe" style="margin-top:0">{{ t("Period end") }}</label><input id="pe" type="date" name="period_end" value="{{ period_end }}">
 <label for="tot">{{ t("Total credit facilities (JD)") }}</label><input id="tot" type="number" inputmode="decimal" step="any" name="total" value="{{ total or '' }}">
@@ -13,5 +14,5 @@
 <div class="cta" style="margin-top:20px"><button>{{ t("Update") }}</button>
 <a class="btn alt" href="/report/template3.xlsx?period_end={{ period_end }}{% if total %}&total={{ total }}{% endif %}{% if bank %}&bank={{ bank|urlencode }}{% endif %}">{{ t("Download CBJ Annex 2") }}</a></div>
 </form>
-<p class="help">{{ t("Download fills the official CBJ Annex 2 workbook (Template 3 rows 5-6). Only Green counts as aligned. Rows 11-12 (green finance incl. bonds and sukuk) need data the tool doesn't hold.") }}</p>
+<p class="help">{{ t("Download fills the official CBJ Annex 2 workbook (Template 3 rows 5-6). Only Confirmed Green counts as aligned. Rows 11-12 (green finance incl. bonds and sukuk) need data the tool doesn't hold.") }}</p>
 {% endblock %}
