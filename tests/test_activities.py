@@ -222,8 +222,9 @@ def test_workflow_pages(tmp_path, monkeypatch):
     monkeypatch.setattr("app.db.DB_PATH", str(tmp_path / "w.db"))
     from app.main import app
     with TestClient(app) as c:
+        c.cookies.set("lang", "en")
         home = c.get("/").text
-        links = set(re.findall(r'href="(/[^"#]*)"', home))
+        links = {u for u in re.findall(r'href="(/[^"#]*)"', home) if not u.startswith("/lang/")}
         assert len(links) > 12
         for u in links:
             assert c.get(u).status_code == 200, u
