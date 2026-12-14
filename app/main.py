@@ -62,6 +62,8 @@ def _seed():
     if fresh and os.environ.get("DEMO_BOOK", "1") != "0":
         from .demo_book import seed_book
         seed_book(BANKS)
+        for n in range(3):      # Basalt Bank shows the "both" view: tickets plus loans from its loan system
+            api_file("basalt-bank", demo_api_loan(n))
     from .i18n import absorb
     absorb(load_activities().values())
 
@@ -267,11 +269,15 @@ def _staff(request: Request, name: str, ctx: dict, lock: str | None = None):
     sb = staff_bank(request, lock)
     su = staff_user(request, sb)
     r = templates.TemplateResponse(request, name, {
-        **ctx, "staff_bank": sb, "staff_user": su, "all_banks": BANKS, "bank_users": ws.users(sb["slug"]),
+        **ctx, "staff_bank": sb, "staff_user": su, "mode": sb["integration"], "SOURCE": SOURCE, "all_banks": BANKS, "bank_users": ws.users(sb["slug"]),
         "lock_bank": bool(lock), "can": lambda a: can(su, a), "TICKET": ws.TICKET})
     r.set_cookie("staff_bank", sb["slug"], max_age=3600 * 24 * 30)
     r.set_cookie("staff_user", str(su["id"]), max_age=3600 * 24 * 30)
     return r
+
+
+# Where a file came from: the borrower link, the branch, or the bank's own loan system.
+SOURCE = {"borrower_link": "Borrower link", "officer": "Walk-in", "api": "Loan system"}
 
 
 def _deny(request: Request, what: str):
@@ -518,6 +524,8 @@ def demo_reset():
     if fresh and os.environ.get("DEMO_BOOK", "1") != "0":
         from .demo_book import seed_book
         seed_book(BANKS)
+        for n in range(3):      # Basalt Bank shows the "both" view: tickets plus loans from its loan system
+            api_file("basalt-bank", demo_api_loan(n))
     r = RedirectResponse("/workflow/sme?reset=1", status_code=303)
     for k in ("staff_bank", "staff_user", "wf_loan"):
         r.delete_cookie(k)
@@ -600,10 +608,32 @@ async def screen_submit(request: Request, activity_id: str):
     return RedirectResponse(f"/loan/{loan_id}", status_code=303)
 
 
+def api_file(slug: str, loan: LoanRequest) -> ScreeningResult:
+    """A loan sent by the bank's own loan system: screened and kept as a file of that bank.
+    The same reference sent again updates the file (new answers, new amount) instead of adding one."""
+    from datetime import UTC, datetime
+    res = screen(loan)
+    for old, _, meta in db.all_files():
+        if meta.get("bank") == slug and meta.get("channel") == "api" and old.bank_ref == loan.bank_ref:
+            db.update_loan(old.id, loan, res)
+            ws.log(slug, old.id, "Loan system", "api", "Screened again from the loan system")
+            return res
+    lid = db.save(loan, res, {"bank": slug, "channel": "api",
+                              "sent_at": datetime.now(UTC).isoformat(timespec="seconds")})
+    ws.log(slug, lid, "Loan system", "api", "Screened from the loan system")
+    return res
+
+
 @app.post("/api/screen", response_model=ScreeningResult)
-def api_screen(loan: LoanRequest):
-    """JSON API: screen without saving (for bank system integration / tests)."""
+def api_screen(loan: LoanRequest, bank: str | None = None, save: bool = False):
+    """JSON API for the bank's loan system. Default: screen and return the three results, nothing
+    saved. With ?bank=<slug>&save=true the loan is also kept as a file of that bank, so its
+    documents can be verified and the green result signed off before it counts in Template 3."""
     try:
+        if save:
+            if bank not in BANKS:
+                raise HTTPException(422, "Unknown bank")
+            return api_file(bank, loan)
         return screen(loan)
     except KeyError as e:
         raise HTTPException(404, str(e))
@@ -1059,9 +1089,15 @@ def dashboard(request: Request):
             if meta.get(k) is not None and imp.get("kwh"):
                 mon = {"months": months, "pct": round(100 * float(meta[k]) / (imp["kwh"] * months / 12))}
                 break
-        rows.append({"loan": loan, "res": res, "state": st, "ticket": ticket_of(meta), "imp": imp, "mon": mon})
+        rows.append({"loan": loan, "res": res, "state": st, "ticket": ticket_of(meta), "imp": imp, "mon": mon,
+                     "meta": meta, "sent": (meta.get("sent_at") or loan.created_at.isoformat())[:10]})
     counts = {k: sum(1 for r in rows if r["ticket"] == k) for k in ws.TICKET}
-    approved_green = [r for r in rows if r["ticket"] == "approved"]
+    approved_green = [r for r in rows if r["ticket"] == "approved"
+                      or (r["meta"].get("channel") == "api" and r["state"].status == "confirmed")]
+    stage = {"verify": sum(1 for r in rows if r["state"].status in ("provisional", "unknown")),
+             "signoff": sum(1 for r in rows if r["state"].status == "verified"),
+             "confirmed": sum(1 for r in rows if r["state"].status == "confirmed"),
+             "not_green": sum(1 for r in rows if r["state"].status in ("final", "lapsed"))}
     f = compute([(l, r) for l, r, _ in files], date.today(), None, confirmed_ids(files))
     live = [r for r in rows if r["ticket"] == "approved" and r["imp"]]
     kpi = {
@@ -1100,11 +1136,11 @@ def dashboard(request: Request):
     kpi["confirmed_n"] = len(conf)
     kpi["wait_docs"] = counts["docs_missing"]
     kpi["wait_signoff"] = sum(1 for r in rows if r["state"].status == "verified")
-    for r in rows:
-        r["sent"] = (db.get_meta(r["loan"].id).get("sent_at") or "")[:10]
     bd = breakdown.compute(files, lambda l, r, m: _state(l.id, r, m), date.today())
-    return _staff(request, "dashboard.html", {"rows": rows, "counts": counts, "kpi": kpi, "f": f, "bd": bd, "series": series,
-                                              "recent": [r for r in rows if r["ticket"] not in ("approved", "rejected")][:8]})
+    return _staff(request, "dashboard.html", {"rows": rows, "counts": counts, "kpi": kpi, "f": f, "bd": bd, "series": series, "stage": stage,
+                                              "recent": ([r for r in rows if r["state"].status in ("provisional", "unknown", "verified")]
+                                                         if sb["integration"] == "api" else
+                                                         [r for r in rows if r["ticket"] not in ("approved", "rejected")])[:8]})
 
 
 @app.get("/officer", response_class=HTMLResponse)
@@ -1119,8 +1155,8 @@ def officer(request: Request):
         if meta.get("channel") == "borrower_link" and not meta.get("sent_at"):
             continue          # SME has not pressed Send: the bank does not see it
         rows.append({"loan": loan, "res": res, "meta": meta, "state": st, "ticket": ticket_of(meta),
-                     "sent": (meta.get("sent_at") or "")[:10]})
-    tab = request.query_params.get("status") or "open"
+                     "sent": (meta.get("sent_at") or loan.created_at.isoformat())[:10]})
+    tab = request.query_params.get("status") or ("verify" if sb["integration"] == "api" else "open")
     counts = {k: sum(1 for r in rows if r["ticket"] == k) for k in ws.TICKET}
     if tab == "open":
         shown = [r for r in rows if r["ticket"] in ("new", "in_review", "docs_missing")]
@@ -1128,6 +1164,10 @@ def officer(request: Request):
         shown = [r for r in rows if r["ticket"] in ("approved", "rejected")]
     elif tab == "signoff":
         shown = [r for r in rows if r["state"].status == "verified"]
+    elif tab == "verify":
+        shown = [r for r in rows if r["state"].status in ("provisional", "unknown")]
+    elif tab == "confirmed":
+        shown = [r for r in rows if r["state"].status == "confirmed"]
     elif tab in ws.TICKET:
         shown = [r for r in rows if r["ticket"] == tab]
     else:
@@ -1135,6 +1175,8 @@ def officer(request: Request):
     order = {"new": 0, "docs_missing": 1, "in_review": 2, "approved": 3, "rejected": 4}
     shown.sort(key=lambda r: (order[r["ticket"]], -(r["loan"].id or 0)))
     return _staff(request, "officer.html", {"rows": shown, "counts": counts, "tab": tab, "total": len(rows),
+                                            "n_verify": sum(1 for r in rows if r["state"].status in ("provisional", "unknown")),
+                                            "n_confirmed": sum(1 for r in rows if r["state"].status == "confirmed"),
                                             "n_signoff": sum(1 for r in rows if r["state"].status == "verified")})
 
 
@@ -1142,7 +1184,7 @@ def ticket_of(meta: dict) -> str:
     t = meta.get("ticket")
     if t in ws.TICKET:
         return t
-    return "new" if meta.get("channel") == "borrower_link" else "in_review"
+    return "new" if meta.get("channel") in ("borrower_link", "api") else "in_review"
 
 
 @app.post("/loan/{loan_id}/ticket")
@@ -1262,6 +1304,19 @@ async def track_login(request: Request):
     return RedirectResponse("/track?err=1", status_code=303)
 
 
+def demo_api_loan(n: int) -> LoanRequest:
+    """Example loans as a bank's loan system would send them (fictional borrowers)."""
+    from .demo import EE_OK, EV_OK, SOLAR_OK
+    cases = [("Northern Cold Stores", "sme", "energy.solar_pv", 64000, {**SOLAR_OK, "grid_permit": None, "mss_ok": None}),
+             ("Jabal Logistics (electric vans)", "corporate", "transport.passenger_vehicles", 90000,
+              {**EV_OK, "vehicle_category": "N1 light commercial vehicle", "mss_ok": None}),
+             ("Aqaba Guest House", "sme", "construction.ee_equipment", 18000, {**EE_OK, "mss_ok": None}),
+             ("Family car, hybrid", "individual", "transport.passenger_vehicles", 21000, {**EV_OK, "powertrain": "Hybrid (HEV)"})]
+    name, btype, act, amt, answers = cases[n % len(cases)]
+    return LoanRequest(bank_ref=f"LOS-{100200 + n}", borrower_name=name, borrower_type=btype, activity_id=act,
+                       amount_jod=amt, answers=answers)
+
+
 @app.get("/admin", response_class=HTMLResponse)
 def admin(request: Request):
     sb = staff_bank(request)
@@ -1293,6 +1348,10 @@ async def admin_save(request: Request):
         ws.save_bank_overrides(sb["slug"], ov)
         ws.log(sb["slug"], None, user["name"], user["role"], "Changed how the bank connects",
                f"{INTEGRATION.get(ov.get('integration', 'leads'))} · {ov.get('loan_system', LOAN_SYSTEMS[0])}")
+    elif what == "api_example":
+        n = sum(1 for l, _, m in db.all_files() if m.get("bank") == sb["slug"] and m.get("channel") == "api")
+        api_file(sb["slug"], demo_api_loan(n))
+        return RedirectResponse("/officer?status=all", status_code=303)
     elif what == "bank":
         import re
         ov = ws.bank_overrides(sb["slug"])

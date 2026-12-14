@@ -1,0 +1,7 @@
+{
+  "_note": "Amber sunset years for catalogue activities whose rule file has no amber_sunset_year. DRAFT until verified against the PDF. Reading: Amber open for loans granted up to 31 December of the year ('After 2040, only activities that meet the Green thresholds remain eligible', printed pp.38 and 40). Activities 3 and 4 say 'prior to'/'before' 2040, which could also be read as end of 2039.",
+  "cat.manufacturing.a1": {"year": 2040, "ref": "JNGT printed p.38 (PDF p.50), Manufacturing Activity 1, Amber: 'implemented before 2040. After 2040, only activities that meet the Green thresholds remain eligible.'"},
+  "cat.manufacturing.a2": {"year": 2040, "ref": "JNGT printed p.40 (PDF p.52), Manufacturing Activity 2, Amber: 'in place before sunset date (2040). After 2040, only activities that meet the Green thresholds remain eligible.'"},
+  "cat.manufacturing.a3": {"year": 2040, "ref": "JNGT printed p.42 (PDF p.54), Manufacturing Activity 3, Amber: 'implemented prior to the sunset date (2040)'"},
+  "cat.manufacturing.a4": {"year": 2040, "ref": "JNGT printed p.49 (PDF p.61), Manufacturing Activity 4, Amber: 'implemented before 2040 (sunset date)'"}
+}

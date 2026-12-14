@@ -19,7 +19,7 @@
 {% if other %}<div class="tile"><small>B11 · {{ t("Total green finance, stock") }}</small><div class="big">{{ "{:,.1f}".format(f.gf_stock_jod / 1000) }}</div><small>{{ t("Thousand JD") }}{% if assets %} · C11 {{ f.asset_share(f.gf_stock_jod) }}%{% endif %}</small></div>
 <div class="tile"><small>B12 · {{ t("Total green finance, flow") }}</small><div class="big">{{ "{:,.1f}".format(f.gf_flow_jod / 1000) }}</div><small>{{ t("Thousand JD") }}{% if assets %} · C12 {{ f.asset_share(f.gf_flow_jod) }}%{% endif %}</small></div>{% endif %}
 </div>
-{% if f.n_pending %}<div class="banner">{{ f.n_pending }} {{ t("Green loans") }} ({{ jd(f.pending_jod) }}) {{ t("still wait for documents or the second sign-off and are not counted until then (JNGT FAQs Q3.8, p.9).") }} <a href="/officer">{{ t("Officer queue") }}</a></div>{% endif %}
+{% if f.n_pending %}<div class="banner">{{ f.n_pending }} {{ t("Green loans") }} ({{ jd(f.pending_jod) }}) {{ t("still wait for documents or the second sign-off and are not counted until then (JNGT FAQs Q3.8, p.9).") }} <a href="/officer">{{ t("Open tickets") }}</a></div>{% endif %}
 <section class="card"><details><summary>{{ t("Where each cell comes from") }}</summary><div class="table"><table>
 <tr><th>{{ t("Cell") }}</th><th>{{ t("What it is") }}</th><th>{{ t("Source") }}</th></tr>
 <tr><td><span class="ref">B5</span></td><td>{{ t("Stock of taxonomy-aligned green credit facilities at period end, thousand JD") }}</td><td><span class="pill green">{{ t("Automatic") }}</span><br><small>{{ t("Σ Green lines × outstanding balance of Confirmed loans. Balance = loan amount until the bank's loan export is uploaded.") }}</small></td></tr>

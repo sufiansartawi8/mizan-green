@@ -32,12 +32,12 @@
 <aside class="side noprint"><div class="sidebank">{{ logo(staff_bank, 34) }}<span><b>{{ bname(staff_bank) }}</b><small>{{ t("Green lending desk") }}</small></span></div>
 <nav class="sidenav" aria-label="{{ t('Banks') }}">
 <a href="/dashboard" class="{{ 'on' if path == '/dashboard' }}">{{ t("Dashboard") }}</a>
-<a href="/officer" class="{{ 'on' if path == '/officer' or path.startswith('/loan') }}">{{ t("Tickets") }}</a>
+<a href="/officer" class="{{ 'on' if path == '/officer' or path.startswith('/loan') }}">{{ t("Screened loans") if mode == 'api' else t("Tickets") }}</a>
 <a href="/report" class="{{ 'on' if path == '/report' }}">{{ t("CBJ report") }}</a>
 <a href="/portfolio" class="{{ 'on' if path == '/portfolio' }}">{{ t("Monitoring") }}</a>
 <a href="/admin" class="{{ 'on' if path == '/admin' }}">{{ t("Settings") }}</a>
 <a href="/workflow/bank">{{ t("How it works") }}</a></nav>
-<a class="btn sidecta" href="/start">{{ t("Add a walk-in application") }}</a></aside>
+{% if mode != 'api' %}<a class="btn sidecta" href="/start">{{ t("Add a walk-in application") }}</a>{% else %}<p class="sidenote">{{ t("Loans arrive from the bank's loan system.") }}</p>{% endif %}</aside>
 <main class="wide inshell {% block mainclass %}{% endblock %}">
 {% block body %}{% endblock %}
 </main></div>

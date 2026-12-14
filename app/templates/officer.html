@@ -1,31 +1,31 @@
 {% extends "base.html" %}
-{% block title %}{{ t("Tickets") }} · {{ bname(staff_bank) }}<script>
-const q = document.getElementById('q');
-if (q) q.addEventListener('input', () => { const v = q.value.trim().toLowerCase();
-  document.querySelectorAll('table.rows tr').forEach(tr => { if (tr.closest('thead')) return; tr.hidden = !!v && !tr.textContent.toLowerCase().includes(v); }); });
-</script>
-{% endblock %}
+{% set api = mode == 'api' %}{% block title %}{{ t("Screened loans") if mode == 'api' else t("Tickets") }} · {{ bname(staff_bank) }}{% endblock %}
 {% block body %}
-<div class="pagehead"><div><p class="kicker">{{ bname(staff_bank) }}</p><h1>{{ t("Tickets") }}</h1></div>
-<div class="acts"><input id="q" type="search" placeholder="{{ t("Search borrower or reference") }}" aria-label="{{ t("Search borrower or reference") }}" style="margin:0;min-width:240px"></div></div>
-<p class="mute">{{ t("Each ticket is one loan application. Open tickets need work; closed tickets are approved or rejected. A customer who applies at the branch is added as a walk-in application and lands here like any other.") }}</p>
+<div class="pagehead"><div><p class="kicker">{{ bname(staff_bank) }}</p><h1>{{ t("Screened loans") if api else t("Tickets") }}</h1></div>
+<div class="acts"><input id="q" type="search" placeholder="{{ t("Search borrower or reference") }}" aria-label="{{ t("Search borrower or reference") }}" style="margin:0;min-width:300px"></div></div>
+{% if api %}<p class="mute">{{ t("Each row is a loan the bank's loan system sent for screening. The credit decision stays in that system. Here the documents are verified and the green result is signed off, so the loan can count in Template 3.") }}</p>
+<div class="tabs"><a href="?status=verify" class="{{ 'on' if tab == 'verify' }}">{{ t("To verify") }} <span class="ct">{{ n_verify }}</span></a>
+<a href="?status=signoff" class="{{ 'on' if tab == 'signoff' }}">{{ t("Awaiting sign-off") }} <span class="ct">{{ n_signoff }}</span></a>
+<a href="?status=confirmed" class="{{ 'on' if tab == 'confirmed' }}">{{ t("Confirmed") }} <span class="ct">{{ n_confirmed }}</span></a>
+<a href="?status=all" class="{{ 'on' if tab == 'all' }}">{{ t("All") }} <span class="ct">{{ total }}</span></a></div>
+{% else %}<p class="mute">{{ t("Each ticket is one loan application. Open tickets need work; closed tickets are approved or rejected. A customer who applies at the branch is added as a walk-in application and lands here like any other.") }}{% if mode == 'both' %} {{ t("Loans sent by the bank's loan system are listed too, marked Loan system.") }}{% endif %}</p>
 <div class="tabs"><a href="?status=open" class="{{ 'on' if tab == 'open' }}">{{ t("Open") }} <span class="ct">{{ counts.new + counts.in_review + counts.docs_missing }}</span></a>
 <a href="?status=closed" class="{{ 'on' if tab == 'closed' }}">{{ t("Closed") }} <span class="ct">{{ counts.approved + counts.rejected }}</span></a>
 <a href="?status=all" class="{{ 'on' if tab == 'all' }}">{{ t("All") }} <span class="ct">{{ total }}</span></a>
 <a href="?status=signoff" class="{{ 'on' if tab == 'signoff' }}">{{ t("Awaiting sign-off") }} <span class="ct">{{ n_signoff }}</span></a>
-<span class="tabsep"></span>{% for k, v in TICKET.items() %}<a href="?status={{ k }}" class="minor {{ 'on' if tab == k }}">{{ t(v[0]) }} <span class="ct">{{ counts[k] }}</span></a>{% endfor %}</div>
+<span class="tabsep"></span>{% for k, v in TICKET.items() %}<a href="?status={{ k }}" class="minor {{ 'on' if tab == k }}">{{ t(v[0]) }} <span class="ct">{{ counts[k] }}</span></a>{% endfor %}</div>{% endif %}
 <section class="card">{% if rows %}<div class="table"><table class="rows">
-<thead><tr><th>{{ t("Borrower") }}</th><th>{{ t("Received") }}</th><th>{{ t("Ticket") }}</th><th>{{ t("Result") }}</th><th class="n">{{ t("Amount (JD)") }}</th><th>{{ t("Documents") }}</th></tr></thead>
+<thead><tr><th>{{ t("Borrower") }}</th><th>{{ t("Received") }}</th><th>{{ t("Source") if api else t("Ticket") }}</th><th>{{ t("Result") }}</th><th class="n">{{ t("Amount (JD)") }}</th><th>{{ t("Documents") }}</th></tr></thead>
 {% for r in rows %}<tr>
 <td><a class="rowlink" href="/loan/{{ r.loan.id }}">{{ t(r.loan.borrower_name) }}</a><br><small class="ref">{{ r.loan.bank_ref }}</small></td>
-<td data-l="{{ t("Received") }}"><span class="ref">{{ r.sent }}</span>{% if r.meta.channel == 'officer' %}<br><small>{{ t("Walk-in") }}</small>{% endif %}</td>
-<td><span class="pill {{ TICKET[r.ticket][1] }}">{{ t(TICKET[r.ticket][0]) }}</span></td>
+<td data-l="{{ t("Received") }}"><span class="ref">{{ r.sent }}</span>{% if not api and r.meta.channel in ('officer', 'api') %}<br><small>{{ t(SOURCE[r.meta.channel]) }}</small>{% endif %}</td>
+<td>{% if api or r.meta.channel == 'api' %}<span class="pill plain">{{ t(SOURCE.get(r.meta.channel, 'Walk-in')) }}</span>{% else %}<span class="pill {{ TICKET[r.ticket][1] }}">{{ t(TICKET[r.ticket][0]) }}</span>{% endif %}</td>
 <td class="wide-cell">{% if r.state.status in ('provisional','verified','confirmed') %}<span class="pill {{ r.state.potential }}">{{ t(r.state.headline) }}</span>
 {% else %}<span class="pill {{ 'lapsed' if r.state.status == 'lapsed' else r.res.verdict.value }}">{{ t(r.state.headline) if r.state.headline else t(VERDICT_SHORT[r.res.verdict.value]) }}</span>{% endif %}</td>
 <td class="n" data-l="{{ t("Amount (JD)") }}">{{ "{:,.0f}".format(r.loan.amount_jod) }}</td>
 <td class="wide-cell">{% if r.state.docs %}{% if r.state.missing %}<span class="wait">{{ t("{n} missing").replace("{n}", r.state.missing|length|string) }}</span>{% else %}<span class="ok">{{ t("All checked") }}</span>{% endif %}{% endif %}</td>
 </tr>{% endfor %}</table></div>
-{% else %}<p class="mute">{{ t("No tickets here.") }} </p>{% endif %}</section>
+{% else %}<p class="mute">{{ t("Nothing here yet. Settings has a button that sends an example loan from the loan system.") if api else t("No tickets here.") }}</p>{% endif %}</section>
 <script>
 const q = document.getElementById('q');
 if (q) q.addEventListener('input', () => { const v = q.value.trim().toLowerCase();
