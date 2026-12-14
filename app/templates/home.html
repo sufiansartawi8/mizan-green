@@ -4,13 +4,14 @@
 <section class="card" style="padding:28px 22px">
 <p class="kicker">{{ t("Green loan screening for Jordanian banks") }}</p>
 <h1>{{ t("One link for every bank. Five minutes for the SME. One click for the CBJ report.") }}</h1>
-<p class="mute">{{ t("No sign-in for SMEs. Banks need no IT project for a pilot.") }}</p>
-<div class="cta" style="margin-top:16px"><a class="btn" href="/apply">{{ t("Try it as an SME") }}</a></div>
+<p class="mute">{{ t("No account for SMEs: they get a one-time code to track their application. Banks get a workspace with named users.") }}</p>
+<div class="cta" style="margin-top:16px"><a class="btn" href="/apply">{{ t("Try it as an SME") }}</a><a class="btn alt" href="/track">{{ t("Track an application") }}</a></div>
 </section>
 {% set roles = [
   ("1", "SME", "Open the link, pick your bank, answer short questions, add a photo of the quote, see the result.", "/apply", "Apply for a green loan"),
-  ("2", "Loan officer", "Opens a pre-screened file from the queue, checks the documents, sends it to credit as usual.", "/officer", "Open the officer queue"),
+  ("2", "Loan officer", "Works each application as a ticket: new, in review, docs missing, approved, rejected. Every step is logged by name.", "/officer", "Open the officer queue"),
   ("3", "Reporting", "Twice a year, downloads CBJ Annex 2 Template 3, already filled.", "/report", "Open Template 3"),
+  ("·", "Bank admin", "Sets the bank's green offers, branding and users. Pilot logins come from the bank's own SSO.", "/admin?user=1", "Open bank admin"),
 ] %}
 {% for n, role, what, href, cta in roles %}
 <a class="card choice" href="{{ href }}" style="text-decoration:none;display:flex;padding:20px"><span><span class="kicker"><span class="flow-n">{{ n }}</span>{{ t(role) }}</span><b style="margin-top:6px">{{ t(cta) }}</b><small>{{ t(what) }}</small></span></a>
@@ -23,6 +24,5 @@
 {% for label, id in cases %}<a href="/loan/{{ id }}"><span><b>{{ t(label) }}</b></span><span>›</span></a>{% endfor %}</div></section>{% endif %}
 <section class="card later"><details><summary>{{ t("Later phase, not in the pilot") }}</summary>
 <div class="list"><a href="/portfolio"><span><b>{{ t("Green portfolio: status, sectors, impact") }}</b></span><span>›</span></a>
-{% if sample %}<a href="/loan/{{ sample }}/track"><span><b>{{ t("Disbursement against proof, Lapsed, meter readings") }}</b></span><span>›</span></a>
-<a href="/b/demo-bank/loan/{{ sample }}/docs"><span><b>{{ t("Second round of document uploads") }}</b></span><span>›</span></a>{% endif %}</div></details></section>
+{% if sample %}<a href="/loan/{{ sample }}/track"><span><b>{{ t("Disbursement against proof, Lapsed, meter readings") }}</b></span><span>›</span></a>{% endif %}</div></details></section>
 {% endblock %}

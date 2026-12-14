@@ -11,6 +11,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 
 from . import db
+from . import workspace as ws
 from .engine import load_activities, screen, visible_activities
 from .evidence import BANK_SIDE_FIELDS, file_state
 from .suggest import suggestions
@@ -37,6 +38,7 @@ app = FastAPI(title="Mizan Green")
 def _seed():
     from .demo import seed_if_empty
     seed_if_empty()
+    ws.seed_users(BANKS)
 
 CBJ_SECTIONS = json.loads((BASE / "data" / "cbj_sections.json").read_text(encoding="utf-8"))["sections"]
 GOVERNORATES = json.loads((BASE / "data" / "governorates.json").read_text(encoding="utf-8"))["governorates"]
@@ -50,7 +52,7 @@ def _bank(slug: str) -> dict:
     b = BANKS.get(slug)
     if not b:
         raise HTTPException(404, "Unknown bank link")
-    return {"slug": slug, **b}
+    return {"slug": slug, **b, **ws.bank_overrides(slug)}
 
 
 def offer_for(bank: dict, activity_id: str | None) -> dict:
@@ -149,16 +151,25 @@ async def submit(request: Request):
     )
     res = screen(loan)
     if bank:
-        loan_id = db.save(loan, res, {"bank": bank["slug"], "channel": "borrower_link"})
+        token = ws.new_token()
+        loan_id = db.save(loan, res, {"bank": bank["slug"], "channel": "borrower_link", "sme_token": token})
         quote = form.get("quote")
         if quote is not None and getattr(quote, "filename", ""):
             data = await quote.read()
             ctype = (quote.content_type or "").lower()
             if ctype in ALLOWED_UPLOADS and len(data) <= MAX_UPLOAD:
                 db.add_upload(loan_id, quote_key(act, res), Path(quote.filename).name[:120], ctype, data)
-        return RedirectResponse(f"/b/{bank['slug']}/loan/{loan_id}", status_code=303)
+        r = RedirectResponse(f"/b/{bank['slug']}/loan/{loan_id}", status_code=303)
+        r.set_cookie(f"sme_{loan_id}", token, max_age=3600 * 24 * 90, httponly=True, samesite="lax")
+        return r
     return RedirectResponse(f"/loan/{db.save(loan, res, {'bank': staff_bank(request)['slug'], 'channel': 'officer'})}",
                             status_code=303)
+
+
+def sme_ok(request: Request, loan_id: int, meta: dict) -> bool:
+    """SME access without an account: the browser that applied, or one that entered the one-time code."""
+    tok = meta.get("sme_token")
+    return bool(tok) and request.cookies.get(f"sme_{loan_id}") == tok
 
 
 def quote_key(act, res) -> str:
@@ -170,17 +181,44 @@ def quote_key(act, res) -> str:
     return "supplier-quotation"
 
 
-def staff_bank(request: Request) -> dict:
-    """Demo role switcher: which bank's officer/reporting view (no login in the demo)."""
-    slug = request.query_params.get("bank") or request.cookies.get("staff_bank") or next(iter(BANKS))
+def staff_bank(request: Request, lock: str | None = None) -> dict:
+    """Demo role switcher: which bank workspace (no login in the demo; production = bank SSO)."""
+    u = ws.get_user(request.query_params.get("user"))
+    slug = lock or (u["bank"] if u else None) or request.query_params.get("bank") \
+        or request.cookies.get("staff_bank") or next(iter(BANKS))
     return _bank(slug if slug in BANKS else next(iter(BANKS)))
 
 
-def _staff(request: Request, name: str, ctx: dict):
-    sb = staff_bank(request)
-    r = templates.TemplateResponse(request, name, {**ctx, "staff_bank": sb, "all_banks": BANKS})
+def staff_user(request: Request, bank: dict | None = None) -> dict:
+    """Current demo user of that bank: ?user= switch, else cookie, else its first loan officer."""
+    bank = bank or staff_bank(request)
+    for uid in (request.query_params.get("user"), request.cookies.get("staff_user")):
+        u = ws.get_user(uid)
+        if u and u["bank"] == bank["slug"]:
+            return u
+    us = ws.users(bank["slug"])
+    pick = next((u for u in us if u["role"] == "officer"), us[0] if us else None)
+    return ws.get_user(pick["id"]) if pick else {"id": 0, "bank": bank["slug"], "name": "Demo user",
+                                                 "role": "admin", "role_label": "Admin"}
+
+
+def can(user: dict, action: str) -> bool:
+    return action in ws.CAN.get(user["role"], set())
+
+
+def _staff(request: Request, name: str, ctx: dict, lock: str | None = None):
+    sb = staff_bank(request, lock)
+    su = staff_user(request, sb)
+    r = templates.TemplateResponse(request, name, {
+        **ctx, "staff_bank": sb, "staff_user": su, "all_banks": BANKS, "bank_users": ws.users(sb["slug"]),
+        "lock_bank": bool(lock), "can": lambda a: can(su, a), "TICKET": ws.TICKET})
     r.set_cookie("staff_bank", sb["slug"], max_age=3600 * 24 * 30)
+    r.set_cookie("staff_user", str(su["id"]), max_age=3600 * 24 * 30)
     return r
+
+
+def _deny(request: Request, what: str):
+    return _staff(request, "denied.html", {"what": what})
 
 # Grid emission factor: env var overrides the draft value in data/parameters.json.
 _PARAMS = json.loads((BASE / "data" / "parameters.json").read_text(encoding="utf-8"))
@@ -320,11 +358,12 @@ def loan_view(request: Request, loan_id: int):
     loan, res = got
     act = load_activities().get(res.activity_id or "")
     meta = db.get_meta(loan_id)
-    return templates.TemplateResponse(request, "result.html", {
+    return _staff(request, "result.html", {
         "loan": loan, "res": res, "act": act, "impact": impact(loan), "grid_ef": GRID_EF,
         "state": _state(loan_id, res, meta), "meta": meta, "tips": suggestions(loan, res),
         "home_bank": BANKS.get(meta.get("bank", "")), "uploads": db.uploads_for(loan_id),
-    })
+        "ticket": ticket_of(meta), "log": ws.audit(loan_id=loan_id, limit=30),
+    }, lock=meta.get("bank"))
 
 
 @app.post("/loan/{loan_id}/checks")
@@ -332,12 +371,24 @@ async def loan_checks(request: Request, loan_id: int):
     """Officer ticks each document as checked (grade C/D -> A/B)."""
     if not db.get(loan_id):
         raise HTTPException(404)
+    meta = db.get_meta(loan_id)
+    sb = staff_bank(request, meta.get("bank"))
+    user = staff_user(request, sb)
+    if not can(user, "work_ticket"):
+        return _deny(request, "Only loan officers and admins can verify documents.")
     form = await request.form()
     checked = {k[4:]: True for k in form if k.startswith("doc_")}
+    before = {k for k, v in meta.get("checked", {}).items() if v}
     changes = {"checked": checked}
     if form.get("action") == "to_credit":
         changes["to_credit_at"] = date.today().isoformat()
     db.update_meta(loan_id, **changes)
+    added, removed = set(checked) - before, before - set(checked)
+    if added or removed:
+        ws.log(sb["slug"], loan_id, user["name"], user["role"], "Documents verified",
+               f"+{len(added)} / -{len(removed)}: " + ", ".join(sorted(added | removed))[:250])
+    if form.get("action") == "to_credit":
+        ws.log(sb["slug"], loan_id, user["name"], user["role"], "Sent to credit")
     return RedirectResponse(f"/loan/{loan_id}#docs", status_code=303)
 
 
@@ -351,6 +402,8 @@ def bank_docs(request: Request, slug: str, loan_id: int, err: str | None = None)
     meta = db.get_meta(loan_id)
     if not got or meta.get("bank") != slug:
         raise HTTPException(404)
+    if not sme_ok(request, loan_id, meta):
+        return RedirectResponse("/track", status_code=303)
     loan, res = got
     return templates.TemplateResponse(request, "bank_docs.html", {
         "bank": bank, "loan": loan, "state": _state(loan_id, res, meta), "uploads": db.uploads_for(loan_id),
@@ -361,7 +414,8 @@ def bank_docs(request: Request, slug: str, loan_id: int, err: str | None = None)
 @app.post("/b/{slug}/loan/{loan_id}/docs")
 async def bank_docs_upload(request: Request, slug: str, loan_id: int):
     _bank(slug)
-    if db.get_meta(loan_id).get("bank") != slug:
+    meta = db.get_meta(loan_id)
+    if meta.get("bank") != slug or not sme_ok(request, loan_id, meta):
         raise HTTPException(404)
     form = await request.form()
     f = form.get("file")
@@ -373,15 +427,19 @@ async def bank_docs_upload(request: Request, slug: str, loan_id: int):
     if ctype not in ALLOWED_UPLOADS or len(data) > MAX_UPLOAD:
         return RedirectResponse(f"/b/{slug}/loan/{loan_id}/docs?err=type", status_code=303)
     db.add_upload(loan_id, key[:60], Path(f.filename).name[:120], ctype, data)
+    ws.log(slug, loan_id, "SME (no account)", "borrower", "Uploaded document", Path(f.filename).name[:80])
     return RedirectResponse(f"/b/{slug}/loan/{loan_id}/docs#{key}", status_code=303)
 
 
 @app.get("/upload/{upload_id}")
-def get_upload(upload_id: int):
+def get_upload(request: Request, upload_id: int):
     row = db.get_upload(upload_id)
     if not row:
         raise HTTPException(404)
-    _, name, ctype, data = row
+    loan_id, name, ctype, data = row
+    # the SME who applied, or a bank user (demo: anyone who picked a bank user; production: bank SSO)
+    if not (sme_ok(request, loan_id, db.get_meta(loan_id)) or ws.get_user(request.cookies.get("staff_user"))):
+        raise HTTPException(404)
     disp = "inline" if ctype.startswith("image/") or ctype == "application/pdf" else "attachment"
     return Response(data, media_type=ctype, headers={
         "Content-Disposition": f'{disp}; filename="{name.replace(chr(34), "")}"',
@@ -502,11 +560,48 @@ def officer(request: Request):
         if meta.get("bank") != sb["slug"]:
             continue          # each bank sees only the files sent to it
         st = _state(loan.id, res, meta)
-        rows.append({"loan": loan, "res": res, "meta": meta, "state": st})
-    incoming = [r for r in rows if r["meta"].get("sent_at")]
-    incoming.sort(key=lambda r: r["meta"]["sent_at"], reverse=True)
-    others = [r for r in rows if not r["meta"].get("sent_at")]
-    return _staff(request, "officer.html", {"incoming": incoming, "others": others})
+        if meta.get("channel") == "borrower_link" and not meta.get("sent_at"):
+            continue          # SME has not pressed Send: the bank does not see it
+        rows.append({"loan": loan, "res": res, "meta": meta, "state": st, "ticket": ticket_of(meta)})
+    tab = request.query_params.get("status") or "open"
+    counts = {k: sum(1 for r in rows if r["ticket"] == k) for k in ws.TICKET}
+    if tab == "open":
+        shown = [r for r in rows if r["ticket"] in ("new", "in_review", "docs_missing")]
+    elif tab in ws.TICKET:
+        shown = [r for r in rows if r["ticket"] == tab]
+    else:
+        shown = rows
+    order = {"new": 0, "docs_missing": 1, "in_review": 2, "approved": 3, "rejected": 4}
+    shown.sort(key=lambda r: (order[r["ticket"]], -(r["loan"].id or 0)))
+    return _staff(request, "officer.html", {"rows": shown, "counts": counts, "tab": tab, "total": len(rows)})
+
+
+def ticket_of(meta: dict) -> str:
+    t = meta.get("ticket")
+    if t in ws.TICKET:
+        return t
+    return "new" if meta.get("channel") == "borrower_link" else "in_review"
+
+
+@app.post("/loan/{loan_id}/ticket")
+async def loan_ticket(request: Request, loan_id: int):
+    """Officer moves the ticket: in review, docs missing, approved, rejected. Logged with the user."""
+    got = db.get(loan_id)
+    if not got:
+        raise HTTPException(404)
+    meta = db.get_meta(loan_id)
+    sb = staff_bank(request, meta.get("bank"))
+    user = staff_user(request, sb)
+    if not can(user, "work_ticket"):
+        return _deny(request, "Only loan officers and admins can change a ticket.")
+    form = await request.form()
+    new = form.get("status")
+    if new not in ws.TICKET:
+        raise HTTPException(400)
+    note = (form.get("note") or "").strip()[:200]
+    db.update_meta(loan_id, ticket=new, **({"approved_at": date.today().isoformat()} if new == "approved" else {}))
+    ws.log(sb["slug"], loan_id, user["name"], user["role"], f"Ticket → {ws.TICKET[new][0]}", note)
+    return RedirectResponse(f"/loan/{loan_id}", status_code=303)
 
 
 @app.get("/b/{slug}", response_class=HTMLResponse)
@@ -543,22 +638,97 @@ def bank_result(request: Request, slug: str, loan_id: int):
     meta = db.get_meta(loan_id)
     if meta.get("bank") != slug:
         raise HTTPException(404)
+    if not sme_ok(request, loan_id, meta):
+        return RedirectResponse("/track", status_code=303)
     act = load_activities().get(res.activity_id or "")
     return templates.TemplateResponse(request, "bank_result.html", {
         "bank": bank, "loan": loan, "res": res, "act": act, "meta": meta,
         "state": _state(loan_id, res, meta), "offer": offer_for(bank, res.activity_id),
         "tips": suggestions(loan, res), "impact": impact(loan), "uploads": db.uploads_for(loan_id),
+        "ticket": ticket_of(meta), "sme_status": ws.SME_STATUS[ticket_of(meta)],
     })
 
 
 @app.post("/b/{slug}/loan/{loan_id}/send")
-def bank_send(slug: str, loan_id: int):
+async def bank_send(request: Request, slug: str, loan_id: int):
+    """SME presses Send: ticket 'new' in that bank's queue; a one-time code goes to their phone or email."""
     _bank(slug)
-    if db.get_meta(loan_id).get("bank") != slug:
+    meta = db.get_meta(loan_id)
+    if meta.get("bank") != slug or not sme_ok(request, loan_id, meta):
         raise HTTPException(404)
+    form = await request.form()
+    contact = (form.get("contact") or "").strip()[:80]
+    if not contact:
+        return RedirectResponse(f"/b/{slug}/loan/{loan_id}?need=contact#send", status_code=303)
     from datetime import datetime, UTC
-    db.update_meta(loan_id, sent_at=datetime.now(UTC).isoformat(timespec="seconds"))
+    db.update_meta(loan_id, sent_at=datetime.now(UTC).isoformat(timespec="seconds"), ticket="new",
+                   sme_contact=contact, sme_code=ws.new_code())
+    ws.log(slug, loan_id, "SME (no account)", "borrower", "Sent to bank", "one-time code issued (mock)")
     return RedirectResponse(f"/b/{slug}/loan/{loan_id}", status_code=303)
+
+
+@app.get("/track", response_class=HTMLResponse)
+def track_form(request: Request, err: str | None = None):
+    return templates.TemplateResponse(request, "track_login.html", {"err": err})
+
+
+@app.post("/track")
+async def track_login(request: Request):
+    """Reference + one-time code (sent by SMS/email in production; shown on screen in the demo)."""
+    form = await request.form()
+    ref = (form.get("ref") or "").strip().upper()
+    code = (form.get("code") or "").strip()
+    for loan, _, meta in db.all_files():
+        if loan.bank_ref.upper() == ref and meta.get("sme_code") and meta["sme_code"] == code:
+            r = RedirectResponse(f"/b/{meta['bank']}/loan/{loan.id}", status_code=303)
+            r.set_cookie(f"sme_{loan.id}", meta["sme_token"], max_age=3600 * 24 * 90, httponly=True, samesite="lax")
+            ws.log(meta["bank"], loan.id, "SME (no account)", "borrower", "Opened status with one-time code")
+            return r
+    return RedirectResponse("/track?err=1", status_code=303)
+
+
+@app.get("/admin", response_class=HTMLResponse)
+def admin(request: Request):
+    sb = staff_bank(request)
+    if not can(staff_user(request, sb), "admin"):
+        return _deny(request, "Only the bank's admin can manage offers, branding and users.")
+    return _staff(request, "admin.html", {"log": ws.audit(bank=sb["slug"], limit=60), "ROLES": ws.ROLES,
+                                          "SME_STATUS": ws.SME_STATUS})
+
+
+@app.post("/admin")
+async def admin_save(request: Request):
+    sb = staff_bank(request)
+    user = staff_user(request, sb)
+    if not can(user, "admin"):
+        return _deny(request, "Only the bank's admin can manage offers, branding and users.")
+    form = await request.form()
+    what = form.get("what")
+    if what == "user":
+        ws.add_user(sb["slug"], form.get("name") or "", form.get("role") or "")
+        ws.log(sb["slug"], None, user["name"], user["role"], "Added user", f"{form.get('name')} ({form.get('role')})")
+    elif what == "bank":
+        import re
+        ov = ws.bank_overrides(sb["slug"])
+        tag = (form.get("tagline") or "").strip()[:80]
+        if tag:
+            ov["tagline"] = tag
+        col = (form.get("colour") or "").strip()
+        if re.fullmatch(r"#[0-9a-fA-F]{6}", col):
+            ov["colour"] = col
+        products = [dict(p) for p in sb["products"]]
+        for i, p in enumerate(products):
+            for k in ("name", "finances", "rate"):
+                v = (form.get(f"p{i}_{k}") or "").strip()[:100]
+                if v:
+                    p[k] = v
+            t = form.get(f"p{i}_tenor")
+            if t and t.isdigit() and 1 <= int(t) <= 360:
+                p["max_tenor_months"] = int(t)
+        ov["products"] = products
+        ws.save_bank_overrides(sb["slug"], ov)
+        ws.log(sb["slug"], None, user["name"], user["role"], "Updated offers and branding")
+    return RedirectResponse("/admin", status_code=303)
 
 
 EXCLUDE_REASON = {
@@ -607,6 +777,10 @@ def report_xlsx(request: Request, period_end: str | None = None, total: float | 
                 bank_name: str | None = None):
     pe = date.fromisoformat(period_end) if period_end else date.today()
     sb = staff_bank(request)
+    user = staff_user(request, sb)
+    if not can(user, "report"):
+        return _deny(request, "Only reporting users and admins can download Template 3.")
+    ws.log(sb["slug"], None, user["name"], user["role"], "Downloaded Template 3", f"period end {pe}")
     bank = bank_name or sb["name"]
     files = [f for f in db.all_files() if f[2].get("bank") == sb["slug"]]
     data = build_xlsx([(l, r) for l, r, _ in files], pe, total, bank, confirmed_ids(files))

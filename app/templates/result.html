@@ -9,6 +9,12 @@
 {% if state.status == 'lapsed' %}<span class="status">{{ t("Proof not delivered by the deadline: removed from Template 3") }}</span>{% endif %}
 {% if state.status == 'provisional' %}<span class="status">{{ t("Requiring further evidence: not counted in Template 3 yet") }}</span>{% endif %}
 </div>
+<form class="card" method="post" action="/loan/{{ loan.id }}/ticket" style="padding:16px 18px">
+<p style="margin:0 0 10px"><b>{{ t("Ticket") }}:</b> <span class="pill {{ TICKET[ticket][1] }}">{{ t(TICKET[ticket][0]) }}</span>{% if meta.sme_contact %} · <small>{{ t("SME notified at") }} {{ meta.sme_contact }}</small>{% endif %}</p>
+{% if can('work_ticket') %}<div class="tbar">{% for k in ['in_review', 'docs_missing', 'approved', 'rejected'] if k != ticket %}<button name="status" value="{{ k }}" class="{{ '' if k == 'approved' else 'btn alt' }}">{{ t({'in_review': 'Start review', 'docs_missing': 'Ask for documents', 'approved': 'Approve', 'rejected': 'Reject'}[k]) }}</button>{% endfor %}</div>
+<input name="note" placeholder="{{ t('Note for the log (optional)') }}" style="margin-top:10px;min-height:42px">
+{% else %}<p class="help">{{ t("Viewing as") }} {{ staff_user.name }}: {{ t("read only.") }}</p>{% endif %}
+</form>
 <div class="tiles">
 <div class="tile score"><div class="ring" style="--p:{{ res.green_score or 0 }}"><span>{{ res.green_score if res.green_score is not none else "—" }}</span></div><div><b>{{ t("Green credit score") }}</b><br><small>{{ t("out of 100") }}</small></div></div>
 <div class="tile"><small>{{ t("Counts in Template 3") }}</small><div class="big">{% if v == 'green' and state.status == 'confirmed' %}{{ "{:,.0f}".format(loan.eligible_amount_jod if loan.eligible_amount_jod is not none else loan.amount_jod) }}{% else %}0{% endif %}</div><small>JD / {{ "{:,.0f}".format(loan.amount_jod) }}</small></div>
@@ -36,6 +42,9 @@
 {% elif act and act.required_documents %}<section class="card"><h2>{{ t("Documents to collect") }}</h2>
 {% for d in act.required_documents %}<div class="issue"><span>{{ d }}</span></div>{% endfor %}</section>{% endif %}
 
+{% if log %}<section class="card"><details><summary>{{ t("Activity log") }} ({{ log|length }})</summary><div class="table"><table class="log">
+{% for e in log %}<tr><td style="white-space:nowrap">{{ e.at[5:16] }}</td><td><b>{{ e.actor }}</b> · {{ e.action }}{% if e.detail %}<br><small>{{ e.detail }}</small>{% endif %}</td></tr>{% endfor %}
+</table></div></details></section>{% endif %}
 <section class="card"><details><summary>{{ t("All criteria checked") }} ({{ res.results|length }})</summary>
 <div class="table"><table>
 {% for r in res.results %}

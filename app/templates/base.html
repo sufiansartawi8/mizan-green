@@ -87,7 +87,10 @@ footer a{color:var(--mute)}
 .flow-n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--eco);color:#fff;font-size:13px;margin-inline-end:8px}
 .flow-arrow{text-align:center;color:var(--eco);font-size:22px;font-weight:800;margin:-6px 0 8px}
 .demobar{background:#fff7d6;color:#6b5200;font-size:13px;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
-.chips{display:flex;gap:6px;flex-wrap:wrap}.chips a{display:inline-flex;align-items:center;gap:5px;text-decoration:none;color:#4a3d00;background:#fff;border:1px solid #ecd98a;border-radius:999px;padding:3px 10px 3px 4px;font-weight:700}
+.who{display:flex;align-items:center;gap:6px;margin:0}.who select{min-height:30px;width:auto;padding:2px 8px;font-size:13px;border-radius:8px}
+.tbar{display:flex;flex-wrap:wrap;gap:8px}.tbar button{min-height:40px;padding:8px 14px;font-size:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.tabs a{font-size:14px;font-weight:700;text-decoration:none;padding:6px 12px;border-radius:999px;background:#fff;color:var(--slate);border:1px solid var(--line)}.tabs a.on{background:var(--char);color:#fff;border-color:var(--char)}
+.log td{font-size:13px}.chips{display:flex;gap:6px;flex-wrap:wrap}.chips a{display:inline-flex;align-items:center;gap:5px;text-decoration:none;color:#4a3d00;background:#fff;border:1px solid #ecd98a;border-radius:999px;padding:3px 10px 3px 4px;font-weight:700}
 .chips a.on{background:#4a3d00;color:#fff;border-color:#4a3d00}
 .logo{flex:none;display:block}.bankpick{display:flex;align-items:center;gap:14px}
 .later{opacity:.85}.later summary{color:var(--mute)}
@@ -113,11 +116,13 @@ footer a{color:var(--mute)}
 <nav><a href="/lang/{{ 'en' if lang=='ar' else 'ar' }}">{{ "EN" if lang=='ar' else "عربي" }}</a></nav>
 {% else %}
 <a class="brand" href="/"><img src="https://www.ecoconsult.jo/themes/custom/ecoconsult/logo.svg" alt="ECO Consult"><span class="pn">{{ "ميزان" if lang=='ar' else "Mizan" }} <span>{{ "الأخضر" if lang=='ar' else "Green" }}</span></span></a>
-<nav><a href="/apply" class="hide-s">{{ t("Apply") }}</a><a href="/officer">{{ t("Officer") }}</a><a href="/report">{{ t("Template 3") }}</a><a href="/lang/{{ 'en' if lang=='ar' else 'ar' }}">{{ "EN" if lang=='ar' else "عربي" }}</a></nav>
+<nav><a href="/apply" class="hide-s">{{ t("Apply") }}</a><a href="/officer">{{ t("Officer") }}</a><a href="/admin" class="hide-s">{{ t("Admin") }}</a><a href="/report">{{ t("Template 3") }}</a><a href="/lang/{{ 'en' if lang=='ar' else 'ar' }}">{{ "EN" if lang=='ar' else "عربي" }}</a></nav>
 {% endif %}
 </header>
 {% if staff_bank %}{% from "_logo.html" import logo %}<div class="demobar"><span>{{ t("Demo mode, no login. Production uses the bank's own SSO or login.") }}</span>
-<span class="chips">{% for slug, b in all_banks.items() %}<a href="?bank={{ slug }}" class="{{ 'on' if slug == staff_bank.slug }}">{{ logo(b, 18) }} {{ b.name }}</a>{% endfor %}</span></div>{% endif %}
+{% if not lock_bank %}<span class="chips">{% for slug, b in all_banks.items() %}<a href="?bank={{ slug }}" class="{{ 'on' if slug == staff_bank.slug }}">{{ logo(b, 18) }} {{ b.name }}</a>{% endfor %}</span>{% endif %}
+<form method="get" class="who">{% if lock_bank %}{{ logo(staff_bank, 18) }} <b>{{ staff_bank.name }}</b> · {% endif %}{{ t("View as") }}
+<select name="user" onchange="this.form.submit()" aria-label="{{ t('View as') }}">{% for u in bank_users %}<option value="{{ u.id }}" {{ 'selected' if u.id == staff_user.id }}>{{ u.name }}</option>{% endfor %}</select></form></div>{% endif %}
 <main>
 {% block body %}{% endblock %}
 </main>

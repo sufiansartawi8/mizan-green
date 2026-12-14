@@ -11,6 +11,26 @@ from .models import LoanRequest, ScreeningResult
 DB_PATH = os.environ.get("MIZAN_DB", "mizan.db")
 
 SCHEMA = """
+CREATE TABLE IF NOT EXISTS users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  bank TEXT NOT NULL,
+  name TEXT NOT NULL,
+  role TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS audit (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  bank TEXT,
+  loan_id INTEGER,
+  actor TEXT NOT NULL,
+  role TEXT NOT NULL,
+  action TEXT NOT NULL,
+  detail TEXT,
+  at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS uploads (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   loan_id INTEGER NOT NULL,
@@ -94,6 +114,7 @@ def clear() -> None:
     with conn() as c:
         c.execute("DELETE FROM loans")
         c.execute("DELETE FROM uploads")
+        c.execute("DELETE FROM audit")
 
 
 def add_upload(loan_id: int, doc_key: str, filename: str, content_type: str, data: bytes) -> int:

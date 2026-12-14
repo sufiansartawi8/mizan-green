@@ -190,10 +190,10 @@ def test_bank_flow(tmp_path, monkeypatch):
         assert "Provisional Green" in r.text and "Solar Loan" in r.text and "Send to my bank" in r.text
         assert "Distribution company approval" in r.text           # missing grid approval listed (grade D)
         assert "DB-" in r.text                                      # reference generated for the borrower
-        r = c.post("/b/demo-bank/loan/1/send", follow_redirects=True)
+        r = c.post("/b/demo-bank/loan/1/send", data={"contact": "0790000000"}, follow_redirects=True)
         assert "Sent to" in r.text and "Send to my bank" not in r.text
         q = c.get("/officer").text
-        assert "New from borrowers (1)" in q and "Test SME" in q
+        assert "New (1)" in q and "Test SME" in q
         f = c.get("/loan/1").text
         assert "Approved subject to:" in f and "via Demo Bank" in f
         assert c.get("/b/demo-bank/loan/999").status_code == 404
@@ -232,7 +232,12 @@ def test_workflow_pages(tmp_path, monkeypatch):
         assert "Where each cell comes from" in rep and "Lapsed: proof not delivered" in rep
         assert "Madaba Olive Press" in c.get("/portfolio").text
         # borrower uploads a photo; officer sees it as received, to verify
-        sid = int(re.search(r'/b/demo-bank/loan/(\d+)/docs', home).group(1))
+        sid = int(re.search(r'/loan/(\d+)/track', home).group(1))
+        ref = re.search(r'DB-\d+-101', c.get(f"/loan/{sid}").text).group(0)
+        assert "/track" in str(c.get(f"/b/demo-bank/loan/{sid}/docs").url)        # no code yet: no access
+        assert "not recognised" in c.post("/track", data={"ref": ref, "code": "000000"}, follow_redirects=True).text
+        r = c.post("/track", data={"ref": ref, "code": "123456"}, follow_redirects=True)
+        assert f"/b/demo-bank/loan/{sid}" in str(r.url) and "Status" in r.text
         page = c.get(f"/b/demo-bank/loan/{sid}/docs").text
         key = re.search(r'name="doc_key" value="([^"]+)"', page).group(1)
         r = c.post(f"/b/demo-bank/loan/{sid}/docs", data={"doc_key": key},
@@ -266,9 +271,39 @@ def test_one_link_mvp(tmp_path, monkeypatch):
         r = c.post("/submit", data=data, files={"quote": ("quote.pdf", b"%PDF-1.4 demo", "application/pdf")},
                    follow_redirects=True)
         assert "/b/juniper-bank/loan/1" in str(r.url) and "Quote received" in r.text and "Juniper Bank" in r.text
-        c.post("/b/juniper-bank/loan/1/send")
+        c.post("/b/juniper-bank/loan/1/send", data={"contact": "sme@example.com"})
         assert "Quote SME" in c.get("/officer?bank=juniper-bank").text
         assert "Quote SME" not in c.get("/officer?bank=basalt-bank").text
         assert "Demo mode, no login" in c.get("/officer").text
         f = c.get("/loan/1").text
         assert "quote.pdf" in f and "Received, to verify" in f
+
+
+def test_workspace_roles_and_log(tmp_path, monkeypatch):
+    """Named users per bank; officers move tickets, reporting downloads Template 3; every action logged."""
+    import re
+    from fastapi.testclient import TestClient
+    monkeypatch.setattr("app.db.DB_PATH", str(tmp_path / "r.db"))
+    from app.main import app
+    from app import workspace as ws
+    with TestClient(app) as c:
+        c.cookies.set("lang", "en")
+        us = {u["role"]: u["id"] for u in ws.users("demo-bank")}
+        q = c.get(f"/officer?user={us['officer']}").text
+        lid = int(re.search(r'href="/loan/(\d+)"', q).group(1))
+        r = c.post(f"/loan/{lid}/ticket", data={"status": "docs_missing", "note": "need grid approval"},
+                   follow_redirects=True)
+        assert "Docs missing" in r.text and "Omar (loan officer)" in r.text and "need grid approval" in r.text
+        x = c.get("/report/template3.xlsx")
+        assert "Not allowed for this role" in x.text                       # officer cannot download
+        c.get(f"/officer?user={us['reporting']}")
+        assert c.get("/report/template3.xlsx").content[:2] == b"PK"
+        r = c.post(f"/loan/{lid}/ticket", data={"status": "approved"}, follow_redirects=True)
+        assert "Not allowed for this role" in r.text                       # reporting cannot approve
+        assert "Not allowed" in c.get("/admin").text
+        c.get(f"/officer?user={us['admin']}")
+        c.post("/admin", data={"what": "user", "name": "Sami", "role": "officer"})
+        c.post("/admin", data={"what": "bank", "tagline": "New tagline", "p0_name": "Sun Loan", "p0_tenor": "96"})
+        a = c.get("/admin").text
+        assert "Sami" in a and "New tagline" in a and "Sun Loan" in a
+        assert "Added user" in a and "Downloaded Template 3" in a and "Hala (reporting)" in a

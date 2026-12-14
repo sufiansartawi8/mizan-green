@@ -11,7 +11,10 @@
 {% if state.status in ('provisional', 'confirmed') %}<span class="status">{{ t(state.headline) }}{% if state.status == 'provisional' %} · {{ state.missing|length }} {{ t("documents to send") }}{% endif %}</span>{% endif %}
 </div>
 
-{% if meta.sent_at %}<div class="sent">✓ {{ t("Sent to") }} {{ bank.name }}. {{ t("A green loan officer will contact you about the documents below. Your reference:") }} {{ loan.bank_ref }}</div>{% endif %}
+{% if meta.sent_at %}<div class="sent">✓ {{ t("Sent to") }} {{ bank.name }}. {{ t("Your reference:") }} <b>{{ loan.bank_ref }}</b><br>
+<span style="font-weight:400">{{ t("Status") }}: <b>{{ t(sme_status) }}</b></span>
+{% if meta.sme_code %}<br><span style="font-weight:400;font-size:14px">{{ t("We sent a 6-digit code to") }} {{ meta.sme_contact }} {{ t("so you can check status from any phone at") }} <a href="/track">/track</a>. <span class="fict">{{ t("DEMO") }}</span> {{ t("No SMS is sent in the demo. Your code is") }} <b>{{ meta.sme_code }}</b>.</span>{% endif %}
+{% if state.missing %}<br><a class="btn {{ '' if ticket == 'docs_missing' else 'alt' }}" style="margin-top:10px" href="/b/{{ bank.slug }}/loan/{{ loan.id }}/docs">{{ t("Upload documents") }}</a>{% endif %}</div>{% endif %}
 
 {% if ok %}
 <section class="offer">
@@ -30,7 +33,11 @@
 <p class="help">{{ t("Send your request now. The bank asks for the rest once, before paying out.") }}</p>{% endif %}
 {% for k, ups in uploads.items() %}{% for u in ups %}<p class="ok" style="font-size:15px">✓ {{ t("Quote received") }}: {{ u.filename }}</p>{% endfor %}{% endfor %}
 {% if not meta.sent_at %}
-<form method="post" action="/b/{{ bank.slug }}/loan/{{ loan.id }}/send"><button class="next" style="margin-top:8px">{{ t("Send to my bank") }} →</button></form>
+<form method="post" id="send" action="/b/{{ bank.slug }}/loan/{{ loan.id }}/send">
+<label for="contact">{{ t("Mobile number or email, for your tracking code") }}</label>
+<input id="contact" name="contact" required autocomplete="tel" placeholder="07X XXX XXXX">
+<p class="help" style="margin-top:6px">{{ t("No account or password. We send a one-time code so you can check your status and add documents later.") }}</p>
+<button class="next" style="margin-top:8px">{{ t("Send to my bank") }} →</button></form>
 <p class="help" style="margin-top:10px">{{ t("Your answers go to") }} {{ bank.name }}{{ t(". You will not fill in a bank form twice.") }}</p>
 {% endif %}
 </section>

@@ -2,17 +2,15 @@
 {% block title %}{{ t("Officer queue") }} · Mizan Green{% endblock %}
 {% block body %}
 {% from "_logo.html" import logo %}<div class="bankpick" style="margin-bottom:10px">{{ logo(staff_bank, 40) }}<div><p class="kicker" style="margin:0">{{ staff_bank.name }}</p><h1 style="margin:0">{{ t("Officer queue") }}</h1></div></div>
-<p class="mute">{{ t("Files arrive pre-filled from the Mizan Green link. Open one, tick each document as checked, send to credit.") }}</p>
-{% macro row(r) %}
-<a href="/loan/{{ r.loan.id }}"><span><b>{{ r.loan.borrower_name }}</b>
-<small>{{ r.loan.bank_ref }} · {{ "{:,.0f}".format(r.loan.amount_jod) }} JD{% if r.res.green_score is not none %} · {{ t("score") }} {{ r.res.green_score }}{% endif %}{% if r.state.missing %} · {{ r.state.missing|length }} {{ t("docs missing") }}{% endif %}{% if r.meta.to_credit_at %} · {{ t("sent to credit") }}{% endif %}</small></span>
+<p class="mute">{{ t("Each SME application is a ticket. Open one, check the documents, move it on. Every step is logged with your name.") }}</p>
+<div class="tabs"><a href="?status=open" class="{{ 'on' if tab == 'open' }}">{{ t("Open") }} ({{ counts.new + counts.in_review + counts.docs_missing }})</a>
+{% for k, v in TICKET.items() %}<a href="?status={{ k }}" class="{{ 'on' if tab == k }}">{{ t(v[0]) }} ({{ counts[k] }})</a>{% endfor %}
+<a href="?status=all" class="{{ 'on' if tab == 'all' }}">{{ t("All") }} ({{ total }})</a></div>
+<section class="card">{% if rows %}<div class="list">
+{% for r in rows %}<a href="/loan/{{ r.loan.id }}"><span><b>{{ r.loan.borrower_name }}</b>
+<small><span class="pill {{ TICKET[r.ticket][1] }}">{{ t(TICKET[r.ticket][0]) }}</span> {{ r.loan.bank_ref }} · {{ "{:,.0f}".format(r.loan.amount_jod) }} JD{% if r.state.missing %} · {{ r.state.missing|length }} {{ t("docs missing") }}{% endif %}</small></span>
 {% if r.state.status in ('provisional','confirmed') %}<span class="pill {{ r.state.potential }}">{{ t(r.state.headline) }}</span>
-{% else %}<span class="pill {{ r.res.verdict.value }}">{{ t(VERDICT_LABEL[r.res.verdict.value]).split(' (')[0] }}</span>{% endif %}</a>
-{% endmacro %}
-<section class="card"><h2>{{ t("New from borrowers") }} ({{ incoming|length }})</h2>
-{% if incoming %}<div class="list">{% for r in incoming %}{{ row(r) }}{% endfor %}</div>
-{% else %}<p class="mute">{{ t("Nothing yet. Try the") }} <a href="/apply">{{ t("Mizan Green link") }}</a>.</p>{% endif %}</section>
-<div class="cta" style="margin-bottom:14px"><a class="btn alt" href="/start">{{ t("Screen a loan at the branch") }}</a><a class="btn alt" href="/report">{{ t("CBJ Template 3") }}</a></div>
-<section class="card"><h2>{{ t("All screenings") }} ({{ others|length }})</h2>
-<div class="list">{% for r in others %}{{ row(r) }}{% endfor %}</div></section>
+{% else %}<span class="pill {{ 'lapsed' if r.state.status == 'lapsed' else r.res.verdict.value }}">{{ t(r.state.headline) if r.state.headline else t(VERDICT_LABEL[r.res.verdict.value]).split(' (')[0] }}</span>{% endif %}</a>{% endfor %}
+</div>{% else %}<p class="mute">{{ t("No tickets here. Try the") }} <a href="/apply">{{ t("Mizan Green link") }}</a>.</p>{% endif %}</section>
+<div class="cta"><a class="btn alt" href="/start">{{ t("Screen a loan at the branch") }}</a><a class="btn alt" href="/report">{{ t("CBJ Template 3") }}</a></div>
 {% endblock %}

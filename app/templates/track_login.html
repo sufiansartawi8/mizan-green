@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}{{ t("Track my application") }} · Mizan Green{% endblock %}
+{% block body %}
+<form class="card" method="post">
+<h1>{{ t("Track my application") }}</h1>
+<p class="mute">{{ t("No account needed. Enter your reference and the 6-digit code we sent by SMS or email.") }}</p>
+{% if err %}<p class="err">{{ t("Reference or code not recognised.") }}</p>{% endif %}
+<label for="ref">{{ t("Reference") }}</label><input id="ref" name="ref" placeholder="e.g. JB-261214-015" autocomplete="off" required>
+<label for="code">{{ t("One-time code") }}</label><input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+<button class="next">{{ t("See my status") }} →</button>
+</form>
+{% endblock %}

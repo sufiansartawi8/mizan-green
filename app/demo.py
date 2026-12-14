@@ -8,6 +8,7 @@ import os
 from datetime import date
 
 from . import db
+from . import workspace as ws
 from .engine import load_activities, screen
 from .evidence import documents
 from .models import LoanRequest
@@ -86,18 +87,26 @@ def seed_if_empty() -> int:
                      granted_on=today, answers={**EV_OK, "powertrain": "Hybrid (HEV)", "mss_ok": None}), None),
     ]
     banks = iter(["demo-bank", "juniper-bank", "basalt-bank"])
+    tickets = iter([("new", None), ("in_review", "Omar (loan officer)"), (None, None)])
     for loan, sent in bank_files:
-        meta = {"bank": next(banks), "channel": "borrower_link"}
+        slug = next(banks)
+        status, who = next(tickets)
+        # demo tracking code 123456 (no SMS is sent in the demo)
+        meta = {"bank": slug, "channel": "borrower_link", "sme_token": f"demo-{loan.bank_ref}"}
         if sent:
-            meta["sent_at"] = sent
-        db.save(loan, screen(loan), meta)
+            meta |= {"sent_at": sent, "ticket": status, "sme_contact": "07X XXX XXXX (demo)", "sme_code": "123456"}
+        lid = db.save(loan, screen(loan), meta)
+        if sent:
+            ws.log(slug, lid, "SME (no account)", "borrower", "Sent to bank", "one-time code issued (mock)")
+        if who:
+            ws.log(slug, lid, who, "officer", "Ticket → In review")
     # Lapsed: disbursed in August, grid approval promised, never delivered by the 90-day deadline
     lapsed = LoanRequest(bank_ref="DB-260801-044", borrower_name="Madaba Olive Press", borrower_type="sme",
                          activity_id="energy.solar_pv", amount_jod=36000, governorate="Madaba",
                          granted_on=date(2026, 8, 20), answers={**SOLAR_OK, "grid_permit": None})
     res = screen(lapsed)
     checked = {d.key: True for d in documents(load_activities()[lapsed.activity_id], res, {}) if d.grade != "D"}
-    db.save(lapsed, res, {"bank": "olive-bank", "channel": "borrower_link", "sent_at": "2026-08-02T08:00:00+00:00",
+    db.save(lapsed, res, {"bank": "olive-bank", "ticket": "approved", "channel": "borrower_link", "sent_at": "2026-08-02T08:00:00+00:00",
                           "checked": checked, "approved_at": "2026-08-18", "disbursed_at": "2026-08-20",
                           "proof_deadline": "2026-11-18"})
     return len(CASES) + len(extra) + len(bank_files) + 1
@@ -108,7 +117,13 @@ def _save_checked(loan: LoanRequest) -> int:
     res = screen(loan)
     act = load_activities().get(res.activity_id or "")
     checked = {d.key: True for d in documents(act, res, {})}
-    meta = {"checked": checked, "channel": "officer", "bank": "demo-bank"}
+    meta = {"checked": checked, "channel": "officer", "bank": "demo-bank",
+            "ticket": {"green": "approved", "amber": "approved", "red": "rejected"}.get(res.verdict.value, "in_review")}
     if loan.bank_ref == "DEMO-01":   # monitored after disbursement: 6-month meter reading in
         meta |= {"approved_at": "2026-06-10", "disbursed_at": "2026-06-15", "reading_6m": 96500}
-    return db.save(loan, res, meta)
+    lid = db.save(loan, res, meta)
+    if meta["ticket"] in ("approved", "rejected"):
+        ws.log("demo-bank", lid, "Omar (loan officer)", "officer", "Documents verified", f"{len(checked)} documents")
+        ws.log("demo-bank", lid, "Omar (loan officer)", "officer",
+               "Ticket → " + ("Approved" if meta["ticket"] == "approved" else "Rejected"))
+    return lid

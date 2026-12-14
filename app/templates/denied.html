@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block body %}
+<section class="card"><h1>{{ t("Not allowed for this role") }}</h1>
+<p class="mute">{{ t(what) }}</p>
+<p class="help">{{ t("You are viewing as") }} {{ staff_user.name }} · {{ t(staff_user.role_label) }}. {{ t("Switch user in the yellow bar.") }}</p>
+<div class="cta"><a class="btn alt" href="/officer">{{ t("Officer queue") }}</a></div></section>
+{% endblock %}
