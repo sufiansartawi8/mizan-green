@@ -347,7 +347,7 @@ def test_memo_demo_and_loan_export(tmp_path, monkeypatch):
         loan = next(l for l, _, _ in files if l.bank_ref == "DEMO-01")
         memo = c.get(f"/loan/{loan.id}/memo?bank=demo-bank").text
         assert "Criteria and sources" in memo and "JNGT printed p.74" in memo and "Prepared by" in memo
-        assert "Three-minute demo" in c.get("/demo").text
+        assert "The SME workflow" in c.get("/demo").text
 
         hala = next(u for u in m.ws.users("demo-bank") if u["role"] == "reporting")
         before = c.get(f"/report?bank=demo-bank&user={hala['id']}").text
@@ -363,3 +363,31 @@ def test_memo_demo_and_loan_export(tmp_path, monkeypatch):
         c.post("/report/loan-export", files={"file": ("export.csv", csv.encode(), "text/csv")})
         assert c.post("/demo/reset").status_code == 200
         assert len(m.db.all_files()) == n and m.db.get(loan.id)[0].outstanding_jod is None
+
+
+def test_workflow_example_runs_a_to_z(tmp_path, monkeypatch):
+    """One generated example goes send -> upload -> verify -> approve -> disburse and lands in Template 3."""
+    monkeypatch.setenv("MIZAN_DB", str(tmp_path / "wf.db"))
+    import importlib
+    from app import db
+    importlib.reload(db)
+    from fastapi.testclient import TestClient
+    import app.main as m
+    m.db.DB_PATH = str(tmp_path / "wf.db")
+    from app import workflow as wf
+    with TestClient(m.app) as c:
+        for side in ("sme", "bank"):
+            assert "Generate an example request" in c.get(f"/workflow/{side}").text
+        assert c.post("/workflow/new", data={"side": "sme"}).status_code == 200
+        loan_id = int(c.cookies.get("wf_loan"))
+        x = wf.view(loan_id)
+        assert x["loan"].borrower_name == "Jabal Amman Bakery" and not x["sent"] and not x["counted"]
+        for step in ("send", "upload", "verify", "approve", "disburse"):
+            assert c.post("/workflow/advance", data={"side": "bank", "step": step}).status_code == 200
+            for side in ("sme", "bank"):
+                assert c.get(f"/workflow/{side}").status_code == 200
+        x = wf.view(loan_id)
+        assert x["sent"] and x["verified"] and x["approved"] and x["disbursed"] and x["counted"]
+        slug = x["meta"]["bank"]
+        assert x["loan"].bank_ref in c.get(f"/report?bank={slug}").text
+        assert x["loan"].bank_ref in c.get(f"/officer?bank={slug}&status=all").text

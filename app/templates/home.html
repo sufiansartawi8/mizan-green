@@ -24,13 +24,13 @@
 </aside>
 </div>
 <section class="card">
-<div class="pagehead" style="margin-bottom:6px"><div><p class="kicker">{{ t("For banks") }}</p><h2 style="margin:0;font-size:20px">{{ t("One file from the borrower's first question to the CBJ return") }}</h2></div>
-<div class="acts"><a class="btn alt go" href="/dashboard">{{ t("Open the bank dashboard") }}</a></div></div>
+<h2 style="font-size:20px">{{ t("Two workflows, one file") }}</h2>
+<p class="mute">{{ t("Follow one example request through every step, on the real screens.") }}</p>
 <div class="tiles" style="border:0;margin:10px 0 0">
-<a class="tile" href="/officer"><b>{{ t("Tickets arrive pre-screened") }}</b><small>{{ t("Check documents, approve or ask for more.") }}</small></a>
-<a class="tile" href="/dashboard"><b>{{ t("Track energy and CO₂") }}</b><small>{{ t("For every approved loan.") }}</small></a>
-<a class="tile" href="/report"><b>{{ t("Download CBJ Template 3") }}</b><small>{{ t("Filled from the same files, twice a year.") }}</small></a>
+<a class="tile" href="/workflow/sme"><b>{{ t("SME workflow") }}</b><small>{{ t("From the first question to the funded loan: check, score, offers, send, track, documents, decision.") }}</small></a>
+<a class="tile" href="/workflow/bank"><b>{{ t("Bank workflow") }}</b><small>{{ t("From the first ticket to the CBJ return: screen, verify, decide, memo, monitor, Template 3.") }}</small></a>
+<a class="tile" href="/dashboard"><b>{{ t("Bank dashboard") }}</b><small>{{ t("Tickets, green loans, energy and CO₂, Template 3.") }}</small></a>
 </div>
 </section>
-<p class="help">{{ t("Demo with fictional banks. Taxonomy rules: JNGT wording verified, ECO interpretations still draft.") }}</p>
+<p class="help">{{ t("Fictional banks and example data. Taxonomy rules: JNGT wording verified, ECO interpretations still draft.") }}</p>
 {% endblock %}
