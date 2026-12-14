@@ -76,11 +76,11 @@
 <div class="table"><table>
 {% for r in res.results %}
 <tr><td style="width:86px"><span class="pill plain {{ 'green' if r.passed else ('' if r.passed is none else 'red') }}">{{ t('Met') if r.passed else (t('Open') if r.passed is none else t('Not met')) }}</span></td>
-<td><span class="en-source">{{ r.description }}</span><small><span class="ref">{{ r.source_ref }}</span>{% if r.basis == 'eco' %} · {{ t("ECO interpretation") }}{% endif %}{% if r.status.value == 'verified' %} · {{ t("verified") }}{% endif %}</small></td></tr>
+<td><span class="en-source">{{ r.description }}</span><small><span class="ref">{{ r.source_ref }}</span>{% if r.basis == 'faq' %} · {{ t("CBJ FAQ") }}{% endif %}{% if r.status.value == 'verified' %} · {{ t("verified") }}{% endif %}</small></td></tr>
 {% endfor %}</table></div>
 {% if res.score_breakdown %}<p class="help" style="margin-top:12px">{{ t("Weighted share of taxonomy criteria met. Contribution criteria count double. Red = 0; missing answers = no score.") }}</p>{% endif %}
 {% if impact.kwh %}<p class="help"><bdi class="num">{{ "{:,.0f}".format(impact.kwh) }}</bdi> {{ t("kWh/yr of grid electricity displaced (generated or saved).") }}{% if impact.tco2e is defined %} <span class="ref">{{ grid_ef }} kg/kWh · {{ impact.ef_source }}</span>{% endif %}</p>{% endif %}
-{% if res.uses_draft_rules %}<p class="help">{{ t("JNGT wording verified; ECO interpretations pending.") }}</p>{% endif %}
+{% if res.uses_draft_rules %}<p class="help">{{ t("Some rules on this file are not yet checked against the JNGT text by a person.") }}</p>{% endif %}
 </details></section>
 </div>
 <aside>

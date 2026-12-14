@@ -1227,3 +1227,29 @@ AR.update({
     "Screened from the loan system": "فُحص من نظام القروض", "Screened again from the loan system": "أُعيد فحصه من نظام القروض",
 })
 PATTERNS.append((re.compile(r"^(\d+) loans on file$"), "{0} قرضًا في الملفات"))
+
+# Added 15 Dec (strict-text wording; users side: three steps, category cards, explained questions). NEEDS native review.
+AR.update({
+    "Requiring further evidence": "يتطلب أدلة إضافية",
+    "CBJ FAQ": "الأسئلة الشائعة للبنك المركزي",
+    "Example data and fictional banks. Rule wording follows the JNGT and the CBJ FAQs. Not a credit decision.": "بيانات تجريبية وبنوك افتراضية. نصوص القواعد تتبع التصنيف الأخضر الوطني والأسئلة الشائعة للبنك المركزي. ليس قرارًا ائتمانيًا.",
+    "Screened against the Jordan National Green Taxonomy (January 2026). Demo build. A screening record, not a credit decision.": "تم الفحص وفق التصنيف الأخضر الوطني الأردني (كانون الثاني 2026). نسخة تجريبية. سجل فحص وليس قرارًا ائتمانيًا.",
+    "Some rules on this file are not yet checked against the JNGT text by a person.": "بعض القواعد في هذا الملف لم يراجعها شخص بعد مقابل نص التصنيف.",
+    "A truck with exhaust CO₂ does not meet the Green test. Battery-electric or hydrogen trucks would.": "الشاحنة التي يخرج من عادمها ثاني أكسيد الكربون لا تستوفي الشرط الأخضر. الشاحنات الكهربائية أو الهيدروجينية تستوفيه.",
+    "Use of proceeds not yet known. Requiring further evidence until the financed asset or project is identified (JNGT FAQs 3.8, p.9).": "استخدام التمويل غير معروف بعد. يتطلب أدلة إضافية إلى أن يُحدَّد الأصل أو المشروع المموَّل (الأسئلة الشائعة 3.8، ص 9).",
+    "Select what you finance": "اختر ما تموّله", "Answer the questions": "أجب عن الأسئلة", "Your result": "نتيجتك",
+    "Step 1": "الخطوة 1", "Project": "المشروع", "Question": "السؤال", "of": "من", "Search": "بحث",
+    "What do you want to finance?": "ما الذي تريد تمويله؟", "What does the loan finance?": "ما الذي يموّله القرض؟",
+    "Pick one. You can add other items later with your bank.": "اختر واحدًا. يمكنك إضافة بنود أخرى لاحقًا مع بنكك.",
+    "Search, e.g. solar, wind, battery, hotel": "ابحث، مثل: شمسية، رياح، بطارية، فندق",
+    "Most common": "الأكثر شيوعًا", "Short guided questions in plain words": "أسئلة قصيرة بلغة بسيطة",
+    "Taxonomy wording check": "فحص حسب نص التصنيف",
+    "Nothing matches. Try another word, or choose an option below.": "لا توجد نتائج. جرّب كلمة أخرى أو اختر من الخيارات أدناه.",
+    "Not a specific project?": "ليس مشروعًا محددًا؟",
+    "Does not apply to you?": "لا ينطبق عليك؟", "Pick this if it does not apply": "اختر هذا إن لم ينطبق",
+    "Rule wording and source": "نص القاعدة ومصدرها", "Why we ask": "لماذا نسأل",
+    "Carry on. You can answer later, and your bank can help.": "تابع. يمكنك الإجابة لاحقًا، وبنكك يستطيع المساعدة.",
+    "Not asked": "لم يُسأل", "Your bank checks this": "يتحقق منه بنكك",
+    "Nothing is saved until you finish.": "لا يُحفظ شيء حتى تنتهي.",
+})
+AR.update({"Not asked at this step.": "لا يُسأل في هذه الخطوة."})

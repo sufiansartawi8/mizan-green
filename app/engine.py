@@ -40,7 +40,7 @@ def load_activities() -> dict[str, Activity]:
         for item in data if isinstance(data, list) else [data]:
             a = Activity.model_validate(item)
             extra = SUNSETS.get(a.id)
-            if extra and not a.amber_sunset_year:      # draft years kept outside the verified rule files
+            if extra and not a.amber_sunset_year:      # years printed in the JNGT, kept outside the rule files
                 a = a.model_copy(update={"amber_sunset_year": extra["year"], "amber_sunset_ref": extra["ref"]})
             acts[a.id] = a
     return acts
@@ -65,8 +65,7 @@ def _btype(b) -> str:
 def scoped(activity_id: str, borrower_type: str = "") -> Optional[Activity]:
     """The activity as it applies to this kind of borrower (data/borrower_scope.json).
 
-    Individual or household: minimum social safeguards are not asked (enterprise-level test).
-    Large company: the two generic DNSH questions are asked on every activity.
+    Since 15 Dec 2026 the scope file is empty: every borrower is asked the same questions.
     """
     act = load_activities().get(activity_id)
     if act is None:
@@ -184,8 +183,8 @@ def green_score(results: list[CriterionResult], verdict: Verdict) -> tuple[Optio
 TRIAGE = {
     "general": (Verdict.out_of_scope, "Out of scope",
                 "General purpose / working capital: no JNGT activity is financed. Not harmful, not green (JNGT Table 3-2, printed p.16)."),
-    "unknown": (Verdict.insufficient, "Unknown",
-                "Use of proceeds not yet known. Hold as Unknown until the financed asset or project is identified."),
+    "unknown": (Verdict.insufficient, "Requiring further evidence",
+                "Use of proceeds not yet known. Requiring further evidence until the financed asset or project is identified (JNGT FAQs 3.8, p.9)."),
 }
 
 
@@ -269,6 +268,8 @@ def _screen_one(loan: LoanRequest) -> ScreeningResult:
         else:
             passed = _check(c, v)
             msg = "Pass" if passed else c.fail_message
+            if not passed and c.on_fail == "unknown":   # the text does not decide: requiring further evidence (FAQ 3.8)
+                passed = None
         results.append(CriterionResult(
             criterion_id=c.id, field=c.field, kind=c.kind, description=c.description,
             passed=passed, message=msg, source_ref=c.source_ref,
@@ -292,7 +293,7 @@ def _screen_one(loan: LoanRequest) -> ScreeningResult:
         y = act.amber_sunset_year
         if sunset_closed(act, loan.granted_on):
             results.append(CriterionResult(
-                criterion_id=SUNSET_ID, kind="technical", passed=False, basis="jngt", status=RuleStatus.draft,
+                criterion_id=SUNSET_ID, kind="technical", passed=False, basis="jngt", status=RuleStatus.verified,
                 description=f"Amber is available until the sunset date of {y}",
                 message=f"The Amber route for this activity closed at the end of {y}. "
                         "A loan granted after that is eligible only under the Green criteria.",
@@ -317,9 +318,9 @@ def _screen_one(loan: LoanRequest) -> ScreeningResult:
 
 
 ELIG_LABEL = {"green": ("Green", "green"), "amber": ("Amber", "amber"), "red": ("Red", "red"),
-              "unknown": ("Not answered yet", "insufficient_information"),
+              "unknown": ("Requiring further evidence", "insufficient_information"),
               "out_of_scope": ("Not in the taxonomy", "out_of_scope")}
-YES_NO = {"yes": ("Yes", "green"), "no": ("No", "red"), "open": ("Not answered yet", "insufficient_information"),
+YES_NO = {"yes": ("Yes", "green"), "no": ("No", "red"), "open": ("Requiring further evidence", "insufficient_information"),
           "na": ("Not applicable", "out_of_scope")}
 
 
@@ -340,7 +341,7 @@ def three(res: ScreeningResult) -> list[dict]:
             ("Do no significant harm", "Does it avoid harming the environment?", "The asset financed", YES_NO[dnsh],
              ("dnsh",), ""),
             ("Minimum social safeguards", "Does the company respect labour and safety law?", "The company",
-             YES_NO[mss], ("mss",), "Individuals and households are not checked" if mss == "na" and person else "")]
+             YES_NO[mss], ("mss",), "")]
     out = []
     for title, plain, scope, (value, css), kinds, note in rows:
         met, total = count(kinds) if res.activity_id else (0, 0)

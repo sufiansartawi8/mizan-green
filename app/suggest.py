@@ -26,13 +26,10 @@ def suggestions(loan: LoanRequest, res: ScreeningResult) -> list[dict]:
         add(f"A {a.get('powertrain') or 'this'} car does not meet the zero tailpipe CO₂ test, so it is Red. "
             "A new battery-electric or hydrogen fuel-cell car would be Green.", r.source_ref)
     if r := failed.get("freight.sc.zero_tailpipe"):
-        add("This is Amber at best. Battery-electric or hydrogen trucks would make the loan Green.", r.source_ref)
+        add("A truck with exhaust CO₂ does not meet the Green test. Battery-electric or hydrogen trucks would.", r.source_ref)
     if r := failed.get("solar.sc.technology"):
         add("Diesel or fossil backup is not covered. Solar PV with battery storage instead of the generator "
             "would be screened as Green if the other criteria hold.", r.source_ref)
-    if r := failed.get("ee.eco.fossil_boiler"):
-        add("A new fossil-fuel boiler is not green equipment. An efficient heat pump in one of the top two "
-            "JSMO label classes can qualify.", r.source_ref)
 
     if r := failed.get("retro.sc.amber_20"):
         pct = a.get("energy_reduction_pct")

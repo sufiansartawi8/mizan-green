@@ -65,10 +65,10 @@ class Criterion(BaseModel):
     value: Any = None
     kind: Literal["eligibility", "technical", "dnsh", "mss", "exclusion", "evidence"]
     # what failing this criterion means: red (not aligned) or amber (transitional)
-    on_fail: Literal["red", "amber"] = "red"
-    # "jngt" = taken from taxonomy text; "eco" = ECO interpretation for MSME/retail
+    on_fail: Literal["red", "amber", "unknown"] = "red"
+    # "jngt" = taken from taxonomy text; "faq" = official CBJ JNGT FAQs; "eco" = legacy value, no longer used
     # loans where JNGT gives no simplified method. Must be disclosed as such.
-    basis: Literal["jngt", "eco"] = "jngt"
+    basis: Literal["jngt", "eco", "faq"] = "jngt"
     description: str
     fail_message: str
     source_ref: str = "Not found"   # JNGT clause / article / page
@@ -145,7 +145,7 @@ class Verdict(str, Enum):
     amber = "amber"                  # transitional, e.g. retrofits >=20% (JNGT pp.124-125, draft)
     red = "red"                      # not aligned
     out_of_scope = "out_of_scope"    # activity not in JNGT (Table 3-2, printed p.16): not harmful, not green
-    insufficient = "insufficient_information"   # shown as "Unknown": evidence pending
+    insufficient = "insufficient_information"   # shown as "Requiring further evidence" (JNGT FAQs 3.8, p.9)
 
 
 class CriterionResult(BaseModel):

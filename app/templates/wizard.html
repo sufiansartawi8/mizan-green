@@ -1,14 +1,15 @@
 {% extends "base.html" %}
 {% block title %}{{ t("New screening") }} · {{ t(BRAND) }}{% endblock %}
 {% block body %}
-<div class="wiz">
+<div class="wiz" id="wiz">
+  <ol class="s3" id="s3"><li><b>1</b><span>{{ t("Select what you finance") }}</span></li><li><b>2</b><span>{{ t("Answer the questions") }}</span></li><li><b>3</b><span>{{ t("Your result") }}</span></li></ol>
   <div class="top">
     <button type="button" class="ghost back" id="back">{{ t("Back") }}</button>
     <div class="progress"><div id="bar"></div></div>
     <span class="stage" id="stage"></span>
   </div>
-  <div id="step" class="card wcard"></div>
-  <div id="live" class="live" hidden></div>
+  <div class="wgrid"><div id="step" class="card wcard"></div>
+  <aside id="live" class="live" hidden></aside></div>
 </div>
 <form id="submit" method="post" action="/submit" hidden></form>
 <script id="data" type="application/json">{{ payload|tojson }}</script>
@@ -26,21 +27,33 @@ const B = D.borrower;                        // SME fills it in (the Ishara link
 const S0 = D.bank ? D.bank.slug : null;
 const QF = el('<input type="file" name="quote" accept="image/*,application/pdf" capture="environment">'); // kept across steps
 
-// Questions depend on who borrows: no social-safeguards question for an individual or household,
-// two extra do-no-significant-harm questions for a large company.
+// Plain-language help for a question (data/explain.json). It explains; the rule file decides.
+const X = (aid, key) => { const x = D.explain[aid + ':' + key] || D.explain[key] || {};
+  return {q: (AR && x.q_ar) || x.q, why: (AR && x.why_ar) || x.why, na: (AR && x.na_ar) || x.na, opt: x.na_opt}; };
+const card = id => D.cards[id] ? {title: (AR && D.cards[id].title_ar) || D.cards[id].title, blurb: (AR && D.cards[id].blurb_ar) || D.cards[id].blurb} : {title: nm(A[id]), blurb: ''};
+// A question whose answer follows from an earlier answer is not asked: the answer the rule file
+// provides for that case is filled in, and the screen says why it does not apply.
+function autos() {
+  const ans = S.answers, out = [];
+  D.auto.filter(x => x.activity === S.activity).forEach(x => {
+    const hit = Object.entries(x.when).every(([k, v]) => v.includes(ans[k]));
+    S.auto = S.auto || {};
+    if (hit) { ans[x.field] = x.set; S.auto[x.field] = true; out.push(x); }
+    else if (S.auto[x.field]) { delete ans[x.field]; delete S.auto[x.field]; }
+  });
+  return out;
+}
 function inputsFor(a) {
-  let xs = a.inputs.filter(f => !(S.btype === 'individual' && a.skip_individual.includes(f.key)));
-  if (S.btype === 'corporate') xs = xs.concat(D.corporate_extra.filter(f => !a.keys.includes(f.key)));
-  return xs;
+  const skip = autos().map(x => x.field);
+  return a.inputs.filter(f => !skip.includes(f.key));
 }
 // ---------- step definitions ----------
 function steps() {
-  // Purpose comes second: it decides the outcome. Borrower details follow the taxonomy questions.
-  const st = B ? (D.banks.length ? [stIntro, stBank, stBorrowerType, stPurpose] : [stIntro, stBorrowerType, stPurpose]) : [stBorrowerType, stPurpose];
+  // EIB-style order: 1 select what is financed, 2 answer its questions, 3 the result. One screen per question.
+  const st = B ? [stIntro, stBorrowerType, stSelect] : [stBorrowerType, stSelect];
   const p = D.purposes.find(x => x.id === S.purpose);
   const tail = B ? [stBasics, stGovernorate, stAmount] : [stBasics, stSector, stGovernorate, stAmount];
   if (p && p.purpose_type) return st.concat(tail, [stReview]);
-  st.push(stActivity);
   if (S.activity) inputsFor(A[S.activity]).forEach((f, i) => st.push(() => stQuestion(f, i)));
   st.push(...tail);
   if (S.activity) st.push(stEligible);
@@ -53,28 +66,36 @@ function render() {
   const st = steps(); const box = document.getElementById('step');
   box.innerHTML = ''; box.appendChild(st[idx]());
   document.getElementById('bar').style.width = Math.round(100 * (idx + 1) / st.length) + '%';
-  const f = st[idx]; const lab =
-    f === stIntro ? '' : f === stBank ? tr('Your bank') : f === stQuote ? tr('Documents') : f === stBorrowerType ? tr('Borrower') : f === stPurpose ? tr('Purpose') : f === stActivity ? tr('Activity')
+  const f = st[idx]; const one = [stIntro, stBorrowerType, stSelect].includes(f);
+  const lab = f === stIntro ? '' : f === stQuote ? tr('Documents') : f === stBorrowerType ? tr('Borrower') : f === stSelect ? tr('Project')
     : [stBasics, stSector, stGovernorate, stAmount, stEligible].includes(f) ? tr('Loan details') : f === stReview ? tr('Review') : tr('Questions');
-  document.getElementById('stage').textContent = (B && lab) ? tr('Step 1 of 3') + ' · ' + lab : lab;
+  document.getElementById('stage').textContent = lab;
+  document.querySelectorAll('#s3 li').forEach((li, i) => li.className = i < (one ? 0 : 1) ? 'done' : i === (one ? 0 : 1) ? 'on' : '');
+  document.getElementById('wiz').classList.toggle('wide', f === stSelect);
   document.getElementById('back').style.visibility = idx ? 'visible' : 'hidden';
   const first = box.querySelector('input,select'); if (first) first.focus({preventScroll: true});
   window.scrollTo(0, 0);
-  preview(f !== stReview && f !== stActivity);
+  preview(!one && !!S.activity);
 }
 // Result so far, updated after every answer (nothing is saved until the end).
 let pv = 0;
 async function preview(show) {
-  const box = document.getElementById('live'), my = ++pv;
-  if (!show || !S.activity || !Object.keys(S.answers).length) { box.hidden = true; return; }
+  const box = document.getElementById('live'), my = ++pv, wiz = document.getElementById('wiz');
+  wiz.classList.toggle('two', !!show);
+  if (!show) { box.hidden = true; return; }
   try {
+    const a = A[S.activity], none = !Object.values(S.answers).some(v => v !== null && v !== undefined && v !== '');
     const r = await fetch('/api/preview', {method: 'POST', headers: {'Content-Type': 'application/json'},
       body: JSON.stringify({activity_id: S.activity, borrower_type: S.btype, answers: S.answers, granted_on: S.date || D.today})});
     if (!r.ok || my !== pv) return;
     const j = await r.json();
-    box.innerHTML = `<small>${tr('Result so far')}</small><div class="three">` + j.rows.map((x, i) =>
-      `<div class="three-i"><b>${esc(tr(B ? x.plain : x.title))}</b><span class="pill ${x.css}">${esc(tr(x.value))}</span></div>`).join('') + '</div>'
-      + (j.stop ? `<p class="err">${esc(tr(j.stop.message))}<br><small class="ref">${esc(j.stop.source)}</small></p>` : '');
+    const skipped = autos().map(x => `<li><b>${esc(X(S.activity, x.field).q || x.field)}</b><br>${esc((AR && x.because_ar) || x.because)}</li>`)
+      .concat(a.bank_side.map(k => `<li><b>${esc(X(S.activity, k).q || k)}</b><br>${esc(X(S.activity, k).why || '')} ${tr('Not asked at this step.')}</li>`));
+    box.innerHTML = `<small>${tr('Result so far')}</small><p class="livet">${esc(card(S.activity).title)}</p><div class="three">` + j.rows.map((x, i) =>
+      `<div class="three-i"><b>${esc(tr(B ? x.plain : x.title))}</b><span class="pill ${none ? 'insufficient_information' : x.css}">${esc(none ? tr('Not answered yet') : (B && i === 2 && x.css === 'insufficient_information' && a.bank_side.length) ? tr('Your bank checks this') : tr(x.value))}</span></div>`).join('') + '</div>'
+      + (j.stop ? `<p class="err">${esc(tr(j.stop.message))}<br><small class="ref">${esc(j.stop.source)}</small></p>` : '')
+      + (skipped.length ? `<details class="skipped" open><summary>${tr('Not asked')} (${skipped.length})</summary><ul>${skipped.join('')}</ul></details>` : '')
+      + `<p class="help">${tr('Nothing is saved until you finish.')}</p>`;
     box.hidden = false;
   } catch (e) { box.hidden = true; }
 }
@@ -170,48 +191,52 @@ function stAmount() {
     n => { S.amount = n.querySelector('#amt').value; S.date = B ? D.today : n.querySelector('#dt').value; if (!B) S.asset = n.querySelector('#aid').value.trim();
            if (!(+S.amount > 0)) return err(n, tr('Enter the loan amount.')); });
 }
-// 6. purpose
-function stPurpose() {
-  const all = D.purposes.map(p => ({v: p.id, l: (AR && p.label_ar) ? p.label_ar : p.label}));
-  const fixed = ['general', 'unknown'], main = all.filter(o => !fixed.includes(o.v));
-  const top = main.slice(0, 6), rest = main.slice(6).concat(all.filter(o => fixed.includes(o.v)));
-  const pick = v => { if (S._p !== v) { S.activity = null; S.answers = {}; } S._p = v; };
-  const n = choices(tr('What will the loan pay for?'), tr('Pick the closest. Plain words are fine.'), top, 'purpose', pick);
-  const d = el(`<details class="more" ${rest.some(o => o.v === S.purpose) ? 'open' : ''}><summary>${tr('More options, working capital, not sure')}</summary></details>`);
-  d.appendChild(choices('', '', rest, 'purpose', pick).querySelector('.choices'));
-  n.appendChild(d); return n;
-}
-// 7. activity suggestions
-function stActivity() {
-  const p = D.purposes.find(x => x.id === S.purpose);
-  const ids = (p.suggest || []).filter(i => A[i]);
-  const n = el(`<div><h1>${B ? tr('Which of these matches your project?') : tr('Which JNGT activity fits?')}</h1><p class="mute">${ids.length ? tr('Suggested from what the loan pays for. Confirm one.') : tr('Search all 51 taxonomy activities.')}</p>
-    <div class="choices" id="sug"></div>
-    <details class="more" ${ids.length ? '' : 'open'}><summary>${tr('Search all activities')}</summary><input id="q" placeholder="${tr('Type a word, e.g. wind, battery, hotel')}"><div class="choices" id="all"></div></details></div>`);
-  const card = id => { const a = A[id];
-    const b = el(`<button type="button" class="choice ${S.activity === id ? 'sel' : ''}"><span><b>${esc(nm(a))}</b><small>${esc(tr(a.sector))} · ${a.tier === 'guided' ? tr('Guided questions') : tr('Catalogue check')}</small></span></button>`);
-    b.onclick = () => { if (S.activity !== id) S.answers = {}; S.activity = id; go(1); }; return b; };
-  ids.forEach(id => n.querySelector('#sug').appendChild(card(id)));
-  const all = n.querySelector('#all'), q = n.querySelector('#q');
-  const fill = () => { all.innerHTML = ''; const w = q.value.toLowerCase();
-    D.order.filter(id => !w || (A[id].name + ' ' + nm(A[id]) + ' ' + A[id].sector + ' ' + (A[id].description || '')).toLowerCase().includes(w)).slice(0, 25).forEach(id => all.appendChild(card(id))); };
+// Step 1: pick what is financed. Cards by category, with search (most common first, then JNGT sectors).
+function stSelect() {
+  const n = el(`<div><p class="kicker">${tr('Step 1')}</p><h1>${B ? tr('What do you want to finance?') : tr('What does the loan finance?')}</h1>
+    <p class="mute">${tr('Pick one. You can add other items later with your bank.')}</p>
+    <input id="q" type="search" placeholder="${tr('Search, e.g. solar, wind, battery, hotel')}" aria-label="${tr('Search')}">
+    <div id="cats"></div></div>`);
+  const cats = n.querySelector('#cats'), q = n.querySelector('#q');
+  const pickAct = id => { if (S.activity !== id) { S.answers = {}; S.auto = {}; } S.activity = id;
+    const p = D.purposes.find(x => (x.suggest || [])[0] === id); S.purpose = p ? p.id : 'other'; S.plabel = card(id).title; go(1); };
+  const tile = id => { const a = A[id], c = card(id), g = a.tier === 'guided';
+    const b = el(`<button type="button" class="tile ${S.activity === id ? 'sel' : ''}"><b>${esc(c.title)}</b><small>${esc(c.blurb || (AR ? '' : (a.description || '').replace(/\s+/g, ' ').slice(0, 110) + '…'))}</small><span class="tag ${g ? 'g' : ''}">${g ? tr('Guided questions') : tr('Taxonomy wording check')}</span></button>`);
+    b.onclick = () => pickAct(id); return b; };
+  const group = (title, ids, open, note) => { if (!ids.length) return;
+    const d = el(`<details class="cat" ${open ? 'open' : ''}><summary><b>${esc(title)}</b> <span class="pill plain">${ids.length}</span>${note ? `<small>${esc(note)}</small>` : ''}</summary><div class="tiles"></div></details>`);
+    ids.forEach(id => d.querySelector('.tiles').appendChild(tile(id))); cats.appendChild(d); };
+  const fill = () => { cats.innerHTML = ''; const w = q.value.trim().toLowerCase();
+    const hit = id => !w || (A[id].name + ' ' + nm(A[id]) + ' ' + A[id].sector + ' ' + card(id).title + ' ' + card(id).blurb + ' ' + (A[id].description || '')).toLowerCase().includes(w);
+    group(tr('Most common'), D.guided.filter(hit), true, tr('Short guided questions in plain words'));
+    const rest = D.order.filter(id => !D.guided.includes(id) && hit(id)), secs = [...new Set(rest.map(id => A[id].sector))];
+    secs.forEach(sec => group(tr(sec), rest.filter(id => A[id].sector === sec), !!w));
+    if (w && !cats.children.length) cats.appendChild(el(`<p class="mute">${tr('Nothing matches. Try another word, or choose an option below.')}</p>`));
+    const o = el(`<div class="cat other"><p><b>${tr('Not a specific project?')}</b></p><div class="tiles"></div></div>`);
+    D.purposes.filter(p => p.purpose_type).forEach(p => { const b = el(`<button type="button" class="tile ${S.purpose === p.id ? 'sel' : ''}"><b>${esc((AR && p.label_ar) || p.label)}</b></button>`);
+      b.onclick = () => { S.purpose = p.id; S.plabel = null; S.activity = null; S.answers = {}; go(1); }; o.querySelector('.tiles').appendChild(b); });
+    cats.appendChild(o); };
   q.oninput = fill; fill();
   return n;
 }
 // 8. one question per screen
 function stQuestion(f, i) {
-  const a = A[S.activity], key = f.key, cur = S.answers[key];
+  const a = A[S.activity], key = f.key, cur = S.answers[key], x = X(S.activity, key), total = inputsFor(a).length;
   const ct = (a.criteria_text && i === 0) ? Object.entries(a.criteria_text).filter(([k, v]) => v && k !== 'dnsh')
       .map(([k, v]) => k === 'tables' ? `<p><b>${tr('Threshold tables (not yet checked by a person)')}</b></p><pre class="tables">${esc(v)}</pre>`
         : `<p><span class="pill ${k}">${k === 'green' ? tr('Green') : k === 'amber' ? tr('Amber') : tr('Red')}</span></p><p class="quote">${esc(v)}</p>`).join('') : '';
-  const ctBox = ct ? `<details><summary>${tr('See the taxonomy wording')}</summary>${ct}</details>` : '';
+  const ctBox = ct ? `<details ${a.tier === 'guided' ? '' : 'open'}><summary>${tr('See the taxonomy wording')}</summary>${ct}</details>` : '';
   const warn = (a.needs_pdf_table && i === 0) ? `<div class="banner">${tr('The threshold table for this activity is in the JNGT PDF and not shown here. Open:')} ${esc(a.source_ref)}</div>` : '';
-  const head = warn + `<p class="kicker">${esc(nm(a))}</p><h1>${esc(lbl(f))}${f.unit ? ` <small class="ref">(${esc(f.unit)})</small>` : ''}</h1>${f.help ? (f.help.length > 400 ? `<details><summary>${tr('See the taxonomy wording')}</summary><p class="quote">${esc(f.help)}</p></details>` : `<p class="help">${esc(tr(f.help))}</p>`) : ''}${ctBox}`;
+  const unit = f.unit ? ` <small class="ref">(${esc(f.unit)})</small>` : '';
+  const optName = x.opt ? (f.options || []).find(o => o.startsWith(x.opt)) : null;
+  const na = x.na ? `<p class="na"><b>${tr('Does not apply to you?')}</b> ${esc(x.na).replace('{o}', `<q>${esc(tr(optName || x.opt || ''))}</q>`)}</p>` : '';
+  const rule = `<details class="rule"><summary>${tr('Rule wording and source')}</summary><p class="quote">${esc(lbl(f))}</p>${f.help ? `<p class="quote">${esc(f.help)}</p>` : ''}${f.ref ? `<p><small class="ref">${f.basis === 'faq' ? tr('CBJ FAQ') + ' · ' : ''}${esc(f.ref)}</small></p>` : ''}</details>`;
+  const head = warn + `<p class="kicker">${esc(card(S.activity).title)} · ${tr('Question')} <bdi>${i + 1}</bdi> ${tr('of')} <bdi>${total}</bdi></p><h1>${esc(x.q || lbl(f))}${unit}</h1>${x.why ? `<p class="why">${esc(x.why)}</p>` : ''}${na}${rule}${ctBox}`;
   if (f.type === 'boolean' || f.type === 'select') {
-    const opts = f.type === 'boolean' ? [{v: true, l: tr('Yes')}, {v: false, l: tr('No')}] : f.options.map(o => ({v: o, l: tr(o)}));
+    const opts = f.type === 'boolean' ? [{v: true, l: tr('Yes')}, {v: false, l: tr('No')}] : f.options.map(o => ({v: o, l: tr(o), na: o === optName}));
     const n = el(`<div>${head}<div class="choices"></div></div>`); const c = n.querySelector('.choices');
-    opts.concat([{v: null, l: tr('Not sure yet / evidence pending'), pend: true}]).forEach(o => {
-      const b = el(`<button type="button" class="choice ${o.pend ? 'pend' : ''} ${cur === o.v && (o.v !== null || key in S.answers) ? 'sel' : ''}"><span><b>${esc(o.l)}</b></span></button>`);
+    opts.concat([{v: null, l: tr('Not sure yet'), d: tr('Carry on. You can answer later, and your bank can help.'), pend: true}]).forEach(o => {
+      const b = el(`<button type="button" class="choice ${o.pend ? 'pend' : ''} ${cur === o.v && (o.v !== null || key in S.answers) ? 'sel' : ''}"><span><b>${esc(o.l)}</b>${o.d ? `<small>${esc(o.d)}</small>` : ''}${o.na ? `<small class="natag">${tr('Pick this if it does not apply')}</small>` : ''}</span></button>`);
       b.onclick = () => { S.answers[key] = o.v; go(1); }; c.appendChild(b); });
     return n;
   }
@@ -241,8 +266,9 @@ function stReview() {
     <tr><td>${tr('Borrower')}</td><td>${esc(S.bname)} · ${tr(S.btype)}</td></tr>
     ${B && QF.files[0] ? `<tr><td>${tr('Quote')}</td><td><bdi class="file">${esc(QF.files[0].name)}</bdi></td></tr>` : ''}
     <tr><td>${tr('Loan')}</td><td><bdi class="num">${Number(S.amount).toLocaleString('en-US')}</bdi> ${tr('JD')}${S.mixed ? ` (${tr('eligible')}: <bdi class="num">${Number(S.eligible).toLocaleString('en-US')}</bdi>)` : ''}</td></tr>
-    <tr><td>${tr('Pays for')}</td><td>${esc((AR && p.label_ar) ? p.label_ar : p.label)}</td></tr>
+    <tr><td>${tr('Pays for')}</td><td>${esc(S.plabel || ((AR && p.label_ar) ? p.label_ar : p.label))}</td></tr>
     ${a ? `<tr><td>${tr('JNGT activity')}</td><td>${esc(nm(a))}</td></tr>` : ''}
+    ${a ? autos().map(x => `<tr><td>${tr('Not asked')}</td><td>${esc((AR && x.because_ar) || x.because)}</td></tr>`).join('') : ''}
     ${pending ? `<tr><td colspan="2"><span class="pill insufficient_information">${pending} ${tr('answers pending')}</span></td></tr>` : ''}
     </table><button type="button" class="next go">${B ? tr('See my green score') : tr('Screen this loan')}</button></div>`);
   n.querySelector('.next').onclick = submit;
@@ -252,7 +278,7 @@ function submit() {
   const f = document.getElementById('submit'), p = D.purposes.find(x => x.id === S.purpose);
   const add = (k, v) => { if (v === undefined || v === null || v === '') return; const i = document.createElement('input'); i.name = k; i.value = v; f.appendChild(i); };
   add('borrower_type', S.btype); add('borrower_name', S.bname); add('cbj_section', S.section);
-  add('governorate', S.gov); add('amount_jod', S.amount); add('granted_on', S.date); add('asset_id', S.asset); add('purpose', p.label);
+  add('governorate', S.gov); add('amount_jod', S.amount); add('granted_on', S.date); add('asset_id', S.asset); add('purpose', S.plabel || p.label);
   if (B) { add('borrower', '1'); add('bank', S.bank); if (QF.files[0]) { f.enctype = 'multipart/form-data'; QF.hidden = true; f.appendChild(QF); } }
   add('purpose_type', p.purpose_type || 'asset'); add('activity_id', S.activity); if (S.mixed) add('eligible_amount_jod', S.eligible);
   Object.entries(S.answers).forEach(([k, v]) => add('a_' + k, v === true ? 'yes' : v === false ? 'no' : v));

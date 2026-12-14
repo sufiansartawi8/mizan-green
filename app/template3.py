@@ -31,7 +31,7 @@ VERDICT_LABEL = {
     "amber": "Amber (transitional)",
     "red": "Red (not aligned)",
     "out_of_scope": "Out of scope",
-    "insufficient_information": "Unknown (information pending)",
+    "insufficient_information": "Requiring further evidence",
 }
 
 

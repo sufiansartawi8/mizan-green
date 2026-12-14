@@ -18,8 +18,9 @@ def test_all_rule_files_load():
 
 EE_OK = dict(equipment_type="LED or other efficient lighting",
              label_class="JSMO label: one of the two highest populated classes",
-             no_fossil_increase=True, water_fixtures="No water appliances", hazardous_ok=True,
-             cd_waste="Negligible or none (equipment swap only)", climate_risk_screen=True,
+             no_fossil_lock_in=True, no_fossil_increase=True, water_fixtures="No water appliances", hazardous_ok=True,
+             cd_waste="At least 40% by weight reused or recycled", climate_risk_screen=True,
+             env_compliance=True, site_ok=True, timber_70="At least 70% recycled/reused or FSC/PEFC certified",
              mss_ok=True, proceeds_to_equipment=True)
 
 RETRO_SMALL_AMBER = dict(certification="Lower rating or none", reduction_20="Yes, demonstrated",
@@ -29,7 +30,8 @@ RETRO_SMALL_AMBER = dict(certification="Lower rating or none", reduction_20="Yes
                          env_compliance=True, mss_ok=True, proceeds_to_retrofit=True)
 
 EV_OK = dict(vehicle_category="M1 passenger car", powertrain="Battery electric (BEV)", condition="New",
-             type_approved=True, battery_eol=True, mss_ok=True, proceeds_to_vehicle=True)
+             type_approved=True, battery_eol=True, climate_risk_screen=True, env_compliance=True,
+             mss_ok=True, proceeds_to_vehicle=True)
 
 
 def test_ee_top_class_green_and_low_class_red():
@@ -53,7 +55,7 @@ def test_retrofit_amber_green_red():
 def test_vehicles():
     assert screen(mk("transport.passenger_vehicles", **EV_OK)).verdict == Verdict.green
     for change in [{"powertrain": "Hybrid (HEV)"}, {"powertrain": "Plug-in hybrid (PHEV)"},
-                   {"condition": "Used"}, {"vehicle_category": "Other (bus, truck, heavy vehicle)"}]:
+                   {"vehicle_category": "Other (bus, truck, heavy vehicle)"}]:
         assert screen(mk("transport.passenger_vehicles", **{**EV_OK, **change})).verdict == Verdict.red, change
 
 

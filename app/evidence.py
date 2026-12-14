@@ -209,7 +209,7 @@ def file_state(act: Activity | None, res: ScreeningResult, checked: dict[str, bo
             return FileState("final", "", None, docs)
         best = _claim(res)
         if best is None:
-            return FileState("unknown", "Unknown", None, docs)
+            return FileState("unknown", "Requiring further evidence", None, docs)
         open_answers = v == "insufficient_information"
     if open_answers or not all(d.ok for d in docs):
         if is_lapsed(meta):
