@@ -52,7 +52,7 @@
 
 {% call step(t("Get the green score and the reasons"), done=x and x.sent, ready=x) %}
 <p>{{ t("A score out of 100, whether the project is eligible as Green or Amber, why, and what would raise the score.") }}</p>
-{% if x %}<p><span class="pill {{ x.state.potential or x.res.verdict.value }}">{{ t(x.state.headline) if x.state.headline else t(VERDICT_SHORT[x.res.verdict.value]) }}</span> <bdi class="num">{{ x.res.green_score if x.res.green_score is not none else "–" }} / 100</bdi></p>
+{% if x %}<p><span class="pill {{ x.state.potential or x.res.verdict.value }}">{{ t(x.state.headline) if x.state.headline else t(VERDICT_SHORT[x.res.verdict.value]) }}</span> <bdi class="num">{{ x.res.loan_score if x.res.loan_score is not none else "–" }} / 100</bdi></p>
 <div class="acts"><a class="btn alt go" href="{{ sme_url }}">{{ t("Open my dashboard") }}</a></div>{% endif %}{% endcall %}
 
 {% call step(t("Compare the banks' green loans and send"), done=x and x.sent, ready=x) %}

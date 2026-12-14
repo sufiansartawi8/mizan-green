@@ -33,6 +33,8 @@ RETRO_AMBER = {"certification": "Lower rating or none", "reduction_20": "Yes, de
                "hazardous_ok": True, "cd_waste": "At least 40% by weight reused or recycled",
                "climate_risk_screen": True, "env_compliance": True, "mss_ok": True, "proceeds_to_retrofit": True}
 
+DEMO_VIN = "VIN EXAMPLE0000000042"   # fictional chassis number, shared by DEMO-04 and DB-...-104
+
 CASES = [
     ("DEMO-01", "Al-Noor Plastics (SME)", "sme", "energy.solar_pv", 85000, "Industrial sector", "Plastic Products", SOLAR_OK),
     ("DEMO-02", "Household rooftop, Irbid", "individual", "energy.solar_pv", 6500, "Housing sector", "Residential",
@@ -59,7 +61,7 @@ def seed_if_empty() -> int:
     for i, (ref, name, btype, act, amt, sector, section, answers) in enumerate(CASES):
         loan = LoanRequest(bank_ref=ref, borrower_name=name, borrower_type=btype, activity_id=act,
                            amount_jod=amt, cbj_sector=sector, cbj_section=section, governorate=govs[i % len(govs)],
-                           granted_on=today, answers=answers)
+                           granted_on=today, answers=answers, asset_id=DEMO_VIN if ref == "DEMO-04" else None)
         _save_checked(loan)
     extra = [
         LoanRequest(bank_ref="DEMO-09", borrower_name="Amman Textiles: working capital", borrower_type="sme",
@@ -103,6 +105,12 @@ def seed_if_empty() -> int:
             ws.log(slug, lid, "SME (no account)", "borrower", "Sent to bank", "one-time code issued (mock)")
         if who:
             ws.log(slug, lid, who, "officer", "Ticket → In review")
+    # Duplicate-asset example: a second request at the same bank for the car DEMO-04 already financed.
+    dup = LoanRequest(bank_ref=f"DB-{stamp}-104", borrower_name="Personal car loan, BEV (second request)",
+                      borrower_type="individual", activity_id="transport.passenger_vehicles", amount_jod=27500,
+                      governorate="Capital Governorate", granted_on=today, answers=EV_OK, asset_id=DEMO_VIN.lower())
+    lid = db.save(dup, screen(dup), {"bank": "demo-bank", "channel": "officer", "ticket": "in_review"})
+    ws.log("demo-bank", lid, "Omar (loan officer)", "officer", "Ticket → In review")
     # Lapsed: disbursed in August, grid approval promised, never delivered by the 90-day deadline
     lapsed = LoanRequest(bank_ref="DB-260801-044", borrower_name="Madaba Olive Press", borrower_type="sme",
                          activity_id="energy.solar_pv", amount_jod=36000, governorate="Madaba",
@@ -112,7 +120,7 @@ def seed_if_empty() -> int:
     db.save(lapsed, res, {"bank": "olive-bank", "ticket": "approved", "channel": "borrower_link", "sent_at": "2026-08-02T08:00:00+00:00",
                           "checked": checked, "approved_at": "2026-08-18", "disbursed_at": "2026-08-20",
                           "proof_deadline": "2026-11-18"})
-    return len(CASES) + len(extra) + len(bank_files) + 1
+    return len(CASES) + len(extra) + len(bank_files) + 2
 
 
 def _save_checked(loan: LoanRequest) -> int:

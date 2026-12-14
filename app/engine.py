@@ -208,7 +208,38 @@ def screen(loan: LoanRequest) -> ScreeningResult:
         r = _screen_one(part)
         r.line_label, r.amount_jod = ln.label, ln.amount_jod
         res.lines.append(r)
+    if res.lines:
+        rest = max(loan.amount_jod - sum(ln.amount_jod for ln in loan.lines), 0.0)
+        res.facility_score = facility_score([(rest, res)] + [(r.amount_jod or 0.0, r) for r in res.lines])
     return res
+
+
+def facility_score(pairs: list[tuple[float, ScreeningResult]]) -> Optional[int]:
+    """Score of a split loan: each line's own score weighted by its amount (ECO method).
+
+    A line that finances no taxonomy activity scores 0, like a Red line. While any line
+    still has an unanswered question there is no score, as for a single loan.
+    """
+    total = sum(a for a, _ in pairs)
+    if total <= 0:
+        return None
+    got = 0.0
+    for amount, r in pairs:
+        if r.verdict in (Verdict.red, Verdict.out_of_scope):
+            continue
+        if r.green_score is None:
+            return None
+        got += amount * r.green_score
+    return round(got / total)
+
+
+SUNSET_ID = "sunset.amber"
+
+
+def sunset_closed(act: Activity, granted_on) -> bool:
+    """Amber is "available until the specified sunset date" of a year (JNGT, per activity).
+    Reading used here (draft): open for loans granted up to 31 December of that year."""
+    return bool(act.amber_sunset_year) and granted_on.year > act.amber_sunset_year
 
 
 def _screen_one(loan: LoanRequest) -> ScreeningResult:
@@ -251,13 +282,29 @@ def _screen_one(loan: LoanRequest) -> ScreeningResult:
     else:
         verdict = Verdict.green
 
+    # Sunset date: an activity that only reaches Amber is Red once the Amber route has closed.
+    amber_until = None
+    if act.amber_sunset_year and any(fail_modes[r.criterion_id] == "amber" for r in failed) and verdict != Verdict.red:
+        y = act.amber_sunset_year
+        if sunset_closed(act, loan.granted_on):
+            results.append(CriterionResult(
+                criterion_id=SUNSET_ID, kind="technical", passed=False, basis="jngt", status=RuleStatus.draft,
+                description=f"Amber is available until the sunset date of {y}",
+                message=f"The Amber route for this activity closed at the end of {y}. "
+                        "A loan granted after that is eligible only under the Green criteria.",
+                source_ref=act.amber_sunset_ref or "Not found"))
+            fail_modes[SUNSET_ID] = "red"
+            verdict = Verdict.red
+        else:
+            amber_until = y
+
     uses_draft = act.verification.status == RuleStatus.draft or any(
         r.status == RuleStatus.draft for r in results)
 
     score, breakdown = green_score(results, verdict)
     elig, dnsh, mss = three_results(results, fail_modes)
     return ScreeningResult(
-        borrower_type=btype, eligibility=elig, dnsh=dnsh, safeguards=mss,
+        borrower_type=btype, eligibility=elig, dnsh=dnsh, safeguards=mss, amber_until=amber_until,
         green_score=score, score_breakdown=breakdown,
         loan_id=loan.id, activity_id=act.id, activity_name=act.name,
         jngt_code=act.jngt_code, verdict=verdict, results=results,

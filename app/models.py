@@ -80,7 +80,7 @@ class Activity(BaseModel):
     tier: Literal["guided", "catalogue"] = "guided"
     # catalogue entries quote the JNGT metric text for the officer
     criteria_text: Optional[dict[str, Optional[str]]] = None
-    amber_sunset_year: Optional[int] = None   # stored; not yet enforced
+    amber_sunset_year: Optional[int] = None   # last year the Amber route is open (engine.screen enforces it)
     amber_sunset_ref: Optional[str] = None
     jngt_code: str = "Not found"     # activity code as printed in JNGT
     sector: str
@@ -133,6 +133,9 @@ class LoanRequest(BaseModel):
     purpose: Optional[str] = None
     answers: dict[str, Any] = {}
     lines: list[LoanLine] = []           # further lines of a split facility (bank side)
+    # What identifies the financed asset: chassis number (VIN), meter number, plot number or
+    # quotation number. Used only to spot the same asset financed twice (app/duplicates.py).
+    asset_id: Optional[str] = Field(default=None, max_length=60)
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
@@ -174,11 +177,20 @@ class ScreeningResult(BaseModel):
     # Green credit score 0-100 (T&C 1.1 objective 1). None if information is missing.
     green_score: Optional[int] = None
     score_breakdown: list[dict] = []
+    # Split facility: every line's score weighted by its amount. None while any line is unanswered.
+    facility_score: Optional[int] = None
+    # Amber result only: the last year the Amber route is open for this activity (sunset date).
+    amber_until: Optional[int] = None
     # Split facility: one result per further line, with that line's label and amount.
     lines: list["ScreeningResult"] = []
     line_label: Optional[str] = None
     amount_jod: Optional[float] = None
     screened_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+    @property
+    def loan_score(self) -> Optional[int]:
+        """The score to show for the loan: all lines when it is split, else its own."""
+        return self.facility_score if self.lines else self.green_score
 
 
 class RegisterRow(BaseModel):

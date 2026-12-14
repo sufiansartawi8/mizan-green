@@ -8,6 +8,7 @@
     <span class="stage" id="stage"></span>
   </div>
   <div id="step" class="card wcard"></div>
+  <div id="live" class="live" hidden></div>
 </div>
 <form id="submit" method="post" action="/submit" hidden></form>
 <script id="data" type="application/json">{{ payload|tojson }}</script>
@@ -59,6 +60,23 @@ function render() {
   document.getElementById('back').style.visibility = idx ? 'visible' : 'hidden';
   const first = box.querySelector('input,select'); if (first) first.focus({preventScroll: true});
   window.scrollTo(0, 0);
+  preview(f !== stReview && f !== stActivity);
+}
+// Result so far, updated after every answer (nothing is saved until the end).
+let pv = 0;
+async function preview(show) {
+  const box = document.getElementById('live'), my = ++pv;
+  if (!show || !S.activity || !Object.keys(S.answers).length) { box.hidden = true; return; }
+  try {
+    const r = await fetch('/api/preview', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({activity_id: S.activity, borrower_type: S.btype, answers: S.answers, granted_on: S.date || D.today})});
+    if (!r.ok || my !== pv) return;
+    const j = await r.json();
+    box.innerHTML = `<small>${tr('Result so far')}</small><div class="three">` + j.rows.map((x, i) =>
+      `<div class="three-i"><b>${esc(tr(B ? x.plain : x.title))}</b><span class="pill ${x.css}">${esc(tr(x.value))}</span></div>`).join('') + '</div>'
+      + (j.stop ? `<p class="err">${esc(tr(j.stop.message))}<br><small class="ref">${esc(j.stop.source)}</small></p>` : '');
+    box.hidden = false;
+  } catch (e) { box.hidden = true; }
 }
 document.getElementById('back').onclick = () => go(-1);
 
@@ -147,8 +165,9 @@ function stGovernorate() {
 function stAmount() {
   return fields(B ? tr('How much do you want to borrow?') : tr('Loan amount'), '',
     `<label>${tr('Amount (JD)')}</label><input id="amt" type="number" inputmode="decimal" min="1" value="${esc(S.amount)}">
-     ${B ? '' : `<label>${tr('Date granted')}</label><input id="dt" type="date" value="${esc(S.date || D.today)}">`}`,
-    n => { S.amount = n.querySelector('#amt').value; S.date = B ? D.today : n.querySelector('#dt').value;
+     ${B ? '' : `<label>${tr('Date granted')}</label><input id="dt" type="date" value="${esc(S.date || D.today)}">
+     <label>${tr('Asset identifier')} <small>${tr('optional')}</small></label><input id="aid" maxlength="60" dir="ltr" value="${esc(S.asset)}"><p class="help">${tr('Chassis number (VIN), electricity meter number, land plot number or quotation number. Used only to spot the same asset financed twice at this bank.')}</p>`}`,
+    n => { S.amount = n.querySelector('#amt').value; S.date = B ? D.today : n.querySelector('#dt').value; if (!B) S.asset = n.querySelector('#aid').value.trim();
            if (!(+S.amount > 0)) return err(n, tr('Enter the loan amount.')); });
 }
 // 6. purpose
@@ -197,7 +216,10 @@ function stQuestion(f, i) {
     return n;
   }
   return fields(head, '', `<input id="v" type="${f.type === 'number' ? 'number' : 'text'}" inputmode="decimal" value="${esc(cur)}">${f.required === false ? `<p class="mute"><small>${tr('optional')}</small></p>` : ''}`,
-    n => { const v = n.querySelector('#v').value; S.answers[key] = v === '' ? null : v; }, true);
+    n => { const v = n.querySelector('#v').value;
+           if (f.type === 'number' && v !== '' && +v < 0) return err(n, tr('This cannot be negative. Please check the number.'));
+           if (f.unit === '%' && +v > 100) return err(n, tr('A percentage cannot be above 100. Please check the number.'));
+           S.answers[key] = v === '' ? null : v; }, true);
 }
 // 9. eligible share
 function stEligible() {
@@ -230,7 +252,7 @@ function submit() {
   const f = document.getElementById('submit'), p = D.purposes.find(x => x.id === S.purpose);
   const add = (k, v) => { if (v === undefined || v === null || v === '') return; const i = document.createElement('input'); i.name = k; i.value = v; f.appendChild(i); };
   add('borrower_type', S.btype); add('borrower_name', S.bname); add('cbj_section', S.section);
-  add('governorate', S.gov); add('amount_jod', S.amount); add('granted_on', S.date); add('purpose', p.label);
+  add('governorate', S.gov); add('amount_jod', S.amount); add('granted_on', S.date); add('asset_id', S.asset); add('purpose', p.label);
   if (B) { add('borrower', '1'); add('bank', S.bank); if (QF.files[0]) { f.enctype = 'multipart/form-data'; QF.hidden = true; f.appendChild(QF); } }
   add('purpose_type', p.purpose_type || 'asset'); add('activity_id', S.activity); if (S.mixed) add('eligible_amount_jod', S.eligible);
   Object.entries(S.answers).forEach(([k, v]) => add('a_' + k, v === true ? 'yes' : v === false ? 'no' : v));

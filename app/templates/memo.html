@@ -16,11 +16,13 @@
 <tr><td>{{ t("Borrower type") }}</td><td>{{ t(loan.borrower_type.value) }}</td></tr>
 <tr><td>{{ t("Loan amount") }}</td><td>{{ jd(loan.amount_jod) }}{% if parts|length > 1 %} · {{ t("Green lines") }} <bdi class="num">{{ (share * 100)|round|int }}%</bdi> ({{ jd(green_jod) }}){% endif %}</td></tr>
 <tr><td>{{ t("Date granted") }}</td><td><span class="ref">{{ loan.granted_on }}</span></td></tr>
-<tr><td>{{ t("Green credit score") }}</td><td><bdi class="num">{{ res.green_score if res.green_score is not none else "–" }} / 100</bdi></td></tr>
+<tr><td>{{ t("Green credit score") }}</td><td><bdi class="num">{{ res.loan_score if res.loan_score is not none else "–" }} / 100</bdi></td></tr>
 <tr><td>{{ t("Counts in Template 3") }}</td><td>{{ jd(green_jod if state.status == 'confirmed' else 0) }}</td></tr>
 {% if impact.tco2e is defined and hv in ('green','amber') %}<tr><td>{{ t("Impact estimate") }}</td><td><bdi class="num">{{ impact.tco2e }}</bdi> {{ t("tCO₂e per year") }}<br><small class="ref">{{ grid_ef }} kg/kWh · {{ impact.ef_source }}</small></td></tr>{% endif %}
 </table>
 
+{% if loan.asset_id or dups %}<p>{{ t("Asset identifier") }}: <bdi class="ref">{{ loan.asset_id or "–" }}</bdi>{% for d in dups %}<br><b>{{ t("Same asset, already financed?") if d.level == 'same' else t("Possible duplicate") }}</b> <span class="ref">{{ d.bank_ref }}</span> · {{ t(d.borrower) }} · {{ jd(d.amount_jod) }}{% endfor %}</p>{% endif %}
+{% if res.amber_until %}<p>{{ t("Amber route open for loans granted until the end of") }} <bdi class="num">{{ res.amber_until }}</bdi> · <span class="ref">{{ act.amber_sunset_ref if act else '' }}</span></p>{% endif %}
 {% if parts|length > 1 %}<h2>{{ t("Loan lines") }}</h2>
 <table class="memotable">
 <thead><tr><th>{{ t("Line") }}</th><th>{{ t("Taxonomy activity") }}</th><th>{{ t("Result") }}</th><th>{{ t("Amount (JD)") }}</th></tr></thead>
