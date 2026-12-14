@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ t("Your green score") }} · Mizan Green{% endblock %}
+{% block title %}{{ t("Your green score") }} · {{ t("Mizan Green") }}{% endblock %}
 {% block body %}
 {% from "_logo.html" import logo %}
 {% set v = res.verdict.value %}
@@ -9,23 +9,23 @@
 {% if ok %}
 <form class="card" id="offers" method="post" action="/result/{{ loan.id }}/send">
 <p class="kicker">{{ t("Step 3 of 3 · Compare green loan offers") }}</p>
-<h2>{{ offers|length }} {{ t("banks have a green loan for this") }}</h2>
+<h2>{{ t("{n} banks have a green loan for this").replace("{n}", offers|length|string) }}</h2>
 <p class="mute">{{ t("Pick one. Only that bank receives your answers.") }}</p>
 <div class="choices">{% for o in offers %}
-<label class="choice" style="cursor:pointer;margin:0"><span class="bankpick">{{ logo(o.bank, 40) }}<span><b>{{ o.bank.name }} · {{ t(o.offer.name) }}</b>
-<small>{{ t("Up to") }} {{ o.offer.max_tenor_months // 12 }} {{ t("years") }} · {{ t(o.offer.rate) }}</small></span></span>
-<input type="radio" name="bank" value="{{ o.bank.slug }}" required {{ 'checked' if loop.first }} style="width:22px;min-height:22px;height:22px;accent-color:var(--eco)"></label>{% endfor %}</div>
-{% if card.docs %}<p style="margin:16px 0 4px"><b>{{ t("Have these ready") }}</b></p>
+<label class="choice"><span class="bankpick">{{ logo(o.bank, 40) }}<span><b>{{ bname(o.bank) }}</b>
+<small>{{ t(o.offer.name) }}</small><span class="terms"><span>{{ t("Up to {n} years").replace("{n}", (o.offer.max_tenor_months // 12)|string) }}</span><span>{{ t(o.offer.rate) }}</span></span></span></span>
+<input type="radio" name="bank" value="{{ o.bank.slug }}" required {{ 'checked' if loop.first }} aria-label="{{ bname(o.bank) }}"></label>{% endfor %}</div>
+{% if card.docs %}<h2 style="margin-top:22px">{{ t("Have these ready") }}</h2>
 <ul class="plain">{% for d in card.docs %}<li>{{ t(d) }}</li>{% endfor %}</ul>{% endif %}
 {% if need %}<p class="err">{{ t("Pick a bank and enter your mobile or email.") }}</p>{% endif %}
 <label for="contact">{{ t("Mobile or email") }}</label>
-<input id="contact" name="contact" required autocomplete="tel" placeholder="07X XXX XXXX">
+<input id="contact" name="contact" required autocomplete="tel" placeholder="07X XXX XXXX" dir="ltr">
 <p class="help" style="margin-top:6px">{{ t("No account needed. We send you a code to follow your request.") }}</p>
-<button class="next">{{ t("Send to the bank I picked") }} →</button>
+<button class="next go">{{ t("Send to the bank I picked") }}</button>
 <p class="help" style="margin-top:10px">{{ t("Fictional banks. Rates and tenors are examples for the demo.") }}</p>
 </form>
 {% endif %}
-{% for k, ups in uploads.items() %}{% for u in ups %}<p class="ok" style="font-size:15px">✓ {{ t("Quote received") }}: {{ u.filename }}</p>{% endfor %}{% endfor %}
-<div class="cta"><a class="btn alt" href="/apply">{{ t("Check another project") }}</a></div>
+{% for k, ups in uploads.items() %}{% for u in ups %}<p class="ok" style="font-size:15px">{{ t("Quote received") }}: <bdi class="file">{{ u.filename }}</bdi></p>{% endfor %}{% endfor %}
+<div class="cta noprint"><button type="button" class="btn alt" onclick="window.print()">{{ t("Print or save as PDF") }}</button><a class="btn alt" href="/apply">{{ t("Check another project") }}</a></div>
 <p class="help" style="margin-top:14px">{{ t("A pre-check against the Jordan National Green Taxonomy, not a credit decision. Each bank decides.") }}</p>
 {% endblock %}

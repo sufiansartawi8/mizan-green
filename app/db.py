@@ -115,6 +115,20 @@ def clear() -> None:
         c.execute("DELETE FROM loans")
         c.execute("DELETE FROM uploads")
         c.execute("DELETE FROM audit")
+        c.execute("DELETE FROM settings")
+        c.execute("DELETE FROM users")
+        c.execute("DELETE FROM sqlite_sequence WHERE name IN ('loans', 'uploads', 'audit', 'users')")
+
+
+def set_outstanding(loan_id: int, outstanding_jod: float | None) -> None:
+    """Balance at period end, from the bank's loan export. None = fall back to the loan amount."""
+    with conn() as c:
+        row = c.execute("SELECT payload FROM loans WHERE id=?", (loan_id,)).fetchone()
+        if not row:
+            return
+        payload = json.loads(row[0])
+        payload["outstanding_jod"] = outstanding_jod
+        c.execute("UPDATE loans SET payload=? WHERE id=?", (json.dumps(payload), loan_id))
 
 
 def add_upload(loan_id: int, doc_key: str, filename: str, content_type: str, data: bytes) -> int:

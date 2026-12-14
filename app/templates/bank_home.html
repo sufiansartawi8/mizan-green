@@ -1,19 +1,19 @@
 {% extends "base.html" %}
-{% block title %}{{ bank.name }} · {{ t("Green loan check") }}{% endblock %}
+{% block title %}{{ bname(bank) }} · {{ t("Green loan check") }}{% endblock %}
 {% block body %}
 <section class="card" style="padding:30px 24px">
 <p class="kicker">{{ t(bank.tagline) }}</p>
 <h1>{{ t("Does your project qualify for a green loan?") }}</h1>
 <p class="mute">{{ t("Answer a few short questions about what you want to finance. You get an answer straight away, the documents you will need, and you can send your request to us in one tap.") }}</p>
-<div class="cta" style="margin-top:18px"><a class="btn" href="/b/{{ bank.slug }}/start">{{ t("Check my project") }}</a></div>
+<div class="cta" style="margin-top:18px"><a class="btn go" href="/b/{{ bank.slug }}/start">{{ t("Check my project") }}</a></div>
 <p class="help" style="margin-top:14px">{{ t("About 5 minutes. No forms, no documents needed to start.") }}</p>
 </section>
 <section class="card" style="text-align:center">
 <h2>{{ t("Scan to open on your phone") }}</h2>
-<img class="qr" src="/b/{{ bank.slug }}/qr.svg" alt="QR code for {{ bank.name }} green loan check">
+<img class="qr" src="/b/{{ bank.slug }}/qr.svg" alt="QR">
 <div class="linkbox">{{ link }}</div>
 <p class="help" style="margin-top:10px">{{ t("For branches, the bank's app and partner suppliers such as solar installers and car dealers.") }}</p>
 </section>
 <section class="card"><h2>{{ t("For bank staff") }}</h2>
-<div class="cta"><a class="btn alt" href="/officer">{{ t("Officer queue") }}</a><a class="btn alt" href="/report">{{ t("CBJ Template 3") }}</a></div></section>
+<div class="cta"><a class="btn alt" href="/officer">{{ t("Tickets") }}</a><a class="btn alt" href="/report">{{ t("CBJ Template 3") }}</a></div></section>
 {% endblock %}

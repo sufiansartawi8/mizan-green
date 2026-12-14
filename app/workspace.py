@@ -98,6 +98,18 @@ def save_bank_overrides(slug: str, data: dict) -> None:
                   (f"bank:{slug}", json.dumps(data)))
 
 
+def get_setting(key: str):
+    with db.conn() as c:
+        r = c.execute("SELECT value FROM settings WHERE key=?", (key,)).fetchone()
+    return json.loads(r[0]) if r else None
+
+
+def set_setting(key: str, value) -> None:
+    with db.conn() as c:
+        c.execute("INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                  (key, json.dumps(value)))
+
+
 def new_code() -> str:
     return f"{secrets.randbelow(10**6):06d}"
 

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ bank.name }} · {{ t("Your green score") }}{% endblock %}
+{% block title %}{{ bname(bank) }} · {{ t("Your green score") }}{% endblock %}
 {% block body %}
 {% set v = res.verdict.value %}
 {% set ok = state.potential in ('green', 'amber') %}
@@ -7,11 +7,11 @@
 {% if meta.sent_at %}
 <section class="card">
 <p class="kicker">{{ t("Step 3 of 3 · Sent") }}</p>
-<h1>{{ t("Your request is with") }} {{ bank.name }}</h1>
+<h1>{{ t("Your request is with {bank}").replace("{bank}", bname(bank)) }}</h1>
 <p><b>{{ t(sme_status) }}</b></p>
-<p class="mute">{{ t("Reference") }}: <b>{{ loan.bank_ref }}</b></p>
-{% if meta.sme_code %}<div class="banner">{{ t("To check your status later, open") }} <a href="/track">/track</a> {{ t("and enter your reference and the code we sent to") }} {{ meta.sme_contact }}.
-<br><span class="fict">{{ t("DEMO") }}</span> {{ t("No SMS is sent in the demo. Your code is") }} <b>{{ meta.sme_code }}</b>.</div>{% endif %}
+<p class="mute">{{ t("Reference") }}: <b class="ref">{{ loan.bank_ref }}</b></p>
+{% if meta.sme_code %}<div class="banner">{{ t("To check your status later, open the tracking page and enter your reference and the code we sent to") }} <bdi>{{ meta.sme_contact }}</bdi>. <a href="/track">{{ t("Track a request") }}</a>
+<br><span class="fict" style="margin:0">{{ t("DEMO") }}</span> {{ t("No SMS is sent in the demo. Your code is") }} <b class="ref">{{ meta.sme_code }}</b>.</div>{% endif %}
 {% if card.docs %}<a class="btn" style="width:100%" href="/b/{{ bank.slug }}/loan/{{ loan.id }}/docs">{{ t("Upload documents") }} ({{ card.docs|length }})</a>{% endif %}
 </section>
 {% endif %}
@@ -21,18 +21,18 @@
 {% if ok and not meta.sent_at %}
 <section class="offer" id="send">
 <p class="kicker">{{ t("Step 3 of 3 · Send to your bank") }}</p>
-<h2>{{ bank.name }} · {{ t(offer.name) }}</h2>
-<p class="mute">{{ "{:,.0f}".format(loan.amount_jod) }} JD · {{ t("up to") }} {{ offer.max_tenor_months // 12 }} {{ t("years") }} · {{ t(offer.rate) }}</p>
+<h2>{{ bname(bank) }} · {{ t(offer.name) }}</h2>
+<p class="mute">{{ jd(loan.amount_jod) }} · {{ t("Up to {n} years").replace("{n}", (offer.max_tenor_months // 12)|string) }} · {{ t(offer.rate) }}</p>
 {% if card.docs %}<p style="margin:12px 0 4px"><b>{{ t("Have these ready") }}</b></p>
 <ul class="plain">{% for d in card.docs %}<li>{{ t(d) }}</li>{% endfor %}</ul>{% endif %}
 <form method="post" action="/b/{{ bank.slug }}/loan/{{ loan.id }}/send">
 <label for="contact">{{ t("Mobile or email") }}</label>
-<input id="contact" name="contact" required autocomplete="tel" placeholder="07X XXX XXXX">
+<input id="contact" name="contact" required autocomplete="tel" placeholder="07X XXX XXXX" dir="ltr">
 <p class="help" style="margin-top:6px">{{ t("No account needed. We send you a code to follow your request.") }}</p>
-<button class="next">{{ t("Send to") }} {{ bank.name }} →</button></form>
+<button class="next go">{{ t("Send to {bank}").replace("{bank}", bname(bank)) }}</button></form>
 </section>
 {% endif %}
-{% for k, ups in uploads.items() %}{% for u in ups %}<p class="ok" style="font-size:15px">✓ {{ t("Quote received") }}: {{ u.filename }}</p>{% endfor %}{% endfor %}
-<div class="cta"><a class="btn alt" href="/apply">{{ t("Check another project") }}</a></div>
+{% for k, ups in uploads.items() %}{% for u in ups %}<p class="ok" style="font-size:15px">{{ t("Quote received") }}: <bdi class="file">{{ u.filename }}</bdi></p>{% endfor %}{% endfor %}
+<div class="cta noprint"><button type="button" class="btn alt" onclick="window.print()">{{ t("Print or save as PDF") }}</button><a class="btn alt" href="/apply">{{ t("Check another project") }}</a></div>
 <p class="help" style="margin-top:14px">{{ t("A pre-check against the Jordan National Green Taxonomy, not a credit decision. The bank decides.") }}</p>
 {% endblock %}

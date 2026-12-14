@@ -2,11 +2,11 @@
 {% block body %}
 <h1>{{ t('Rule library') }}</h1>
 {% for a in activities %}
-<div class="card"><h2>{{ a.name }} <span class="pill {{ a.verification.status.value }}">{{ a.verification.status.value }}</span></h2>
+<div class="card" dir="ltr" style="text-align:left"><h2>{{ a.name }} <span class="pill {{ a.verification.status.value }}">{{ a.verification.status.value }}</span></h2>
 <p class="mute">{{ a.sector }} · JNGT code {{ a.jngt_code }} · {{ a.source_ref }}</p>
 <table>{% for c in a.criteria %}
 <tr><td><b>{{ c.id }}</b><br>{{ c.description }}<br><small>{{ c.kind }} · {{ 'JNGT' if c.basis=='jngt' else 'ECO interpretation' }} · fail = {{ c.on_fail }}</small></td>
-<td><small>{{ c.source_ref }}</small><br><span class="pill {{ c.verification.status.value }}">{{ c.verification.status.value }}</span></td></tr>
+<td><small class="ref">{{ c.source_ref }}</small><br><span class="pill {{ c.verification.status.value }}">{{ c.verification.status.value }}</span></td></tr>
 {% endfor %}</table></div>
 {% endfor %}
 {% endblock %}

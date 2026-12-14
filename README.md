@@ -34,4 +34,10 @@ pip install pytest httpx && pytest -q
 
 ## Deploy
 
-Railway reads `railway.json` (start command, `/healthz`). Not deployed yet: on hold by owner's decision, 13 Dec 2026.
+Railway reads `railway.json` (start command, `/healthz`) and deploys on every push to `main`.
+
+## Interface and Arabic
+
+- `app/static/app.css`: the whole design system (tokens at the top). Templates carry structure only.
+- `app/i18n_ar.py`: hand-written Arabic with a glossary at the top; `app/i18n.py` holds older machine drafts that it overrides. English strings are the keys. Taxonomy criteria quoted from the JNGT stay in English.
+- Arabic needs one read-through by a native Arabic-speaking banker before a bank sees it.

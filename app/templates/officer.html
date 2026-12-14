@@ -1,16 +1,21 @@
 {% extends "base.html" %}
-{% block title %}{{ t("Officer queue") }} · Mizan Green{% endblock %}
+{% block title %}{{ t("Tickets") }} · {{ bname(staff_bank) }}{% endblock %}
 {% block body %}
-{% from "_logo.html" import logo %}<div class="bankpick" style="margin-bottom:10px">{{ logo(staff_bank, 40) }}<div><p class="kicker" style="margin:0">{{ staff_bank.name }}</p><h1 style="margin:0">{{ t("Officer queue") }}</h1></div></div>
-<p class="banner">{{ t("What to do: open a New ticket, check its documents, then approve, reject or ask for documents.") }}</p>
-<div class="tabs"><a href="?status=open" class="{{ 'on' if tab == 'open' }}">{{ t("Open") }} ({{ counts.new + counts.in_review + counts.docs_missing }})</a>
-{% for k, v in TICKET.items() %}<a href="?status={{ k }}" class="{{ 'on' if tab == k }}">{{ t(v[0]) }} ({{ counts[k] }})</a>{% endfor %}
-<a href="?status=all" class="{{ 'on' if tab == 'all' }}">{{ t("All") }} ({{ total }})</a></div>
-<section class="card">{% if rows %}<div class="list">
-{% for r in rows %}<a href="/loan/{{ r.loan.id }}"><span><b>{{ r.loan.borrower_name }}</b>
-<small><span class="pill {{ TICKET[r.ticket][1] }}">{{ t(TICKET[r.ticket][0]) }}</span> {{ r.loan.bank_ref }} · {{ "{:,.0f}".format(r.loan.amount_jod) }} JD{% if r.state.missing %} · {{ r.state.missing|length }} {{ t("docs missing") }}{% endif %}</small></span>
-{% if r.state.status in ('provisional','confirmed') %}<span class="pill {{ r.state.potential }}">{{ t(r.state.headline) }}</span>
-{% else %}<span class="pill {{ 'lapsed' if r.state.status == 'lapsed' else r.res.verdict.value }}">{{ t(r.state.headline) if r.state.headline else t(VERDICT_LABEL[r.res.verdict.value]).split(' (')[0] }}</span>{% endif %}</a>{% endfor %}
-</div>{% else %}<p class="mute">{{ t("No tickets here. Try the") }} <a href="/apply">{{ t("Mizan Green link") }}</a>.</p>{% endif %}</section>
-<div class="cta"><a class="btn alt" href="/start">{{ t("Screen a loan at the branch") }}</a><a class="btn alt" href="/report">{{ t("CBJ Template 3") }}</a></div>
+<div class="pagehead"><div><p class="kicker">{{ bname(staff_bank) }}</p><h1>{{ t("Tickets") }}</h1></div>
+<div class="acts"><a class="btn alt" href="/start">{{ t("Screen a loan at the branch") }}</a><a class="btn alt" href="/report">{{ t("CBJ Template 3") }}</a></div></div>
+<p class="mute">{{ t("Open a new ticket, check its documents, then approve, reject or ask for documents.") }}</p>
+<div class="tabs"><a href="?status=open" class="{{ 'on' if tab == 'open' }}">{{ t("Open") }} <span class="ct">{{ counts.new + counts.in_review + counts.docs_missing }}</span></a>
+{% for k, v in TICKET.items() %}<a href="?status={{ k }}" class="{{ 'on' if tab == k }}">{{ t(v[0]) }} <span class="ct">{{ counts[k] }}</span></a>{% endfor %}
+<a href="?status=all" class="{{ 'on' if tab == 'all' }}">{{ t("All") }} <span class="ct">{{ total }}</span></a></div>
+<section class="card">{% if rows %}<div class="table"><table class="rows">
+<thead><tr><th>{{ t("Borrower") }}</th><th>{{ t("Ticket") }}</th><th>{{ t("Result") }}</th><th class="n">{{ t("Amount (JD)") }}</th><th>{{ t("Documents") }}</th></tr></thead>
+{% for r in rows %}<tr>
+<td><a class="rowlink" href="/loan/{{ r.loan.id }}">{{ t(r.loan.borrower_name) }}</a><br><small class="ref">{{ r.loan.bank_ref }}</small></td>
+<td><span class="pill {{ TICKET[r.ticket][1] }}">{{ t(TICKET[r.ticket][0]) }}</span></td>
+<td class="wide-cell">{% if r.state.status in ('provisional','confirmed') %}<span class="pill {{ r.state.potential }}">{{ t(r.state.headline) }}</span>
+{% else %}<span class="pill {{ 'lapsed' if r.state.status == 'lapsed' else r.res.verdict.value }}">{{ t(r.state.headline) if r.state.headline else t(VERDICT_SHORT[r.res.verdict.value]) }}</span>{% endif %}</td>
+<td class="n" data-l="{{ t("Amount (JD)") }}">{{ "{:,.0f}".format(r.loan.amount_jod) }}</td>
+<td class="wide-cell">{% if r.state.docs %}{% if r.state.missing %}<span class="wait">{{ t("{n} missing").replace("{n}", r.state.missing|length|string) }}</span>{% else %}<span class="ok">{{ t("All checked") }}</span>{% endif %}{% endif %}</td>
+</tr>{% endfor %}</table></div>
+{% else %}<p class="mute">{{ t("No tickets here.") }} <a href="/apply">{{ t("Send one from the borrower link") }}</a></p>{% endif %}</section>
 {% endblock %}

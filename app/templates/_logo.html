@@ -1,5 +1,5 @@
 {% macro logo(b, size=36) -%}
 {%- set words = b.name.replace(" Bank", "").split() -%}
 {%- set ini = (words[0][0] ~ (words[1][0] if words|length > 1 else "")) | upper -%}
-<svg class="logo" width="{{ size }}" height="{{ size }}" viewBox="0 0 40 40" role="img" aria-label="{{ b.name }} logo (fictional)"><rect width="40" height="40" rx="10" fill="{{ b.colour }}"/><rect x="6" y="30" width="28" height="3" rx="1.5" fill="{{ b.accent }}"/><text x="20" y="25" text-anchor="middle" font-family="Almarai,Arial,sans-serif" font-weight="800" font-size="{{ 15 if ini|length > 1 else 18 }}" fill="#fff">{{ ini }}</text></svg>
+<svg class="logo" width="{{ size }}" height="{{ size }}" viewBox="0 0 40 40" role="img" aria-hidden="true"><rect width="40" height="40" rx="3" fill="{{ b.colour }}"/><rect x="6" y="30" width="28" height="3" rx="1.5" fill="{{ b.accent }}"/><text x="20" y="25" text-anchor="middle" font-family="IBM Plex Sans,Arial,sans-serif" font-weight="600" font-size="{{ 15 if ini|length > 1 else 18 }}" fill="#fff">{{ ini }}</text></svg>
 {%- endmacro %}

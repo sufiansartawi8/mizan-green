@@ -1,0 +1,5 @@
+{# score on the 0-100 ruler. bands=True shows the borrower bands (70 Good, 90 Excellent). #}
+{% macro score(value, bad=False, bands=True) -%}
+<div class="scale {{ 'bad' if bad }}" style="--p:{{ value or 0 }}" role="img" aria-label="{{ value }} / 100"><div class="scale-track {{ '' if bands else 'flat' }}"><i></i><b></b></div>
+<div class="scale-ticks"><span style="--at:0">0</span>{% if bands %}<span style="--at:70">70</span><span style="--at:90">90</span>{% else %}<span style="--at:50">50</span><span class="end">100</span>{% endif %}</div></div>
+{%- endmacro %}

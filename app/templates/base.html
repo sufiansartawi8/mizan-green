@@ -3,138 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2f3336">
-<title>{% block title %}Mizan Green{% endblock %}</title>
+<meta name="theme-color" content="{{ bank.colour if bank else '#12304f' }}">
+<title>{% block title %}{{ t("Mizan Green") }}{% endblock %}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
-<style>
-/* ECO Consult palette (ecoconsult.jo): cyan #00b9f1, charcoal #2f3336, slate #455560. Traffic-light colours only for verdicts. */
-:root{--eco:#00b9f1;--eco-d:#0089b8;--eco-l:#e8f8fe;--char:#2f3336;--slate:#455560;--bg:#f5f7f8;--ink:#1f2326;--mute:#6b7680;--line:#e3e8ec;
---g:#1e8e4e;--a:#b7790c;--r:#c62828;--rad:16px}
-*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}
-body{margin:0;font:17px/1.55 Almarai,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);overflow-x:clip}
-a{color:var(--eco-d)}
-header{background:var(--char);color:#fff;padding:12px max(16px,env(safe-area-inset-left));display:flex;gap:6px;align-items:center}
-.brand{display:flex;align-items:center;gap:10px;margin-inline-end:auto;text-decoration:none;color:#fff}
-.brand img{height:26px}.pn{font-size:17px;font-weight:800;border-inline-start:1px solid #5d6870;padding-inline-start:10px;white-space:nowrap}.pn span{color:var(--eco)}
-nav a{color:#cfd6db;text-decoration:none;font-size:14px;font-weight:700;padding:10px 10px;border-radius:8px;white-space:nowrap}
-nav a:hover,nav a.on{color:#fff;background:#3c4246}
-@media(max-width:520px){.brand img{display:none}.pn{border:0;padding:0}nav .hide-s{display:none}}
-main{max-width:640px;margin:0 auto;padding:22px 16px 48px}
-.card{background:#fff;border-radius:var(--rad);padding:22px;margin:0 0 14px;box-shadow:0 1px 2px rgba(20,30,40,.06),0 4px 16px rgba(20,30,40,.04)}
-h1{font-size:clamp(24px,5.4vw,30px);line-height:1.2;margin:0 0 10px;font-weight:800;letter-spacing:-.2px}
-h2{font-size:18px;margin:0 0 12px}
-p{margin:0 0 12px}small,.mute{color:var(--mute)}.mute{font-size:15px}
-label{display:block;font-weight:700;font-size:15px;margin:18px 0 6px}
-input,select{width:100%;min-height:50px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font:inherit;font-size:17px;background:#fff;color:var(--ink)}
-input:focus,select:focus,button:focus-visible,a:focus-visible{outline:none;border-color:var(--eco);box-shadow:0 0 0 3px rgba(0,185,241,.25)}
-button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;background:var(--eco);color:#fff;border:0;border-radius:12px;padding:12px 22px;font:inherit;font-weight:800;text-decoration:none;cursor:pointer}
-button:hover,.btn:hover{background:var(--eco-d)}
-.btn.alt{background:#fff;color:var(--slate);box-shadow:inset 0 0 0 1.5px var(--line)}.btn.alt:hover{box-shadow:inset 0 0 0 1.5px var(--eco)}
-.ghost{background:none;color:var(--mute);min-height:44px;padding:8px 4px;font-weight:700}.ghost:hover{background:none;color:var(--eco-d)}
-.pill{display:inline-block;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:800;white-space:nowrap}
-.green{background:#e3f4ea;color:var(--g)}.amber{background:#fdf1d9;color:var(--a)}.red{background:#fde7e7;color:var(--r)}
-.lapsed{background:#f3e5f5;color:#6a1b9a}.hero.lapsed{background:#6a1b9a}
-.out_of_scope{background:#ebeff2;color:var(--slate)}.insufficient_information{background:#eef0f2;color:var(--mute)}
-.draft{background:#fff4cc;color:#7a5b00}.verified{background:#e3f4ea;color:var(--g)}.dnsh{background:var(--eco-l);color:var(--eco-d)}
-.banner{background:var(--eco-l);border-radius:12px;padding:12px 14px;font-size:14px;margin:0 0 14px;color:var(--slate)}
-.table{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:12px 4px;text-align:start;vertical-align:top}
-tr:last-child td{border-bottom:0}
-.ok{color:var(--g);font-weight:800}.bad{color:var(--r);font-weight:800}.na{color:var(--mute);font-weight:800}
-.big{font-size:28px;font-weight:800;line-height:1.1}
-/* survey */
-.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
-.progress{flex:1;height:6px;background:#e1e7eb;border-radius:6px;overflow:hidden}#bar{height:100%;background:var(--eco);border-radius:6px;transition:width .3s}
-.stage{font-size:13px;font-weight:800;color:var(--eco-d);white-space:nowrap}
-.wcard{padding:28px 22px 24px}
-.choices{display:grid;gap:10px;margin-top:20px}
-.choice{display:flex;justify-content:space-between;align-items:center;gap:14px;text-align:start;width:100%;min-height:60px;background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:14px;padding:14px 18px;font-weight:400}
-.choice::after{content:"›";font-size:24px;color:#b5c0c8;line-height:1}[dir=rtl] .choice::after{content:"‹"}
-.choice:hover{background:var(--eco-l);border-color:var(--eco)}.choice:hover::after{color:var(--eco)}
-.choice.sel{border-color:var(--eco);background:var(--eco-l)}
-.choice b{display:block;font-weight:700;font-size:17px}.choice small{display:block;margin-top:3px;font-size:14px}
-.choice.pend{border-style:dashed;background:transparent;min-height:52px}.choice.pend b{font-weight:400;color:var(--mute);font-size:15px}.choice.pend::after{content:""}
-.more{margin-top:14px}
-.next{width:100%;margin-top:24px}
-.kicker{color:var(--eco-d);font-weight:800;font-size:14px;margin:0 0 8px}
-.help{font-size:15px;color:var(--mute)}
-.quote{white-space:pre-line;font-size:14px;background:#f6f8f9;border-radius:10px;padding:12px;color:var(--slate);max-height:260px;overflow:auto}
-details summary{cursor:pointer;margin:6px 0;color:var(--eco-d);font-weight:700;font-size:15px;list-style:none}
-details summary::-webkit-details-marker{display:none}details summary::before{content:"+ ";}details[open] summary::before{content:"− "}
-.err{color:var(--r);font-weight:700;margin:12px 0 0}
-.review td:first-child{color:var(--mute);width:38%;font-size:14px}
-/* result */
-.hero{border-radius:var(--rad);padding:24px 22px;color:#fff;margin-bottom:14px}
-.hero.green{background:var(--g)}.hero.amber{background:#c98a12}.hero.red{background:#c62828}.hero.out_of_scope{background:var(--slate)}.hero.insufficient_information{background:#6b7680}
-.hero h1{margin:4px 0 6px;color:#fff}.hero .sub{opacity:.9;font-size:15px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
-@media(max-width:560px){.tiles .score{flex-direction:column;align-items:flex-start;gap:8px}.ring{width:60px;height:60px}.ring span{width:46px;height:46px;font-size:18px}}
-.tile{background:#fff;border-radius:var(--rad);padding:16px 18px;box-shadow:0 1px 2px rgba(20,30,40,.06)}
-.score{display:flex;align-items:center;gap:14px}
-.ring{--p:0;width:72px;height:72px;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--eco) calc(var(--p)*1%),#e6ecf0 0)}
-.ring span{background:#fff;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:20px}
-.issue{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.issue:last-child{border:0}
-.issue .ic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px}
-.issue .ic.bad{background:#fde7e7}.issue .ic.na{background:#eef0f2}
-.check{display:flex;gap:12px;align-items:flex-start;font-weight:400;font-size:16px;margin:0;padding:12px 0;border-bottom:1px solid var(--line)}
-.check:last-child{border:0}.check input{width:22px;min-height:22px;height:22px;margin-top:2px;accent-color:var(--eco);flex:none}
-.cta{display:flex;gap:10px;flex-wrap:wrap}.cta>*{flex:1 1 200px}
-.list a{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}
-.list a:last-child{border:0}.list b{display:block}.list small{display:block}
-footer{max-width:640px;margin:0 auto;padding:0 16px 32px;color:var(--mute);font-size:13px;display:flex;gap:14px;flex-wrap:wrap}
-footer a{color:var(--mute)}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-.flow-n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--eco);color:#fff;font-size:13px;margin-inline-end:8px}
-.flow-arrow{text-align:center;color:var(--eco);font-size:22px;font-weight:800;margin:-6px 0 8px}
-.demobar{background:#fff7d6;color:#6b5200;font-size:13px;padding:8px 16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}
-.who{display:flex;align-items:center;gap:6px;margin:0}.who select{min-height:30px;width:auto;padding:2px 8px;font-size:13px;border-radius:8px}
-.tbar{display:flex;flex-wrap:wrap;gap:8px}.tbar button{min-height:40px;padding:8px 14px;font-size:14px}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 12px}.tabs a{font-size:14px;font-weight:700;text-decoration:none;padding:6px 12px;border-radius:999px;background:#fff;color:var(--slate);border:1px solid var(--line)}.tabs a.on{background:var(--char);color:#fff;border-color:var(--char)}
-.log td{font-size:13px}.chips{display:flex;gap:6px;flex-wrap:wrap}.chips a{display:inline-flex;align-items:center;gap:5px;text-decoration:none;color:#4a3d00;background:#fff;border:1px solid #ecd98a;border-radius:999px;padding:3px 10px 3px 4px;font-weight:700}
-.chips a.on{background:#4a3d00;color:#fff;border-color:#4a3d00}
-.logo{flex:none;display:block}.bankpick{display:flex;align-items:center;gap:14px}
-.later{opacity:.85}.later summary{color:var(--mute)}
-.bigscore{display:flex;align-items:center;gap:18px}.ring.lg{width:110px;height:110px}.ring.lg span{width:88px;height:88px;font-size:34px}
-.ring.bad{background:conic-gradient(var(--r) 100%,#e6ecf0 0)}.band{font-size:22px}
-ul.plain{margin:0;padding-inline-start:20px}ul.plain li{margin:6px 0}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
-.bar{height:8px;background:#e6ecf0;border-radius:6px;overflow:hidden;min-width:60px}.bar i{display:block;height:100%;background:var(--g)}
-.wide{max-width:980px}
-.steps3{display:grid;gap:10px;margin:18px 0 6px}.steps3 div{display:flex;gap:12px;align-items:flex-start}
-pre.tables{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;white-space:pre;overflow-x:auto;background:#f6f8f9;border-radius:10px;padding:12px;max-height:360px}
-.offer{border:2px solid var(--eco);border-radius:var(--rad);background:#fff;padding:22px;margin:0 0 14px}
-.offer h2{font-size:22px;margin:4px 0 6px}.offer dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:14px 0;font-size:15px}
-.offer dt{color:var(--mute)}.offer dd{margin:0;font-weight:700}
-.tip{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.tip:last-child{border:0}
-.tip .ic{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--eco-l);color:var(--eco-d);font-weight:800}
-.grade{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:14px}
-.grade.A,.grade.B{background:#e3f4ea;color:var(--g)}.grade.C{background:#fdf1d9;color:var(--a)}.grade.D{background:#fde7e7;color:var(--r)}
-.status{display:inline-block;border-radius:999px;padding:4px 12px;font-size:13px;font-weight:800;background:rgba(255,255,255,.22);color:#fff;margin-top:6px}
-.sent{background:#e3f4ea;color:var(--g);border-radius:12px;padding:14px 16px;font-weight:700;margin:0 0 14px}
-.qr{display:block;width:180px;height:180px;margin:6px auto 10px;background:#fff;padding:8px;border-radius:12px}
-.linkbox{font-size:14px;word-break:break-all;background:#f6f8f9;border-radius:10px;padding:10px 12px;color:var(--slate)}
-.fict{font-size:12px;font-weight:800;letter-spacing:.3px;background:#ffe9a8;color:#6b5200;border-radius:6px;padding:2px 7px;margin-inline-start:8px;vertical-align:middle}
-</style>
-{% if bank %}<style>:root{--eco:{{ bank.accent }};--eco-d:{{ bank.colour }};--eco-l:#efecfa;--char:{{ bank.colour }}}header{background:{{ bank.colour }}}</style>{% endif %}
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/app.css?v={{ ASSET_V }}">
+{% if bank %}<style>:root{--eco:{{ bank.colour }};--eco-d:{{ bank.colour_dark or bank.colour }};--char:{{ bank.colour }}}</style>{% endif %}
 </head>
 <body>
-<header>
+{% set path = request.url.path %}
+<header><div class="hd">
 {% if bank %}{% from "_logo.html" import logo %}
-<a class="brand" href="/b/{{ bank.slug }}">{{ logo(bank, 30) }}<span class="pn" style="border:0;padding:0">{{ bank.name_ar if lang=='ar' else bank.name }}</span><span class="fict">{{ t("FICTIONAL") }}</span></a>
-<nav><a href="/lang/{{ 'en' if lang=='ar' else 'ar' }}">{{ "EN" if lang=='ar' else "عربي" }}</a></nav>
+<a class="brand" href="/b/{{ bank.slug }}">{{ logo(bank, 30) }}<span class="pn">{{ bname(bank) }}</span><span class="fict">{{ t("FICTIONAL") }}</span></a>
+<nav><a class="lang" href="/lang/{{ 'en' if lang=='ar' else 'ar' }}" lang="{{ 'en' if lang=='ar' else 'ar' }}">{{ "English" if lang=='ar' else "العربية" }}</a></nav>
 {% else %}
-<a class="brand" href="/"><img src="https://www.ecoconsult.jo/themes/custom/ecoconsult/logo.svg" alt="ECO Consult"><span class="pn">{{ "ميزان" if lang=='ar' else "Mizan" }} <span>{{ "الأخضر" if lang=='ar' else "Green" }}</span></span></a>
-<nav><a href="/dashboard">{{ t("Dashboard") }}</a><a href="/officer">{{ t("Tickets") }}</a><a href="/report" class="hide-s">{{ t("Template 3") }}</a><a href="/admin" class="hide-s">{{ t("Admin") }}</a><a href="/lang/{{ 'en' if lang=='ar' else 'ar' }}">{{ "EN" if lang=='ar' else "عربي" }}</a></nav>
+<a class="brand" href="/"><svg class="mark" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M13 4v18M8 22h10M4 8h18"/><path d="M4 8l-2.5 7h5zM22 8l-2.5 7h5z" stroke-linejoin="round"/></svg><span class="pn">{{ t("Mizan Green") }}</span></a>
+<nav>{% if staff_bank %}<a href="/dashboard" class="{{ 'on' if path == '/dashboard' }}">{{ t("Dashboard") }}</a><a href="/officer" class="{{ 'on' if path == '/officer' or path.startswith('/loan') }}">{{ t("Tickets") }}</a><a href="/report" class="{{ 'on' if path == '/report' }}">{{ t("Template 3") }}</a><a href="/admin" class="hide-s {{ 'on' if path == '/admin' }}">{{ t("Admin") }}</a>
+{% else %}<a href="/apply" class="{{ 'on' if path == '/apply' }}">{{ t("Check a project") }}</a><a href="/track" class="hide-s {{ 'on' if path == '/track' }}">{{ t("Track a request") }}</a><a href="/dashboard">{{ t("For banks") }}</a>{% endif %}
+<a class="lang" href="/lang/{{ 'en' if lang=='ar' else 'ar' }}" lang="{{ 'en' if lang=='ar' else 'ar' }}">{{ "English" if lang=='ar' else "العربية" }}</a></nav>
 {% endif %}
-</header>
-{% if staff_bank %}{% from "_logo.html" import logo %}<div class="demobar"><span>{{ t("Demo mode, no login. Production uses the bank's own SSO or login.") }}</span>
-{% if not lock_bank %}<span class="chips">{% for slug, b in all_banks.items() %}<a href="?bank={{ slug }}" class="{{ 'on' if slug == staff_bank.slug }}">{{ logo(b, 18) }} {{ b.name }}</a>{% endfor %}</span>{% endif %}
-<form method="get" class="who">{% if lock_bank %}{{ logo(staff_bank, 18) }} <b>{{ staff_bank.name }}</b> · {% endif %}{{ t("View as") }}
-<select name="user" onchange="this.form.submit()" aria-label="{{ t('View as') }}">{% for u in bank_users %}<option value="{{ u.id }}" {{ 'selected' if u.id == staff_user.id }}>{{ u.name }}</option>{% endfor %}</select></form></div>{% endif %}
-<main class="{{ 'wide' if wide }}">
+</div></header>
+{% if staff_bank %}{% from "_logo.html" import logo %}<div class="demobar"><div><span class="tagx">{{ t("DEMO") }}</span><span>{{ t("No login in the demo. A live bank uses its own sign-in.") }}</span>
+{% if not lock_bank %}<span class="chips">{% for slug, b in all_banks.items() %}<a href="?bank={{ slug }}" class="{{ 'on' if slug == staff_bank.slug }}">{{ logo(b, 18) }} {{ bname(b) }}</a>{% endfor %}</span>{% endif %}
+<form method="get" class="who">{% if lock_bank %}{{ logo(staff_bank, 18) }} <b>{{ bname(staff_bank) }}</b>{% endif %}<label for="viewas" style="margin:0;font-weight:400;font-size:13px">{{ t("View as") }}</label>
+<select id="viewas" name="user" onchange="this.form.submit()">{% for u in bank_users %}<option value="{{ u.id }}" {{ 'selected' if u.id == staff_user.id }}>{{ t(u.name) }}</option>{% endfor %}</select></form></div></div>{% endif %}
+<main class="{{ 'wide' if wide or staff_bank }} {% block mainclass %}{% endblock %}">
 {% block body %}{% endblock %}
 </main>
-{% if bank %}<footer><span>{{ t("Green check powered by Mizan Green · ECO Consult") }}</span><span>{{ t("Demo Bank is a fictional bank for this demo. Not an offer of credit.") }}</span></footer>
-{% else %}<footer><span>Mizan Green · ECO Consult</span><span>{{ t("Demo build. JNGT rule wording verified; ECO interpretations still draft. Not for credit decisions.") }}</span><a href="/portfolio">{{ t("Portfolio (later phase)") }}</a><a href="/rules">{{ t("Rule library") }}</a></footer>{% endif %}
+{% if bank %}<footer><span>{{ t("Green check by Mizan Green") }}</span><span>{{ t("Fictional bank for this demo. Not an offer of credit.") }}</span></footer>
+{% else %}<footer><span>{{ t("Mizan Green") }} · ECO Consult</span><span>{{ t("Demo build. JNGT rule wording verified; ECO interpretations still draft. Not for credit decisions.") }}</span><a href="/demo">{{ t("Demo script") }}</a><a href="/rules">{{ t("Rule library") }}</a><a href="/portfolio">{{ t("Portfolio (later phase)") }}</a></footer>{% endif %}
 </body>
 </html>
