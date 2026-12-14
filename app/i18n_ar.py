@@ -1108,6 +1108,37 @@ AR = {
     "Download fills the official Annex 2 workbook; the reporting officer signs off": "التنزيل يعبّئ ملف الملحق 2 الرسمي، ويوقّعه مسؤول التقارير",
     "Proof promised before disbursement did not arrive by": "الإثبات الذي وُعد به قبل الصرف لم يصل حتى",
     "screened loans": "قرضًا مفحوصًا",
+    # --- three separate results, borrower-type questions, how the bank connects (14 Dec) ---
+    "Green eligibility": "الأهلية الخضراء", "Do no significant harm": "عدم الإضرار الجسيم",
+    "Minimum social safeguards": "الضمانات الاجتماعية الدنيا",
+    "The asset financed": "الأصل المموَّل", "The company": "الشركة",
+    "Is the project green?": "هل المشروع أخضر؟",
+    "Does it avoid harming the environment?": "هل يتجنب الإضرار بالبيئة؟",
+    "Does the company respect labour and safety law?": "هل تلتزم الشركة بقانون العمل والسلامة المهنية؟",
+    "Not answered yet": "لم تتم الإجابة بعد", "Not applicable": "لا ينطبق",
+    "Not in the taxonomy": "خارج التصنيف", "Not aligned": "غير متوافق", "checks met": "معايير مستوفاة",
+    "Individuals and households are not checked": "لا يُطبَّق على الأفراد والأسر",
+    "Three separate results. A loan counts as green only when the first is Green and the other two are Yes (JNGT FAQs Q1.4, p.2).":
+        "ثلاث نتائج منفصلة. يُحتسب القرض أخضر فقط إذا كانت الأولى «أخضر» والأخريان «نعم» (الأسئلة الشائعة للتصنيف، س 1.4، ص 2).",
+    "Large company: a short written note is expected. Look up the site's hazards, ask whether the asset is sensitive to them, check the trend, and list the design measures for the material ones (JNGT FAQs pp.13-14).":
+        "شركة كبيرة: يُتوقع تقديم مذكرة مكتوبة قصيرة. حدّد المخاطر في الموقع، وهل الأصل حساس لها، وراجع اتجاهها، واذكر إجراءات التصميم للمخاطر المهمة (الأسئلة الشائعة للتصنيف، ص 13-14).",
+    "Large company: the environmental approval or licence, and the EIA with its measures where Regulation 37 of 2005 requires one.":
+        "شركة كبيرة: الموافقة أو الرخصة البيئية، وتقييم الأثر البيئي وإجراءاته حيث يتطلبه النظام رقم 37 لسنة 2005.",
+    "No climate risk screening.": "لم يُجرَ فحص لمخاطر المناخ.",
+    "Environmental, water or waste compliance, or a required EIA, is not evidenced.": "لا يوجد إثبات للالتزام بقوانين البيئة أو المياه أو النفايات، أو لتقييم الأثر البيئي المطلوب.",
+    "How this bank connects": "طريقة ربط البنك",
+    "Choose how green loan requests reach the bank. A bank can use one way or both.": "اختر كيف تصل طلبات القروض الخضراء إلى البنك. يمكن للبنك استخدام طريقة واحدة أو الطريقتين.",
+    "Lead generation": "استقبال الطلبات من المقترضين", "Bank system integration (API)": "الربط مع نظام البنك (API)", "Both": "الطريقتان معًا",
+    "Borrowers check their project here and send it to the bank. It arrives as a ticket.": "يفحص المقترضون مشاريعهم هنا ويرسلونها إلى البنك، فتصل كطلب.",
+    "The bank's own loan system sends each request for screening and gets the three results back. The bank is not listed to borrowers.": "يرسل نظام القروض لدى البنك كل طلب للفحص ويستلم النتائج الثلاث. لا يظهر البنك في قائمة المقترضين.",
+    "Tickets from borrowers, and screening from the bank's own loan system.": "طلبات من المقترضين، وفحص من نظام القروض لدى البنك.",
+    "Loan system to connect": "نظام القروض المراد ربطه", "Not chosen yet": "لم يُحدَّد بعد",
+    "Loan origination system (LOS)": "نظام منح القروض (LOS)", "Core banking system": "النظام المصرفي الأساسي",
+    "This list is a placeholder until banks tell us which systems they run. No connector to any of them is built yet.": "هذه القائمة مؤقتة إلى أن تخبرنا البنوك بالأنظمة التي تستخدمها. لم يُبنَ أي ربط مع أي منها بعد.",
+    "Screening API for the bank's system": "واجهة الفحص لنظام البنك",
+    "The bank's system sends one loan request and receives the three results: green eligibility, do no significant harm, and minimum social safeguards. Nothing is saved by this call.": "يرسل نظام البنك طلب قرض واحدًا ويستلم النتائج الثلاث: الأهلية الخضراء، وعدم الإضرار الجسيم، والضمانات الاجتماعية الدنيا. لا يُحفظ شيء في هذا الاستدعاء.",
+    "Example build: open endpoint, no key. A pilot adds a key per bank and the field mapping for the bank's system.": "نسخة تجريبية: واجهة مفتوحة بلا مفتاح. في المرحلة التجريبية يُضاف مفتاح لكل بنك ومطابقة الحقول مع نظام البنك.",
+    "Changed how the bank connects": "تغيير طريقة ربط البنك", "Save": "حفظ",
 }
 
 

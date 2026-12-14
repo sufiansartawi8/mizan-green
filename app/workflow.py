@@ -13,7 +13,7 @@ from . import applications as apps
 from . import db
 from . import workspace as ws
 from .demo import EE_OK, EV_OK, RETRO_AMBER, SOLAR_OK
-from .engine import load_activities, screen
+from .engine import load_activities, screen, activity_of
 from .evidence import PROOF_DAYS_DEFAULT, file_state, signoff_record
 from .template3 import aligned_amount
 from .models import LoanRequest
@@ -39,7 +39,7 @@ _PNG = bytes.fromhex("89504e470d0a1a0a0000000d4948445200000001000000010806000000
 def _state(loan_id: int):
     loan, res = db.get(loan_id)
     meta = db.get_meta(loan_id)
-    act = load_activities().get(res.activity_id or "")
+    act = activity_of(res)
     return loan, res, meta, act, file_state(act, res, meta.get("checked", {}), meta)
 
 

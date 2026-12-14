@@ -25,6 +25,13 @@ const B = D.borrower;                        // SME fills it in (the Ishara link
 const S0 = D.bank ? D.bank.slug : null;
 const QF = el('<input type="file" name="quote" accept="image/*,application/pdf" capture="environment">'); // kept across steps
 
+// Questions depend on who borrows: no social-safeguards question for an individual or household,
+// two extra do-no-significant-harm questions for a large company.
+function inputsFor(a) {
+  let xs = a.inputs.filter(f => !(S.btype === 'individual' && a.skip_individual.includes(f.key)));
+  if (S.btype === 'corporate') xs = xs.concat(D.corporate_extra.filter(f => !a.keys.includes(f.key)));
+  return xs;
+}
 // ---------- step definitions ----------
 function steps() {
   // Purpose comes second: it decides the outcome. Borrower details follow the taxonomy questions.
@@ -33,7 +40,7 @@ function steps() {
   const tail = B ? [stBasics, stGovernorate, stAmount] : [stBasics, stSector, stGovernorate, stAmount];
   if (p && p.purpose_type) return st.concat(tail, [stReview]);
   st.push(stActivity);
-  if (S.activity) A[S.activity].inputs.forEach((f, i) => st.push(() => stQuestion(f, i)));
+  if (S.activity) inputsFor(A[S.activity]).forEach((f, i) => st.push(() => stQuestion(f, i)));
   st.push(...tail);
   if (S.activity) st.push(stEligible);
   if (S.activity && B) st.push(stQuote);
@@ -206,7 +213,7 @@ function stEligible() {
 // 10. review + submit
 function stReview() {
   const p = D.purposes.find(x => x.id === S.purpose), a = S.activity ? A[S.activity] : null;
-  const pending = a ? a.inputs.filter(f => S.answers[f.key] === null || S.answers[f.key] === undefined).length : 0;
+  const pending = a ? inputsFor(a).filter(f => S.answers[f.key] === null || S.answers[f.key] === undefined).length : 0;
   const n = el(`<div><h1>${tr('Check and screen')}</h1><table class="review">
     ${B && (S.bankName || D.bank) ? `<tr><td>${tr('Bank')}</td><td>${esc(S.bankName || D.bank.name)}</td></tr>` : ''}
     <tr><td>${tr('Borrower')}</td><td>${esc(S.bname)} · ${tr(S.btype)}</td></tr>

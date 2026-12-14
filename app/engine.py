@@ -7,11 +7,16 @@ from pathlib import Path
 from typing import Any, Optional
 
 from .models import (
-    Activity, Criterion, CriterionResult, LoanRequest, Operator, RuleStatus,
+    Activity, Criterion, CriterionResult, InputField, LoanRequest, Operator, RuleStatus,
     ScreeningResult, Verdict,
 )
 
 RULES_DIR = Path(__file__).parent / "rules"
+SCOPE = json.loads((Path(__file__).parent / "data" / "borrower_scope.json").read_text(encoding="utf-8"))
+# One statement of what the loan pays for: the loan's eligible amount. These rule-file
+# questions repeat it, so they are not asked; unanswered counts as met (JNGT FAQs v8 Q3.6, p.8).
+PROCEEDS_PREFIX = "proceeds_to_"
+SC_KINDS = ("eligibility", "technical", "exclusion", "evidence")
 
 
 # Catalogue entries that have a guided (detailed) version; hidden in the UI.
@@ -46,6 +51,66 @@ def visible_activities() -> tuple[list[Activity], dict[str, list[Activity]]]:
         if a.tier == "catalogue" and GUIDED_TWINS.get(a.id) not in acts:
             cat.setdefault(a.sector, []).append(a)
     return guided, cat
+
+
+def _btype(b) -> str:
+    return getattr(b, "value", b) or ""
+
+
+@lru_cache(maxsize=None)
+def scoped(activity_id: str, borrower_type: str = "") -> Optional[Activity]:
+    """The activity as it applies to this kind of borrower (data/borrower_scope.json).
+
+    Individual or household: minimum social safeguards are not asked (enterprise-level test).
+    Large company: the two generic DNSH questions are asked on every activity.
+    """
+    act = load_activities().get(activity_id)
+    if act is None:
+        return None
+    rule = SCOPE.get(borrower_type) or {}
+    skip = set(rule.get("skip_kinds", []))
+    extra = [x for x in rule.get("extra", []) if all(f.key != x["input"]["key"] for f in act.inputs)]
+    if not skip and not extra:
+        return act
+    gone = {c.field for c in act.criteria if c.kind in skip}
+    keep = {c.field for c in act.criteria if c.kind not in skip}
+    return act.model_copy(update={
+        "inputs": [f for f in act.inputs if f.key not in gone - keep] + [InputField(**x["input"]) for x in extra],
+        "criteria": [c for c in act.criteria if c.kind not in skip] + [Criterion(**x["criterion"]) for x in extra],
+    })
+
+
+def activity_of(res: ScreeningResult) -> Optional[Activity]:
+    """The activity behind a result, with the questions its borrower type was asked."""
+    return scoped(res.activity_id, res.borrower_type or "") if res.activity_id else None
+
+
+def asked(act: Activity) -> list[InputField]:
+    """Questions to put to a person: everything except the repeated use-of-proceeds one."""
+    return [f for f in act.inputs if not f.key.startswith(PROCEEDS_PREFIX)]
+
+
+def three_results(results: list[CriterionResult], fail_modes: dict[str, str]) -> tuple[str, str, str]:
+    """Green eligibility of the asset (traffic light), DNSH of the asset (yes/no), minimum
+    social safeguards of the company (yes/no). 'open' = an answer is still missing;
+    'na' = nothing to check (safeguards for an individual or household)."""
+    sc = [r for r in results if r.kind in SC_KINDS]
+    bad = [r for r in sc if r.passed is False]
+    if any(fail_modes.get(r.criterion_id, "red") == "red" for r in bad):
+        elig = "red"
+    elif any(r.passed is None for r in sc):
+        elig = "unknown"
+    else:
+        elig = "amber" if bad else "green"
+
+    def yes_no(kind: str) -> str:
+        rs = [r for r in results if r.kind == kind]
+        if not rs:
+            return "na"
+        if any(r.passed is False for r in rs):
+            return "no"
+        return "open" if any(r.passed is None for r in rs) else "yes"
+    return elig, yes_no("dnsh"), yes_no("mss")
 
 
 def _coerce(value: Any, ftype: str) -> Any:
@@ -128,7 +193,8 @@ def triage(loan: LoanRequest) -> ScreeningResult:
         results=[CriterionResult(criterion_id="triage.purpose", kind="eligibility", description="Use of proceeds",
                                  passed=None, message=msg, source_ref="JNGT Table 3-2, printed p.16",
                                  basis="jngt", status=RuleStatus.draft)],
-        uses_draft_rules=True,
+        uses_draft_rules=True, borrower_type=_btype(loan.borrower_type),
+        eligibility=verdict.value if verdict == Verdict.out_of_scope else "unknown", dnsh="na", safeguards="na",
     )
 
 
@@ -148,12 +214,16 @@ def screen(loan: LoanRequest) -> ScreeningResult:
 def _screen_one(loan: LoanRequest) -> ScreeningResult:
     if loan.purpose_type in TRIAGE or not loan.activity_id:
         return triage(loan if loan.purpose_type in TRIAGE else loan.model_copy(update={"purpose_type": "unknown"}))
-    act = load_activities().get(loan.activity_id)
+    btype = _btype(loan.borrower_type)
+    act = scoped(loan.activity_id, btype)
     if act is None:
         raise KeyError(f"Unknown activity {loan.activity_id}")
 
     types = {f.key: f.type for f in act.inputs}
     answers = {k: _coerce(loan.answers.get(k), t) for k, t in types.items()}
+    for k in answers:
+        if k.startswith(PROCEEDS_PREFIX) and answers[k] is None:
+            answers[k] = True
     missing = [f.key for f in act.inputs if f.required and answers.get(f.key) is None]
 
     results: list[CriterionResult] = []
@@ -165,7 +235,7 @@ def _screen_one(loan: LoanRequest) -> ScreeningResult:
             passed = _check(c, v)
             msg = "Pass" if passed else c.fail_message
         results.append(CriterionResult(
-            criterion_id=c.id, kind=c.kind, description=c.description,
+            criterion_id=c.id, field=c.field, kind=c.kind, description=c.description,
             passed=passed, message=msg, source_ref=c.source_ref,
             basis=c.basis, status=c.verification.status,
         ))
@@ -185,9 +255,44 @@ def _screen_one(loan: LoanRequest) -> ScreeningResult:
         r.status == RuleStatus.draft for r in results)
 
     score, breakdown = green_score(results, verdict)
+    elig, dnsh, mss = three_results(results, fail_modes)
     return ScreeningResult(
+        borrower_type=btype, eligibility=elig, dnsh=dnsh, safeguards=mss,
         green_score=score, score_breakdown=breakdown,
         loan_id=loan.id, activity_id=act.id, activity_name=act.name,
         jngt_code=act.jngt_code, verdict=verdict, results=results,
         uses_draft_rules=uses_draft, missing_fields=missing,
     )
+
+
+ELIG_LABEL = {"green": ("Green", "green"), "amber": ("Amber", "amber"), "red": ("Red", "red"),
+              "unknown": ("Not answered yet", "insufficient_information"),
+              "out_of_scope": ("Not in the taxonomy", "out_of_scope")}
+YES_NO = {"yes": ("Yes", "green"), "no": ("No", "red"), "open": ("Not answered yet", "insufficient_information"),
+          "na": ("Not applicable", "out_of_scope")}
+
+
+def three(res: ScreeningResult) -> list[dict]:
+    """The three results as display rows: label, value, colour class and checks met."""
+    elig, dnsh, mss = res.eligibility, res.dnsh, res.safeguards
+    if elig is None:                       # result saved before the split
+        act = activity_of(res)
+        elig, dnsh, mss = three_results(res.results, {c.id: c.on_fail for c in act.criteria} if act else {})
+        if not act:
+            elig = "out_of_scope" if res.verdict == Verdict.out_of_scope else "unknown"
+
+    def count(kinds):
+        rs = [r for r in res.results if r.kind in kinds]
+        return sum(1 for r in rs if r.passed), len(rs)
+    person = res.borrower_type == "individual"
+    rows = [("Green eligibility", "Is the project green?", "The asset financed", ELIG_LABEL[elig], SC_KINDS, ""),
+            ("Do no significant harm", "Does it avoid harming the environment?", "The asset financed", YES_NO[dnsh],
+             ("dnsh",), ""),
+            ("Minimum social safeguards", "Does the company respect labour and safety law?", "The company",
+             YES_NO[mss], ("mss",), "Individuals and households are not checked" if mss == "na" and person else "")]
+    out = []
+    for title, plain, scope, (value, css), kinds, note in rows:
+        met, total = count(kinds) if res.activity_id else (0, 0)
+        out.append({"title": title, "plain": plain, "scope": scope, "value": value, "css": css,
+                    "met": met, "total": total, "note": note})
+    return out

@@ -147,6 +147,7 @@ class Verdict(str, Enum):
 
 class CriterionResult(BaseModel):
     criterion_id: str
+    field: Optional[str] = None      # the question this criterion reads
     kind: str
     description: str
     passed: Optional[bool]           # None = answer missing
@@ -165,6 +166,11 @@ class ScreeningResult(BaseModel):
     results: list[CriterionResult]
     uses_draft_rules: bool
     missing_fields: list[str] = []
+    borrower_type: Optional[str] = None
+    # Three separate results. Aligned needs all three (JNGT FAQs v8 Q1.4, p.2).
+    eligibility: Optional[str] = None    # asset: green | amber | red | unknown | out_of_scope
+    dnsh: Optional[str] = None           # asset: yes | no | open | na
+    safeguards: Optional[str] = None     # company: yes | no | open | na (individuals, households)
     # Green credit score 0-100 (T&C 1.1 objective 1). None if information is missing.
     green_score: Optional[int] = None
     score_breakdown: list[dict] = []

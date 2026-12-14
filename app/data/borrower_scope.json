@@ -1,0 +1,50 @@
+{
+  "_note": "Which questions depend on who borrows. ECO method, draft until Sufyan verifies it. Criteria wording comes from the JNGT generic DNSH boxes; the choice of who is asked is ours.",
+  "individual": {
+    "skip_kinds": ["mss"],
+    "note": "Not applicable: the borrower is an individual or household, not an enterprise.",
+    "source_ref": "JNGT Box 4-1, printed p.17: safeguards are adhered to at enterprise level. JNGT FAQs 3.2, p.7: a household's financed asset can still be assessed. ECO reading, draft."
+  },
+  "corporate": {
+    "extra": [
+      {
+        "input": {
+          "key": "climate_risk_screen",
+          "label": "Physical climate risks screened (heat, dust/sandstorm, flood) and material ones addressed in design",
+          "label_ar": "تم فحص مخاطر المناخ المادية (الحرارة، الغبار والعواصف الرملية، السيول) ومعالجة المهم منها في التصميم",
+          "type": "boolean",
+          "help": "Large company: a short written note is expected. Look up the site's hazards, ask whether the asset is sensitive to them, check the trend, and list the design measures for the material ones (JNGT FAQs pp.13-14)."
+        },
+        "criterion": {
+          "id": "corp.dnsh.adaptation",
+          "field": "climate_risk_screen",
+          "operator": "is_true",
+          "kind": "dnsh",
+          "basis": "eco",
+          "description": "DNSH adaptation (generic), asked of every large company: physical climate risks screened and material ones addressed in the design.",
+          "fail_message": "No climate risk screening.",
+          "source_ref": "JNGT Box 4-3, printed pp.18-19. Fuller expectation for large corporates: JNGT FAQs 3.7, p.8 and Example 4, p.12. Asking it on every activity is the ECO method."
+        }
+      },
+      {
+        "input": {
+          "key": "env_compliance",
+          "label": "Complies with environmental, water and waste law; no EIA required, or EIA done and measures implemented",
+          "label_ar": "ملتزم بقوانين البيئة والمياه والنفايات؛ لا يلزم تقييم أثر بيئي، أو تم التقييم ونُفذت إجراءاته",
+          "type": "boolean",
+          "help": "Large company: the environmental approval or licence, and the EIA with its measures where Regulation 37 of 2005 requires one."
+        },
+        "criterion": {
+          "id": "corp.dnsh.env_compliance",
+          "field": "env_compliance",
+          "operator": "is_true",
+          "kind": "dnsh",
+          "basis": "eco",
+          "description": "DNSH water, pollution, circular economy, biodiversity (generic), asked of every large company: complies with environmental, water and waste law; EIA done where required and its measures implemented.",
+          "fail_message": "Environmental, water or waste compliance, or a required EIA, is not evidenced.",
+          "source_ref": "JNGT Boxes 4-4 to 4-7, printed pp.19-20. Fuller expectation for large corporates: JNGT FAQs 3.7, p.8 and Example 4, p.12. Asking it on every activity is the ECO method."
+        }
+      }
+    ]
+  }
+}

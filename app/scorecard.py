@@ -29,7 +29,7 @@ def sme_card(act, res, state) -> dict:
         why.append("This loan does not pay for a green project, so it has no green score")
     improve = []
     for r in pending:
-        q = labels.get(fields.get(r.criterion_id), r.description)
+        q = labels.get(r.field or fields.get(r.criterion_id), r.description)
         improve.append({"text": f"Confirm: {q}", "points": round(100 * KIND_WEIGHTS.get(r.kind, 1) / den)})
     improve.sort(key=lambda x: -x["points"])
     docs = [d.label for d in state.missing if d.source != "bank"]

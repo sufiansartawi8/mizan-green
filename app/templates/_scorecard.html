@@ -1,6 +1,7 @@
 <section class="card scorecard">
 <h2>{{ t("Your result") }}</h2>
 <p style="margin:0 0 4px"><span class="pill {{ state.potential if ok else ('red' if v == 'red' else 'out_of_scope') }}">{% if ok and state.potential == 'green' %}{{ t("Eligible for a green loan") }}{% elif ok %}{{ t("Eligible as a transition (Amber) project") }}{% elif v == 'red' %}{{ t("Not eligible as green") }}{% elif v == 'out_of_scope' %}{{ t("Not a green project") }}{% else %}{{ t("Answer the open questions to see if it qualifies") }}{% endif %}</span></p>
+{% from "_three.html" import three_results with context %}{{ three_results(res, True) }}
 <p class="mute" style="font-size:14px">{{ t("Green score out of 100") }}: <b style="color:var(--ink)">{{ card.score }}</b> · {{ t("70 and above is Good, 90 and above is Excellent.") }}</p>
 <h3 class="sech">{{ t("Why") }}</h3>
 <ul class="ticks">{% for w in card.why %}<li>{{ t(w) }}</li>{% endfor %}</ul>

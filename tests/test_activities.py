@@ -284,7 +284,7 @@ def test_marketplace(tmp_path, monkeypatch):
     with TestClient(app) as c:
         c.cookies.set("lang", "en")
         assert "Find out if your project qualifies" in c.get("/apply").text
-        data = {"borrower": "1", "borrower_name": "Quote SME", "borrower_type": "individual", "amount_jod": "20000",
+        data = {"borrower": "1", "borrower_name": "Quote SME", "borrower_type": "sme", "amount_jod": "20000",
                 "purpose_type": "asset", "activity_id": "transport.passenger_vehicles"}
         data |= {"a_" + k: ("yes" if v is True else v) for k, v in EV_OK.items() if k != "mss_ok"}
         r = c.post("/submit", data=data, files={"quote": ("quote.pdf", b"%PDF-1.4 demo", "application/pdf")},

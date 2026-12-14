@@ -8,12 +8,14 @@
 <p class="kicker"><a href="/officer" class="back" style="display:inline-flex;gap:8px;align-items:center;text-decoration:none">{{ t("Tickets") }}</a></p>
 <div class="hero {{ hv }}">
 <div class="sub"><b style="color:var(--ink)">{{ t(loan.borrower_name) }}</b> · <span class="ref">{{ loan.bank_ref }}</span> · {{ jd(loan.amount_jod) }}{% if home_bank %} · {{ t("from the {bank} borrower link").replace("{bank}", bname(home_bank)) }}{% endif %}</div>
-<h1>{% if state.headline %}{{ t(state.headline) }}{% else %}{{ t(VERDICT_LABEL[v]) }}{% endif %}</h1>
+<h1>{% if state.headline %}{{ t(state.headline) }}{% elif v == 'red' and res.eligibility in ('green', 'amber') %}{{ t('Not aligned') }}{% else %}{{ t(VERDICT_LABEL[v]) }}{% endif %}</h1>
 <div class="sub">{% if act %}{{ aname(act) }} · <span class="ref">{{ act.source_ref.split(',')[0] }}</span>{% else %}{{ t(res.activity_name) }}{% endif %}</div>
 {% if state.status == 'lapsed' %}<span class="status">{{ t("Proof not delivered by the deadline: removed from Template 3") }}</span>{% endif %}
 {% if state.status == 'verified' %}<span class="status">{{ t("Awaiting the second sign-off: not counted in Template 3 yet") }}</span>{% endif %}
 {% if state.status == 'provisional' %}<span class="status">{{ t("Requiring further evidence: not counted in Template 3 yet") }}</span>{% endif %}
 </div>
+{% from "_three.html" import three_results with context %}{{ three_results(res) }}
+<p class="help" style="margin:-6px 0 16px">{{ t("Three separate results. A loan counts as green only when the first is Green and the other two are Yes (JNGT FAQs Q1.4, p.2).") }}</p>
 <div class="cols">
 <div>
 {% set failed = res.results|selectattr("passed", "sameas", false)|list %}

@@ -8,7 +8,7 @@
 <input type="hidden" name="activity" value="{{ act.id }}"><input type="hidden" name="label" value="{{ label }}"><input type="hidden" name="amount_jod" value="{{ amount }}">
 <h2>{{ t("Taxonomy questions") }}</h2>
 <p class="help">{{ t("Answer for this line only. Leave a question empty if the answer is not known yet.") }}</p>
-{% for f in act.inputs %}
+{% for f in asked(act) %}
 <label>{{ f.label_ar if lang=='ar' and f.label_ar else f.label }}{% if f.unit %} <span class="ref">({{ f.unit }})</span>{% endif %}{% if not f.required %} <small>{{ t('optional') }}</small>{% endif %}</label>
 {% if f.type == 'select' %}
 <select name="a_{{ f.key }}"><option value="">{{ t('Select…') }}</option>{% for o in f.options %}<option value="{{ o }}">{{ t(o) }}</option>{% endfor %}</select>

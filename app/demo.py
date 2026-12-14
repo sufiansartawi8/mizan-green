@@ -9,7 +9,7 @@ from datetime import date
 
 from . import db
 from . import workspace as ws
-from .engine import load_activities, screen
+from .engine import load_activities, screen, activity_of
 from .evidence import documents, signoff_record
 from .models import LoanLine, LoanRequest
 
@@ -118,7 +118,7 @@ def seed_if_empty() -> int:
 def _save_checked(loan: LoanRequest) -> int:
     """Officer-entered demo loans: every document already checked (Confirmed)."""
     res = screen(loan)
-    act = load_activities().get(res.activity_id or "")
+    act = activity_of(res)
     checked = {d.key: True for d in documents(act, res, {})}
     meta = {"checked": checked, "channel": "officer", "bank": "demo-bank", "verified_by": "Omar (loan officer)",
             "signoff": signoff_record(res, checked, "Sami (credit risk)", "credit", date.today().isoformat()),
