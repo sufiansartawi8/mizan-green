@@ -2,11 +2,12 @@
 {% block title %}{{ t("Tickets") }} · {{ bname(staff_bank) }}{% endblock %}
 {% block body %}
 <div class="pagehead"><div><p class="kicker">{{ bname(staff_bank) }}</p><h1>{{ t("Tickets") }}</h1></div>
-<div class="acts"><a class="btn alt" href="/start">{{ t("Screen a loan at the branch") }}</a><a class="btn alt" href="/report">{{ t("CBJ Template 3") }}</a></div></div>
-<p class="mute">{{ t("Open a new ticket, check its documents, then approve, reject or ask for documents.") }}</p>
+<div class="acts"><a class="btn alt" href="/start">{{ t("Add a walk-in application") }}</a></div></div>
+<p class="mute">{{ t("Each ticket is one loan application. Open tickets need work; closed tickets are approved or rejected. A customer who applies at the branch is added as a walk-in application and lands here like any other.") }}</p>
 <div class="tabs"><a href="?status=open" class="{{ 'on' if tab == 'open' }}">{{ t("Open") }} <span class="ct">{{ counts.new + counts.in_review + counts.docs_missing }}</span></a>
-{% for k, v in TICKET.items() %}<a href="?status={{ k }}" class="{{ 'on' if tab == k }}">{{ t(v[0]) }} <span class="ct">{{ counts[k] }}</span></a>{% endfor %}
-<a href="?status=all" class="{{ 'on' if tab == 'all' }}">{{ t("All") }} <span class="ct">{{ total }}</span></a></div>
+<a href="?status=closed" class="{{ 'on' if tab == 'closed' }}">{{ t("Closed") }} <span class="ct">{{ counts.approved + counts.rejected }}</span></a>
+<a href="?status=all" class="{{ 'on' if tab == 'all' }}">{{ t("All") }} <span class="ct">{{ total }}</span></a>
+<span class="tabsep"></span>{% for k, v in TICKET.items() %}<a href="?status={{ k }}" class="minor {{ 'on' if tab == k }}">{{ t(v[0]) }} <span class="ct">{{ counts[k] }}</span></a>{% endfor %}</div>
 <section class="card">{% if rows %}<div class="table"><table class="rows">
 <thead><tr><th>{{ t("Borrower") }}</th><th>{{ t("Ticket") }}</th><th>{{ t("Result") }}</th><th class="n">{{ t("Amount (JD)") }}</th><th>{{ t("Documents") }}</th></tr></thead>
 {% for r in rows %}<tr>
@@ -17,5 +18,5 @@
 <td class="n" data-l="{{ t("Amount (JD)") }}">{{ "{:,.0f}".format(r.loan.amount_jod) }}</td>
 <td class="wide-cell">{% if r.state.docs %}{% if r.state.missing %}<span class="wait">{{ t("{n} missing").replace("{n}", r.state.missing|length|string) }}</span>{% else %}<span class="ok">{{ t("All checked") }}</span>{% endif %}{% endif %}</td>
 </tr>{% endfor %}</table></div>
-{% else %}<p class="mute">{{ t("No tickets here.") }} <a href="/apply">{{ t("Send one from the borrower link") }}</a></p>{% endif %}</section>
+{% else %}<p class="mute">{{ t("No tickets here.") }} </p>{% endif %}</section>
 {% endblock %}

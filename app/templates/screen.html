@@ -13,7 +13,6 @@
 {% endif %}
 <form method="post" class="card">
 <h2>{{ t("Loan") }}</h2>
-<label>{{ t('Loan reference') }}</label><input name="bank_ref" required placeholder="SME-2026-0142" dir="ltr">
 <label>{{ t('Borrower name') }}</label><input name="borrower_name" required>
 <label>{{ t('Borrower type') }}</label>
 <select name="borrower_type">{% for b in borrower_types %}<option value="{{ b }}">{{ t(b) if lang=='ar' else (b|upper if b=='sme' else b|capitalize) }}</option>{% endfor %}</select>

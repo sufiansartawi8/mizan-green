@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block title %}{{ t("My application") }} · {{ loan.bank_ref }}{% endblock %}
+{% block mainclass %}wide{% endblock %}
+{% block body %}
+{% from "_logo.html" import logo %}
+{% set v = res.verdict.value %}
+<div class="pagehead"><div><p class="kicker">{{ t("My application") }} · <span class="ref">{{ loan.bank_ref }}</span></p>
+<h1>{{ t(loan.purpose) if loan.purpose else (aname(act) if act else t("My application")) }}</h1>
+<p class="mute" style="margin:4px 0 0">{{ t(loan.borrower_name) }} · {{ jd(loan.amount_jod) }}</p></div>
+<div class="acts noprint"><a class="btn alt" href="/apply">{{ t("Start another application") }}</a></div></div>
+
+<div class="cols">
+<div>
+{% if with_bank %}
+<section class="card" id="banks">
+<h2>{{ t("Your banks") }}</h2>
+<p class="mute">{{ t("Where your application stands with each bank, side by side.") }}</p>
+<div class="table"><table class="rows">
+<thead><tr><th>{{ t("Bank") }}</th><th>{{ t("Loan offered") }}</th><th>{{ t("Rate") }}</th><th>{{ t("Repay over") }}</th><th>{{ t("Status") }}</th><th>{{ t("Documents checked") }}</th></tr></thead>
+{% for b in with_bank %}<tr>
+<td><span class="bankpick">{{ logo(b.bank, 28) }}<b>{{ bname(b.bank) }}</b></span></td>
+<td data-l="{{ t("Loan offered") }}">{{ t(b.offer.name) }}</td>
+<td data-l="{{ t("Rate") }}">{{ t(b.offer.rate) }}</td>
+<td data-l="{{ t("Repay over") }}">{{ t("Up to {n} years").replace("{n}", (b.offer.max_tenor_months // 12)|string) }}</td>
+<td data-l="{{ t("Status") }}"><span class="pill {{ TICKET[b.ticket][1] }}">{{ t(USER_TICKET[b.ticket]) }}</span><br><small>{{ t(b.status) }}</small></td>
+<td data-l="{{ t("Documents checked") }}"><bdi class="num">{{ b.n_checked }} / {{ b.n_docs }}</bdi></td>
+</tr>{% endfor %}</table></div>
+<p class="help" style="margin-top:12px">{{ t("Rates and repayment periods are examples. Each bank makes its own decision.") }}</p>
+</section>
+{% endif %}
+
+{% include "_scorecard.html" %}
+
+<section class="card" id="todo">
+<h2>{{ t("Your to-do list") }} {% if todo %}<span class="pill plain dnsh">{{ todo }}</span>{% else %}<span class="pill green plain">{{ t("All done") }}</span>{% endif %}</h2>
+{% if not todo %}<p class="mute">{{ t("Nothing is waiting on you. The banks will take it from here.") }}</p>{% endif %}
+{% if ok and not with_bank %}<p><a class="btn go" href="#offers">{{ t("Choose the banks to send to") }}</a></p>{% endif %}
+
+{% if questions %}
+<form method="post" action="/my/{{ aid }}/answers" class="sub">
+<h3>{{ t("Questions still open") }}</h3>
+<p class="mute">{{ t("You answered \"Not sure yet\" to these. Answer them when you can: each one can raise your score.") }}</p>
+{% for f in questions %}
+<label for="q_{{ f.key }}">{{ t(f.label) }}{% if f.unit %} <small>({{ t(f.unit) }})</small>{% endif %}</label>
+{% if f.type == 'boolean' %}<select id="q_{{ f.key }}" name="a_{{ f.key }}"><option value="">{{ t("Not sure yet") }}</option><option value="yes">{{ t("Yes") }}</option><option value="no">{{ t("No") }}</option></select>
+{% elif f.type == 'select' %}<select id="q_{{ f.key }}" name="a_{{ f.key }}"><option value="">{{ t("Not sure yet") }}</option>{% for o in f.options or [] %}<option value="{{ o }}">{{ t(o) }}</option>{% endfor %}</select>
+{% elif f.type == 'number' %}<input id="q_{{ f.key }}" name="a_{{ f.key }}" type="number" step="any" inputmode="decimal" dir="ltr">
+{% else %}<input id="q_{{ f.key }}" name="a_{{ f.key }}">{% endif %}
+{% if f.help %}<p class="help" style="margin-top:4px">{{ t(f.help) }}</p>{% endif %}
+{% endfor %}
+<button class="next" style="margin-top:14px">{{ t("Save my answers") }}</button>
+</form>
+{% endif %}
+
+{% if docs %}
+<div class="sub" id="docs">
+<h3>{{ t("Documents") }}</h3>
+<p class="mute">{{ t("A photo from your phone is fine. Upload each document once and every bank you chose receives it.") }}</p>
+{% if err %}<p class="err">{{ t("Please choose a photo (JPG, PNG) or PDF under 5 MB.") }}</p>{% endif %}
+{% for x in docs %}
+<form class="docrow" method="post" action="/my/{{ aid }}/docs" enctype="multipart/form-data">
+<div><b>{{ t(x.d.label) }}</b><br>
+<small>{% if x.checked %}<span class="ok">{{ t("Checked by a bank") }}</span>{% elif x.ups %}<span class="wait">{{ t("Received, waiting for the bank to check it") }}</span>{% else %}{{ t("Still needed") }}{% endif %}{% for u in x.ups %} · <bdi class="file">{{ u.filename }}</bdi>{% endfor %}</small></div>
+{% if not x.checked %}<div class="up"><input type="hidden" name="doc_key" value="{{ x.d.key }}">
+<input type="file" name="file" accept="image/*,application/pdf" required aria-label="{{ t(x.d.label) }}">
+<button class="btn alt">{{ t("Upload") }}</button></div>{% endif %}
+</form>{% endfor %}
+</div>
+{% endif %}
+</section>
+
+{% if more %}
+<form class="card" id="offers" method="post" action="/my/{{ aid }}/send">
+<h2>{% if with_bank %}{{ t("Add another bank") }}{% else %}{{ t("Compare offers and choose your banks") }}{% endif %}</h2>
+<p class="mute">{{ t("Tick one bank or several. Each bank you tick receives its own copy of your application, and you follow them all here.") }}</p>
+<div class="choices">{% for o in more %}
+<label class="choice"><span class="bankpick">{{ logo(o.bank, 40) }}<span><b>{{ bname(o.bank) }}</b>
+<small>{{ t(o.offer.name) }}</small><span class="terms"><span>{{ t("Up to {n} years").replace("{n}", (o.offer.max_tenor_months // 12)|string) }}</span><span>{{ t(o.offer.rate) }}</span></span></span></span>
+<input type="checkbox" name="bank" value="{{ o.bank.slug }}" {{ 'checked' if loop.first and not with_bank }} aria-label="{{ bname(o.bank) }}"></label>{% endfor %}</div>
+{% if need %}<p class="err">{{ t("Tick at least one bank and enter your mobile or email.") }}</p>{% endif %}
+{% if not meta.sme_contact %}
+<label for="contact">{{ t("Mobile or email") }}</label>
+<input id="contact" name="contact" required autocomplete="tel" placeholder="07X XXX XXXX" dir="ltr">
+<p class="help" style="margin-top:6px">{{ t("No account needed. We send you a code so you can come back to this dashboard.") }}</p>{% endif %}
+<button class="next go">{{ t("Send to the banks I ticked") }}</button>
+</form>
+{% elif not ok %}
+<section class="card"><h2>{{ t("Why there are no bank offers yet") }}</h2>
+<p class="mute">{% if v == 'insufficient_information' %}{{ t("Answer the open questions above first. Offers appear once the project can qualify.") }}{% else %}{{ t("This project does not qualify for a green loan as described. The tips above show what would change that.") }}{% endif %}</p></section>
+{% endif %}
+</div>
+
+<aside>
+<section class="card">
+<h2>{{ t("Come back any time") }}</h2>
+<table class="review">
+<tr><td>{{ t("Reference") }}</td><td><span class="ref">{{ loan.bank_ref }}</span></td></tr>
+{% if meta.sme_code %}<tr><td>{{ t("Code") }}</td><td><span class="ref">{{ meta.sme_code }}</span></td></tr>{% endif %}
+</table>
+<p class="help" style="margin-top:10px">{% if meta.sme_code %}{{ t("Your reference was created automatically. Enter it with your code on the tracking page to open this dashboard from any device. The code is shown here because no SMS is sent for example data.") }}{% else %}{{ t("Your reference was created automatically. Your code arrives when you send to your first bank.") }}{% endif %}</p>
+<a class="btn alt" style="width:100%" href="/track">{{ t("Tracking page") }}</a>
+</section>
+<section class="card">
+<h2>{{ t("Your project") }}</h2>
+<table class="review">
+{% if act %}<tr><td>{{ t("Type") }}</td><td>{{ aname(act) }}</td></tr>{% endif %}
+<tr><td>{{ t("Amount") }}</td><td>{{ jd(loan.amount_jod) }}</td></tr>
+{% if loan.governorate %}<tr><td>{{ t("Where") }}</td><td>{{ t(loan.governorate) }}</td></tr>{% endif %}
+{% if impact.tco2e is defined %}<tr><td>{{ t("CO₂ avoided") }}</td><td><bdi class="num">{{ impact.tco2e }}</bdi> {{ t("tonnes a year (estimate)") }}</td></tr>{% endif %}
+</table>
+<button type="button" class="btn alt noprint" style="width:100%;margin-top:12px" onclick="window.print()">{{ t("Print or save as PDF") }}</button>
+</section>
+</aside>
+</div>
+<p class="help">{{ t("A first check against Jordan's green lending rules, not a credit decision. Each bank decides.") }}</p>
+{% endblock %}

@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ t("Users") }} · {{ t("Mizan Green") }}{% endblock %}
+{% block mainclass %}wide{% endblock %}
+{% block body %}
+<section class="intro">
+<h1>{{ t("Does your project qualify for a green loan?") }}</h1>
+<p class="lede">{{ t("Answer a few questions, see your green score, and send one application to the banks you choose. No account needed.") }}</p>
+</section>
+<div class="doors">
+<a class="door" href="/apply"><b>{{ t("Start a new application") }}</b><small>{{ t("About 5 minutes. You can answer \"Not sure yet\" and come back.") }}</small><span class="btn go">{{ t("Start") }}</span></a>
+<a class="door" href="/track"><b>{{ t("Track an application") }}</b><small>{{ t("Use your reference and the code we sent you to open your dashboard.") }}</small><span class="btn alt go">{{ t("Track") }}</span></a>
+</div>
+{% if mine %}<section class="card"><h2>{{ t("Your applications on this device") }}</h2>
+<div class="table"><table class="rows"><thead><tr><th>{{ t("Reference") }}</th><th>{{ t("Project") }}</th><th class="n">{{ t("Amount (JD)") }}</th><th>{{ t("Banks") }}</th><th></th></tr></thead>
+{% for m in mine %}<tr><td><a class="rowlink ref" href="/my/{{ m.loan.id }}">{{ m.loan.bank_ref }}</a></td>
+<td>{{ t(m.loan.purpose) if m.loan.purpose else (aname(m.act) if m.act else "") }}</td>
+<td class="n" data-l="{{ t("Amount (JD)") }}">{{ "{:,.0f}".format(m.loan.amount_jod) }}</td>
+<td data-l="{{ t("Banks") }}">{% if m.n_banks %}{{ t("With {n} banks").replace("{n}", m.n_banks|string) }}{% else %}{{ t("Not sent yet") }}{% endif %}</td>
+<td><a class="btn alt go" href="/my/{{ m.loan.id }}">{{ t("Open dashboard") }}</a></td></tr>{% endfor %}</table></div></section>{% endif %}
+
+<section class="card">
+<h2>{{ t("The whole process, step by step") }}</h2>
+<ol class="wsteps plainsteps">
+{% for title, text in [
+ ("Tell us about your project", "What you want to buy or build, roughly what it costs, and where. Add the supplier quote if you have one."),
+ ("See your green score", "A score out of 100, in plain words: what already counts as green, what does not, and what would raise the score."),
+ ("Compare offers from banks", "You see every bank with a green loan for your kind of project, with its rate and repayment period side by side."),
+ ("Send to one bank or several", "Pick the banks you like and send once. Each bank only sees its own copy of your application."),
+ ("Get your reference and code", "A reference is created for you automatically, and a code arrives by SMS or email. Together they open your dashboard from any phone or computer."),
+ ("Finish your to-do list", "Your dashboard lists the questions still open and the documents each bank needs. Upload a document once and every bank you chose receives it."),
+ ("Follow each bank's answer", "See where your application stands with each bank, and compare the loans they offer."),
+ ("Get the loan", "The bank you choose approves and pays out. After that, a meter reading at 6 and 12 months shows the project is doing what it promised."),
+] %}<li class="wstep"><span class="wl">{{ "ABCDEFGH"[loop.index0] }}</span><div><h3>{{ t(title) }}</h3><p>{{ t(text) }}</p></div></li>{% endfor %}
+</ol>
+<div class="cta" style="margin-top:18px"><a class="btn go" href="/apply">{{ t("Start a new application") }}</a><a class="btn alt" href="/workflow/sme">{{ t("Watch an example go through every step") }}</a></div>
+</section>
+{% endblock %}

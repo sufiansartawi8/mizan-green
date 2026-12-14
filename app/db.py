@@ -152,3 +152,18 @@ def get_upload(upload_id: int):
     with conn() as c:
         return c.execute("SELECT loan_id, filename, content_type, data FROM uploads WHERE id=?",
                          (upload_id,)).fetchone()
+
+
+def update_loan(loan_id: int, loan: LoanRequest, result: ScreeningResult) -> None:
+    loan.id = loan_id
+    result.loan_id = loan_id
+    with conn() as c:
+        c.execute("UPDATE loans SET payload=?, result=? WHERE id=?",
+                  (loan.model_dump_json(), result.model_dump_json(), loan_id))
+
+
+def copy_uploads(src_loan_id: int, dst_loan_id: int) -> None:
+    with conn() as c:
+        c.execute("INSERT INTO uploads (loan_id, doc_key, filename, content_type, data) "
+                  "SELECT ?, doc_key, filename, content_type, data FROM uploads WHERE loan_id=?",
+                  (dst_loan_id, src_loan_id))

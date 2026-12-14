@@ -18,12 +18,14 @@
 <nav><a class="lang" href="/lang/{{ 'en' if lang=='ar' else 'ar' }}" lang="{{ 'en' if lang=='ar' else 'ar' }}">{{ "English" if lang=='ar' else "العربية" }}</a></nav>
 {% else %}
 <a class="brand" href="/"><svg class="mark" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M13 4v18M8 22h10M4 8h18"/><path d="M4 8l-2.5 7h5zM22 8l-2.5 7h5z" stroke-linejoin="round"/></svg><span class="pn">{{ t("Mizan Green") }}</span></a>
-<nav>{% if staff_bank %}<a href="/dashboard" class="{{ 'on' if path == '/dashboard' }}">{{ t("Dashboard") }}</a><a href="/officer" class="{{ 'on' if path == '/officer' or path.startswith('/loan') }}">{{ t("Tickets") }}</a><a href="/report" class="{{ 'on' if path == '/report' }}">{{ t("Template 3") }}</a><a href="/admin" class="{{ 'on' if path == '/admin' }}">{{ t("Admin") }}</a><a href="/workflow/bank">{{ t("How it works") }}</a>
-{% else %}<a href="/apply" class="{{ 'on' if path == '/apply' }}">{{ t("Check a project") }}</a><a href="/workflow/sme" class="{{ 'on' if path.startswith('/workflow') }}">{{ t("How it works") }}</a><a href="/track" class="hide-s {{ 'on' if path == '/track' }}">{{ t("Track a request") }}</a><a href="/dashboard">{{ t("For banks") }}</a>{% endif %}
+{% set on_users = path.startswith('/users') or path.startswith('/apply') or path.startswith('/track') or path.startswith('/my') or path == '/workflow/sme' %}
+<nav><a href="/" class="{{ 'on' if path == '/' }}">{{ t("Home") }}</a><a href="/users" class="{{ 'on' if on_users }}">{{ t("Users") }}</a><a href="/dashboard" class="{{ 'on' if staff_bank or path == '/workflow/bank' }}">{{ t("Banks") }}</a>
 <a class="lang" href="/lang/{{ 'en' if lang=='ar' else 'ar' }}" lang="{{ 'en' if lang=='ar' else 'ar' }}">{{ "English" if lang=='ar' else "العربية" }}</a></nav>
 {% endif %}
 </div></header>
-{% if staff_bank %}{% from "_logo.html" import logo %}<div class="demobar"><div><span>{{ t("Example data, no login. A live bank uses its own sign-in.") }}</span>
+{% if staff_bank %}{% from "_logo.html" import logo %}<div class="subnav"><div>
+<a href="/dashboard" class="{{ 'on' if path == '/dashboard' }}">{{ t("Dashboard") }}</a><a href="/officer" class="{{ 'on' if path == '/officer' or path.startswith('/loan') }}">{{ t("Tickets") }}</a><a href="/report" class="{{ 'on' if path == '/report' }}">{{ t("CBJ report") }}</a><a href="/admin" class="{{ 'on' if path == '/admin' }}">{{ t("Settings") }}</a><a href="/workflow/bank">{{ t("How it works") }}</a></div></div>
+<div class="demobar"><div><span>{{ t("Example data, no login. A live bank uses its own sign-in.") }}</span>
 {% if not lock_bank %}<span class="chips">{% for slug, b in all_banks.items() %}<a href="?bank={{ slug }}" class="{{ 'on' if slug == staff_bank.slug }}">{{ logo(b, 18) }} {{ bname(b) }}</a>{% endfor %}</span>{% endif %}
 <form method="get" class="who">{% if lock_bank %}{{ logo(staff_bank, 18) }} <b>{{ bname(staff_bank) }}</b>{% endif %}<label for="viewas" style="margin:0;font-weight:400;font-size:13px">{{ t("View as") }}</label>
 <select id="viewas" name="user" onchange="this.form.submit()">{% for u in bank_users %}<option value="{{ u.id }}" {{ 'selected' if u.id == staff_user.id }}>{{ t(u.name) }}</option>{% endfor %}</select></form></div></div>{% endif %}
@@ -31,6 +33,6 @@
 {% block body %}{% endblock %}
 </main>
 {% if bank %}<footer><span>{{ t("Green check by Mizan Green") }}</span><span>{{ t("Fictional bank for this demo. Not an offer of credit.") }}</span></footer>
-{% else %}<footer><span>{{ t("Mizan Green") }} · ECO Consult</span><span>{{ t("Demo build. JNGT rule wording verified; ECO interpretations still draft. Not for credit decisions.") }}</span><a href="/rules">{{ t("Rule library") }}</a><a href="/portfolio">{{ t("Portfolio (later phase)") }}</a></footer>{% endif %}
+{% else %}<footer><span>{{ t("Mizan Green") }} · ECO Consult</span><span>{{ t("Example data and fictional banks. Rule wording verified; interpretations still draft. Not a credit decision.") }}</span><a href="/rules">{{ t("Rule library") }}</a><a href="/portfolio">{{ t("Portfolio (later phase)") }}</a></footer>{% endif %}
 </body>
 </html>
