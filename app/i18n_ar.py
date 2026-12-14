@@ -15,7 +15,7 @@ import re
 
 AR = {
     # ---- brand, navigation, common
-    "Mizan Green": "ميزان الأخضر",
+    "Ishara": "إشارة",
     "Check a project": "افحص مشروعك",
     "Track a request": "تتبّع طلبًا",
     "For banks": "للبنوك",
@@ -29,7 +29,7 @@ AR = {
     "View as": "العرض بصفة",
     "Viewing as": "تعرض الصفحة بصفة",
     "read only.": "للقراءة فقط.",
-    "Green check by Mizan Green": "الفحص الأخضر مقدَّم من ميزان الأخضر",
+    "Green check by Ishara": "الفحص الأخضر مقدَّم من إشارة",
     "Fictional bank for this demo. Not an offer of credit.": "بنك افتراضي لأغراض العرض التجريبي. لا يُعد هذا عرضًا ائتمانيًا.",
     "Demo build. JNGT rule wording verified; ECO interpretations still draft. Not for credit decisions.": "نسخة تجريبية. تم التحقق من نصوص قواعد التصنيف الأخضر، أما تفسيرات ECO فما زالت مسودة. لا تُستخدم لاتخاذ قرارات ائتمانية.",
     "Portfolio (later phase)": "المحفظة (مرحلة لاحقة)",
@@ -943,7 +943,7 @@ AR = {
     'Follow one example request through every step, on the real screens.': 'تابع طلبًا تجريبيًا واحدًا في كل خطوة، على الشاشات الفعلية.',
     'Follow one request through every step': 'تابع طلبًا واحدًا في كل خطوة',
     "Follow the bank's review": 'متابعة مراجعة البنك',
-    "From the Mizan Green link, a bank's own link or a QR code at a branch or supplier. No account, no bank form.": 'من رابط ميزان الأخضر، أو رابط البنك نفسه، أو رمز QR في الفرع أو عند المورّد. بدون حساب وبدون نموذج بنكي.',
+    "From the Ishara link, a bank's own link or a QR code at a branch or supplier. No account, no bank form.": 'من رابط إشارة، أو رابط البنك نفسه، أو رمز QR في الفرع أو عند المورّد. بدون حساب وبدون نموذج بنكي.',
     'From the first question to the funded loan: check, score, offers, send, track, documents, decision.': 'من أول سؤال إلى القرض المموَّل: الفحص، الدرجة، العروض، الإرسال، المتابعة، المستندات، القرار.',
     'From the first ticket to the CBJ return: screen, verify, decide, memo, monitor, Template 3.': 'من أول طلب إلى تقرير البنك المركزي الأردني: الفحص، التحقق، القرار، المذكرة، المتابعة، النموذج 3.',
     'Generate an example request': 'إنشاء طلب تجريبي',
@@ -951,7 +951,7 @@ AR = {
     'Generate another example': 'إنشاء مثال آخر',
     'Get the green score and the reasons': 'الحصول على الدرجة الخضراء والأسباب',
     'Go to the bank workflow': 'الانتقال إلى مسار عمل البنك',
-    'How Mizan Green works': 'كيف يعمل ميزان الأخضر',
+    'How Ishara works': 'كيف تعمل إشارة',
     'How it works': 'كيف يعمل',
     'Keep the reference and the code': 'الاحتفاظ بالرقم المرجعي والرمز',
     "Named users with a role each (admin, loan officer, reporting), the bank's green loan offers and its branding. In a pilot the users come from the bank's own sign-in.": 'مستخدمون بأسمائهم ولكل منهم دور (مدير، موظف قروض، تقارير)، وعروض القروض الخضراء للبنك وهويته. في المرحلة التجريبية يأتي المستخدمون من نظام الدخول الخاص بالبنك.',

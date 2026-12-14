@@ -1,4 +1,4 @@
-"""Data model for Mizan Green.
+"""Data model for Ishara.
 
 Three layers:
   1. Taxonomy data  - Activity -> Criterion (rule). Every item carries a

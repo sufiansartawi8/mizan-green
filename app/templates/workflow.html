@@ -16,7 +16,7 @@
 <form method="post" action="/workflow/advance" class="inl"><input type="hidden" name="side" value="{{ side }}"><input type="hidden" name="step" value="{{ stepname }}"><button class="btn alt">{{ label }}</button></form>
 {%- endmacro %}
 
-<div class="pagehead"><div><p class="kicker">{{ t("How Mizan Green works") }}</p>
+<div class="pagehead"><div><p class="kicker">{{ t("How Ishara works") }}</p>
 <h1>{{ t("The SME workflow, from first question to funded loan") if side == 'sme' else t("The bank workflow, from first ticket to the CBJ return") }}</h1></div></div>
 <div class="tabs"><a href="/workflow/sme" class="{{ 'on' if side == 'sme' }}">{{ t("SME workflow") }}</a><a href="/workflow/bank" class="{{ 'on' if side == 'bank' }}">{{ t("Bank workflow") }}</a></div>
 {% if reset %}<p class="sent">{{ t("All example data was deleted and the starting cases were loaded again.") }}</p>{% endif %}
@@ -34,7 +34,7 @@
 
 {% if side == 'sme' %}
 {% call step(t("Open the green loan check"), done=x) %}
-<p>{{ t("From the Mizan Green link, a bank's own link or a QR code at a branch or supplier. No account, no bank form.") }}</p>
+<p>{{ t("From the Ishara link, a bank's own link or a QR code at a branch or supplier. No account, no bank form.") }}</p>
 <div class="acts"><a class="btn alt go" href="/apply">{{ t("Open a blank check") }}</a></div>{% endcall %}
 
 {% call step(t("Answer the questions"), done=x) %}

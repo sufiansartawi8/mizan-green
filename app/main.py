@@ -1,4 +1,4 @@
-"""Mizan Green web app (FastAPI + Jinja, phone-first)."""
+"""Ishara web app (FastAPI + Jinja, phone-first)."""
 from __future__ import annotations
 
 import json
@@ -42,13 +42,13 @@ def _lang_ctx(request):
 templates.context_processors = [_lang_ctx]
 templates.env.globals["TICKET"] = ws.TICKET
 # Product name shown everywhere. Change here (or set BRAND_NAME) when the brand changes; colours live in :root of static/app.css.
-BRAND = os.environ.get("BRAND_NAME", "Mizan Green")
+BRAND = os.environ.get("BRAND_NAME", "Ishara")
 templates.env.globals["BRAND"] = BRAND
 # Ticket states in the user's words
 templates.env.globals["USER_TICKET"] = {"new": "Received", "in_review": "Being reviewed", "docs_missing": "Needs documents",
                                         "approved": "Approved", "rejected": "Not approved"}
 
-app = FastAPI(title="Mizan Green")
+app = FastAPI(title="Ishara")
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 templates.env.globals["ASSET_V"] = str(int((BASE / "static" / "app.css").stat().st_mtime))
 
@@ -150,7 +150,7 @@ def _start_page(request: Request, bank: dict | None, borrower: bool = False):
 
 @app.get("/apply", response_class=HTMLResponse)
 def apply(request: Request):
-    """The one Mizan Green link: the SME answers, gets a green score, then compares banks' green offers."""
+    """The one Ishara link: the SME answers, gets a green score, then compares banks' green offers."""
     return _start_page(request, None, borrower=True)
 
 

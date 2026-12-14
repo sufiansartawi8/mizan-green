@@ -21,7 +21,7 @@ const el = (h) => { const d = document.createElement('div'); d.innerHTML = h; re
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const nm = a => AR ? (a.name_ar || tr(a.name)) : a.name;
 const lbl = f => (AR && f.label_ar) ? f.label_ar : f.label;
-const B = D.borrower;                        // SME fills it in (the Mizan Green link): no loan ref, no CBJ sector
+const B = D.borrower;                        // SME fills it in (the Ishara link): no loan ref, no CBJ sector
 const S0 = D.bank ? D.bank.slug : null;
 const QF = el('<input type="file" name="quote" accept="image/*,application/pdf" capture="environment">'); // kept across steps
 
@@ -84,7 +84,7 @@ function stIntro() {
   n.querySelector('.next').onclick = () => go(1);
   return n;
 }
-// 0. which bank (one Mizan Green link for every bank; the file goes to this bank only)
+// 0. which bank (one Ishara link for every bank; the file goes to this bank only)
 function stBank() {
   const n = el(`<div><h1>${tr('Which bank do you want to apply to?')}</h1><p class="mute">${tr('Your answers go to this bank only.')}</p><div class="choices"></div></div>`);
   const c = n.querySelector('.choices');
