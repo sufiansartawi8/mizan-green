@@ -2,7 +2,7 @@
 
 Screens bank loan requests (SME, corporate, individual) against the Jordan National Green Taxonomy (JNGT, Jan 2026) and fills CBJ Annex 2 Template 3 (Green Finance Report).
 
-**Ownership:** code written for Sufyan Sartawi's entry to the JOIN Fincubator Green Finance Corporate Challenge. Final owning entity (ECO Consult or a new company) is pending written agreement; the repo will transfer to that owner. Do not reuse outside this project without that agreement.
+**Ownership:** all rights reserved. This is not open source: no licence is granted to copy, modify or reuse this code without the owner's written permission. Built for an entry to the JOIN Fincubator Green Finance Corporate Challenge.
 
 **Status:** demo build. Every taxonomy rule is `draft` until verified against the JNGT PDF by a named person. Not for credit decisions.
 
