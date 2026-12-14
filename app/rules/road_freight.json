@@ -154,10 +154,8 @@
    "fail_message": "Vehicle compliance not evidenced.",
    "source_ref": "JNGT printed pp.105-106 (PDF pp.117-118), Transport Act.3 DNSH Pollution. Evidence by vehicle type-approval: by analogy with official JNGT FAQs Example 3 (p.11), which covers electric vans (ECO reading)",
    "verification": {
-    "status": "verified",
-    "verified_by": "Sufyan Sartawi",
-    "verified_on": "2026-12-13",
-    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
+    "status": "draft",
+    "note": "JNGT criterion, but its sentence was not among the 50 rows checked on 13 Dec 2026. Added to the second check workbook, sheet C."
    }
   },
   {

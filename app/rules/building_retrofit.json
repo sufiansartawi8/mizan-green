@@ -265,10 +265,8 @@
    "fail_message": "No climate risk screening.",
    "source_ref": "JNGT Box 4-3, printed pp.18-19; New Buildings DNSH Adaptation 'Generic', printed p.120",
    "verification": {
-    "status": "verified",
-    "verified_by": "Sufyan Sartawi",
-    "verified_on": "2026-12-13",
-    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
+    "status": "draft",
+    "note": "JNGT criterion, but its sentence was not among the 50 rows checked on 13 Dec 2026. Added to the second check workbook, sheet C."
    }
   },
   {
@@ -282,10 +280,8 @@
    "fail_message": "EIA/sensitive-site assessment not evidenced.",
    "source_ref": "JNGT Act.3 DNSH Biodiversity 'Generic', printed p.125; Box 4-7 printed p.20",
    "verification": {
-    "status": "verified",
-    "verified_by": "Sufyan Sartawi",
-    "verified_on": "2026-12-13",
-    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
+    "status": "draft",
+    "note": "JNGT criterion, but its sentence was not among the 50 rows checked on 13 Dec 2026. Added to the second check workbook, sheet C."
    }
   },
   {

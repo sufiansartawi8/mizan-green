@@ -7,7 +7,9 @@
 {% for k in ['green','amber','red','dnsh'] %}{% if act.criteria_text.get(k) %}
 <details{% if k=='green' %} open{% endif %}><summary><span class="pill {{ k if k!='dnsh' else 'draft' }}">{{ k|upper }}</span></summary>
 <p style="white-space:pre-line;font-size:14px">{{ act.criteria_text[k] }}</p></details>
-{% endif %}{% endfor %}</div>
+{% endif %}{% endfor %}
+{% if act.criteria_text.get('tables') %}<details><summary>{{ t("Threshold tables (not yet checked by a person)") }}</summary>
+<pre class="tables">{{ act.criteria_text['tables'] }}</pre></details>{% endif %}</div>
 {% endif %}
 <form method="post" class="card">
 <h2>{{ t("Loan") }}</h2>

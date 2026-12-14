@@ -123,10 +123,8 @@
    "fail_message": "Solar systems: screen under the solar PV activity instead.",
    "source_ref": "JNGT printed p.127 (PDF p.139), Act.4 Green B, 'Measures covered include (non-exhaustive)'",
    "verification": {
-    "status": "verified",
-    "verified_by": "Sufyan Sartawi",
-    "verified_on": "2026-12-13",
-    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
+    "status": "draft",
+    "note": "JNGT criterion, but its sentence was not among the 50 rows checked on 13 Dec 2026. Added to the second check workbook, sheet C."
    },
    "value": [
     "Solar PV or solar water heater (use the solar activity)"
@@ -259,10 +257,8 @@
    "fail_message": "No climate risk screening.",
    "source_ref": "JNGT Box 4-3, printed pp.18-19 (PDF pp.30-31)",
    "verification": {
-    "status": "verified",
-    "verified_by": "Sufyan Sartawi",
-    "verified_on": "2026-12-13",
-    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
+    "status": "draft",
+    "note": "JNGT criterion, but its sentence was not among the 50 rows checked on 13 Dec 2026. Added to the second check workbook, sheet C."
    }
   },
   {

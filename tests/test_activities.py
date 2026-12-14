@@ -128,6 +128,25 @@ def test_eligible_amount_split_in_template3():
     assert f.flow_jod == 30000 and f.stock_jod == 30000
 
 
+def test_faq_examples_regression():
+    """Official JNGT FAQs v8 worked examples (rules/tests/faq_examples.json, methodology thread)."""
+    import json
+    from pathlib import Path
+    p = Path("/mnt/project-files/rules/tests/faq_examples.json")
+    if not p.exists():
+        import pytest; pytest.skip("FAQ examples not available")
+    cases = [c for c in json.loads(p.read_text())["cases"] if c.get("answers")]
+    acts = load_activities()
+    ran = 0
+    for c in cases:
+        if c["activity_id"] not in acts:
+            continue
+        r = screen(mk(c["activity_id"], **c["answers"]))
+        assert r.verdict.value == c["expected_verdict"], (c["id"], r.verdict.value)
+        ran += 1
+    assert ran >= 5
+
+
 def test_training_cases_regression():
     import json
     from pathlib import Path

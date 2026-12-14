@@ -178,7 +178,8 @@ function stActivity() {
 function stQuestion(f, i) {
   const a = A[S.activity], key = f.key, cur = S.answers[key];
   const ct = (a.criteria_text && i === 0) ? Object.entries(a.criteria_text).filter(([k, v]) => v && k !== 'dnsh')
-      .map(([k, v]) => `<p><span class="pill ${k}">${k === 'green' ? tr('Green') : k === 'amber' ? tr('Amber') : tr('Red')}</span></p><p class="quote">${esc(v)}</p>`).join('') : '';
+      .map(([k, v]) => k === 'tables' ? `<p><b>${tr('Threshold tables (not yet checked by a person)')}</b></p><pre class="tables">${esc(v)}</pre>`
+        : `<p><span class="pill ${k}">${k === 'green' ? tr('Green') : k === 'amber' ? tr('Amber') : tr('Red')}</span></p><p class="quote">${esc(v)}</p>`).join('') : '';
   const ctBox = ct ? `<details><summary>${tr('See the taxonomy wording')}</summary>${ct}</details>` : '';
   const warn = (a.needs_pdf_table && i === 0) ? `<div class="banner">${tr('The threshold table for this activity is in the JNGT PDF and not shown here. Open:')} ${esc(a.source_ref)}</div>` : '';
   const head = warn + `<p class="kicker">${esc(nm(a))}</p><h1>${esc(lbl(f))}${f.unit ? ` <small>(${esc(f.unit)})</small>` : ''}</h1>${f.help ? `<p class="help">${esc(f.help)}</p>` : ''}${ctBox}`;

@@ -201,10 +201,8 @@
    "fail_message": "Water appliances do not meet JSMO/label standards.",
    "source_ref": "JNGT printed p.120 (PDF p.132), Construction Act.1 DNSH Sustainable Water",
    "verification": {
-    "status": "verified",
-    "verified_by": "Sufyan Sartawi",
-    "verified_on": "2026-12-13",
-    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
+    "status": "draft",
+    "note": "JNGT criterion, but its sentence was not among the 50 rows checked on 13 Dec 2026. Added to the second check workbook, sheet C."
    },
    "value": [
     "Yes",
@@ -222,10 +220,8 @@
    "fail_message": "Hazardous-substance / IAQ compliance not evidenced.",
    "source_ref": "JNGT printed pp.120-121 (PDF pp.132-133), Construction Act.1 DNSH Pollution",
    "verification": {
-    "status": "verified",
-    "verified_by": "Sufyan Sartawi",
-    "verified_on": "2026-12-13",
-    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
+    "status": "draft",
+    "note": "JNGT criterion, but its sentence was not among the 50 rows checked on 13 Dec 2026. Added to the second check workbook, sheet C."
    }
   },
   {
@@ -260,10 +256,8 @@
    "fail_message": "C&D waste recycling below 40%.",
    "source_ref": "JNGT printed pp.120-121 (PDF pp.132-133), Construction Act.1 DNSH Circular Economy",
    "verification": {
-    "status": "verified",
-    "verified_by": "Sufyan Sartawi",
-    "verified_on": "2026-12-13",
-    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
+    "status": "draft",
+    "note": "JNGT criterion, but its sentence was not among the 50 rows checked on 13 Dec 2026. Added to the second check workbook, sheet C."
    },
    "value": [
     "At least 40% by weight reused or recycled"
@@ -280,10 +274,8 @@
    "fail_message": "No climate risk screening.",
    "source_ref": "JNGT printed p.120 (PDF p.132), Act.1 DNSH Adaptation 'Generic criteria'; Box 4-3 printed pp.18-19",
    "verification": {
-    "status": "verified",
-    "verified_by": "Sufyan Sartawi",
-    "verified_on": "2026-12-13",
-    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
+    "status": "draft",
+    "note": "JNGT criterion, but its sentence was not among the 50 rows checked on 13 Dec 2026. Added to the second check workbook, sheet C."
    }
   },
   {
