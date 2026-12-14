@@ -1,4 +1,4 @@
-/* Mizan Green interface.
+/* Ishara interface.
    Layout idea: a bank file, not an app template. White sheets on a cool grey desk, hairline rules,
    square corners, figures in tabular mono, one classification strip per result.
    Verdict colours (green / amber / red) are semantic only and never used for navigation or buttons. */
@@ -149,7 +149,7 @@ a.tile:hover{background:var(--tint)}
 .bar i{display:block;height:100%;background:var(--g)}
 .bar i.low{background:var(--a)}
 
-/* the score scale: a ruler from 0 to 100 with the band limits marked (mizan = scale) */
+/* the score scale: a ruler from 0 to 100 with the band limits marked  */
 .scale{--p:0;margin:14px 0 6px}
 .scale-track{position:relative;height:10px;background:linear-gradient(to right,var(--n-bg) 0 70%,#cfd9e2 70% 90%,#a9bccd 90% 100%)}
 [dir=rtl] .scale-track{background:linear-gradient(to left,var(--n-bg) 0 70%,#cfd9e2 70% 90%,#a9bccd 90% 100%)}

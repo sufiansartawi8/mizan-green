@@ -1,4 +1,4 @@
-# Mizan Green
+# Ishara
 
 Screens bank loan requests (SME, corporate, individual) against the Jordan National Green Taxonomy (JNGT, Jan 2026) and fills CBJ Annex 2 Template 3 (Green Finance Report).
 
