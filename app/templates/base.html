@@ -23,15 +23,27 @@
 <a class="lang" href="/lang/{{ 'en' if lang=='ar' else 'ar' }}" lang="{{ 'en' if lang=='ar' else 'ar' }}">{{ "English" if lang=='ar' else "العربية" }}</a></nav>
 {% endif %}
 </div></header>
-{% if staff_bank %}{% from "_logo.html" import logo %}<div class="subnav"><div>
-<a href="/dashboard" class="{{ 'on' if path == '/dashboard' }}">{{ t("Dashboard") }}</a><a href="/officer" class="{{ 'on' if path == '/officer' or path.startswith('/loan') }}">{{ t("Tickets") }}</a><a href="/report" class="{{ 'on' if path == '/report' }}">{{ t("CBJ report") }}</a><a href="/admin" class="{{ 'on' if path == '/admin' }}">{{ t("Settings") }}</a><a href="/workflow/bank">{{ t("How it works") }}</a></div></div>
+{% if staff_bank %}{% from "_logo.html" import logo %}
 <div class="demobar"><div><span>{{ t("Example data, no login. A live bank uses its own sign-in.") }}</span>
 {% if not lock_bank %}<span class="chips">{% for slug, b in all_banks.items() %}<a href="?bank={{ slug }}" class="{{ 'on' if slug == staff_bank.slug }}">{{ logo(b, 18) }} {{ bname(b) }}</a>{% endfor %}</span>{% endif %}
 <form method="get" class="who">{% if lock_bank %}{{ logo(staff_bank, 18) }} <b>{{ bname(staff_bank) }}</b>{% endif %}<label for="viewas" style="margin:0;font-weight:400;font-size:13px">{{ t("View as") }}</label>
 <select id="viewas" name="user" onchange="this.form.submit()">{% for u in bank_users %}<option value="{{ u.id }}" {{ 'selected' if u.id == staff_user.id }}>{{ t(u.name) }}</option>{% endfor %}</select></form></div></div>{% endif %}
-<main class="{{ 'wide' if wide or staff_bank }} {% block mainclass %}{% endblock %}">
+{% if staff_bank %}<div class="shell">
+<aside class="side noprint"><div class="sidebank">{{ logo(staff_bank, 34) }}<span><b>{{ bname(staff_bank) }}</b><small>{{ t("Green lending desk") }}</small></span></div>
+<nav class="sidenav" aria-label="{{ t('Banks') }}">
+<a href="/dashboard" class="{{ 'on' if path == '/dashboard' }}">{{ t("Dashboard") }}</a>
+<a href="/officer" class="{{ 'on' if path == '/officer' or path.startswith('/loan') }}">{{ t("Tickets") }}</a>
+<a href="/report" class="{{ 'on' if path == '/report' }}">{{ t("CBJ report") }}</a>
+<a href="/portfolio" class="{{ 'on' if path == '/portfolio' }}">{{ t("Monitoring") }}</a>
+<a href="/admin" class="{{ 'on' if path == '/admin' }}">{{ t("Settings") }}</a>
+<a href="/workflow/bank">{{ t("How it works") }}</a></nav>
+<a class="btn sidecta" href="/start">{{ t("Add a walk-in application") }}</a></aside>
+<main class="wide inshell {% block mainclass %}{% endblock %}">
 {% block body %}{% endblock %}
-</main>
+</main></div>
+{% else %}<main class="{{ 'wide' if wide }} {{ self.mainclass() }}">
+{{ self.body() }}
+</main>{% endif %}
 {% if bank %}<footer><span>{{ t("Green check by Mizan Green") }}</span><span>{{ t("Fictional bank for this demo. Not an offer of credit.") }}</span></footer>
 {% else %}<footer><span>{{ t("Mizan Green") }} · ECO Consult</span><span>{{ t("Example data and fictional banks. Rule wording verified; interpretations still draft. Not a credit decision.") }}</span><a href="/rules">{{ t("Rule library") }}</a><a href="/portfolio">{{ t("Portfolio (later phase)") }}</a></footer>{% endif %}
 </body>

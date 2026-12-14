@@ -1,50 +1,58 @@
 {% extends "base.html" %}
-{% block title %}{{ t("Dashboard") }} · {{ bname(staff_bank) }}<div class="split even">
-<section class="card"><h2>{{ t("Confirmed lending by sector") }}</h2>
-<div class="table"><table><thead><tr><th>{{ t("Sector") }}</th><th class="n">{{ t("Green (JD)") }}</th><th class="n">{{ t("Amber (JD)") }}</th></tr></thead>
-{% for sec in bd.sectors if sec.total.n %}<tr><td>{{ t(sec.name) }}</td><td class="n">{{ "{:,.0f}".format(sec.total.green_stock) }}</td><td class="n">{{ "{:,.0f}".format(sec.total.amber_stock) }}</td></tr>
-{% else %}<tr><td colspan="3" class="mute">{{ t("No confirmed loans yet.") }}</td></tr>{% endfor %}</table></div>
-<p class="help" style="margin-top:10px"><a href="/report#activity">{{ t("Full breakdown by activity") }}</a></p></section>
-<section class="card"><h2>{{ t("Confirmed lending by governorate") }}</h2>
-<div class="table"><table><thead><tr><th>{{ t("Governorate") }}</th><th class="n">{{ t("Loans") }}</th><th class="n">{{ t("Green (JD)") }}</th><th class="n">{{ t("Amber (JD)") }}</th></tr></thead>
-{% for name, g in bd.governorates %}<tr><td>{{ t(name) }}</td><td class="n">{{ g.n }}</td><td class="n">{{ "{:,.0f}".format(g.green_stock) }}</td><td class="n">{{ "{:,.0f}".format(g.amber_stock) }}</td></tr>
-{% else %}<tr><td colspan="4" class="mute">{{ t("No confirmed loans yet.") }}</td></tr>{% endfor %}</table></div>
-<p class="help" style="margin-top:10px">{{ t("Where the bank's green lending sits. Useful for spotting concentration in one area or one sector.") }}</p></section>
-</div>
-{% endblock %}
+{% block title %}{{ t("Dashboard") }} · {{ bname(staff_bank) }}{% endblock %}
 {% block body %}
-<div class="pagehead"><div><p class="kicker">{{ bname(staff_bank) }}</p><h1>{{ t("Green lending dashboard") }}</h1></div>
-<div class="acts"><a class="btn alt" href="/start">{{ t("Add a walk-in application") }}</a><a class="btn" href="/officer">{{ t("Open tickets") }} ({{ kpi.open }})</a></div></div>
-<div class="kpis">
-<a class="tile" href="/officer"><small>{{ t("Open tickets") }}</small><div class="big">{{ kpi.open }}</div><small>{{ t("{a} new, {b} missing documents").replace("{a}", counts.new|string).replace("{b}", counts.docs_missing|string) }}</small></a>
-<div class="tile"><small>{{ t("Green loans approved") }}</small><div class="big">{{ "{:,.0f}".format(kpi.green_jod) }}</div><small>{{ t("JD") }}</small></div>
-<div class="tile"><small>{{ t("CO₂ avoided") }}</small><div class="big">{{ kpi.tco2 }}</div><small>{{ t("tCO₂e per year, draft grid factor") }}</small></div>
-<div class="tile"><small>{{ t("Clean energy") }}</small><div class="big">{{ kpi.mwh }}</div><small>{{ t("MWh per year") }}</small></div>
-<a class="tile" href="/report"><small>{{ t("CBJ Template 3, cell B5") }}</small><div class="big">{{ kpi.t3 }}</div><small>{{ t("thousand JD") }} · <span class="ref">{{ f.period_end }}</span></small></a>
+<div class="pagehead"><div><h1>{{ t("Green lending dashboard") }}</h1><p class="mute" style="margin:2px 0 0">{{ t("Figures as of") }} <span class="ref">{{ f.period_end }}</span> {{ t("period end") }}</p></div>
+<div class="acts">{% if can("report") %}<a class="btn" href="/report/template3.xlsx">{{ t("Download Template 3") }}</a>{% else %}<a class="btn alt" href="/report">{{ t("CBJ report") }}</a>{% endif %}</div></div>
+
+<div class="stats">
+<a class="stat" href="/officer"><small>{{ t("Open tickets") }}</small><div class="big">{{ kpi.open }}</div><span>{{ t("{a} new, {b} missing documents").replace("{a}", counts.new|string).replace("{b}", counts.docs_missing|string) }}</span></a>
+<div class="stat"><small>{{ t("Green loans approved") }}</small><div class="big">{{ "{:,.0f}".format(kpi.green_jod) }}</div><span>{{ t("JD") }} · {{ t("{n} confirmed files").replace("{n}", kpi.confirmed_n|string) }}</span></div>
+<div class="stat"><small>{{ t("CO₂ avoided") }}</small><div class="big">{{ "{:,.0f}".format(kpi.tco2) }}</div><span>{{ t("tCO₂e per year, draft grid factor") }}</span></div>
+<div class="stat"><small>{{ t("Clean energy") }}</small><div class="big">{{ "{:,.0f}".format(kpi.mwh) }}</div><span>{{ t("MWh per year") }}</span></div>
+<a class="stat" href="/report"><small>{{ t("CBJ Template 3, cell B5") }}</small><div class="big">{{ "{:,.1f}".format(kpi.t3) }}</div><span>{{ t("thousand JD") }}</span></a>
 </div>
-<section class="card"><h2>{{ t("Tickets") }}</h2>
-<div class="tabs" style="margin-top:-4px"><a href="/officer?status=open">{{ t("Open") }} <span class="ct">{{ kpi.open }}</span></a><a href="/officer?status=closed">{{ t("Closed") }} <span class="ct">{{ kpi.closed }}</span></a><a href="/officer?status=all">{{ t("All") }} <span class="ct">{{ rows|length }}</span></a></div>
-<div class="table"><table class="rows">
-<thead><tr><th>{{ t("Borrower") }}</th><th>{{ t("Ticket") }}</th><th>{{ t("Result") }}</th><th class="n">{{ t("Amount (JD)") }}</th><th class="n">{{ t("tCO₂e per year") }}</th><th>{{ t("Monitoring") }}</th></tr></thead>
-{% for r in rows %}<tr>
+
+<div class="grid21">
+<section class="card"><h2>{{ t("Confirmed lending paid out per month") }}</h2>
+<p class="mute" style="margin-top:-6px">{{ t("Last 12 months, JD. Green and Amber are shown apart.") }}</p>
+<div class="legend"><span><i class="sw g"></i>{{ t("Green") }}</span><span><i class="sw a"></i>{{ t("Amber") }}</span></div>
+<div class="chart" role="img" aria-label="{{ t("Confirmed lending paid out per month") }}">
+<div class="yaxis">{% for tk in series.ticks|reverse %}<span>{{ "{:,.0f}".format(tk / 1000) }}k</span>{% endfor %}</div>
+<div class="plot">{% for tk in series.ticks %}<i class="gl" style="bottom:{{ 100 * tk / series.max }}%"></i>{% endfor %}
+{% for b in series.bars %}<div class="col" tabindex="0">
+<div class="stack">{% if b.amber %}<i class="a" style="height:{{ 100 * b.amber / series.max }}%"></i>{% endif %}{% if b.green %}<i class="g" style="height:{{ 100 * b.green / series.max }}%"></i>{% endif %}</div>
+<div class="tip"><b>{{ b.month }}</b><span><i class="sw g"></i>{{ t("Green") }} <bdi class="num">{{ "{:,.0f}".format(b.green) }}</bdi></span><span><i class="sw a"></i>{{ t("Amber") }} <bdi class="num">{{ "{:,.0f}".format(b.amber) }}</bdi></span></div>
+<small>{{ t(b.label) }}</small></div>{% endfor %}</div></div>
+</section>
+<section class="card"><h2>{{ t("Ticket pipeline") }}</h2>
+{% set tot = rows|length or 1 %}
+<div class="pipe">{% for k, v in TICKET.items() %}<a href="/officer?status={{ k }}" class="piperow"><span>{{ t(v[0]) }}</span><span class="pipebar"><i class="p-{{ k }}" style="width:{{ 100 * counts[k] / tot }}%"></i></span><bdi class="num">{{ counts[k] }}</bdi></a>{% endfor %}</div>
+<div class="mini">
+<div><small>{{ t("Monitoring") }}</small><b>{% if kpi.mon_avg is not none %}{{ kpi.mon_avg }}%{% else %}–{% endif %}</b><span>{{ t("of estimated energy, {n} loans with readings").replace("{n}", kpi.mon_n|string) }}</span></div>
+</div>
+</section>
+</div>
+
+<section class="card"><div class="lanehead" style="margin-bottom:8px"><h2>{{ t("Tickets that need work") }}</h2><a class="btn alt go" href="/officer">{{ t("All tickets") }}</a></div>
+{% if recent %}<div class="table"><table class="rows">
+<thead><tr><th>{{ t("Borrower") }}</th><th>{{ t("Received") }}</th><th>{{ t("Ticket") }}</th><th>{{ t("Result") }}</th><th class="n">{{ t("Amount (JD)") }}</th></tr></thead>
+{% for r in recent %}<tr>
 <td><a class="rowlink" href="/loan/{{ r.loan.id }}">{{ t(r.loan.borrower_name) }}</a><br><small class="ref">{{ r.loan.bank_ref }}</small></td>
+<td data-l="{{ t("Received") }}"><span class="ref">{{ r.sent }}</span></td>
 <td><span class="pill {{ TICKET[r.ticket][1] }}">{{ t(TICKET[r.ticket][0]) }}</span></td>
 <td class="wide-cell">{% if r.state.headline %}<span class="pill {{ 'lapsed' if r.state.status == 'lapsed' else r.state.potential }}">{{ t(r.state.headline) }}</span>{% else %}<span class="pill {{ r.res.verdict.value }}">{{ t(VERDICT_SHORT[r.res.verdict.value]) }}</span>{% endif %}</td>
 <td class="n" data-l="{{ t("Amount (JD)") }}">{{ "{:,.0f}".format(r.loan.amount_jod) }}</td>
-<td class="n" data-l="{{ t("tCO₂e per year") }}">{{ r.imp.tco2e if r.imp.tco2e is defined else '' }}</td>
-<td class="wide-cell">{% if r.mon %}<div class="bar"><i class="{{ 'low' if r.mon.pct < 90 }}" style="width:{{ [r.mon.pct, 100]|min }}%"></i></div><small>{{ t("{p}% of estimate at {m} months").replace("{p}", r.mon.pct|string).replace("{m}", r.mon.months|string) }}</small>{% elif r.ticket == 'approved' and r.imp %}<small>{{ t("Awaiting first reading") }}</small>{% endif %}</td>
-</tr>{% endfor %}</table></div>
-<p class="help" style="margin-top:14px">{{ t("Monitoring compares the borrower's meter readings with the estimate at 6 and 12 months. CO₂ uses a draft grid factor until an official one is confirmed.") }}</p></section>
+</tr>{% endfor %}</table></div>{% else %}<p class="mute">{{ t("No open tickets.") }}</p>{% endif %}</section>
+
 <div class="split even">
 <section class="card"><h2>{{ t("Confirmed lending by sector") }}</h2>
 <div class="table"><table><thead><tr><th>{{ t("Sector") }}</th><th class="n">{{ t("Green (JD)") }}</th><th class="n">{{ t("Amber (JD)") }}</th></tr></thead>
 {% for sec in bd.sectors if sec.total.n %}<tr><td>{{ t(sec.name) }}</td><td class="n">{{ "{:,.0f}".format(sec.total.green_stock) }}</td><td class="n">{{ "{:,.0f}".format(sec.total.amber_stock) }}</td></tr>
-{% else %}<tr><td colspan="3" class="mute">{{ t("No confirmed loans yet.") }}</td></tr>{% endfor %}</table></div>
-<p class="help" style="margin-top:10px"><a href="/report#activity">{{ t("Full breakdown by activity") }}</a></p></section>
+{% else %}<tr><td colspan="3" class="mute">{{ t("No confirmed loans yet.") }}</td></tr>{% endfor %}</table></div></section>
 <section class="card"><h2>{{ t("Confirmed lending by governorate") }}</h2>
 <div class="table"><table><thead><tr><th>{{ t("Governorate") }}</th><th class="n">{{ t("Loans") }}</th><th class="n">{{ t("Green (JD)") }}</th><th class="n">{{ t("Amber (JD)") }}</th></tr></thead>
 {% for name, g in bd.governorates %}<tr><td>{{ t(name) }}</td><td class="n">{{ g.n }}</td><td class="n">{{ "{:,.0f}".format(g.green_stock) }}</td><td class="n">{{ "{:,.0f}".format(g.amber_stock) }}</td></tr>
-{% else %}<tr><td colspan="4" class="mute">{{ t("No confirmed loans yet.") }}</td></tr>{% endfor %}</table></div>
-<p class="help" style="margin-top:10px">{{ t("Where the bank's green lending sits. Useful for spotting concentration in one area or one sector.") }}</p></section>
+{% else %}<tr><td colspan="4" class="mute">{{ t("No confirmed loans yet.") }}</td></tr>{% endfor %}</table></div></section>
 </div>
+<p class="help">{{ t("Monitoring compares the borrower's meter readings with the estimate at 6 and 12 months. CO₂ uses a draft grid factor until an official one is confirmed.") }}</p>
 {% endblock %}

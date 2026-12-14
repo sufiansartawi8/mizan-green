@@ -54,9 +54,11 @@ def seed_if_empty() -> int:
     if os.environ.get("DEMO_SEED", "1") == "0" or db.all_loans():
         return 0
     today = date.today()
-    for ref, name, btype, act, amt, sector, section, answers in CASES:
+    govs = ["Capital Governorate", "Irbid Governorate", "Mafraq Governorate", "Capital Governorate",
+            "Zarqa Governorate", "Ma'an Governorate", "Capital Governorate", "Capital Governorate"]
+    for i, (ref, name, btype, act, amt, sector, section, answers) in enumerate(CASES):
         loan = LoanRequest(bank_ref=ref, borrower_name=name, borrower_type=btype, activity_id=act,
-                           amount_jod=amt, cbj_sector=sector, cbj_section=section,
+                           amount_jod=amt, cbj_sector=sector, cbj_section=section, governorate=govs[i % len(govs)],
                            granted_on=today, answers=answers)
         _save_checked(loan)
     extra = [
