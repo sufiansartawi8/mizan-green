@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}{{ t("Screening memo") }} · {{ loan.bank_ref }}{% endblock %}
+{% block body %}
+{% set v = res.verdict.value %}
+{% set hv = "lapsed" if state.status == "lapsed" else (state.potential if state.potential else v) %}
+<div class="pagehead noprint"><div><p class="kicker"><a href="/loan/{{ loan.id }}" class="back" style="display:inline-flex;gap:8px;align-items:center;text-decoration:none">{{ t("Back to the file") }}</a></p></div>
+<div class="acts"><button type="button" onclick="window.print()">{{ t("Print or save as PDF") }}</button></div></div>
+<article class="card memo">
+<div class="memohead"><div><p class="kicker">{{ bname(home_bank) if home_bank else bname(staff_bank) }} · {{ t("Green taxonomy screening memo") }}</p>
+<h1>{{ t(loan.borrower_name) }}</h1></div>
+<div class="memoref"><span class="ref">{{ loan.bank_ref }}</span><br><small>{{ t("Printed") }} <span class="ref">{{ today }}</span></small></div></div>
+<table class="review">
+<tr><td>{{ t("Result") }}</td><td><span class="pill {{ hv }}">{% if state.headline %}{{ t(state.headline) }}{% else %}{{ t(VERDICT_LABEL[v]) }}{% endif %}</span>{% if state.status == 'provisional' %} <small>{{ t("Requiring further evidence: not counted in Template 3 yet") }}</small>{% endif %}</td></tr>
+<tr><td>{{ t("Taxonomy activity") }}</td><td>{% if act %}{{ aname(act) }}<br><small class="ref">{{ act.source_ref }}</small>{% else %}{{ t(res.activity_name) }}<br><small class="ref">JNGT Table 3-2, printed p.16</small>{% endif %}</td></tr>
+<tr><td>{{ t("Borrower type") }}</td><td>{{ t(loan.borrower_type.value) }}</td></tr>
+<tr><td>{{ t("Loan amount") }}</td><td>{{ jd(loan.amount_jod) }}{% if share < 1 %} · {{ t("eligible share") }} <bdi class="num">{{ (share * 100)|round|int }}%</bdi> ({{ jd(loan.eligible_amount_jod) }}){% endif %}</td></tr>
+<tr><td>{{ t("Date granted") }}</td><td><span class="ref">{{ loan.granted_on }}</span></td></tr>
+<tr><td>{{ t("Green credit score") }}</td><td><bdi class="num">{{ res.green_score if res.green_score is not none else "–" }} / 100</bdi></td></tr>
+<tr><td>{{ t("Counts in Template 3") }}</td><td>{% if v == 'green' and state.status == 'confirmed' %}{{ jd(loan.eligible_amount_jod if loan.eligible_amount_jod is not none else loan.amount_jod) }}{% else %}{{ jd(0) }}{% endif %}</td></tr>
+{% if impact.tco2e is defined and hv in ('green','amber') %}<tr><td>{{ t("Impact estimate") }}</td><td><bdi class="num">{{ impact.tco2e }}</bdi> {{ t("tCO₂e per year") }}<br><small class="ref">{{ grid_ef }} kg/kWh · {{ impact.ef_source }}</small></td></tr>{% endif %}
+</table>
+
+<h2>{{ t("Criteria and sources") }}</h2>
+{% if lang == 'ar' %}<p class="help">{{ t("Criteria are quoted in English, the language of the taxonomy text they were checked against.") }}</p>{% endif %}
+<table class="memotable">
+<thead><tr><th>{{ t("Result") }}</th><th>{{ t("Criterion") }}</th><th>{{ t("Source") }}</th></tr></thead>
+{% for r in res.results %}<tr>
+<td><span class="pill plain {{ 'green' if r.passed else ('' if r.passed is none else 'red') }}">{{ t('Met') if r.passed else (t('Open') if r.passed is none else t('Not met')) }}</span></td>
+<td><span class="en-source">{{ r.description }}</span>{% if r.passed is false %}<small class="bad">{{ t(r.message) }}</small>{% endif %}</td>
+<td><small class="ref">{{ r.source_ref }}</small>{% if r.basis == 'eco' %}<br><small>{{ t("ECO interpretation") }}</small>{% endif %}<br><small>{{ t(r.status.value) }}</small></td></tr>{% endfor %}
+</table>
+
+{% if state.docs %}<h2>{{ t("Evidence on file") }}</h2>
+<table class="memotable">
+<thead><tr><th>{{ t("Grade") }}</th><th>{{ t("Document") }}</th><th>{{ t("Source") }}</th><th>{{ t("Status") }}</th></tr></thead>
+{% for d in state.docs %}<tr><td><span class="grade {{ d.grade }}">{{ d.grade }}</span></td><td>{{ t(d.label) }}</td>
+<td><small>{{ t({"third_party": "Third party", "borrower": "Borrower", "bank": "Bank's own file"}[d.source]) }}</small></td>
+<td><small class="{{ 'ok' if d.checked else 'bad' }}">{{ t("Verified") if d.checked else t("Missing") }}</small></td></tr>{% endfor %}
+</table>
+<p class="help">{{ t("A = third-party document checked · B = borrower or bank document checked · C = declaration only · D = missing.") }}</p>{% endif %}
+
+{% if log %}<h2>{{ t("Activity log") }}</h2>
+<table class="log">{% for e in log %}<tr><td style="white-space:nowrap" class="ref">{{ e.at[:16] }}</td><td>{{ t(e.actor) }}</td><td>{{ t(e.action) }}{% if e.detail %} · <small>{{ t(e.detail) }}</small>{% endif %}</td></tr>{% endfor %}</table>{% endif %}
+
+<div class="signoff"><div><span></span>{{ t("Prepared by") }}</div><div><span></span>{{ t("Reviewed by") }}</div><div><span></span>{{ t("Date") }}</div></div>
+<p class="help">{{ t("Screened against the Jordan National Green Taxonomy (January 2026). Demo build: JNGT wording verified, ECO interpretations draft. A screening record, not a credit decision.") }}</p>
+</article>
+{% endblock %}

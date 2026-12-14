@@ -33,6 +33,6 @@
 </section>
 {% endif %}
 {% for k, ups in uploads.items() %}{% for u in ups %}<p class="ok" style="font-size:15px">{{ t("Quote received") }}: <bdi class="file">{{ u.filename }}</bdi></p>{% endfor %}{% endfor %}
-<div class="cta"><a class="btn alt" href="/apply">{{ t("Check another project") }}</a></div>
+<div class="cta noprint"><button type="button" class="btn alt" onclick="window.print()">{{ t("Print or save as PDF") }}</button><a class="btn alt" href="/apply">{{ t("Check another project") }}</a></div>
 <p class="help" style="margin-top:14px">{{ t("A pre-check against the Jordan National Green Taxonomy, not a credit decision. The bank decides.") }}</p>
 {% endblock %}

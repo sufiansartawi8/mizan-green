@@ -331,3 +331,35 @@ def test_workspace_roles_and_log(tmp_path, monkeypatch):
         a = c.get("/admin").text
         assert "Sami" in a and "New tagline" in a and "Sun Loan" in a
         assert "Added user" in a and "Downloaded Template 3" in a and "Hala (reporting)" in a
+
+
+def test_memo_demo_and_loan_export(tmp_path, monkeypatch):
+    """Screening memo, scripted demo with reset, and the loan export that feeds Template 3 stock."""
+    monkeypatch.setenv("MIZAN_DB", str(tmp_path / "x.db"))
+    import importlib
+    from app import db
+    importlib.reload(db)
+    from fastapi.testclient import TestClient
+    import app.main as m
+    m.db.DB_PATH = str(tmp_path / "x.db")
+    with TestClient(m.app) as c:
+        files = [(l, r, meta) for l, r, meta in m.db.all_files() if meta.get("bank") == "demo-bank"]
+        loan = next(l for l, _, _ in files if l.bank_ref == "DEMO-01")
+        memo = c.get(f"/loan/{loan.id}/memo?bank=demo-bank").text
+        assert "Criteria and sources" in memo and "JNGT printed p.74" in memo and "Prepared by" in memo
+        assert "Three-minute demo" in c.get("/demo").text
+
+        hala = next(u for u in m.ws.users("demo-bank") if u["role"] == "reporting")
+        before = c.get(f"/report?bank=demo-bank&user={hala['id']}").text
+        assert "Amount granted" in before
+        csv = f"Loan Ref;Outstanding Balance\n{loan.bank_ref};50,000\nNOPE-1;10\n{loan.bank_ref}X;abc\n"
+        r = c.post("/report/loan-export", files={"file": ("export.csv", csv.encode(), "text/csv")})
+        assert r.status_code == 200 and "1 / 2" in r.text and "NOPE-1" in r.text
+        assert m.db.get(loan.id)[0].outstanding_jod == 50000
+        bad = c.post("/report/loan-export", files={"file": ("x.csv", b"a,b\n1,2\n", "text/csv")})
+        assert "needs a loan reference column" in bad.text
+
+        n = len(m.db.all_files())
+        c.post("/report/loan-export", files={"file": ("export.csv", csv.encode(), "text/csv")})
+        assert c.post("/demo/reset").status_code == 200
+        assert len(m.db.all_files()) == n and m.db.get(loan.id)[0].outstanding_jod is None

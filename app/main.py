@@ -5,6 +5,7 @@ import json
 import os
 from datetime import date
 from pathlib import Path
+from urllib.parse import quote
 
 from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
@@ -18,7 +19,7 @@ from .evidence import BANK_SIDE_FIELDS, file_state
 from .suggest import suggestions
 from .scorecard import sme_card
 from .models import BorrowerType, LoanRequest, ScreeningResult
-from .template3 import VERDICT_LABEL, build_xlsx, compute
+from .template3 import VERDICT_LABEL, build_xlsx, compute, eligible_share
 
 BASE = Path(__file__).parent
 templates = Jinja2Templates(directory=BASE / "templates")
@@ -296,6 +297,28 @@ def home(request: Request):
     return templates.TemplateResponse(request, "home.html", {"sample": sample, "cases": cases, "banks": BANKS})
 
 
+@app.get("/demo", response_class=HTMLResponse)
+def demo_script(request: Request):
+    """Scripted 3-minute walk-through over the seeded cases, with a reset."""
+    by_ref = {l.bank_ref: l.id for l, _, _ in db.all_files()}
+    pick = lambda suffix: next((i for r, i in by_ref.items() if r.endswith(suffix)), None)
+    return templates.TemplateResponse(request, "demo.html", {
+        "solar": pick("-101"), "hybrid": pick("-103"), "reset": request.query_params.get("reset")})
+
+
+@app.post("/demo/reset")
+def demo_reset():
+    """Back to the seeded cases. Demo data only: the database holds nothing else."""
+    from .demo import seed_if_empty
+    db.clear()
+    seed_if_empty()
+    ws.seed_users(BANKS)
+    r = RedirectResponse("/demo?reset=1", status_code=303)
+    r.delete_cookie("staff_bank")
+    r.delete_cookie("staff_user")
+    return r
+
+
 @app.get("/cases", response_class=HTMLResponse)
 def cases_page(request: Request):
     return home(request)
@@ -395,6 +418,23 @@ def loan_view(request: Request, loan_id: int):
         "home_bank": BANKS.get(meta.get("bank", "")), "uploads": db.uploads_for(loan_id),
         "ticket": ticket_of(meta), "log": ws.audit(loan_id=loan_id, limit=30),
     }, lock=meta.get("bank"))
+
+
+@app.get("/loan/{loan_id}/memo", response_class=HTMLResponse)
+def loan_memo(request: Request, loan_id: int):
+    """One-page screening memo for the credit file: result, every criterion with its JNGT citation, evidence."""
+    got = db.get(loan_id)
+    if not got:
+        raise HTTPException(404)
+    loan, res = got
+    meta = db.get_meta(loan_id)
+    st = _state(loan_id, res, meta)
+    return _staff(request, "memo.html", {
+        "loan": loan, "res": res, "act": load_activities().get(res.activity_id or ""), "meta": meta,
+        "state": st, "impact": impact(loan), "grid_ef": GRID_EF, "ticket": ticket_of(meta),
+        "home_bank": BANKS.get(meta.get("bank", "")), "log": ws.audit(loan_id=loan_id, limit=30),
+        "today": date.today().isoformat(), "share": eligible_share(loan),
+    })
 
 
 @app.post("/loan/{loan_id}/checks")
@@ -872,7 +912,58 @@ def report(request: Request, period_end: str | None = None, total: float | None 
     return _staff(request, "report.html", {
         "f": compute(pairs, pe, total, conf), "pairs": pairs, "period_end": pe.isoformat(),
         "total": total, "bank_name": bank, "counted": counted, "excluded": excluded,
+        "export": ws.get_setting(f"export:{sb['slug']}"), "export_err": request.query_params.get("export_err"),
+        "n_with_balance": sum(1 for c in counted if c["loan"].outstanding_jod is not None),
     })
+
+
+@app.get("/report/loan-export-sample.csv")
+def loan_export_sample(request: Request):
+    """A CSV in the expected layout, pre-filled with this bank's loan references (demo balances = 90%)."""
+    sb = staff_bank(request)
+    lines = ["bank_ref,outstanding_jod"]
+    for loan, _, meta in db.all_files():
+        if meta.get("bank") == sb["slug"]:
+            lines.append(f"{loan.bank_ref},{round(loan.amount_jod * 0.9)}")
+    return Response("\n".join(lines) + "\n", media_type="text/csv",
+                    headers={"Content-Disposition": 'attachment; filename="loan_export_sample.csv"'})
+
+
+@app.post("/report/loan-export")
+async def loan_export_upload(request: Request):
+    """Bank uploads its loan export; balances at period end replace the amount granted in Template 3 stock."""
+    from .loan_export import ExportError, parse
+    sb = staff_bank(request)
+    user = staff_user(request, sb)
+    if not can(user, "report"):
+        return _deny(request, "Only reporting users and admins can upload the loan export.")
+    form = await request.form()
+    f = form.get("file")
+    if f is None or not getattr(f, "filename", ""):
+        return RedirectResponse("/report?export_err=" + quote("The file is missing.") + "#export", status_code=303)
+    try:
+        balances, problems = parse(await f.read(), f.filename)
+    except ExportError as e:
+        return RedirectResponse("/report?export_err=" + quote(str(e)) + "#export", status_code=303)
+    mine = {l.bank_ref.upper(): l for l, _, m in db.all_files() if m.get("bank") == sb["slug"]}
+    matched = 0
+    for ref, bal in balances.items():
+        loan = mine.get(ref)
+        if not loan:
+            continue
+        if bal > loan.amount_jod:
+            problems.append(f"{ref}: balance above the amount granted, capped")
+            bal = loan.amount_jod
+        db.set_outstanding(loan.id, bal)
+        matched += 1
+    unmatched = sorted(r for r in balances if r not in mine)
+    info = {"filename": Path(f.filename).name[:80], "at": date.today().isoformat(), "by": user["name"],
+            "rows": len(balances), "matched": matched, "unmatched": unmatched[:20], "n_unmatched": len(unmatched),
+            "problems": problems[:20]}
+    ws.set_setting(f"export:{sb['slug']}", info)
+    ws.log(sb["slug"], None, user["name"], user["role"], "Uploaded loan export",
+           f"{matched} of {len(balances)} rows matched")
+    return RedirectResponse("/report#export", status_code=303)
 
 
 @app.get("/report/template3.xlsx")
