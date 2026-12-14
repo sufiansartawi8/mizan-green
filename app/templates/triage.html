@@ -12,7 +12,6 @@
 <label class="check"><input type="radio" name="purpose_type" value="unknown" > {{ t("Not known yet") }}</label>
 <div id="basics">
 <p class="mute">{{ t("For working capital or unknown purpose, record the loan here:") }}</p>
-<label>{{ t("Loan reference") }}</label><input name="bank_ref">
 <label>{{ t("Borrower name") }}</label><input name="borrower_name">
 <label>{{ t("Borrower type") }}</label>
 <select name="borrower_type">{% for b in borrower_types %}<option value="{{ b }}">{{ t(b) if lang=='ar' else (b|upper if b=='sme' else b|capitalize) }}</option>{% endfor %}</select>

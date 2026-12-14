@@ -115,11 +115,9 @@ function stBasics() {
   if (B) return fields(tr('Your name or business name'), tr('So the bank knows who the request is from.'),
     `<input id="bn" value="${esc(S.bname)}" autocomplete="organization">`,
     n => { S.bname = n.querySelector('#bn').value.trim(); if (!S.bname) return err(n, tr('Please enter a name.')); });
-  return fields(tr('Borrower and loan reference'), '',
-    `<label>${tr('Borrower name')}</label><input id="bn" value="${esc(S.bname)}" autocomplete="off">
-     <label>${tr('Loan reference')}</label><input id="br" value="${esc(S.bref)}" placeholder="SME-2026-0142" dir="ltr" autocomplete="off">`,
-    n => { S.bname = n.querySelector('#bn').value.trim(); S.bref = n.querySelector('#br').value.trim();
-           if (!S.bname || !S.bref) return err(n, tr('Both fields are needed.')); });
+  return fields(tr('Borrower name'), tr('The application reference is generated automatically.'),
+    `<input id="bn" value="${esc(S.bname)}" autocomplete="off">`,
+    n => { S.bname = n.querySelector('#bn').value.trim(); if (!S.bname) return err(n, tr('Please enter a name.')); });
 }
 // 3. CBJ sector
 function stSector() {
@@ -213,7 +211,7 @@ function stReview() {
     ${B && (S.bankName || D.bank) ? `<tr><td>${tr('Bank')}</td><td>${esc(S.bankName || D.bank.name)}</td></tr>` : ''}
     <tr><td>${tr('Borrower')}</td><td>${esc(S.bname)} · ${tr(S.btype)}</td></tr>
     ${B && QF.files[0] ? `<tr><td>${tr('Quote')}</td><td><bdi class="file">${esc(QF.files[0].name)}</bdi></td></tr>` : ''}
-    <tr><td>${tr('Loan')}</td><td>${B ? '' : '<span class="ref">' + esc(S.bref) + '</span> · '}<bdi class="num">${Number(S.amount).toLocaleString('en-US')}</bdi> ${tr('JD')}${S.mixed ? ` (${tr('eligible')}: <bdi class="num">${Number(S.eligible).toLocaleString('en-US')}</bdi>)` : ''}</td></tr>
+    <tr><td>${tr('Loan')}</td><td><bdi class="num">${Number(S.amount).toLocaleString('en-US')}</bdi> ${tr('JD')}${S.mixed ? ` (${tr('eligible')}: <bdi class="num">${Number(S.eligible).toLocaleString('en-US')}</bdi>)` : ''}</td></tr>
     <tr><td>${tr('Pays for')}</td><td>${esc((AR && p.label_ar) ? p.label_ar : p.label)}</td></tr>
     ${a ? `<tr><td>${tr('JNGT activity')}</td><td>${esc(nm(a))}</td></tr>` : ''}
     ${pending ? `<tr><td colspan="2"><span class="pill insufficient_information">${pending} ${tr('answers pending')}</span></td></tr>` : ''}
@@ -224,7 +222,7 @@ function stReview() {
 function submit() {
   const f = document.getElementById('submit'), p = D.purposes.find(x => x.id === S.purpose);
   const add = (k, v) => { if (v === undefined || v === null || v === '') return; const i = document.createElement('input'); i.name = k; i.value = v; f.appendChild(i); };
-  add('borrower_type', S.btype); add('borrower_name', S.bname); add('bank_ref', S.bref); add('cbj_section', S.section);
+  add('borrower_type', S.btype); add('borrower_name', S.bname); add('cbj_section', S.section);
   add('governorate', S.gov); add('amount_jod', S.amount); add('granted_on', S.date); add('purpose', p.label);
   if (B) { add('borrower', '1'); add('bank', S.bank); if (QF.files[0]) { f.enctype = 'multipart/form-data'; QF.hidden = true; f.appendChild(QF); } }
   add('purpose_type', p.purpose_type || 'asset'); add('activity_id', S.activity); if (S.mixed) add('eligible_amount_jod', S.eligible);

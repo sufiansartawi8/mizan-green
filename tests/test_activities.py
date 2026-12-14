@@ -289,16 +289,37 @@ def test_marketplace(tmp_path, monkeypatch):
         data |= {"a_" + k: ("yes" if v is True else v) for k, v in EV_OK.items() if k != "mss_ok"}
         r = c.post("/submit", data=data, files={"quote": ("quote.pdf", b"%PDF-1.4 demo", "application/pdf")},
                    follow_redirects=True)
-        assert "/result/1" in str(r.url) and "Quote received" in r.text and "Green score" in r.text
+        assert "/my/1" in str(r.url) and "quote.pdf" in r.text and "Green score" in r.text
         assert "Juniper Bank" in r.text and "Green Car Loan" in r.text
         assert "Basalt Bank" not in r.text                     # Basalt has no car loan: not a match
-        r = c.post("/result/1/send", data={"bank": "juniper-bank"}, follow_redirects=True)
-        assert "Pick a bank" in r.text                         # contact missing
-        r = c.post("/result/1/send", data={"bank": "juniper-bank", "contact": "sme@example.com"}, follow_redirects=True)
-        assert "/b/juniper-bank/loan/1" in str(r.url) and "Your request is with" in r.text
+        import re
+        ref = re.search(r'class="ref">([A-Z]+-\d{6}-[0-9A-Z]{4})<', r.text).group(1)   # generated, never typed
+        assert ref.startswith("MG-")
+        assert "Questions still open" in r.text                # mss_ok was left as "Not sure yet"
+        r = c.post("/my/1/send", data={"bank": "juniper-bank"}, follow_redirects=True)
+        assert "Tick at least one bank" in r.text              # contact missing
+        offers = re.findall(r'name="bank" value="([a-z-]+)"', r.text)
+        assert len(offers) >= 2
+        r = c.post("/my/1/send", data={"bank": offers[:2], "contact": "sme@example.com"}, follow_redirects=True)
+        assert "Your banks" in r.text and r.text.count("Received.") == 2      # two banks at once
+        other = next(o for o in offers if o != "juniper-bank")
         assert "Quote SME" in c.get("/officer?bank=juniper-bank").text
-        assert "Quote SME" not in c.get("/officer?bank=olive-bank").text
+        assert ("Quote SME" in c.get(f"/officer?bank={other}").text) == (other in offers[:2])
+        assert "Quote SME" not in c.get("/officer?bank=basalt-bank").text
         assert "Quote SME" in c.get("/dashboard?bank=juniper-bank").text
+        # the SME settles the open question: both bank copies are screened again
+        r = c.post("/my/1/answers", data={"a_mss_ok": "yes"}, follow_redirects=True)
+        assert "Questions still open" not in r.text
+        # one upload reaches both banks
+        from app import applications as apps, db
+        key = next(iter(db.uploads_for(1)))
+        c.post("/my/1/docs", data={"doc_key": key}, files={"file": ("id.png", b"x", "image/png")})
+        assert all(len(db.uploads_for(l.id)[key]) == 2 for l, _, _ in apps.files(1)) and len(apps.files(1)) == 2
+        # same reference and code open the dashboard from another browser
+        code = db.get_meta(1)["sme_code"]
+        c.cookies.clear(); c.cookies.set("lang", "en")
+        assert "/track" in str(c.get("/my/1", follow_redirects=True).url)
+        assert "/my/1" in str(c.post("/track", data={"ref": ref, "code": code}, follow_redirects=True).url)
         f = c.get("/loan/1").text
         assert "quote.pdf" in f and "Received, to verify" in f
 
@@ -391,3 +412,29 @@ def test_workflow_example_runs_a_to_z(tmp_path, monkeypatch):
         slug = x["meta"]["bank"]
         assert x["loan"].bank_ref in c.get(f"/report?bank={slug}").text
         assert x["loan"].bank_ref in c.get(f"/officer?bank={slug}&status=all").text
+
+
+def test_tabs_tickets_and_activity_breakdown(tmp_path, monkeypatch):
+    """Home/Users/Banks tabs; open and closed tickets; confirmed loans broken down by activity."""
+    from fastapi.testclient import TestClient
+    monkeypatch.setattr("app.db.DB_PATH", str(tmp_path / "t.db"))
+    from app.main import app
+    from app import workflow as wf, db
+    with TestClient(app) as c:
+        c.cookies.set("lang", "en")
+        home = c.get("/").text
+        assert 'href="/users"' in home and "How it works for banks" in home
+        assert "Start a new application" in c.get("/users").text
+        c.post("/workflow/new", data={"side": "sme"})
+        lid = int(c.cookies.get("wf_loan"))
+        for step in ("send", "upload", "verify", "approve"):
+            c.post("/workflow/advance", data={"side": "bank", "step": step})
+        slug = db.get_meta(lid)["bank"]
+        name = wf.view(lid)["loan"].borrower_name
+        assert name in c.get(f"/officer?bank={slug}&status=closed").text
+        assert name not in c.get(f"/officer?bank={slug}&status=open").text
+        rep = c.get(f"/report?bank={slug}").text
+        assert "Green and transition loans by activity" in rep and "38.0" in rep
+        admin = next(u for u in __import__("app.workspace", fromlist=["x"]).users(slug) if u["role"] == "admin")
+        x = c.get(f"/report/by-activity.xlsx?bank={slug}&user={admin['id']}")
+        assert x.status_code == 200 and x.content[:2] == b"PK"

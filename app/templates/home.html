@@ -1,36 +1,38 @@
 {% extends "base.html" %}
 {% block mainclass %}wide{% endblock %}
+{% macro flow(steps) %}<ol class="flow">{% for title, sub in steps %}<li><b>{{ t(title) }}</b><small>{{ t(sub) }}</small></li>{% endfor %}</ol>{% endmacro %}
 {% block body %}
-<div class="split">
-<section class="card" style="padding:32px 28px">
-<h1>{{ t("Check whether your project qualifies for a green loan") }}</h1>
-<p class="lede">{{ t("Answer short questions about what you want to finance. You get a green score against Jordan's national green taxonomy, the reasons behind it, and the banks with a matching loan.") }}</p>
-<div class="steps3">
-<div><span><b>{{ t("Answer short questions") }}</b><small>{{ t("About 5 minutes. No account.") }}</small></span></div>
-<div><span><b>{{ t("Get your green score") }}</b><small>{{ t("See why, and how to raise it.") }}</small></span></div>
-<div><span><b>{{ t("Compare offers and send") }}</b><small>{{ t("Green loans from banks that match. Pick one.") }}</small></span></div>
-</div>
-<div class="cta" style="margin-top:14px"><a class="btn go" href="/apply">{{ t("Check my project") }}</a><a class="btn alt" href="/track">{{ t("Track a request") }}</a></div>
+<section class="intro">
+<h1>{{ t("Green loans, checked once and followed to the end") }}</h1>
+<p class="lede">{{ t("Businesses find out if their project qualifies for a green loan and apply to several banks with one form. Banks receive requests already checked against Jordan's green rules, and their green lending report fills itself.") }}</p>
 </section>
-<aside class="card specimen" aria-label="{{ t('Example result') }}">
-<p class="kicker">{{ t("Example result") }} · <span class="ref">JB-261214-015</span></p>
-<div class="scorehead"><span class="scorenum">86<small> / 100</small></span><span class="pill green">{{ t("Provisional Green") }}</span></div>
-<div class="scale" style="--p:86"><div class="scale-track"><i></i><b></b></div><div class="scale-ticks"><span style="--at:0">0</span><span style="--at:70">70</span><span style="--at:90">90</span></div></div>
-<div class="row"><span class="mute">{{ t("Project") }}</span><span>{{ t("Rooftop solar, 120 kWp") }}</span></div>
-<div class="row"><span class="mute">{{ t("Taxonomy activity") }}</span><span>{{ t("Solar energy generation") }} · <span class="ref">JNGT p.74</span></span></div>
-<div class="row"><span class="mute">{{ t("Documents") }}</span><span>{{ t("5 of 7 checked") }}</span></div>
-<div class="row"><span class="mute">{{ t("Still needed") }}</span><span>{{ t("Grid connection approval") }}</span></div>
-<div class="row"><span class="mute">{{ t("In the CBJ report") }}</span><span>{{ t("Counted once the documents are checked") }}</span></div>
-</aside>
-</div>
-<section class="card">
-<h2 style="font-size:20px">{{ t("Two workflows, one file") }}</h2>
-<p class="mute">{{ t("Follow one example request through every step, on the real screens.") }}</p>
-<div class="tiles" style="border:0;margin:10px 0 0">
-<a class="tile" href="/workflow/sme"><b>{{ t("SME workflow") }}</b><small>{{ t("From the first question to the funded loan: check, score, offers, send, track, documents, decision.") }}</small></a>
-<a class="tile" href="/workflow/bank"><b>{{ t("Bank workflow") }}</b><small>{{ t("From the first ticket to the CBJ return: screen, verify, decide, memo, monitor, Template 3.") }}</small></a>
-<a class="tile" href="/dashboard"><b>{{ t("Bank dashboard") }}</b><small>{{ t("Tickets, green loans, energy and CO₂, Template 3.") }}</small></a>
-</div>
+
+<section class="card lane">
+<div class="lanehead"><div><p class="kicker">{{ t("For businesses and individuals") }}</p><h2>{{ t("How it works for users") }}</h2></div>
+<a class="btn go" href="/users">{{ t("Go to Users") }}</a></div>
+{{ flow([
+ ("Answer a few questions", "About 5 minutes, no account"),
+ ("Get your green score", "With the reasons and how to raise it"),
+ ("Compare bank offers", "Send to one bank or several"),
+ ("Finish your to-do list", "Open questions and documents"),
+ ("Follow each bank", "One dashboard, one reference"),
+ ("Get the loan", "The bank decides and pays out"),
+]) }}
 </section>
-<p class="help">{{ t("Fictional banks and example data. Taxonomy rules: JNGT wording verified, ECO interpretations still draft.") }}</p>
+
+<div class="handoff" aria-hidden="true"><span>{{ t("The request reaches each bank the user picked") }}</span></div>
+
+<section class="card lane bank">
+<div class="lanehead"><div><p class="kicker">{{ t("For banks") }}</p><h2>{{ t("How it works for banks") }}</h2></div>
+<a class="btn go" href="/dashboard">{{ t("Go to Banks") }}</a></div>
+{{ flow([
+ ("Receive a ticket", "Already checked, with a score"),
+ ("Open the file", "Result, reasons and sources"),
+ ("Check the documents", "Tick each one off"),
+ ("Decide", "Approve, reject or ask for more"),
+ ("Pay out and monitor", "Proof first, then meter readings"),
+ ("Report to the CBJ", "Green lending figures filled in"),
+]) }}
+</section>
+<p class="help">{{ t("Every bank shown is fictional and all data is example data.") }}</p>
 {% endblock %}

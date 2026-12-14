@@ -17,6 +17,8 @@ from . import workspace as ws
 from .engine import load_activities, screen, visible_activities
 from .evidence import BANK_SIDE_FIELDS, file_state
 from .suggest import suggestions
+from . import applications as apps
+from . import breakdown
 from .scorecard import sme_card
 from .models import BorrowerType, LoanRequest, ScreeningResult
 from .template3 import VERDICT_LABEL, build_xlsx, compute, eligible_share
@@ -38,6 +40,10 @@ def _lang_ctx(request):
 
 
 templates.context_processors = [_lang_ctx]
+templates.env.globals["TICKET"] = ws.TICKET
+# Ticket states in the user's words
+templates.env.globals["USER_TICKET"] = {"new": "Received", "in_review": "Being reviewed", "docs_missing": "Needs documents",
+                                        "approved": "Approved", "rejected": "Not approved"}
 
 app = FastAPI(title="Mizan Green")
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
@@ -163,9 +169,9 @@ async def submit(request: Request):
     cbj_sector, _, cbj_section = sec.partition(" | ")
     bank = _bank(form["bank"]) if form.get("bank") else None
     market = not bank and form.get("borrower") == "1"
-    bank_ref = form.get("bank_ref") or ""
-    if (bank or market) and not bank_ref:
-        bank_ref = f"{bank['ref_prefix'] if bank else 'MG'}-{date.today():%y%m%d}-{len(db.all_loans()) + 1:03d}"
+    # The reference is always generated, never typed: the bank's prefix, or MG for the open link.
+    ref_bank = bank or (None if market else staff_bank(request))
+    bank_ref = apps.new_ref(ref_bank["ref_prefix"] if ref_bank else "MG")
     loan = LoanRequest(
         bank_ref=bank_ref, borrower_name=form["borrower_name"], borrower_type=form["borrower_type"],
         activity_id=act.id if act else None, purpose_type=purpose_type if act or purpose_type != "asset" else "unknown",
@@ -186,7 +192,9 @@ async def submit(request: Request):
             ctype = (quote.content_type or "").lower()
             if ctype in ALLOWED_UPLOADS and len(data) <= MAX_UPLOAD:
                 db.add_upload(loan_id, quote_key(act, res), Path(quote.filename).name[:120], ctype, data)
-        r = RedirectResponse(f"/b/{bank['slug']}/loan/{loan_id}" if bank else f"/result/{loan_id}", status_code=303)
+        if market:
+            db.update_meta(loan_id, app=loan_id)
+        r = RedirectResponse(f"/b/{bank['slug']}/loan/{loan_id}" if bank else f"/my/{loan_id}", status_code=303)
         r.set_cookie(f"sme_{loan_id}", token, max_age=3600 * 24 * 90, httponly=True, samesite="lax")
         return r
     return RedirectResponse(f"/loan/{db.save(loan, res, {'bank': staff_bank(request)['slug'], 'channel': 'officer'})}",
@@ -283,18 +291,137 @@ def healthz():
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
-    files = db.all_files()
-    by_ref = {l.bank_ref: l.id for l, _, _ in files}
-    bank_ids = [l.id for l, _, m in files if m.get("bank") == "demo-bank" and m.get("sent_at")]
-    sample = next((by_ref[r] for r in by_ref if r.endswith("-101")), bank_ids[-1] if bank_ids else None)
-    cases = [(label, by_ref[ref]) for label, ref in (
-        ("Solar, grid approval missing: Provisional Green", next((r for r in by_ref if r.endswith("-101")), "")),
-        ("Hybrid car: Red, with the electric alternative", next((r for r in by_ref if r.endswith("-103")), "")),
-        ("Retrofit saving 15%: Red, near-miss tip", "DEMO-08"),
-        ("Solar loan whose proof never came: Lapsed", "DB-260801-044"),
-        ("Working capital: Out of scope", "DEMO-09"),
-    ) if ref in by_ref]
-    return templates.TemplateResponse(request, "home.html", {"sample": sample, "cases": cases, "banks": BANKS})
+    return templates.TemplateResponse(request, "home.html", {})
+
+
+def my_apps(request: Request) -> list[dict]:
+    """Applications started in this browser (no account: one cookie per application)."""
+    out = []
+    for loan, res, meta in db.all_files():
+        if meta.get("app") == loan.id and sme_ok(request, loan.id, meta):
+            out.append({"loan": loan, "res": res, "act": load_activities().get(res.activity_id or ""),
+                        "n_banks": len(apps.sent(loan.id))})
+    return out
+
+
+@app.get("/users", response_class=HTMLResponse)
+def users_home(request: Request):
+    """Users tab: start an application or track one, and the whole process in plain words."""
+    return templates.TemplateResponse(request, "users.html", {"mine": my_apps(request)})
+
+
+@app.get("/banks")
+def banks_home():
+    return RedirectResponse("/dashboard", status_code=303)
+
+
+def _my(request: Request, aid: int):
+    rows = apps.files(aid)
+    if not rows or rows[0][2].get("app") != aid:
+        raise HTTPException(404)
+    if not sme_ok(request, aid, rows[0][2]):
+        return None
+    return rows
+
+
+def open_questions(act, res) -> list:
+    """Questions the SME left open that a green check is still waiting on."""
+    if not act:
+        return []
+    fields = {c.id: c.field for c in act.criteria}
+    want = {fields.get(r.criterion_id) for r in res.results if r.passed is None}
+    return [f for f in act.inputs if f.key in want]
+
+
+@app.get("/my/{aid}", response_class=HTMLResponse)
+def my_dashboard(request: Request, aid: int):
+    """The SME's dashboard: score, what is still needed, and every bank the application is with."""
+    rows = _my(request, aid)
+    if rows is None:
+        return RedirectResponse("/track", status_code=303)
+    loan, res, meta = rows[0]
+    act = load_activities().get(res.activity_id or "")
+    st = _state(loan.id, res, meta)
+    ups = db.uploads_for(loan.id)
+    with_bank, have = [], set()
+    for l, r, m in rows:
+        if not (m.get("bank") and m.get("sent_at")):
+            continue
+        s2 = _state(l.id, r, m)
+        tk = ticket_of(m)
+        docs = [d for d in s2.docs if d.source != "bank"]
+        with_bank.append({"bank": _bank(m["bank"]), "offer": offer_for(_bank(m["bank"]), r.activity_id), "ticket": tk,
+                          "status": ws.SME_STATUS[tk], "n_docs": len(docs), "n_checked": sum(1 for d in docs if d.checked),
+                          "sent_at": m["sent_at"][:10]})
+        have.add(m["bank"])
+    checked_any = {}
+    for l, r, m in rows:
+        for d in _state(l.id, r, m).docs:
+            checked_any[d.key] = checked_any.get(d.key, False) or d.checked
+    docs = [{"d": d, "ups": ups.get(d.key, []), "checked": checked_any.get(d.key, False)}
+            for d in st.docs if d.source != "bank"]
+    ok = st.potential in ("green", "amber")
+    qs = open_questions(act, res)
+    todo = len(qs) + sum(1 for x in docs if not x["ups"] and not x["checked"]) + (0 if with_bank or not ok else 1)
+    return templates.TemplateResponse(request, "my.html", {
+        "aid": aid, "loan": loan, "res": res, "act": act, "state": st, "meta": meta, "card": sme_card(act, res, st),
+        "tips": suggestions(loan, res), "with_bank": with_bank, "ok": ok, "todo": todo,
+        "more": [o for o in matching_offers(res.activity_id) if o["bank"]["slug"] not in have] if ok else [],
+        "questions": qs, "docs": docs, "need": request.query_params.get("need"),
+        "err": request.query_params.get("err"), "impact": impact(loan),
+    })
+
+
+@app.post("/my/{aid}/send")
+async def my_send(request: Request, aid: int):
+    """Send the application to one or several banks at once."""
+    rows = _my(request, aid)
+    if rows is None:
+        raise HTTPException(404)
+    form = await request.form()
+    slugs = [s for s in form.getlist("bank") if s in BANKS]
+    contact = (form.get("contact") or "").strip()[:80] or rows[0][2].get("sme_contact") or ""
+    if not slugs or not contact:
+        return RedirectResponse(f"/my/{aid}?need=1#offers", status_code=303)
+    apps.send(aid, slugs, contact)
+    return RedirectResponse(f"/my/{aid}#banks", status_code=303)
+
+
+@app.post("/my/{aid}/answers")
+async def my_answers(request: Request, aid: int):
+    rows = _my(request, aid)
+    if rows is None:
+        raise HTTPException(404)
+    loan, res, _ = rows[0]
+    act = load_activities().get(res.activity_id or "")
+    form = await request.form()
+    changes = {}
+    for f in open_questions(act, res):
+        v = form.get("a_" + f.key)
+        if f.type == "boolean":
+            v = {"yes": True, "no": False}.get(v)
+        if v not in ("", None):
+            changes[f.key] = v
+    if changes:
+        apps.answer(aid, changes)
+    return RedirectResponse(f"/my/{aid}#todo", status_code=303)
+
+
+@app.post("/my/{aid}/docs")
+async def my_docs(request: Request, aid: int):
+    rows = _my(request, aid)
+    if rows is None:
+        raise HTTPException(404)
+    form = await request.form()
+    f, key = form.get("file"), (form.get("doc_key") or "")[:60]
+    if not f or not getattr(f, "filename", ""):
+        return RedirectResponse(f"/my/{aid}?err=file#docs", status_code=303)
+    data = await f.read()
+    ctype = (f.content_type or "").lower()
+    if ctype not in ALLOWED_UPLOADS or len(data) > MAX_UPLOAD:
+        return RedirectResponse(f"/my/{aid}?err=file#docs", status_code=303)
+    apps.upload(aid, key, Path(f.filename).name[:120], ctype, data)
+    return RedirectResponse(f"/my/{aid}#docs", status_code=303)
 
 
 WF_SIDES = ("sme", "bank")
@@ -398,8 +525,8 @@ async def new_loan_submit(request: Request):
     sec = form.get("cbj_section") or ""
     cbj_sector, _, cbj_section = sec.partition(" | ")
     loan = LoanRequest(
-        bank_ref=form["bank_ref"], borrower_name=form["borrower_name"], borrower_type=form["borrower_type"],
-        purpose_type=purpose, cbj_sector=cbj_sector or None, cbj_section=cbj_section or None,
+        bank_ref=apps.new_ref(staff_bank(request)["ref_prefix"]), borrower_name=form["borrower_name"],
+        borrower_type=form["borrower_type"], purpose_type=purpose, cbj_sector=cbj_sector or None, cbj_section=cbj_section or None,
         amount_jod=float(form["amount_jod"]),
         granted_on=date.fromisoformat(form.get("granted_on") or date.today().isoformat()),
         purpose=form.get("purpose") or None,
@@ -435,7 +562,7 @@ async def screen_submit(request: Request, activity_id: str):
     sec = form.get("cbj_section") or ""
     cbj_sector, _, cbj_section = sec.partition(" | ")
     loan = LoanRequest(
-        bank_ref=form["bank_ref"], borrower_name=form["borrower_name"],
+        bank_ref=apps.new_ref(staff_bank(request)["ref_prefix"]), borrower_name=form["borrower_name"],
         borrower_type=form["borrower_type"], activity_id=activity_id,
         cbj_sector=cbj_sector or None, cbj_section=cbj_section or None,
         amount_jod=float(form["amount_jod"]),
@@ -528,6 +655,8 @@ def bank_docs(request: Request, slug: str, loan_id: int, err: str | None = None)
         raise HTTPException(404)
     if not sme_ok(request, loan_id, meta):
         return RedirectResponse("/track", status_code=303)
+    if meta.get("app"):
+        return RedirectResponse(f"/my/{meta['app']}#docs", status_code=303)
     loan, res = got
     return templates.TemplateResponse(request, "bank_docs.html", {
         "bank": bank, "loan": loan, "state": _state(loan_id, res, meta), "uploads": db.uploads_for(loan_id),
@@ -705,7 +834,9 @@ def dashboard(request: Request):
     }
     rows.sort(key=lambda r: ({"new": 0, "docs_missing": 1, "in_review": 2, "approved": 3, "rejected": 4}[r["ticket"]],
                              -(r["loan"].id or 0)))
-    return _staff(request, "dashboard.html", {"rows": rows, "counts": counts, "kpi": kpi, "f": f})
+    kpi["closed"] = counts["approved"] + counts["rejected"]
+    bd = breakdown.compute(files, lambda l, r, m: _state(l.id, r, m), date.today())
+    return _staff(request, "dashboard.html", {"rows": rows, "counts": counts, "kpi": kpi, "f": f, "bd": bd})
 
 
 @app.get("/officer", response_class=HTMLResponse)
@@ -724,6 +855,8 @@ def officer(request: Request):
     counts = {k: sum(1 for r in rows if r["ticket"] == k) for k in ws.TICKET}
     if tab == "open":
         shown = [r for r in rows if r["ticket"] in ("new", "in_review", "docs_missing")]
+    elif tab == "closed":
+        shown = [r for r in rows if r["ticket"] in ("approved", "rejected")]
     elif tab in ws.TICKET:
         shown = [r for r in rows if r["ticket"] == tab]
     else:
@@ -797,6 +930,8 @@ def bank_result(request: Request, slug: str, loan_id: int):
         raise HTTPException(404)
     if not sme_ok(request, loan_id, meta):
         return RedirectResponse("/track", status_code=303)
+    if meta.get("app"):
+        return RedirectResponse(f"/my/{meta['app']}", status_code=303)
     act = load_activities().get(res.activity_id or "")
     return templates.TemplateResponse(request, "bank_result.html", {
         "bank": bank, "loan": loan, "res": res, "act": act, "meta": meta,
@@ -825,42 +960,12 @@ async def bank_send(request: Request, slug: str, loan_id: int):
     return RedirectResponse(f"/b/{slug}/loan/{loan_id}", status_code=303)
 
 
-@app.get("/result/{loan_id}", response_class=HTMLResponse)
+@app.get("/result/{loan_id}")
 def market_result(request: Request, loan_id: int):
-    """SME result: green score, why, how to raise it, then green loan offers from several banks."""
-    got = db.get(loan_id)
-    if not got:
+    """Old result link: the SME dashboard replaced it."""
+    if not db.get(loan_id):
         raise HTTPException(404)
-    loan, res = got
-    meta = db.get_meta(loan_id)
-    if not sme_ok(request, loan_id, meta):
-        return RedirectResponse("/track", status_code=303)
-    if meta.get("bank") and meta.get("sent_at"):
-        return RedirectResponse(f"/b/{meta['bank']}/loan/{loan_id}", status_code=303)
-    act = load_activities().get(res.activity_id or "")
-    st = _state(loan_id, res, meta)
-    return templates.TemplateResponse(request, "market_result.html", {
-        "loan": loan, "res": res, "act": act, "state": st, "card": sme_card(act, res, st),
-        "tips": suggestions(loan, res), "offers": matching_offers(res.activity_id),
-        "uploads": db.uploads_for(loan_id), "need": request.query_params.get("need"),
-    })
-
-
-@app.post("/result/{loan_id}/send")
-async def market_send(request: Request, loan_id: int):
-    meta = db.get_meta(loan_id)
-    if not db.get(loan_id) or not sme_ok(request, loan_id, meta):
-        raise HTTPException(404)
-    form = await request.form()
-    slug, contact = form.get("bank") or "", (form.get("contact") or "").strip()[:80]
-    if slug not in BANKS or not contact:
-        return RedirectResponse(f"/result/{loan_id}?need=1#offers", status_code=303)
-    from datetime import datetime, UTC
-    db.update_meta(loan_id, bank=slug, sent_at=datetime.now(UTC).isoformat(timespec="seconds"), ticket="new",
-                   sme_contact=contact, sme_code=ws.new_code())
-    ws.log(slug, loan_id, "SME (no account)", "borrower", "Chose this bank's offer and sent",
-           "one-time code issued (mock)")
-    return RedirectResponse(f"/b/{slug}/loan/{loan_id}", status_code=303)
+    return RedirectResponse(f"/my/{apps.app_id(loan_id, db.get_meta(loan_id))}", status_code=303)
 
 
 @app.get("/track", response_class=HTMLResponse)
@@ -876,8 +981,10 @@ async def track_login(request: Request):
     code = (form.get("code") or "").strip()
     for loan, _, meta in db.all_files():
         if loan.bank_ref.upper() == ref and meta.get("sme_code") and meta["sme_code"] == code:
-            r = RedirectResponse(f"/b/{meta['bank']}/loan/{loan.id}", status_code=303)
-            r.set_cookie(f"sme_{loan.id}", meta["sme_token"], max_age=3600 * 24 * 90, httponly=True, samesite="lax")
+            aid = meta.get("app")
+            r = RedirectResponse(f"/my/{aid}" if aid else f"/b/{meta['bank']}/loan/{loan.id}", status_code=303)
+            r.set_cookie(f"sme_{aid or loan.id}", meta["sme_token"], max_age=3600 * 24 * 90, httponly=True,
+                         samesite="lax")
             ws.log(meta["bank"], loan.id, "SME (no account)", "borrower", "Opened status with one-time code")
             return r
     return RedirectResponse("/track?err=1", status_code=303)
@@ -967,7 +1074,22 @@ def report(request: Request, period_end: str | None = None, total: float | None 
         "total": total, "bank_name": bank, "counted": counted, "excluded": excluded,
         "export": ws.get_setting(f"export:{sb['slug']}"), "export_err": request.query_params.get("export_err"),
         "n_with_balance": sum(1 for c in counted if c["loan"].outstanding_jod is not None),
+        "bd": breakdown.compute(files, lambda l, r, m: _state(l.id, r, m), pe),
     })
+
+
+@app.get("/report/by-activity.xlsx")
+def report_by_activity(request: Request, period_end: str | None = None):
+    """Green and transition loans by taxonomy sector and activity, as a workbook."""
+    sb = staff_bank(request)
+    if not can(staff_user(request, sb), "report"):
+        return _deny(request, "Only reporting users and admins can download reports.")
+    pe = date.fromisoformat(period_end) if period_end else date.today()
+    files = [f for f in db.all_files() if f[2].get("bank") == sb["slug"]]
+    bd = breakdown.compute(files, lambda l, r, m: _state(l.id, r, m), pe)
+    return Response(breakdown.build_xlsx(bd, sb["name"]),
+                    media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                    headers={"Content-Disposition": f'attachment; filename="green_loans_by_activity_{pe}.xlsx"'})
 
 
 @app.get("/report/loan-export-sample.csv")

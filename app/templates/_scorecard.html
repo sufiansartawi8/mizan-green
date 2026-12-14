@@ -1,6 +1,6 @@
 {% from "_score.html" import score %}
 <section class="card scorecard">
-<p class="kicker">{% if not meta.sent_at %}{{ t("Step 2 of 3 · Your result") }}{% else %}{{ t("Your result") }}{% endif %}</p>
+<p class="kicker">{{ t("Your green score") }}</p>
 <div class="scorehead"><span class="scorenum">{{ card.score }}</span><span><b class="band">{{ t(card.band) }}</b><br><small>{{ t("Green score out of 100") }}</small></span></div>
 {{ score(card.score, card.band == 'Not eligible') }}
 <p style="margin-top:6px"><span class="pill {{ state.potential if ok else ('red' if v == 'red' else 'out_of_scope') }}">{% if ok and state.potential == 'green' %}{{ t("Eligible for a green loan") }}{% elif ok %}{{ t("Eligible as a transition (Amber) project") }}{% elif v == 'red' %}{{ t("Not eligible as green") }}{% elif v == 'out_of_scope' %}{{ t("Not a green project") }}{% else %}{{ t("Answer the open questions to see if it qualifies") }}{% endif %}</span></p>

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from datetime import date, datetime, timedelta, UTC
 
+from . import applications as apps
 from . import db
 from . import workspace as ws
 from .demo import EE_OK, EV_OK, RETRO_AMBER, SOLAR_OK
@@ -43,15 +44,15 @@ def _state(loan_id: int):
 
 def create_example() -> tuple[int, str]:
     """A new request as if the SME had just answered every question and attached a quote."""
-    n = len(db.all_loans())
     k = sum(1 for l, _ in db.all_loans() if (l.bank_ref or "").startswith("MG-"))
     name, btype, act_id, amount, gov, purpose, answers = EXAMPLES[k % len(EXAMPLES)]
-    loan = LoanRequest(bank_ref=f"MG-{date.today():%y%m%d}-{n + 1:03d}", borrower_name=name, borrower_type=btype,
+    loan = LoanRequest(bank_ref=apps.new_ref("MG"), borrower_name=name, borrower_type=btype,
                        activity_id=act_id, amount_jod=amount, governorate=gov, purpose=purpose,
                        granted_on=date.today(), answers=answers)
     res = screen(loan)
     token = ws.new_token()
     loan_id = db.save(loan, res, {"bank": None, "channel": "borrower_link", "sme_token": token, "example": True})
+    db.update_meta(loan_id, app=loan_id)
     _, _, _, _, st = _state(loan_id)
     quote = next((d for d in st.docs if "quotation" in d.label.lower()), None)
     if quote:
@@ -68,11 +69,8 @@ def advance(loan_id: int, step: str, banks: dict, matching_offers) -> None:
     loan, res, meta, act, st = _state(loan_id)
     today = date.today()
     if step == "send" and not meta.get("sent_at"):
-        slug = matching_offers(res.activity_id)[0]["bank"]["slug"]
-        db.update_meta(loan_id, bank=slug, sent_at=datetime.now(UTC).isoformat(timespec="seconds"), ticket="new",
-                       sme_contact="07X XXX XXXX (example)", sme_code=ws.new_code())
-        ws.log(slug, loan_id, "SME (no account)", "borrower", "Chose this bank's offer and sent",
-               "one-time code issued (mock)")
+        slugs = [o["bank"]["slug"] for o in matching_offers(res.activity_id)[:2]]   # two banks at once
+        apps.send(loan_id, slugs, "07X XXX XXXX (example)")
         return
     slug = meta.get("bank")
     if not slug or not meta.get("sent_at"):
@@ -81,8 +79,7 @@ def advance(loan_id: int, step: str, banks: dict, matching_offers) -> None:
         have = db.uploads_for(loan_id)
         for d in st.docs:
             if d.source != "bank" and not d.checked and d.key not in have:
-                db.add_upload(loan_id, d.key, f"{d.key[:40]}-example.png", "image/png", _PNG)
-                ws.log(slug, loan_id, "SME (no account)", "borrower", "Uploaded document", f"{d.key[:40]}-example.png")
+                apps.upload(loan_id, d.key, f"{d.key[:40]}-example.png", "image/png", _PNG)
     elif step == "verify":
         who = _officer(slug)
         db.update_meta(loan_id, checked={d.key: True for d in st.docs},
