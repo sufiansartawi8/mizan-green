@@ -111,7 +111,7 @@ def documents(act: Activity | None, res: ScreeningResult, checked: dict[str, boo
     for r in res.results:
         if r.passed is False:      # failed on the borrower's own answers: no document fixes it
             continue
-        f = fields.get(r.criterion_id)
+        f = r.field or fields.get(r.criterion_id)
         label, src = DOCS.get(f, (f"Evidence for: {r.description[:80]}", BORROWER))
         k = doc_key(label)
         d = out.setdefault(k, DocItem(k, label, src, [], bool(checked.get(k)), "C"))
@@ -183,8 +183,8 @@ def file_state(act: Activity | None, res: ScreeningResult, checked: dict[str, bo
     checked = checked or {}
     if res.lines:
         from .engine import load_activities
-        acts = load_activities()
-        items = [(act, res)] + [(acts.get(r.activity_id or ""), r) for r in res.lines]
+        from .engine import activity_of
+        items = [(act, res)] + [(activity_of(r), r) for r in res.lines]
         claims = [(a, r, _claim(r)) for a, r in items if _claim(r)]
         merged: dict[str, DocItem] = {}
         order = {"D": 0, "C": 1, "B": 2, "A": 3}

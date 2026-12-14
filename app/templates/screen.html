@@ -23,7 +23,7 @@
 {% for s in sections %}{% if loop.first or s.sector != loop.previtem.sector %}{% if not loop.first %}</optgroup>{% endif %}<optgroup label="{{ s.sector }}">{% endif %}
 <option value="{{ s.sector }} | {{ s.section }}">{{ s.section }}</option>{% endfor %}</optgroup></select>
 <h2 style="margin-top:22px">{{ t('Taxonomy questions') }}</h2>
-{% for f in act.inputs %}
+{% for f in asked(act) %}
 <label>{{ f.label_ar if lang=='ar' and f.label_ar else f.label }}{% if f.unit %} <span class="ref">({{ f.unit }})</span>{% endif %}{% if not f.required %} <small>{{ t('optional') }}</small>{% endif %}</label>
 {% if f.type == 'select' %}
 <select name="{{ f.key }}"><option value="">{{ t('Select…') }}</option>{% for o in f.options %}<option value="{{ o }}">{{ t(o) }}</option>{% endfor %}</select>

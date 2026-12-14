@@ -552,3 +552,12 @@ footer{border-top:0}
 .herostack .f2{bottom:auto;top:-18px;inset-inline-start:-52px}
 .stat small{padding-inline-end:50px}
 @media(max-width:999px){.sidenav{gap:6px}.sidenav a{flex:0 0 auto}}
+
+/* three separate results: eligibility, DNSH, safeguards */
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 16px}
+.three-i{background:var(--sheet);border:1px solid var(--line);border-radius:var(--rad);padding:14px 16px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.three-i b{font-size:15.5px;line-height:1.3}
+.three-i .pill{font-size:14px;padding:4px 12px}
+.scorecard .three{margin:12px 0}
+@media(max-width:640px){.three{grid-template-columns:1fr}}
+@media print{.three{grid-template-columns:repeat(3,1fr)}}

@@ -14,7 +14,7 @@ from fastapi.templating import Jinja2Templates
 
 from . import db
 from . import workspace as ws
-from .engine import load_activities, screen, visible_activities
+from .engine import SCOPE, activity_of, asked, three, load_activities, scoped, screen, visible_activities
 from .evidence import BANK_SIDE_FIELDS, file_state, signoff_record
 from .suggest import suggestions
 from . import applications as apps
@@ -72,11 +72,17 @@ MAX_UPLOAD = 5 * 1024 * 1024
 BANKS = json.loads((BASE / "data" / "banks.json").read_text(encoding="utf-8"))["banks"]
 
 
+# How a bank receives green loan requests. A bank picks one or both (Bank admin).
+INTEGRATION = {"leads": "Lead generation", "api": "Bank system integration (API)", "both": "Both"}
+# Placeholders until banks tell us which loan systems they run. No connector is built yet.
+LOAN_SYSTEMS = ["Not chosen yet", "Appian", "Moody's", "Loan origination system (LOS)", "Core banking system", "Other"]
+
+
 def _bank(slug: str) -> dict:
     b = BANKS.get(slug)
     if not b:
         raise HTTPException(404, "Unknown bank link")
-    return {"slug": slug, **b, **ws.bank_overrides(slug)}
+    return {"slug": slug, "integration": "leads", "loan_system": LOAN_SYSTEMS[0], **b, **ws.bank_overrides(slug)}
 
 
 def offer_for(bank: dict, activity_id: str | None) -> dict:
@@ -89,19 +95,24 @@ def offer_for(bank: dict, activity_id: str | None) -> dict:
 def matching_offers(activity_id: str | None) -> list[dict]:
     """Marketplace: every bank with a dedicated green product for this activity (fictional banks)."""
     out = []
-    for slug in BANKS:
+    takes_leads = [s for s in BANKS if _bank(s)["integration"] != "api"]   # API-only banks take no leads
+    for slug in takes_leads:
         b = _bank(slug)
         p = next((p for p in b["products"] if activity_id in p["activities"]), None)
         if p:
             out.append({"bank": b, "offer": p})
     if not out:   # no dedicated product anywhere: show general green business loans
-        out = [{"bank": _bank(s), "offer": offer_for(_bank(s), activity_id)} for s in BANKS]
+        out = [{"bank": _bank(s), "offer": offer_for(_bank(s), activity_id)} for s in takes_leads]
     return sorted(out, key=lambda o: -o["offer"]["max_tenor_months"])
 
 
 def _state(loan_id: int, res: ScreeningResult, meta: dict | None = None):
     meta = db.get_meta(loan_id) if meta is None else meta
-    return file_state(load_activities().get(res.activity_id or ""), res, meta.get("checked", {}), meta)
+    return file_state(activity_of(res), res, meta.get("checked", {}), meta)
+
+
+templates.env.globals["asked"] = asked
+templates.env.globals["three"] = three
 
 
 def confirmed_ids(files) -> set[int]:
@@ -137,8 +148,11 @@ def _start_page(request: Request, bank: dict | None, borrower: bool = False):
             "name": acts[i].name, "name_ar": acts[i].name_ar, "sector": acts[i].sector, "tier": acts[i].tier,
             "description": acts[i].description, "criteria_text": acts[i].criteria_text,
             "source_ref": acts[i].source_ref, "needs_pdf_table": i in PDF_TABLE_IDS,
-            "inputs": [f.model_dump() for f in acts[i].inputs
+            "keys": [f.key for f in acts[i].inputs],
+            "skip_individual": sorted({f.key for f in acts[i].inputs} - {f.key for f in scoped(i, "individual").inputs}),
+            "inputs": [f.model_dump() for f in asked(acts[i])
                        if not (borrower and f.key in BANK_SIDE_FIELDS)]} for i in order},
+        "corporate_extra": [x["input"] for x in SCOPE["corporate"]["extra"]],
         "borrower": borrower,
         "bank": {"slug": bank["slug"], "name": bank["name"]} if bank else None,
         "banks": [{"slug": k, "name": v["name"], "name_ar": v.get("name_ar"), "tagline": v["tagline"],
@@ -163,7 +177,7 @@ def bank_start(request: Request, slug: str):
 async def submit(request: Request):
     form = await request.form()
     purpose_type = form.get("purpose_type", "asset")
-    act = load_activities().get(form.get("activity_id") or "") if purpose_type == "asset" else None
+    act = scoped(form.get("activity_id") or "", form.get("borrower_type") or "") if purpose_type == "asset" else None
     answers = {}
     if act:
         for f in act.inputs:
@@ -305,7 +319,7 @@ def my_apps(request: Request) -> list[dict]:
     out = []
     for loan, res, meta in db.all_files():
         if meta.get("app") == loan.id and sme_ok(request, loan.id, meta):
-            out.append({"loan": loan, "res": res, "act": load_activities().get(res.activity_id or ""),
+            out.append({"loan": loan, "res": res, "act": activity_of(res),
                         "n_banks": len(apps.sent(loan.id))})
     return out
 
@@ -335,8 +349,8 @@ def open_questions(act, res) -> list:
     if not act:
         return []
     fields = {c.id: c.field for c in act.criteria}
-    want = {fields.get(r.criterion_id) for r in res.results if r.passed is None}
-    return [f for f in act.inputs if f.key in want]
+    want = {r.field or fields.get(r.criterion_id) for r in res.results if r.passed is None}
+    return [f for f in asked(act) if f.key in want]
 
 
 @app.get("/my/{aid}", response_class=HTMLResponse)
@@ -346,7 +360,7 @@ def my_dashboard(request: Request, aid: int):
     if rows is None:
         return RedirectResponse("/track", status_code=303)
     loan, res, meta = rows[0]
-    act = load_activities().get(res.activity_id or "")
+    act = activity_of(res)
     st = _state(loan.id, res, meta)
     ups = db.uploads_for(loan.id)
     with_bank, have = [], set()
@@ -399,7 +413,7 @@ async def my_answers(request: Request, aid: int):
     if rows is None:
         raise HTTPException(404)
     loan, res, _ = rows[0]
-    act = load_activities().get(res.activity_id or "")
+    act = activity_of(res)
     form = await request.form()
     changes = {}
     for f in open_questions(act, res):
@@ -558,10 +572,10 @@ def screen_form(request: Request, activity_id: str):
 
 @app.post("/screen/{activity_id}")
 async def screen_submit(request: Request, activity_id: str):
-    act = load_activities().get(activity_id)
+    form = await request.form()
+    act = scoped(activity_id, form.get("borrower_type") or "")
     if not act:
         raise HTTPException(404)
-    form = await request.form()
     answers = {}
     for f in act.inputs:
         v = form.get(f.key)
@@ -599,7 +613,7 @@ def loan_view(request: Request, loan_id: int):
     if not got:
         raise HTTPException(404)
     loan, res = got
-    act = load_activities().get(res.activity_id or "")
+    act = activity_of(res)
     meta = db.get_meta(loan_id)
     return _staff(request, "result.html", {
         "loan": loan, "res": res, "act": act, "impact": impact(loan), "grid_ef": GRID_EF,
@@ -621,7 +635,7 @@ def loan_memo(request: Request, loan_id: int):
     meta = db.get_meta(loan_id)
     st = _state(loan_id, res, meta)
     return _staff(request, "memo.html", {
-        "loan": loan, "res": res, "act": load_activities().get(res.activity_id or ""), "meta": meta,
+        "loan": loan, "res": res, "act": activity_of(res), "meta": meta,
         "state": st, "impact": impact(loan), "grid_ef": GRID_EF, "ticket": ticket_of(meta),
         "home_bank": BANKS.get(meta.get("bank", "")), "log": ws.audit(loan_id=loan_id, limit=30),
         "today": date.today().isoformat(), "share": eligible_share(loan, res),
@@ -753,7 +767,7 @@ async def loan_line_add(request: Request, loan_id: int):
 @app.get("/loan/{loan_id}/lines/new", response_class=HTMLResponse)
 def loan_line_form(request: Request, loan_id: int, activity: str, label: str, amount: float):
     loan, meta, sb, user = _line_gate(request, loan_id)
-    act = load_activities().get(activity)
+    act = scoped(activity, loan.borrower_type.value)
     if not act or not _line_input(loan, label, amount):
         return RedirectResponse(f"/loan/{loan_id}?line_err=1#lines", status_code=303)
     return _staff(request, "line.html", {"loan": loan, "act": act, "label": label, "amount": amount},
@@ -766,7 +780,7 @@ async def loan_line_save(request: Request, loan_id: int):
     if not can(user, "work_ticket"):
         return _deny(request, "Only loan officers and admins can split a loan into lines.")
     form = await request.form()
-    act = load_activities().get(form.get("activity") or "")
+    act = scoped(form.get("activity") or "", loan.borrower_type.value)
     ok = _line_input(loan, form.get("label"), form.get("amount_jod"))
     if not act or not ok:
         return RedirectResponse(f"/loan/{loan_id}?line_err=1#lines", status_code=303)
@@ -1115,7 +1129,7 @@ def bank_result(request: Request, slug: str, loan_id: int):
         return RedirectResponse("/track", status_code=303)
     if meta.get("app"):
         return RedirectResponse(f"/my/{meta['app']}", status_code=303)
-    act = load_activities().get(res.activity_id or "")
+    act = activity_of(res)
     return templates.TemplateResponse(request, "bank_result.html", {
         "bank": bank, "loan": loan, "res": res, "act": act, "meta": meta,
         "state": _state(loan_id, res, meta), "offer": offer_for(bank, res.activity_id),
@@ -1179,7 +1193,8 @@ def admin(request: Request):
     if not can(staff_user(request, sb), "admin"):
         return _deny(request, "Only the bank's admin can manage offers, branding and users.")
     return _staff(request, "admin.html", {"log": ws.audit(bank=sb["slug"], limit=60), "ROLES": ws.ROLES,
-                                          "SME_STATUS": ws.SME_STATUS})
+                                          "SME_STATUS": ws.SME_STATUS, "INTEGRATION": INTEGRATION,
+                                          "LOAN_SYSTEMS": LOAN_SYSTEMS, "api_url": str(request.base_url) + "api/screen"})
 
 
 @app.post("/admin")
@@ -1193,6 +1208,16 @@ async def admin_save(request: Request):
     if what == "user":
         ws.add_user(sb["slug"], form.get("name") or "", form.get("role") or "")
         ws.log(sb["slug"], None, user["name"], user["role"], "Added user", f"{form.get('name')} ({form.get('role')})")
+    elif what == "integration":
+        ov = ws.bank_overrides(sb["slug"])
+        mode, system = form.get("integration"), form.get("loan_system")
+        if mode in INTEGRATION:
+            ov["integration"] = mode
+        if system in LOAN_SYSTEMS:
+            ov["loan_system"] = system
+        ws.save_bank_overrides(sb["slug"], ov)
+        ws.log(sb["slug"], None, user["name"], user["role"], "Changed how the bank connects",
+               f"{INTEGRATION.get(ov.get('integration', 'leads'))} · {ov.get('loan_system', LOAN_SYSTEMS[0])}")
     elif what == "bank":
         import re
         ov = ws.bank_overrides(sb["slug"])

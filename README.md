@@ -19,6 +19,10 @@ pip install pytest httpx && pytest -q
 
 - `app/rules/*.json`: one file per JNGT activity: questions, criteria, source page, `draft`/`verified` status, documents to collect. Adding an activity = adding a JSON file.
 - `app/engine.py`: evaluates criteria -> Green / Amber / Red / Insufficient information.
+- Three separate results per screening (`ScreeningResult.eligibility`, `.dnsh`, `.safeguards`): green eligibility of the asset as a traffic light, do no significant harm of the asset as yes/no, minimum social safeguards of the company as yes/no. The overall `verdict` is Green only when all three hold (JNGT FAQs v8 Q1.4, p.2).
+- `app/data/borrower_scope.json` (ECO method, draft): safeguards are not asked of individuals or households (JNGT Box 4-1, p.17: enterprise level); large companies get the two generic DNSH questions (climate risk, environmental law and EIA) on every activity (JNGT Boxes 4-3 to 4-7, pp.18-20; FAQs 3.7, p.8).
+- The rule files' `proceeds_to_*` questions are not asked: the wizard's single "Does the whole loan pay for this?" step covers them (`engine.asked`). Unanswered counts as met; an explicit No still fails.
+- Bank admin, "How this bank connects": lead generation, bank system integration (`POST /api/screen`), or both. API-only banks are not listed to borrowers. The loan-system list is a placeholder; no connector is built.
 - `app/template3.py`: rolls screened loans into Template 3 (stock and half-year flow, thousand JD, % of total facilities) plus a loan register sheet, one row per loan line.
 - Loan lines: a facility can be split into lines (`LoanRequest.lines`), each with its own JNGT activity, result and amount. Only Green lines count (JNGT FAQs v8 Q3.6, p.8). Bank side only; the borrower flow is unchanged.
 - Two keys: the loan officer verifies documents, then a second person (role Credit risk, or the admin) signs off the green result. Nobody signs off their own verification, and any later change to the file voids the sign-off (`evidence.digest`). Template 3 counts signed-off files only. This is an ECO control, not a JNGT or CBJ requirement.

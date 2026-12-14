@@ -12,6 +12,29 @@
 <button class="next">{{ t("Add user") }}</button></form>
 <p class="help" style="margin-top:10px">{{ t("Admin: offers, branding, users. Loan officer: works tickets and verifies documents. Credit risk: signs off each green result as a second person. Reporting: downloads Template 3. In a pilot these come from the bank's own single sign-on.") }}</p></section>
 
+<form class="card" method="post" id="connect"><input type="hidden" name="what" value="integration">
+<h2>{{ t("How this bank connects") }}</h2>
+<p class="mute">{{ t("Choose how green loan requests reach the bank. A bank can use one way or both.") }}</p>
+<div class="choices">
+{% for k, d in [("leads", "Borrowers check their project here and send it to the bank. It arrives as a ticket."), ("api", "The bank's own loan system sends each request for screening and gets the three results back. The bank is not listed to borrowers."), ("both", "Tickets from borrowers, and screening from the bank's own loan system.")] %}
+<label class="choice"><span><b>{{ t(INTEGRATION[k]) }}</b><small>{{ t(d) }}</small></span><input type="radio" name="integration" value="{{ k }}" {{ 'checked' if staff_bank.integration == k }}></label>{% endfor %}
+</div>
+<label for="ls">{{ t("Loan system to connect") }}</label>
+<select id="ls" name="loan_system">{% for x in LOAN_SYSTEMS %}<option value="{{ x }}" {{ 'selected' if staff_bank.loan_system == x }}>{{ t(x) }}</option>{% endfor %}</select>
+<p class="help" style="margin-top:6px">{{ t("This list is a placeholder until banks tell us which systems they run. No connector to any of them is built yet.") }}</p>
+<button class="next">{{ t("Save") }}</button>
+{% if staff_bank.integration in ("api", "both") %}<details style="margin-top:14px" open><summary>{{ t("Screening API for the bank's system") }}</summary>
+<p class="help">{{ t("The bank's system sends one loan request and receives the three results: green eligibility, do no significant harm, and minimum social safeguards. Nothing is saved by this call.") }}</p>
+<pre class="tables" dir="ltr">POST {{ api_url }}
+{"bank_ref": "LOS-000123", "borrower_name": "Example Co", "borrower_type": "sme",
+ "activity_id": "energy.solar_pv", "amount_jod": 45000,
+ "answers": {"technology": "Solar PV", "capacity_kwp": 50, "...": "..."}}
+
+200 OK
+{"eligibility": "green", "dnsh": "yes", "safeguards": "open", "verdict": "insufficient_information", "results": [...]}</pre>
+<p class="help">{{ t("Example build: open endpoint, no key. A pilot adds a key per bank and the field mapping for the bank's system.") }}</p></details>{% endif %}
+</form>
+
 <form class="card" method="post"><input type="hidden" name="what" value="bank">
 <h2>{{ t("Green loan offers and branding") }}</h2>
 <label>{{ t("Tagline") }}</label><input name="tagline" value="{{ staff_bank.tagline }}">
