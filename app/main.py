@@ -297,25 +297,78 @@ def home(request: Request):
     return templates.TemplateResponse(request, "home.html", {"sample": sample, "cases": cases, "banks": BANKS})
 
 
-@app.get("/demo", response_class=HTMLResponse)
-def demo_script(request: Request):
-    """Scripted 3-minute walk-through over the seeded cases, with a reset."""
-    by_ref = {l.bank_ref: l.id for l, _, _ in db.all_files()}
-    pick = lambda suffix: next((i for r, i in by_ref.items() if r.endswith(suffix)), None)
-    return templates.TemplateResponse(request, "demo.html", {
-        "solar": pick("-101"), "hybrid": pick("-103"), "reset": request.query_params.get("reset")})
+WF_SIDES = ("sme", "bank")
+
+
+def _wf_id(request: Request) -> int | None:
+    try:
+        return int(request.cookies.get("wf_loan") or 0) or None
+    except ValueError:
+        return None
+
+
+@app.get("/workflow")
+@app.get("/demo")
+def workflow_home():
+    return RedirectResponse("/workflow/sme", status_code=303)
+
+
+@app.get("/workflow/{side}", response_class=HTMLResponse)
+def workflow_page(request: Request, side: str):
+    """The SME or the bank workflow, A to Z, over one live example request."""
+    from . import workflow as wf
+    if side not in WF_SIDES:
+        raise HTTPException(404)
+    x = wf.view(_wf_id(request))
+    bank = _bank(x["meta"]["bank"]) if x and x["meta"].get("bank") else None
+    return templates.TemplateResponse(request, "workflow.html", {
+        "side": side, "x": x, "wbank": bank, "SME_STATUS": ws.SME_STATUS, "TICKET": ws.TICKET,
+        "offers": matching_offers(x["res"].activity_id) if x else [],
+        "impact": impact(x["loan"]) if x else {}, "reset": request.query_params.get("reset")})
+
+
+@app.post("/workflow/new")
+async def workflow_new(request: Request):
+    from . import workflow as wf
+    form = await request.form()
+    side = form.get("side") if form.get("side") in WF_SIDES else "sme"
+    loan_id, token = wf.create_example()
+    r = RedirectResponse(f"/workflow/{side}", status_code=303)
+    r.set_cookie("wf_loan", str(loan_id), max_age=3600 * 24 * 30, samesite="lax")
+    r.set_cookie(f"sme_{loan_id}", token, max_age=3600 * 24 * 90, httponly=True, samesite="lax")
+    return r
+
+
+@app.post("/workflow/advance")
+async def workflow_advance(request: Request):
+    """Fill one step of the example with example data. Only ever touches a request marked as an example."""
+    from . import workflow as wf
+    form = await request.form()
+    side = form.get("side") if form.get("side") in WF_SIDES else "sme"
+    loan_id = _wf_id(request)
+    if not wf.view(loan_id):
+        return RedirectResponse(f"/workflow/{side}", status_code=303)
+    for step in (form.get("step") or "").split(","):      # a bank step may need the SME steps before it
+        if step in ("send", "upload", "verify", "approve", "disburse"):
+            wf.advance(loan_id, step, BANKS, matching_offers)
+    r = RedirectResponse(f"/workflow/{side}#now", status_code=303)
+    slug = db.get_meta(loan_id).get("bank")
+    if slug:                                               # bank links open in that bank's workspace
+        r.set_cookie("staff_bank", slug, max_age=3600 * 24 * 30)
+        r.delete_cookie("staff_user")
+    return r
 
 
 @app.post("/demo/reset")
 def demo_reset():
-    """Back to the seeded cases. Demo data only: the database holds nothing else."""
+    """Delete everything and load the seeded cases again. Example data only: the database holds nothing else."""
     from .demo import seed_if_empty
     db.clear()
     seed_if_empty()
     ws.seed_users(BANKS)
-    r = RedirectResponse("/demo?reset=1", status_code=303)
-    r.delete_cookie("staff_bank")
-    r.delete_cookie("staff_user")
+    r = RedirectResponse("/workflow/sme?reset=1", status_code=303)
+    for k in ("staff_bank", "staff_user", "wf_loan"):
+        r.delete_cookie(k)
     return r
 
 
