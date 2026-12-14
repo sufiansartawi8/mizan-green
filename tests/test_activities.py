@@ -414,8 +414,8 @@ def test_workflow_example_runs_a_to_z(tmp_path, monkeypatch):
         assert x["loan"].bank_ref in c.get(f"/officer?bank={slug}&status=all").text
 
 
-def test_tabs_tickets_and_activity_breakdown(tmp_path, monkeypatch):
-    """Home/Users/Banks tabs; open and closed tickets; confirmed loans broken down by activity."""
+def test_tabs_tickets_and_example_book(tmp_path, monkeypatch):
+    """Home/Users/Banks tabs; open and closed tickets; example book; one-click Template 3."""
     from fastapi.testclient import TestClient
     monkeypatch.setattr("app.db.DB_PATH", str(tmp_path / "t.db"))
     from app.main import app
@@ -433,8 +433,12 @@ def test_tabs_tickets_and_activity_breakdown(tmp_path, monkeypatch):
         name = wf.view(lid)["loan"].borrower_name
         assert name in c.get(f"/officer?bank={slug}&status=closed").text
         assert name not in c.get(f"/officer?bank={slug}&status=open").text
-        rep = c.get(f"/report?bank={slug}").text
-        assert "Green and transition loans by activity" in rep and "38.0" in rep
-        admin = next(u for u in __import__("app.workspace", fromlist=["x"]).users(slug) if u["role"] == "admin")
-        x = c.get(f"/report/by-activity.xlsx?bank={slug}&user={admin['id']}")
+        assert "by activity" not in c.get(f"/report?bank={slug}").text       # only the official Template 3
+        assert c.get("/report/by-activity.xlsx").status_code == 404
+        # the example book gives every bank a year of lending, and Template 3 downloads in one click
+        assert len(db.all_files()) >= 55
+        for b in ("demo-bank", "juniper-bank", "basalt-bank", "olive-bank"):
+            d = c.get(f"/dashboard?bank={b}").text
+            assert "Confirmed lending paid out per month" in d and "Download Template 3" in d
+        x = c.get("/report/template3.xlsx?bank=demo-bank")
         assert x.status_code == 200 and x.content[:2] == b"PK"

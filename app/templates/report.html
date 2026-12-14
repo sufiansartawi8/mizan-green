@@ -54,19 +54,4 @@
 <section class="card"><details><summary>{{ t("Loans not counted, and why") }} ({{ excluded|length }})</summary><div class="table"><table>
 {% for loan, why in excluded %}<tr><td><a class="ref" href="/loan/{{ loan.id }}">{{ loan.bank_ref }}</a> {{ t(loan.borrower_name) }}<br><small>{{ t(why) }}</small></td></tr>{% endfor %}
 </table></div></details></section>
-<section class="card" id="activity"><div class="pagehead" style="margin-bottom:8px"><div><h2 style="margin:0">{{ t("Green and transition loans by activity") }}</h2></div>
-<div class="acts"><a class="btn alt" href="/report/by-activity.xlsx?period_end={{ period_end }}">{{ t("Download as Excel") }}</a></div></div>
-<p class="mute">{{ t("Confirmed loans only, by sector and activity of the Jordan National Green Taxonomy. Green and Amber are kept apart and never added together (JNGT FAQs Q2.5, p.5). Thousand JD.") }} <span class="ref">{{ bd.period_start }} – {{ bd.period_end }}</span></p>
-<div class="table"><table class="act">
-<thead><tr><th rowspan="2">{{ t("Sector / activity") }}</th><th colspan="2" class="n">{{ t("Green loans") }}</th><th colspan="2" class="n">{{ t("Transition (Amber) loans") }}</th></tr>
-<tr><th class="n">{{ t("Outstanding") }}</th><th class="n">{{ t("Granted in period") }}</th><th class="n">{{ t("Outstanding") }}</th><th class="n">{{ t("Granted in period") }}</th></tr></thead>
-{% macro k(x) %}{{ "{:,.1f}".format(x / 1000) if x else "–" }}{% endmacro %}
-{% for sec in bd.sectors %}
-<tr class="sec"><td>{{ loop.index }}. {{ t(sec.name) }}</td><td class="n">{{ k(sec.total.green_stock) }}</td><td class="n">{{ k(sec.total.green_new) }}</td><td class="n">{{ k(sec.total.amber_stock) }}</td><td class="n">{{ k(sec.total.amber_new) }}</td></tr>
-{% for r in sec.rows if r.n %}<tr><td class="ind">{{ aname(r.act) }}</td><td class="n">{{ k(r.green_stock) }}</td><td class="n">{{ k(r.green_new) }}</td><td class="n">{{ k(r.amber_stock) }}</td><td class="n">{{ k(r.amber_new) }}</td></tr>{% endfor %}
-{% endfor %}
-<tr class="sec"><td>{{ t("Grand total") }}</td><td class="n">{{ k(bd.total.green_stock) }}</td><td class="n">{{ k(bd.total.green_new) }}</td><td class="n">{{ k(bd.total.amber_stock) }}</td><td class="n">{{ k(bd.total.amber_new) }}</td></tr>
-</table></div>
-<p class="help" style="margin-top:10px">{{ t("Activities with no confirmed loan are hidden here and listed in the Excel file.") }}</p>
-</section>
 {% endblock %}

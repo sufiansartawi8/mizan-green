@@ -53,8 +53,11 @@ templates.env.globals["ASSET_V"] = str(int((BASE / "static" / "app.css").stat().
 @app.on_event("startup")
 def _seed():
     from .demo import seed_if_empty
-    seed_if_empty()
+    fresh = seed_if_empty()
     ws.seed_users(BANKS)
+    if fresh and os.environ.get("DEMO_BOOK", "1") != "0":
+        from .demo_book import seed_book
+        seed_book(BANKS)
     from .i18n import absorb
     absorb(load_activities().values())
 
@@ -232,7 +235,7 @@ def staff_user(request: Request, bank: dict | None = None) -> dict:
         if u and u["bank"] == bank["slug"]:
             return u
     us = ws.users(bank["slug"])
-    pick = next((u for u in us if u["role"] == "officer"), us[0] if us else None)
+    pick = next((u for u in us if u["role"] == "admin"), us[0] if us else None)
     return ws.get_user(pick["id"]) if pick else {"id": 0, "bank": bank["slug"], "name": "Demo user",
                                                  "role": "admin", "role_label": "Admin"}
 
@@ -491,8 +494,11 @@ def demo_reset():
     """Delete everything and load the seeded cases again. Example data only: the database holds nothing else."""
     from .demo import seed_if_empty
     db.clear()
-    seed_if_empty()
+    fresh = seed_if_empty()
     ws.seed_users(BANKS)
+    if fresh and os.environ.get("DEMO_BOOK", "1") != "0":
+        from .demo_book import seed_book
+        seed_book(BANKS)
     r = RedirectResponse("/workflow/sme?reset=1", status_code=303)
     for k in ("staff_bank", "staff_user", "wf_loan"):
         r.delete_cookie(k)
@@ -835,8 +841,35 @@ def dashboard(request: Request):
     rows.sort(key=lambda r: ({"new": 0, "docs_missing": 1, "in_review": 2, "approved": 3, "rejected": 4}[r["ticket"]],
                              -(r["loan"].id or 0)))
     kpi["closed"] = counts["approved"] + counts["rejected"]
+    # confirmed lending granted per month, last 12 months (Green and Amber kept apart)
+    today = date.today()
+    months = []
+    y, m = today.year, today.month
+    for _ in range(12):
+        months.append((y, m))
+        y, m = (y, m - 1) if m > 1 else (y - 1, 12)
+    months.reverse()
+    by_month = {k: {"green": 0.0, "amber": 0.0} for k in months}
+    conf = confirmed_ids(files)
+    for loan, res, meta in files:
+        k = (loan.granted_on.year, loan.granted_on.month)
+        if loan.id in conf and k in by_month and res.verdict.value in ("green", "amber") and meta.get("disbursed_at"):
+            by_month[k][res.verdict.value] += loan.amount_jod
+    top = max([v["green"] + v["amber"] for v in by_month.values()] + [1])
+    step = next(s_ for s_ in (10000, 20000, 25000, 50000, 100000, 200000, 250000, 500000, 1000000) if s_ * 4 >= top)
+    series = {"max": step * 4, "ticks": [step * i for i in range(5)],
+              "bars": [{"label": f"{date(y_, m_, 1):%b}", "year": y_, "month": f"{date(y_, m_, 1):%B %Y}",
+                        "green": v["green"], "amber": v["amber"]} for (y_, m_), v in by_month.items()]}
+    mons = [r["mon"]["pct"] for r in rows if r["mon"]]
+    kpi["mon_avg"] = round(sum(mons) / len(mons)) if mons else None
+    kpi["mon_n"] = len(mons)
+    kpi["confirmed_n"] = len(conf)
+    kpi["wait_docs"] = counts["docs_missing"]
+    for r in rows:
+        r["sent"] = (db.get_meta(r["loan"].id).get("sent_at") or "")[:10]
     bd = breakdown.compute(files, lambda l, r, m: _state(l.id, r, m), date.today())
-    return _staff(request, "dashboard.html", {"rows": rows, "counts": counts, "kpi": kpi, "f": f, "bd": bd})
+    return _staff(request, "dashboard.html", {"rows": rows, "counts": counts, "kpi": kpi, "f": f, "bd": bd, "series": series,
+                                              "recent": [r for r in rows if r["ticket"] not in ("approved", "rejected")][:8]})
 
 
 @app.get("/officer", response_class=HTMLResponse)
@@ -850,7 +883,8 @@ def officer(request: Request):
         st = _state(loan.id, res, meta)
         if meta.get("channel") == "borrower_link" and not meta.get("sent_at"):
             continue          # SME has not pressed Send: the bank does not see it
-        rows.append({"loan": loan, "res": res, "meta": meta, "state": st, "ticket": ticket_of(meta)})
+        rows.append({"loan": loan, "res": res, "meta": meta, "state": st, "ticket": ticket_of(meta),
+                     "sent": (meta.get("sent_at") or "")[:10]})
     tab = request.query_params.get("status") or "open"
     counts = {k: sum(1 for r in rows if r["ticket"] == k) for k in ws.TICKET}
     if tab == "open":
@@ -1074,22 +1108,7 @@ def report(request: Request, period_end: str | None = None, total: float | None 
         "total": total, "bank_name": bank, "counted": counted, "excluded": excluded,
         "export": ws.get_setting(f"export:{sb['slug']}"), "export_err": request.query_params.get("export_err"),
         "n_with_balance": sum(1 for c in counted if c["loan"].outstanding_jod is not None),
-        "bd": breakdown.compute(files, lambda l, r, m: _state(l.id, r, m), pe),
     })
-
-
-@app.get("/report/by-activity.xlsx")
-def report_by_activity(request: Request, period_end: str | None = None):
-    """Green and transition loans by taxonomy sector and activity, as a workbook."""
-    sb = staff_bank(request)
-    if not can(staff_user(request, sb), "report"):
-        return _deny(request, "Only reporting users and admins can download reports.")
-    pe = date.fromisoformat(period_end) if period_end else date.today()
-    files = [f for f in db.all_files() if f[2].get("bank") == sb["slug"]]
-    bd = breakdown.compute(files, lambda l, r, m: _state(l.id, r, m), pe)
-    return Response(breakdown.build_xlsx(bd, sb["name"]),
-                    media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-                    headers={"Content-Disposition": f'attachment; filename="green_loans_by_activity_{pe}.xlsx"'})
 
 
 @app.get("/report/loan-export-sample.csv")
