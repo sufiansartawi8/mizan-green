@@ -887,6 +887,13 @@ AR = {
     'Rooftop solar for the moulding hall': 'طاقة شمسية على سطح قاعة القولبة',
     'Solar for the filling line': 'طاقة شمسية لخط التعبئة',
     'Renovation of an office floor': 'تجديد طابق مكاتب',
+    # v5 look
+    'Green loans in Jordan': 'القروض الخضراء في الأردن',
+    'I want a green loan': 'أريد قرضًا أخضر',
+    'I work at a bank': 'أعمل في بنك',
+    'Bank offers': 'عروض البنوك',
+    'Green score': 'الدرجة الخضراء',
+    'To do': 'المهام',
     # workflow pages
     'Rooftop solar panels for the bakery': 'ألواح شمسية على سطح المخبز',
     'Solar panels for the dairy plant': 'ألواح شمسية لمصنع الألبان',

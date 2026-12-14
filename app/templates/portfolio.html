@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ t("Portfolio") }} · {{ t("Mizan Green") }}{% endblock %}
+{% block title %}{{ t("Portfolio") }} · {{ t(BRAND) }}{% endblock %}
 {% block body %}
 <h1>{{ t("Green portfolio") }}</h1>
 <p class="mute">{{ t("{n} screened loans").replace("{n}", rows|length|string) }} · {{ jd(total) }}</p>

@@ -2,13 +2,23 @@
 {% block mainclass %}wide{% endblock %}
 {% macro flow(steps) %}<ol class="flow">{% for title, sub in steps %}<li><b>{{ t(title) }}</b><small>{{ t(sub) }}</small></li>{% endfor %}</ol>{% endmacro %}
 {% block body %}
-<section class="intro">
+<section class="heropanel">
+<div class="herotext">
+<p class="eyebrow">{{ t("Green loans in Jordan") }}</p>
 <h1>{{ t("Green loans, checked once and followed to the end") }}</h1>
-<p class="lede">{{ t("Businesses find out if their project qualifies for a green loan and apply to several banks with one form. Banks receive requests already checked against Jordan's green rules, and their green lending report fills itself.") }}</p>
+<p>{{ t("Businesses find out if their project qualifies for a green loan and apply to several banks with one form. Banks receive requests already checked against Jordan's green rules, and their green lending report fills itself.") }}</p>
+<div class="herocta"><a class="btn light go" href="/users">{{ t("I want a green loan") }}</a><a class="btn outline" href="/dashboard">{{ t("I work at a bank") }}</a></div>
+</div>
+<div class="herostack" aria-hidden="true">
+<img class="float f1" src="/static/icons/coin.png" alt=""><img class="float f2" src="/static/icons/seedling.png" alt="">
+<div class="hc c1"><span>{{ t("CBJ report") }}</span></div>
+<div class="hc c2"><span>{{ t("Bank offers") }}</span></div>
+<div class="hc c3"><span class="hcrow"><b>{{ t("Green score") }}</b><em>{{ t("Excellent") }}</em></span><small>{{ t("Rooftop solar, 120 kWp") }}</small><strong>92<i>/100</i></strong></div>
+</div>
 </section>
 
 <section class="card lane">
-<div class="lanehead"><div><p class="kicker">{{ t("For businesses and individuals") }}</p><h2>{{ t("How it works for users") }}</h2></div>
+<div class="lanehead"><div><img class="ico3" src="/static/icons/money_bag.png" alt=""><p class="kicker">{{ t("For businesses and individuals") }}</p><h2>{{ t("How it works for users") }}</h2></div>
 <a class="btn go" href="/users">{{ t("Go to Users") }}</a></div>
 {{ flow([
  ("Answer a few questions", "About 5 minutes, no account"),
@@ -23,7 +33,7 @@
 <div class="handoff" aria-hidden="true"><span>{{ t("The request reaches each bank the user picked") }}</span></div>
 
 <section class="card lane bank">
-<div class="lanehead"><div><p class="kicker">{{ t("For banks") }}</p><h2>{{ t("How it works for banks") }}</h2></div>
+<div class="lanehead"><div><img class="ico3" src="/static/icons/bank.png" alt=""><p class="kicker">{{ t("For banks") }}</p><h2>{{ t("How it works for banks") }}</h2></div>
 <a class="btn go" href="/dashboard">{{ t("Go to Banks") }}</a></div>
 {{ flow([
  ("Receive a ticket", "Already checked, with a score"),

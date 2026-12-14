@@ -1,18 +1,10 @@
 <section class="card scorecard">
-<p class="kicker">{{ t("Your green score") }}</p>
-{% set bad = card.band == 'Not eligible' %}
-<div class="gaugewrap">
-<svg class="gauge {{ 'bad' if bad }} {{ 'mid' if not bad and card.score < 70 }}" viewBox="0 0 200 112" role="img" aria-label="{{ card.score }} / 100">
-<path class="gt" d="M16 100 A84 84 0 0 1 184 100" pathLength="100"/>
-<path class="gv" d="M16 100 A84 84 0 0 1 184 100" pathLength="100" stroke-dasharray="{{ card.score }} 100"/>
-<text x="100" y="88" text-anchor="middle" class="gn">{{ card.score }}</text>
-<text x="100" y="108" text-anchor="middle" class="gl">{{ t("out of 100") }}</text></svg>
-<div><b class="band">{{ t(card.band) }}</b><small style="display:block">{{ t("Green score out of 100") }}</small>
-<p style="margin:10px 0 0"><span class="pill {{ state.potential if ok else ('red' if v == 'red' else 'out_of_scope') }}">{% if ok and state.potential == 'green' %}{{ t("Eligible for a green loan") }}{% elif ok %}{{ t("Eligible as a transition (Amber) project") }}{% elif v == 'red' %}{{ t("Not eligible as green") }}{% elif v == 'out_of_scope' %}{{ t("Not a green project") }}{% else %}{{ t("Answer the open questions to see if it qualifies") }}{% endif %}</span></p>
-<p class="mute" style="margin:8px 0 0;font-size:14px">{{ t("70 and above is Good, 90 and above is Excellent.") }}</p></div></div>
-<h2 style="margin-top:22px">{{ t("Why") }}</h2>
-<ul class="plain">{% for w in card.why %}<li>{{ t(w) }}</li>{% endfor %}</ul>
-{% if card.improve or tips %}<h2 style="margin-top:20px">{{ t("How to raise your score") }}</h2>
-<table>{% for i in card.improve %}<tr><td>{{ t(i.text) }}</td><td class="n">+{{ i.points }}</td></tr>{% endfor %}
-{% for tip in tips %}<tr><td colspan="2">{{ t(tip.text) }}</td></tr>{% endfor %}</table>{% endif %}
+<h2>{{ t("Your result") }}</h2>
+<p style="margin:0 0 4px"><span class="pill {{ state.potential if ok else ('red' if v == 'red' else 'out_of_scope') }}">{% if ok and state.potential == 'green' %}{{ t("Eligible for a green loan") }}{% elif ok %}{{ t("Eligible as a transition (Amber) project") }}{% elif v == 'red' %}{{ t("Not eligible as green") }}{% elif v == 'out_of_scope' %}{{ t("Not a green project") }}{% else %}{{ t("Answer the open questions to see if it qualifies") }}{% endif %}</span></p>
+<p class="mute" style="font-size:14px">{{ t("Green score out of 100") }}: <b style="color:var(--ink)">{{ card.score }}</b> · {{ t("70 and above is Good, 90 and above is Excellent.") }}</p>
+<h3 class="sech">{{ t("Why") }}</h3>
+<ul class="ticks">{% for w in card.why %}<li>{{ t(w) }}</li>{% endfor %}</ul>
+{% if card.improve or tips %}<h3 class="sech">{{ t("How to raise your score") }}</h3>
+<div class="rowsx">{% for i in card.improve %}<div><span>{{ t(i.text) }}</span><b class="plus">+{{ i.points }}</b></div>{% endfor %}
+{% for tip in tips %}<div><span>{{ t(tip.text) }}</span></div>{% endfor %}</div>{% endif %}
 </section>
