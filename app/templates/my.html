@@ -57,12 +57,14 @@
 <h3>{{ t("Questions still open") }}</h3>
 <p class="mute">{{ t("You answered \"Not sure yet\" to these. Answer them when you can: each one can raise your score.") }}</p>
 {% for f in questions %}
-<label for="q_{{ f.key }}">{{ t(f.label) }}{% if f.unit %} <small>({{ t(f.unit) }})</small>{% endif %}</label>
+{% set x = explain(act.id, f.key, lang) %}{% set rr = rule_ref(act, f.key) %}
+<label for="q_{{ f.key }}">{{ x.q or t(f.label) }}{% if f.unit %} <small>({{ t(f.unit) }})</small>{% endif %}</label>
+{% if x.why %}<p class="qx"><b>{{ t("Why we ask") }}:</b> {{ x.why }}{% if x.na %} <b>{{ t("Does not apply to you?") }}</b> {{ x.na.replace("{o}", "“" ~ t(x.na_opt or "") ~ "”") }}{% endif %}{% if rr.ref %}<br><small class="ref">{{ rr.ref }}</small>{% endif %}</p>{% endif %}
 {% if f.type == 'boolean' %}<select id="q_{{ f.key }}" name="a_{{ f.key }}"><option value="">{{ t("Not sure yet") }}</option><option value="yes">{{ t("Yes") }}</option><option value="no">{{ t("No") }}</option></select>
 {% elif f.type == 'select' %}<select id="q_{{ f.key }}" name="a_{{ f.key }}"><option value="">{{ t("Not sure yet") }}</option>{% for o in f.options or [] %}<option value="{{ o }}">{{ t(o) }}</option>{% endfor %}</select>
 {% elif f.type == 'number' %}<input id="q_{{ f.key }}" name="a_{{ f.key }}" type="number" step="any" inputmode="decimal" dir="ltr">
 {% else %}<input id="q_{{ f.key }}" name="a_{{ f.key }}">{% endif %}
-{% if f.help %}<p class="help" style="margin-top:4px">{{ t(f.help) }}</p>{% endif %}
+{% if f.help and not x.why %}<p class="help" style="margin-top:4px">{{ t(f.help) }}</p>{% endif %}
 {% endfor %}
 <button class="next" style="margin-top:14px">{{ t("Save my answers") }}</button>
 </form>

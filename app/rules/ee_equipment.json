@@ -8,8 +8,10 @@
  "description": "Installation, maintenance and repair of energy- or water-saving equipment within or adjacent to buildings: efficient HVAC, lighting, windows, doors, insulation and similar. Solar PV and solar water heaters go under energy.solar_pv; EV chargers are Green A of this activity.",
  "source_ref": "JNGT Jan 2026, s.4.10 Construction, Activity 4, Green B, printed pp.126-127 (PDF pp.138-139). ISIC F.4220, F.4321, F.4322, F.4329, S.7110 (non-exhaustive).",
  "verification": {
-  "status": "draft",
-  "note": "JNGT wording signed off by Suf on 13 Dec 2026 (VERIFY Part A): 8 criteria verified. 2 criteria based on an ECO interpretation stay draft until Suf reviews the judgement calls (VERIFY Part D)."
+  "status": "verified",
+  "verified_by": "Sufyan Sartawi",
+  "verified_on": "2026-12-15",
+  "note": "All criteria follow the JNGT text or the official JNGT FAQs (CBJ). ECO interpretations were removed on 15 Dec 2026 on Suf's instruction; where the text does not decide, the result is 'requiring further evidence' (FAQ 3.8, p.9). Wording signed by Suf on 13 Dec 2026 (VERIFY Part A) and 15 Dec 2026 (strict-text list)."
  },
  "inputs": [
   {
@@ -53,9 +55,17 @@
    "help": "Supplier estimate. Impact estimate only, not alignment."
   },
   {
+   "key": "no_fossil_lock_in",
+   "label": "The measure does not lead to long-term dependence (lock-in) on GHG-intensive fossil fuel infrastructure where lower-emissions alternatives are economically feasible",
+   "label_ar": "الإجراء لا يؤدي إلى اعتماد طويل الأمد على بنية تحتية للوقود الأحفوري كثيفة الانبعاثات حيث تتوفر بدائل أقل انبعاثاً ومجدية اقتصادياً",
+   "type": "boolean",
+   "required": true,
+   "help": "JNGT Box 4-2, p.18. Example given there: installing long-lived diesel generation capacity where renewable alternatives are available. For smaller projects, qualitative evidence may be sufficient."
+  },
+  {
    "key": "no_fossil_increase",
-   "label": "Measure does not increase the building's fossil fuel use (e.g. not a new gas or diesel boiler)",
-   "label_ar": "لا يزيد الإجراء من استهلاك الوقود الأحفوري",
+   "label": "Measure does not increase the building's fossil fuel use",
+   "label_ar": "الإجراء لا يزيد استهلاك المبنى من الوقود الأحفوري",
    "type": "boolean",
    "required": true
   },
@@ -84,8 +94,7 @@
    "type": "select",
    "options": [
     "At least 40% by weight reused or recycled",
-    "Less than 40% reused or recycled",
-    "Negligible or none (equipment swap only)"
+    "Less than 40% reused or recycled"
    ]
   },
   {
@@ -95,6 +104,31 @@
    "type": "boolean",
    "required": true,
    "help": "Four-step screen from the official JNGT FAQs (pp.13-14): 1) look up the site's hazards on thinkhazard.org; 2) ask whether the asset is sensitive to them; 3) check trends on the World Bank Climate Change Knowledge Portal (or ESCWA RICCAR); 4) list the design measures that deal with the material ones. A 1-2 page note is enough for a mid-size project (FAQ Example 1, p.10); one line is enough for small, short-lived assets (FAQ Example 3, p.11)."
+  },
+  {
+   "key": "env_compliance",
+   "label": "Complies with environmental, water and waste law; no EIA required, or EIA done and measures implemented",
+   "label_ar": "ملتزم بقوانين البيئة والمياه والنفايات؛ لا يلزم تقييم أثر بيئي، أو تم التقييم ونُفذت إجراءاته",
+   "type": "boolean",
+   "required": true,
+   "help": "Generic DNSH criteria, JNGT Boxes 4-4 to 4-7 (pp.19-20): compliance with Jordanian water, pollution and waste law, and an EIA with its measures where Regulation 37 of 2005 requires one. For small or low-risk activities, qualitative evidence of compliance may be sufficient (Box 4-5, p.20)."
+  },
+  {
+   "key": "site_ok",
+   "label": "Not built on high-biodiversity greenfield land or forest",
+   "label_ar": "الموقع ليس أرضاً ذات قيمة تنوع حيوي عالية أو غابة",
+   "type": "boolean",
+   "help": "JNGT p.127 applies the New Buildings biodiversity criteria (p.121) to this activity."
+  },
+  {
+   "key": "timber_70",
+   "label": "Timber used for structures, cladding and finishes",
+   "label_ar": "الأخشاب المستخدمة",
+   "type": "select",
+   "options": [
+    "At least 70% recycled/reused or FSC/PEFC certified",
+    "Less than 70%"
+   ]
   },
   {
    "key": "mss_ok",
@@ -123,29 +157,14 @@
    "fail_message": "Solar systems: screen under the solar PV activity instead.",
    "source_ref": "JNGT printed p.127 (PDF p.139), Act.4 Green B, 'Measures covered include (non-exhaustive)'",
    "verification": {
-    "status": "draft",
-    "note": "JNGT criterion, but its sentence was not among the 50 rows checked on 13 Dec 2026. Added to the second check workbook, sheet C."
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-15",
+    "note": "Sentence read on the cited page on 14 Dec 2026 (draft-rules sign-off sheet, row 22); approved by Suf by decision card on 15 Dec 2026, Amman time. It was not among the 50 rows the interns checked on 13 Dec 2026."
    },
    "value": [
     "Solar PV or solar water heater (use the solar activity)"
    ]
-  },
-  {
-   "id": "ee.eco.fossil_boiler",
-   "field": "equipment_type",
-   "operator": "not_in",
-   "value": [
-    "New boiler or heater burning diesel, gas or LPG"
-   ],
-   "kind": "exclusion",
-   "basis": "eco",
-   "on_fail": "red",
-   "description": "A new fossil-fuel boiler or heater is not screened as green equipment, even if more efficient or replacing diesel with gas. JNGT generic DNSH for mitigation: the activity must not lead to long-term dependence ('lock-in') on GHG-intensive fossil fuel infrastructure where lower-emissions alternatives are economically feasible (example given: long-lived diesel generation where renewables are available). Activity-specific DNSH: measures should not increase the building's fossil fuel consumption. JNGT does not name boilers; applying the lock-in test to gas and diesel boilers (heat pumps and solar thermal being available alternatives) is an ECO reading.",
-   "fail_message": "Fossil-fuel boiler or heater: Red. It keeps the building on fossil fuel where lower-emission alternatives exist (JNGT Box 4-2 lock-in test, ECO reading).",
-   "source_ref": "JNGT Box 4-2 Generic DNSH for Climate Change Mitigation, bullet 1, printed p.18 (PDF p.30); Construction Act.4 DNSH Climate Change Mitigation 'Generic criteria + Specific criteria', printed p.127 (PDF p.139). Boilers named explicitly: Not found (ECO reading)",
-   "verification": {
-    "status": "draft"
-   }
   },
   {
    "id": "ee.sc.efficiency_proof",
@@ -169,6 +188,23 @@
     "No label or benchmark exists: best available technology in the Jordanian market (evidence on file)",
     "Not applicable: control/monitoring equipment, eligible by function (no label exists)"
    ]
+  },
+  {
+   "id": "ee.dnsh.mitigation.lock_in",
+   "field": "no_fossil_lock_in",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH mitigation (generic): the activity does not lead to long-term dependence (lock-in) on GHG-intensive fossil fuel infrastructure where lower-emissions alternatives are economically feasible. The officer answers this for the equipment financed; JNGT does not name boilers.",
+   "fail_message": "The measure locks in GHG-intensive fossil fuel infrastructure where lower-emissions alternatives are economically feasible. Not aligned.",
+   "source_ref": "JNGT Box 4-2 Generic DNSH for Climate Change Mitigation, bullet 1, printed p.18 (PDF p.30); Construction Act.4 DNSH Climate Change Mitigation 'Generic criteria + Specific criteria', printed p.127 (PDF p.139)",
+   "verification": {
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-15",
+    "note": "Replaces ee.eco.fossil_boiler, which made every fossil boiler Red (sign-off sheet row 5). JNGT p.54 lists boilers among label-assessed products. Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns."
+   }
   },
   {
    "id": "ee.dnsh.mitigation",
@@ -232,18 +268,17 @@
    "kind": "dnsh",
    "basis": "jngt",
    "on_fail": "red",
-   "description": "DNSH circular economy (via New Buildings): at least 40% of non-hazardous C&D waste reused/recycled. ECO reading: an equipment swap with negligible waste passes under the generic proportionality note.",
+   "description": "DNSH circular economy (via New Buildings): at least 40% by weight of the non-hazardous construction and demolition waste generated on site is prepared for re-use, recycling or other material recovery.",
    "fail_message": "C&D waste recycling below 40%.",
-   "source_ref": "New Buildings DNSH, printed pp.120-121 (PDF pp.132-133), Circular Economy; proportionality Box 4-6 printed p.20 (ECO reading for negligible waste)",
+   "source_ref": "JNGT Act.4 DNSH Circular Economy 'See above (New Buildings / Climate Change Mitigation)', printed p.127 (PDF p.139); New Buildings DNSH Circular Economy, printed p.120 (PDF p.132)",
    "verification": {
     "status": "verified",
     "verified_by": "Sufyan Sartawi",
-    "verified_on": "2026-12-13",
-    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
+    "verified_on": "2026-12-15",
+    "note": "The 'negligible waste' pass for equipment swaps was an ECO reading and is removed (sign-off sheet row 16). No answer means requiring further evidence. Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns."
    },
    "value": [
-    "At least 40% by weight reused or recycled",
-    "Negligible or none (equipment swap only)"
+    "At least 40% by weight reused or recycled"
    ]
   },
   {
@@ -255,10 +290,66 @@
    "on_fail": "red",
    "description": "DNSH adaptation (generic, via New Buildings): proportionate physical climate risk screening.",
    "fail_message": "No climate risk screening.",
-   "source_ref": "JNGT Box 4-3, printed pp.18-19 (PDF pp.30-31)",
+   "source_ref": "JNGT Act.4 DNSH Climate Change Adaptation 'See above (New Buildings / Climate Change Mitigation)', printed p.127 (PDF p.139); New Buildings DNSH Adaptation 'Generic criteria', printed p.120 (PDF p.132); Box 4-3, printed pp.18-19 (PDF pp.30-31)",
    "verification": {
-    "status": "draft",
-    "note": "JNGT criterion, but its sentence was not among the 50 rows checked on 13 Dec 2026. Added to the second check workbook, sheet C."
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-15",
+    "note": "Sentence read on the cited page on 14 Dec 2026 (draft-rules sign-off sheet, row 23); approved by Suf by decision card on 15 Dec 2026, Amman time. It was not among the 50 rows the interns checked on 13 Dec 2026."
+   }
+  },
+  {
+   "id": "ee.dnsh.env_compliance",
+   "field": "env_compliance",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH water, pollution, circular economy and biodiversity (generic): complies with Jordanian water, pollution and waste law; EIA completed where Regulation 37 of 2005 requires one, and its measures implemented.",
+   "fail_message": "Environmental, water or waste compliance, or a required EIA, is not evidenced. Not aligned.",
+   "source_ref": "JNGT Act.4 DNSH rows 'See above (New Buildings / Climate Change Mitigation)', printed p.127 (PDF p.139); New Buildings DNSH 'Generic criteria + Specific criteria', printed p.120 (PDF p.132); Boxes 4-4 to 4-7, printed pp.19-20 (PDF pp.31-32)",
+   "verification": {
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-15",
+    "note": "Generic DNSH rows listed in the JNGT activity table; before, they were asked of large companies only (sign-off sheet row 2). Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns."
+   }
+  },
+  {
+   "id": "ee.dnsh.biodiversity.site",
+   "field": "site_ok",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH biodiversity (via New Buildings): not built on greenfield land of recognised high biodiversity value or habitat of endangered species, nor on land matching the FAO definition of forest.",
+   "fail_message": "Site is high-biodiversity greenfield land or forest. Not aligned.",
+   "source_ref": "JNGT Act.4 DNSH 'Biodiversity: See above (New Buildings / Climate Change Mitigation)', printed p.127 (PDF p.139); New Buildings DNSH Biodiversity, printed p.121 (PDF p.133)",
+   "verification": {
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-15",
+    "note": "JNGT p.127 applies the New Buildings biodiversity criteria to this activity; the tool did not ask them (sign-off sheet row 2). Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns."
+   }
+  },
+  {
+   "id": "ee.dnsh.biodiversity.timber",
+   "field": "timber_70",
+   "operator": "in",
+   "value": [
+    "At least 70% recycled/reused or FSC/PEFC certified"
+   ],
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH biodiversity (via New Buildings): at least 70% of timber products used for structures, cladding and finishes recycled/reused or from certified sustainably managed forests (FSC/PEFC or equivalent).",
+   "fail_message": "Timber sourcing below 70% certified or recycled. Not aligned.",
+   "source_ref": "JNGT Act.4 DNSH 'Biodiversity: See above (New Buildings / Climate Change Mitigation)', printed p.127 (PDF p.139); New Buildings DNSH Biodiversity, printed p.121 (PDF p.133)",
+   "verification": {
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-15",
+    "note": "JNGT p.127 applies the New Buildings biodiversity criteria to this activity; the tool did not ask them (sign-off sheet row 2). Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns. The 'No significant timber used' answer was removed on 15 Dec 2026 (not in JNGT p.121); no answer means requiring further evidence."
    }
   },
   {
@@ -283,20 +374,23 @@
    "field": "proceeds_to_equipment",
    "operator": "is_true",
    "kind": "eligibility",
-   "basis": "eco",
+   "basis": "faq",
    "on_fail": "red",
-   "description": "Use of proceeds limited to qualifying equipment (ECO; JNGT has no MSME method but allows simplified assessments for SMEs, s.1.6).",
+   "description": "Use of proceeds: the financed asset must be clearly identified. Where a financing covers aligned and non-aligned parts, only the identified part (the qualifying equipment) is assessed and reported. Guidance from the official JNGT FAQs, not a technical screening criterion.",
    "fail_message": "Part of the loan finances other items. Report only the qualifying share.",
-   "source_ref": "Official JNGT FAQs 3.6 (p.8): part of a financing can be aligned; identify which part is assessed, what proportion is aligned and on what basis. FAQ 3.2 (p.7): the financed asset or use of proceeds must be clearly identifiable. JNGT s.1.6 printed pp.7-8. Splitting by supplier invoice lines is the ECO method.",
+   "source_ref": "Official JNGT FAQs (CBJ) 3.2, p.7: 'provided the financed asset or use of proceeds can be clearly identified'. FAQ 3.6, p.8: 'identify clearly which part is being assessed against the Taxonomy, what proportion is aligned, and on what basis'.",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-15",
+    "note": "Was an ECO method (supplier-invoice split, borrower declaration); now only the FAQ test. Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns."
    }
   }
  ],
  "required_documents": [
   "Supplier invoice/quotation with model numbers [Act.4 Green B, p.127]",
   "JSMO energy label, international benchmark certificate, or BAT evidence per item [p.126-127 Green B]",
-  "Statement that no fossil-fuel equipment is added [p.127 DNSH mitigation]",
+  "Statement that the measure does not increase fossil fuel use or lock in fossil fuel infrastructure [p.127 DNSH mitigation; Box 4-2 p.18]",
   "Water fixture JSMO/label proof, if any installed [p.120]",
   "Contractor note on waste handling and no asbestos [pp.120-121]",
   "Borrower declaration on climate-risk screening [Box 4-3, pp.18-19]",

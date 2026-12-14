@@ -28,7 +28,7 @@ def loan(**answers):
 def test_complete_solar_is_green():
     r = screen(loan())
     assert r.verdict == Verdict.green
-    assert r.uses_draft_rules
+    assert not r.uses_draft_rules      # every rule verified on 15 Dec 2026
 
 
 def test_fossil_hybrid_is_red():

@@ -69,6 +69,27 @@ def _seed():
 
 CBJ_SECTIONS = json.loads((BASE / "data" / "cbj_sections.json").read_text(encoding="utf-8"))["sections"]
 GOVERNORATES = json.loads((BASE / "data" / "governorates.json").read_text(encoding="utf-8"))["governorates"]
+EXPLAIN = json.loads((BASE / "data" / "explain.json").read_text(encoding="utf-8"))
+
+
+def explain(activity_id: str, key: str, lang: str = "en") -> dict:
+    """Plain-language help for one question on the users side: the question in plain words, why it
+    is asked and what to pick when it does not apply. It never changes a rule (data/explain.json)."""
+    x = EXPLAIN["questions"].get(f"{activity_id}:{key}") or EXPLAIN["questions"].get(key) or {}
+    ar = lang == "ar"
+    out = {k: (x.get(k + "_ar") if ar else None) or x.get(k) for k in ("q", "why", "na")}
+    out["na_opt"] = x.get("na_opt")
+    return out
+
+
+def rule_ref(act, key: str) -> dict:
+    """Where the rule behind a question is printed: first criterion that reads this answer."""
+    c = next((c for c in act.criteria if c.field == key), None) if act else None
+    return {"ref": c.source_ref, "basis": c.basis} if c else {}
+
+
+templates.env.globals["explain"] = explain
+templates.env.globals["rule_ref"] = rule_ref
 PURPOSES = json.loads((BASE / "data" / "purposes.json").read_text(encoding="utf-8"))["purposes"]
 ALLOWED_UPLOADS = {"image/jpeg", "image/png", "image/webp", "image/heic", "application/pdf"}
 MAX_UPLOAD = 5 * 1024 * 1024
@@ -143,6 +164,13 @@ def _start_page(request: Request, bank: dict | None, borrower: bool = False):
     guided, catalogue = visible_activities()
     order = [a.id for a in guided] + [a.id for v in catalogue.values() for a in v]
     acts = load_activities()
+    auto = []
+    for x in EXPLAIN["auto"]:                    # "@green" = the answers the Green criterion accepts
+        if x["activity"] not in acts:
+            continue
+        when = {k: (next(c.value for c in acts[x["activity"]].criteria if c.field == k and c.on_fail == "amber")
+                    if v == "@green" else v) for k, v in x["when"].items()}
+        auto.append({**x, "when": when})
     payload = {
         "lang": lang, "t": AR if lang == "ar" else {}, "today": date.today().isoformat(),
         "sections": CBJ_SECTIONS, "governorates": GOVERNORATES, "order": order,
@@ -151,11 +179,11 @@ def _start_page(request: Request, bank: dict | None, borrower: bool = False):
             "name": acts[i].name, "name_ar": acts[i].name_ar, "sector": acts[i].sector, "tier": acts[i].tier,
             "description": acts[i].description, "criteria_text": acts[i].criteria_text,
             "source_ref": acts[i].source_ref, "needs_pdf_table": i in PDF_TABLE_IDS,
-            "keys": [f.key for f in acts[i].inputs],
-            "skip_individual": sorted({f.key for f in acts[i].inputs} - {f.key for f in scoped(i, "individual").inputs}),
-            "inputs": [f.model_dump() for f in asked(acts[i])
+            "bank_side": [f.key for f in acts[i].inputs if borrower and f.key in BANK_SIDE_FIELDS],
+            "inputs": [f.model_dump() | rule_ref(acts[i], f.key) for f in asked(acts[i])
                        if not (borrower and f.key in BANK_SIDE_FIELDS)]} for i in order},
-        "corporate_extra": [x["input"] for x in SCOPE["corporate"]["extra"]],
+        "explain": EXPLAIN["questions"], "auto": auto, "cards": EXPLAIN["cards"],
+        "guided": [i for i in EXPLAIN["cards"] if i in acts] + [a.id for a in guided if a.id not in EXPLAIN["cards"]],
         "borrower": borrower,
         "bank": {"slug": bank["slug"], "name": bank["name"]} if bank else None,
         "banks": [{"slug": k, "name": v["name"], "name_ar": v.get("name_ar"), "tagline": v["tagline"],
@@ -1065,7 +1093,7 @@ def portfolio(request: Request):
         rows.append({"loan": loan, "res": res, "state": st, "sector": sec})
     order = ["Confirmed Green", "Green awaiting sign-off", "Provisional Green", "Confirmed Amber",
              "Amber awaiting sign-off", "Provisional Amber", "Lapsed", "Red",
-             "Out of scope", "Unknown"]
+             "Out of scope", "Requiring further evidence"]
     statuses = sorted(by_status.items(), key=lambda kv: order.index(kv[0]) if kv[0] in order else 99)
     return templates.TemplateResponse(request, "portfolio.html", {
         "rows": rows, "statuses": statuses, "sectors": sorted(by_sector.items(), key=lambda kv: -kv[1]["jod"]),

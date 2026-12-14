@@ -8,15 +8,17 @@
  "description": "Construction of new residential and non-residential buildings (ISIC F.4100). Alignment is shown by an independent third-party certificate or a Jordanian EPC, not by the efficiency of individual equipment.",
  "source_ref": "JNGT Jan 2026, s.4.10 Construction, Activity 1, printed pp.119-121 (PDF pp.131-133).",
  "verification": {
-  "status": "draft",
-  "note": "JNGT wording signed off by Suf on 13 Dec 2026 (VERIFY Part A): 11 criteria verified. 1 criteria based on an ECO interpretation stay draft until Suf reviews the judgement calls (VERIFY Part D)."
+  "status": "verified",
+  "verified_by": "Sufyan Sartawi",
+  "verified_on": "2026-12-15",
+  "note": "All criteria follow the JNGT text or the official JNGT FAQs (CBJ). ECO interpretations were removed on 15 Dec 2026 on Suf's instruction; where the text does not decide, the result is 'requiring further evidence' (FAQ 3.8, p.9). Wording signed by Suf on 13 Dec 2026 (VERIFY Part A) and 15 Dec 2026 (strict-text list)."
  },
  "amber_sunset_year": 2030,
  "amber_sunset_ref": "JNGT printed pp.119-120 (PDF pp.131-132): Amber 'available until the specified sunset date of 2030'; 'After 2030, new buildings are eligible only under the Green criteria'.",
  "inputs": [
   {
    "key": "certification",
-   "label": "Certificate or EPC rating the building holds or is contractually designed to achieve",
+   "label": "Certificate or EPC rating the building holds or is designed to achieve",
    "label_ar": "الشهادة أو تصنيف أداء الطاقة للمبنى",
    "type": "select",
    "options": [
@@ -32,7 +34,7 @@
     "Other certificate (comparable, on the CBI Buildings Criteria list)",
     "None or lower rating"
    ],
-   "help": "The JNGT list is non-exhaustive. A comparable certificate needs a reviewer decision, so it is screened as not yet evidenced."
+   "help": "The JNGT list is non-exhaustive (p.119). A comparable certificate is screened as requiring further evidence (FAQ 3.8, p.9). A building designed to achieve the rating is treated as in official JNGT FAQs Example 2, p.10."
   },
   {
    "key": "third_party",
@@ -101,9 +103,16 @@
    "type": "select",
    "options": [
     "At least 70% recycled/reused or FSC/PEFC certified",
-    "Less than 70%",
-    "No significant timber used"
+    "Less than 70%"
    ]
+  },
+  {
+   "key": "env_compliance",
+   "label": "Complies with environmental, water and waste law; no EIA required, or EIA done and measures implemented",
+   "label_ar": "ملتزم بقوانين البيئة والمياه والنفايات؛ لا يلزم تقييم أثر بيئي، أو تم التقييم ونُفذت إجراءاته",
+   "type": "boolean",
+   "required": true,
+   "help": "Generic DNSH criteria, JNGT Boxes 4-4 to 4-7 (pp.19-20): compliance with Jordanian water, pollution and waste law, and an EIA with its measures where Regulation 37 of 2005 requires one. For small or low-risk activities, qualitative evidence of compliance may be sufficient (Box 4-5, p.20)."
   },
   {
    "key": "mss_ok",
@@ -130,7 +139,8 @@
     "Green Building Evaluation Label 3 stars",
     "BREEAM Very Good or above",
     "Jordan Green Building Guide Level A",
-    "Jordanian EPC A or A+ (RSS)"
+    "Jordanian EPC A or A+ (RSS)",
+    "Other certificate (comparable, on the CBI Buildings Criteria list)"
    ],
    "kind": "technical",
    "basis": "jngt",
@@ -158,7 +168,8 @@
     "Jordanian EPC A or A+ (RSS)",
     "Jordanian EPC B (RSS)",
     "LEED Silver",
-    "EDGE Level 2"
+    "EDGE Level 2",
+    "Other certificate (comparable, on the CBI Buildings Criteria list)"
    ],
    "kind": "technical",
    "basis": "jngt",
@@ -171,6 +182,26 @@
     "verified_by": "Sufyan Sartawi",
     "verified_on": "2026-12-13",
     "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
+   }
+  },
+  {
+   "id": "newb.sc.other_certificate",
+   "field": "certification",
+   "operator": "not_in",
+   "value": [
+    "Other certificate (comparable, on the CBI Buildings Criteria list)"
+   ],
+   "kind": "technical",
+   "basis": "jngt",
+   "on_fail": "unknown",
+   "description": "Accepted certifications are non-exhaustive: 'Further, comparable certificates are listed and kept up to date by the CBI Buildings Criteria.' A certificate outside the printed list is requiring further evidence until its level is shown to be comparable.",
+   "fail_message": "Certificate is not in the printed JNGT list (p.119). Requiring further evidence that it is comparable (FAQ 3.8, p.9).",
+   "source_ref": "JNGT printed p.119 (PDF p.131), Construction Act.1, Green metric; official JNGT FAQs 3.8, p.9",
+   "verification": {
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-15",
+    "note": "A certificate outside the printed list gave Red; the text supports requiring further evidence (sign-off sheet row 18). Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns."
    }
   },
   {
@@ -201,8 +232,10 @@
    "fail_message": "Water appliances do not meet JSMO/label standards.",
    "source_ref": "JNGT printed p.120 (PDF p.132), Construction Act.1 DNSH Sustainable Water",
    "verification": {
-    "status": "draft",
-    "note": "JNGT criterion, but its sentence was not among the 50 rows checked on 13 Dec 2026. Added to the second check workbook, sheet C."
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-15",
+    "note": "Sentence read on the cited page on 14 Dec 2026 (draft-rules sign-off sheet, row 26); approved by Suf by decision card on 15 Dec 2026, Amman time. It was not among the 50 rows the interns checked on 13 Dec 2026."
    },
    "value": [
     "Yes",
@@ -218,10 +251,12 @@
    "on_fail": "red",
    "description": "DNSH pollution (specific): no asbestos, hazardous substances per Reg. 68/2020, indoor air quality.",
    "fail_message": "Hazardous-substance / IAQ compliance not evidenced.",
-   "source_ref": "JNGT printed pp.120-121 (PDF pp.132-133), Construction Act.1 DNSH Pollution",
+   "source_ref": "JNGT printed p.120 (PDF p.132), Construction Act.1 DNSH Pollution",
    "verification": {
-    "status": "draft",
-    "note": "JNGT criterion, but its sentence was not among the 50 rows checked on 13 Dec 2026. Added to the second check workbook, sheet C."
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-15",
+    "note": "Sentence read on the cited page on 14 Dec 2026 (draft-rules sign-off sheet, row 27); approved by Suf by decision card on 15 Dec 2026, Amman time. It was not among the 50 rows the interns checked on 13 Dec 2026."
    }
   },
   {
@@ -254,10 +289,12 @@
    "on_fail": "red",
    "description": "DNSH circular economy (specific): at least 40% by weight of non-hazardous construction and demolition waste reused or recycled.",
    "fail_message": "C&D waste recycling below 40%.",
-   "source_ref": "JNGT printed pp.120-121 (PDF pp.132-133), Construction Act.1 DNSH Circular Economy",
+   "source_ref": "JNGT printed p.120 (PDF p.132), Construction Act.1 DNSH Circular Economy",
    "verification": {
-    "status": "draft",
-    "note": "JNGT criterion, but its sentence was not among the 50 rows checked on 13 Dec 2026. Added to the second check workbook, sheet C."
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-15",
+    "note": "Sentence read on the cited page on 14 Dec 2026 (draft-rules sign-off sheet, row 28); approved by Suf by decision card on 15 Dec 2026, Amman time. It was not among the 50 rows the interns checked on 13 Dec 2026."
    },
    "value": [
     "At least 40% by weight reused or recycled"
@@ -274,8 +311,10 @@
    "fail_message": "No climate risk screening.",
    "source_ref": "JNGT printed p.120 (PDF p.132), Act.1 DNSH Adaptation 'Generic criteria'; Box 4-3 printed pp.18-19",
    "verification": {
-    "status": "draft",
-    "note": "JNGT criterion, but its sentence was not among the 50 rows checked on 13 Dec 2026. Added to the second check workbook, sheet C."
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-15",
+    "note": "Sentence read on the cited page on 14 Dec 2026 (draft-rules sign-off sheet, row 29); approved by Suf by decision card on 15 Dec 2026, Amman time. It was not among the 50 rows the interns checked on 13 Dec 2026."
    }
   },
   {
@@ -300,20 +339,36 @@
    "field": "timber_70",
    "operator": "in",
    "value": [
-    "At least 70% recycled/reused or FSC/PEFC certified",
-    "No significant timber used"
+    "At least 70% recycled/reused or FSC/PEFC certified"
    ],
    "kind": "dnsh",
    "basis": "jngt",
    "on_fail": "red",
-   "description": "DNSH biodiversity (specific): at least 70% of timber products for structures, cladding and finishes recycled/reused or from certified sustainably managed forests (FSC/PEFC or equivalent). 'No significant timber' is an ECO proportionality reading.",
+   "description": "DNSH biodiversity (specific): at least 70% of timber products for structures, cladding and finishes recycled/reused or from certified sustainably managed forests (FSC/PEFC or equivalent).",
    "fail_message": "Timber sourcing below 70% certified or recycled.",
    "source_ref": "JNGT printed p.121 (PDF p.133), Construction Act.1 DNSH Biodiversity, bullet 2",
    "verification": {
     "status": "verified",
     "verified_by": "Sufyan Sartawi",
-    "verified_on": "2026-12-13",
-    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
+    "verified_on": "2026-12-15",
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day. The 'No significant timber used' answer was removed on 15 Dec 2026 (not in JNGT p.121); no answer means requiring further evidence."
+   }
+  },
+  {
+   "id": "newb.dnsh.env_compliance",
+   "field": "env_compliance",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH water, pollution, circular economy and biodiversity (generic): complies with Jordanian water, pollution and waste law; EIA completed where Regulation 37 of 2005 requires one, and its measures implemented.",
+   "fail_message": "Environmental, water or waste compliance, or a required EIA, is not evidenced. Not aligned.",
+   "source_ref": "JNGT Act.1 DNSH rows 'Generic criteria + Specific criteria', printed pp.120-121 (PDF pp.132-133); Boxes 4-4 to 4-7, printed pp.19-20 (PDF pp.31-32)",
+   "verification": {
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-15",
+    "note": "Generic DNSH rows listed in the JNGT activity table; before, they were asked of large companies only (sign-off sheet row 2). Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns."
    }
   },
   {
@@ -338,20 +393,23 @@
    "field": "proceeds_to_building",
    "operator": "is_true",
    "kind": "eligibility",
-   "basis": "eco",
+   "basis": "faq",
    "on_fail": "red",
-   "description": "Use of proceeds limited to the building's construction (ECO interpretation).",
+   "description": "Use of proceeds: the financed asset must be clearly identified. Where a financing covers aligned and non-aligned parts, only the identified part (the building's construction) is assessed and reported. Guidance from the official JNGT FAQs, not a technical screening criterion.",
    "fail_message": "Part of the loan finances other items. Report only the construction share.",
-   "source_ref": "Official JNGT FAQs 3.6 (p.8): part of a financing can be aligned; identify which part is assessed, what proportion is aligned and on what basis. FAQ 3.2 (p.7): the financed asset or use of proceeds must be clearly identifiable. JNGT s.1.6 printed pp.7-8. Splitting by supplier invoice lines is the ECO method.",
+   "source_ref": "Official JNGT FAQs (CBJ) 3.2, p.7: 'provided the financed asset or use of proceeds can be clearly identified'. FAQ 3.6, p.8: 'identify clearly which part is being assessed against the Taxonomy, what proportion is aligned, and on what basis'.",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-15",
+    "note": "Was an ECO method (supplier-invoice split, borrower declaration); now only the FAQ test. Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns."
    }
   }
  ],
  "required_documents": [
   "Green: certificate (EDGE L3, LEED Gold/Platinum, GBEL 3 stars, BREEAM Very Good+, JGBG Level A) or RSS EPC A/A+ [p.119]",
   "Amber until 2030: RSS EPC B, LEED Silver or EDGE Level 2 certificate [p.120]",
-  "For buildings not yet complete: design-stage certificate or EPC design rating, and a covenant to deliver the final one [FAQ Example 2 p.10 treats a building 'designed to achieve' EPC A as Green; covenant is the ECO approach; JNGT timing rule: Not found]",
+  "For buildings not yet complete: design-stage certificate or EPC design rating [official JNGT FAQs Example 2, p.10 treats a building 'designed to achieve' EPC A as Green; JNGT timing rule: Not found]",
   "Materials specifications showing no asbestos; indoor air quality measures [p.120; FAQ Example 2 p.11]",
   "Site contamination assessment if the site is a potential brownfield [p.120; FAQ Example 2 p.11]",
   "Contractor's construction and demolition waste-management plan, ideally with waste-transfer records [pp.120-121; FAQ Example 2 p.11]",

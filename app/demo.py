@@ -20,12 +20,14 @@ SOLAR_OK = {"technology": "Solar PV", "capacity_kwp": 120, "annual_generation_kw
             "climate_risk_screen": True, "env_compliance": True, "sensitive_area": "No",
             "mss_ok": True, "proceeds_to_solar": True}
 EV_OK = {"vehicle_category": "M1 passenger car", "powertrain": "Battery electric (BEV)", "condition": "New",
-         "annual_km": 15000, "type_approved": True, "battery_eol": True, "mss_ok": True,
+         "annual_km": 15000, "type_approved": True, "battery_eol": True,
+         "climate_risk_screen": True, "env_compliance": True, "mss_ok": True,
          "proceeds_to_vehicle": True}
 EE_OK = {"equipment_type": "Air-conditioner / heat pump / HVAC",
          "label_class": "JSMO label: one of the two highest populated classes", "annual_saving_kwh": 18000,
-         "no_fossil_increase": True, "water_fixtures": "No water appliances", "hazardous_ok": True,
-         "cd_waste": "Negligible or none (equipment swap only)", "climate_risk_screen": True,
+         "no_fossil_lock_in": True, "no_fossil_increase": True, "water_fixtures": "No water appliances", "hazardous_ok": True,
+         "cd_waste": "At least 40% by weight reused or recycled", "climate_risk_screen": True,
+         "env_compliance": True, "site_ok": True, "timber_70": "At least 70% recycled/reused or FSC/PEFC certified",
          "mss_ok": True, "proceeds_to_equipment": True}
 RETRO_AMBER = {"certification": "Lower rating or none", "reduction_20": "Yes, demonstrated",
                "reduction_method": "Utility data adjusted for occupancy/weather (building < 1,000 m²)",

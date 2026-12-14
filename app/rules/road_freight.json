@@ -8,8 +8,10 @@
  "description": "Road freight operations (ISIC H.4923): haulage, refrigerated, heavy and bulk transport, tanker haulage, truck rental with driver. Use for truck purchases by freight operators. Cars, vans (N1) and motorcycles go under transport.passenger_vehicles. The Amber test is on the whole fleet, not the single truck.",
  "source_ref": "JNGT Jan 2026, s.4.8 Transportation, Activity 3, printed pp.105-106 (PDF pp.117-118).",
  "verification": {
-  "status": "draft",
-  "note": "JNGT wording signed off by Suf on 13 Dec 2026 (VERIFY Part A): 6 criteria verified. 1 criteria based on an ECO interpretation stay draft until Suf reviews the judgement calls (VERIFY Part D)."
+  "status": "verified",
+  "verified_by": "Sufyan Sartawi",
+  "verified_on": "2026-12-15",
+  "note": "All criteria follow the JNGT text or the official JNGT FAQs (CBJ). ECO interpretations were removed on 15 Dec 2026 on Suf's instruction; where the text does not decide, the result is 'requiring further evidence' (FAQ 3.8, p.9). Wording signed by Suf on 13 Dec 2026 (VERIFY Part A) and 15 Dec 2026 (strict-text list)."
  },
  "inputs": [
   {
@@ -59,8 +61,8 @@
   },
   {
    "key": "type_approved",
-   "label": "Vehicles registered/approved under Jordan's 2020 Vehicle Equipment Instructions (Traffic Law 49/2008) and meet national emission, noise (UNECE R51) and tyre (R117) requirements",
-   "label_ar": "المركبة مرخصة ومطابقة للمواصفات الفنية",
+   "label": "Vehicles meet the pollution requirements printed in JNGT pp.105-106: national emission thresholds and JS 1140, noise (UNECE R51), 2020 Vehicle Equipment Instructions, hazardous substances (Regulation 68/2020), EV batteries (UN GTR 19), tyres (UNECE R117)",
+   "label_ar": "المركبات تستوفي متطلبات التلوث الواردة في التصنيف (ص 105-106): حدود الانبعاثات الوطنية و JS 1140، الضجيج (UNECE R51)، تعليمات تجهيزات المركبات لسنة 2020، المواد الخطرة (نظام 68/2020)، بطاريات المركبات الكهربائية (UN GTR 19)، الإطارات (UNECE R117)",
    "type": "boolean",
    "required": true
   },
@@ -69,6 +71,22 @@
    "label": "Operator handles lubricants, tyres and batteries safely and has an end-of-life route for replaced vehicles and parts",
    "label_ar": "إدارة آمنة للزيوت والإطارات والبطاريات ونهاية عمر المركبات",
    "type": "boolean"
+  },
+  {
+   "key": "climate_risk_screen",
+   "label": "Physical climate risks screened and material ones addressed",
+   "label_ar": "تم فحص مخاطر المناخ المادية ومعالجة المهم منها",
+   "type": "boolean",
+   "required": true,
+   "help": "Four-step screen from the official JNGT FAQs (pp.13-14): 1) look up the site's hazards on thinkhazard.org; 2) ask whether the asset is sensitive to them; 3) check trends on the World Bank Climate Change Knowledge Portal (or ESCWA RICCAR); 4) list the design measures that deal with the material ones. A 1-2 page note is enough for a mid-size project (FAQ Example 1, p.10); one line is enough for small, short-lived assets (FAQ Example 3, p.11)."
+  },
+  {
+   "key": "env_compliance",
+   "label": "Complies with environmental, water and waste law; no EIA required, or EIA done and measures implemented",
+   "label_ar": "ملتزم بقوانين البيئة والمياه والنفايات؛ لا يلزم تقييم أثر بيئي، أو تم التقييم ونُفذت إجراءاته",
+   "type": "boolean",
+   "required": true,
+   "help": "Generic DNSH criteria, JNGT Boxes 4-4 to 4-7 (pp.19-20): compliance with Jordanian water, pollution and waste law, and an EIA with its measures where Regulation 37 of 2005 requires one. For small or low-risk activities, qualitative evidence of compliance may be sufficient (Box 4-5, p.20)."
   },
   {
    "key": "mss_ok",
@@ -113,7 +131,7 @@
    "basis": "jngt",
    "on_fail": "amber",
    "description": "Green: direct (tailpipe) CO2 emissions are zero (fully electric, hydrogen or equivalent zero-emission vehicles).",
-   "fail_message": "Not zero-emission, so never Green. Amber only if the fleet-age test is met.",
+   "fail_message": "Not zero-emission, so never Green. Amber depends on the national fleet renewal targets (JNGT p.105).",
    "source_ref": "JNGT printed p.105 (PDF p.117), Transport Act.3, Green condition 1",
    "verification": {
     "status": "verified",
@@ -127,20 +145,19 @@
    "field": "fleet_age_target",
    "operator": "in",
    "value": [
-    "Yes: fleet average age after the purchase meets the Transport Sector Strategic Plan (2024-2028) renewal target, evidence on file",
     "Not applicable: zero-emission vehicle"
    ],
    "kind": "technical",
    "basis": "jngt",
-   "on_fail": "red",
-   "description": "Amber: average age of the road freight fleet is consistent with the fleet renewal targets in the Transport Sector Strategic Plan (2024-2028); after 2028 the latest national targets apply. Target value: Not found in JNGT.",
-   "fail_message": "Fleet-age target not met or not evidenced: Red. Newer or more fuel-efficient diesel trucks alone do not qualify.",
-   "source_ref": "JNGT printed p.105 (PDF p.117), Transport Act.3, Amber metric. Numeric target: Not found in JNGT; Not found in MoT Transport Sector Strategic Plan 2024-2028 (English v3, read online 13 Dec 2026: baseline average truck age 19.2 years, p.8, to verify)",
+   "on_fail": "unknown",
+   "description": "Amber: 'where the average age of the road freight vehicle fleet is consistent with the fleet renewal targets set out in the Transport Sector Strategic Plan (2024-2028)'. JNGT gives no target value and none is on file from the Plan (Not found), so Amber cannot be concluded by the tool: requiring further evidence.",
+   "fail_message": "Amber needs the national fleet renewal target (JNGT p.105). The target value is Not found, so this is requiring further evidence before an alignment conclusion can be made (FAQ 3.8, p.9).",
+   "source_ref": "JNGT printed p.105 (PDF p.117), Transport Act.3, Amber metric. Numeric target: Not found in JNGT. Official JNGT FAQs 3.8, p.9",
    "verification": {
     "status": "verified",
     "verified_by": "Sufyan Sartawi",
-    "verified_on": "2026-12-13",
-    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
+    "verified_on": "2026-12-15",
+    "note": "Amber on 'a written target and fleet data on file' was an ECO reading (sign-off sheet row 9). Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns."
    }
   },
   {
@@ -150,12 +167,14 @@
    "kind": "dnsh",
    "basis": "jngt",
    "on_fail": "red",
-   "description": "DNSH pollution (specific): national emission thresholds, JS 1140 and Environment Protection Law 52/2006; UNECE R51 noise; 2020 Vehicle Equipment Instructions; hazardous substances per Reg. 68/2020; tyres UNECE R117. ECO proxy: Jordanian registration plus manufacturer spec.",
+   "description": "DNSH pollution (specific): national emission thresholds, JS 1140 and Environment Protection Law 52/2006; UNECE R51 noise; 2020 Vehicle Equipment Instructions (Traffic Law 49/2008); hazardous substances per Reg. 68/2020; EV batteries per UN GTR 19; tyres UNECE R117.",
    "fail_message": "Vehicle compliance not evidenced.",
-   "source_ref": "JNGT printed pp.105-106 (PDF pp.117-118), Transport Act.3 DNSH Pollution. Evidence by vehicle type-approval: by analogy with official JNGT FAQs Example 3 (p.11), which covers electric vans (ECO reading)",
+   "source_ref": "JNGT printed pp.105-106 (PDF pp.117-118), Transport Act.3 DNSH Pollution",
    "verification": {
-    "status": "draft",
-    "note": "JNGT criterion, but its sentence was not among the 50 rows checked on 13 Dec 2026. Added to the second check workbook, sheet C."
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-15",
+    "note": "Sentence read on the cited page on 14 Dec 2026 (draft-rules sign-off sheet, row 30); approved by Suf by decision card on 15 Dec 2026, Amman time. It was not among the 50 rows the interns checked on 13 Dec 2026. The ECO proxy 'Jordanian registration plus manufacturer specification' was removed on 15 Dec 2026 (row 17)."
    }
   },
   {
@@ -173,6 +192,40 @@
     "verified_by": "Sufyan Sartawi",
     "verified_on": "2026-12-13",
     "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
+   }
+  },
+  {
+   "id": "freight.dnsh.adaptation",
+   "field": "climate_risk_screen",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH adaptation (generic): the activity undergoes a proportionate climate risk and vulnerability assessment.",
+   "fail_message": "No climate risk screening. Not aligned.",
+   "source_ref": "JNGT Act.3 DNSH Climate Change Adaptation 'Generic criteria', printed p.105 (PDF p.117); Box 4-3, printed pp.18-19 (PDF pp.30-31)",
+   "verification": {
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-15",
+    "note": "Generic DNSH row listed in the JNGT activity table; before, it was asked of large companies only (sign-off sheet row 2). Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns."
+   }
+  },
+  {
+   "id": "freight.dnsh.env_compliance",
+   "field": "env_compliance",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH water, pollution, circular economy and biodiversity (generic): complies with Jordanian water, pollution and waste law; EIA completed where Regulation 37 of 2005 requires one, and its measures implemented.",
+   "fail_message": "Environmental, water or waste compliance, or a required EIA, is not evidenced. Not aligned.",
+   "source_ref": "JNGT Act.3 DNSH Sustainable Water 'Generic criteria', printed p.105 (PDF p.117), and Biodiversity 'Generic criteria', printed p.106 (PDF p.118); Boxes 4-4 to 4-7, printed pp.19-20 (PDF pp.31-32)",
+   "verification": {
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-15",
+    "note": "Generic DNSH rows listed in the JNGT activity table; before, they were asked of large companies only (sign-off sheet row 2). Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns."
    }
   },
   {
@@ -197,13 +250,16 @@
    "field": "proceeds_to_vehicles",
    "operator": "is_true",
    "kind": "eligibility",
-   "basis": "eco",
+   "basis": "faq",
    "on_fail": "red",
-   "description": "Use of proceeds limited to the vehicles (ECO interpretation).",
+   "description": "Use of proceeds: the financed asset must be clearly identified. Where a financing covers aligned and non-aligned parts, only the identified part (the vehicles) is assessed and reported. Guidance from the official JNGT FAQs, not a technical screening criterion.",
    "fail_message": "Part of the loan finances other items.",
-   "source_ref": "Official JNGT FAQs 3.6 (p.8): part of a financing can be aligned; identify which part is assessed, what proportion is aligned and on what basis. FAQ 3.2 (p.7): the financed asset or use of proceeds must be clearly identifiable. JNGT s.1.6 printed pp.7-8. Splitting by supplier invoice lines is the ECO method.",
+   "source_ref": "Official JNGT FAQs (CBJ) 3.2, p.7: 'provided the financed asset or use of proceeds can be clearly identified'. FAQ 3.6, p.8: 'identify clearly which part is being assessed against the Taxonomy, what proportion is aligned, and on what basis'.",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-15",
+    "note": "Was an ECO method (supplier-invoice split, borrower declaration); now only the FAQ test. Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns."
    }
   }
  ],
@@ -213,7 +269,7 @@
   "What happens to the replaced trucks: scrapping or sale record [p.105 Amber; p.106 DNSH CE]",
   "The fleet renewal target relied on, with its source page in the Transport Sector Strategic Plan 2024-2028 [p.105 Amber; value Not found in JNGT]",
   "Statement of cargo carried: not fossil fuels [p.105 Green 2, Red]",
-  "Vehicle registration and manufacturer compliance sheet [pp.105-106 DNSH Pollution]",
+  "Evidence that the vehicles meet the requirements printed in JNGT [pp.105-106 DNSH Pollution]",
   "Bank's existing KYC / E&S due-diligence record [Box 4-1 p.17]"
  ]
 }

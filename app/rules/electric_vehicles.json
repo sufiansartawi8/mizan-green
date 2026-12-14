@@ -8,8 +8,10 @@
  "description": "Manufacturing, purchasing, financing, leasing, renting and operating passenger cars (M1), light commercial vehicles (N1) and two-, three- and four-wheel L-category vehicles.",
  "source_ref": "JNGT Jan 2026, s.4.8 Transportation, Activity 1, printed pp.101-102 (PDF pp.113-114). ISIC C.2910, G.4510, H.4922, N.7710.",
  "verification": {
-  "status": "draft",
-  "note": "JNGT wording signed off by Suf on 13 Dec 2026 (VERIFY Part A): 6 criteria verified. 1 criteria based on an ECO interpretation stay draft until Suf reviews the judgement calls (VERIFY Part D)."
+  "status": "verified",
+  "verified_by": "Sufyan Sartawi",
+  "verified_on": "2026-12-15",
+  "note": "All criteria follow the JNGT text or the official JNGT FAQs (CBJ). ECO interpretations were removed on 15 Dec 2026 on Suf's instruction; where the text does not decide, the result is 'requiring further evidence' (FAQ 3.8, p.9). Wording signed by Suf on 13 Dec 2026 (VERIFY Part A) and 15 Dec 2026 (strict-text list)."
  },
  "inputs": [
   {
@@ -58,8 +60,8 @@
   },
   {
    "key": "type_approved",
-   "label": "Vehicle registered/approved under Jordan's 2020 Vehicle Equipment Instructions (Traffic Law 49/2008); manufacturer spec shows battery safety (UN GTR), UNECE R51 noise and R117 tyre compliance",
-   "label_ar": "المركبة مرخصة ومطابقة للمواصفات الفنية",
+   "label": "Vehicle type-approval confirms the pollution requirements printed in JNGT pp.101-102: air pollutant limits (JS 1140), noise (UNECE R51), 2020 Vehicle Equipment Instructions, battery (UN GTR), tyres (UNECE R117)",
+   "label_ar": "شهادة اعتماد طراز المركبة تؤكد استيفاء متطلبات التلوث الواردة في التصنيف (ص 101-102): حدود ملوثات الهواء (JS 1140)، الضجيج (UNECE R51)، تعليمات تجهيزات المركبات لسنة 2020، البطارية (UN GTR)، الإطارات (UNECE R117)",
    "type": "boolean",
    "required": true,
    "help": "Official JNGT FAQs Example 3 (p.11): most pollution criteria are built into a new EV through the manufacturer's type-approval. The bank checks the vehicle's type-approval; no separate analysis by an SME is needed."
@@ -71,6 +73,22 @@
    "type": "boolean",
    "required": true,
    "help": "Official JNGT FAQs Example 3 (p.11): for an SME, a brief confirmation of the seller's battery and tyre take-back or disposal arrangement."
+  },
+  {
+   "key": "climate_risk_screen",
+   "label": "Physical climate risks screened and material ones addressed",
+   "label_ar": "تم فحص مخاطر المناخ المادية ومعالجة المهم منها",
+   "type": "boolean",
+   "required": true,
+   "help": "Four-step screen from the official JNGT FAQs (pp.13-14): 1) look up the site's hazards on thinkhazard.org; 2) ask whether the asset is sensitive to them; 3) check trends on the World Bank Climate Change Knowledge Portal (or ESCWA RICCAR); 4) list the design measures that deal with the material ones. A 1-2 page note is enough for a mid-size project (FAQ Example 1, p.10); one line is enough for small, short-lived assets (FAQ Example 3, p.11)."
+  },
+  {
+   "key": "env_compliance",
+   "label": "Complies with environmental, water and waste law; no EIA required, or EIA done and measures implemented",
+   "label_ar": "ملتزم بقوانين البيئة والمياه والنفايات؛ لا يلزم تقييم أثر بيئي، أو تم التقييم ونُفذت إجراءاته",
+   "type": "boolean",
+   "required": true,
+   "help": "Generic DNSH criteria, JNGT Boxes 4-4 to 4-7 (pp.19-20): compliance with Jordanian water, pollution and waste law, and an EIA with its measures where Regulation 37 of 2005 requires one. For small or low-risk activities, qualitative evidence of compliance may be sufficient (Box 4-5, p.20)."
   },
   {
    "key": "mss_ok",
@@ -137,15 +155,15 @@
    "operator": "eq",
    "kind": "eligibility",
    "basis": "jngt",
-   "on_fail": "red",
-   "description": "Green 'applies to all new electric vehicles'. Treatment of used EVs: Not found (draft treats as not aligned).",
-   "fail_message": "Used vehicle: JNGT Green wording covers new EVs only.",
-   "source_ref": "JNGT printed p.101 (PDF p.113), Act.1 Green, sentence 2",
+   "on_fail": "unknown",
+   "description": "Green: 'This applies to all new electric vehicles that are manufactured, purchased, leased, or operated.' Used electric vehicles: Not found in JNGT, so the result is requiring further evidence (official JNGT FAQs 3.8, p.9).",
+   "fail_message": "Used vehicle: JNGT speaks of new electric vehicles only (p.101). Requiring further evidence before an alignment conclusion can be made (FAQ 3.8, p.9).",
+   "source_ref": "JNGT printed p.101 (PDF p.113), Act.1 Green, sentence 2. Used vehicles: Not found. Official JNGT FAQs 3.8, p.9",
    "verification": {
     "status": "verified",
     "verified_by": "Sufyan Sartawi",
-    "verified_on": "2026-12-13",
-    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
+    "verified_on": "2026-12-15",
+    "note": "Used EVs were Red by ECO reading (sign-off sheet row 10); now requiring further evidence. Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns."
    },
    "value": "New"
   },
@@ -156,14 +174,14 @@
    "kind": "dnsh",
    "basis": "jngt",
    "on_fail": "red",
-   "description": "DNSH pollution (specific): JS 1140 and Environment Protection Law 52/2006; UNECE R51 noise; 2020 Vehicle Equipment Instructions (Traffic Law 49/2008); hazardous materials per Reg. 68/2020; battery per UN GTR; tyres UNECE R117. ECO proxy: Jordanian registration plus manufacturer spec.",
+   "description": "DNSH pollution (specific): JS 1140 and Environment Protection Law 52/2006; UNECE R51 noise; 2020 Vehicle Equipment Instructions (Traffic Law 49/2008); hazardous materials per Reg. 68/2020; EV battery per UN GTR 19; tyres UNECE R117. The bank checks the vehicle's type-approval (official JNGT FAQs Example 3, p.11).",
    "fail_message": "Vehicle compliance not evidenced.",
    "source_ref": "JNGT printed pp.101-102 (PDF pp.113-114), Act.1 DNSH Pollution. Evidence by vehicle type-approval: official JNGT FAQs Example 3 (p.11)",
    "verification": {
     "status": "verified",
     "verified_by": "Sufyan Sartawi",
-    "verified_on": "2026-12-13",
-    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
+    "verified_on": "2026-12-15",
+    "note": "Removed the ECO proxy 'Jordanian registration plus manufacturer specification' (sign-off sheet row 17). Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns."
    }
   },
   {
@@ -181,6 +199,40 @@
     "verified_by": "Sufyan Sartawi",
     "verified_on": "2026-12-13",
     "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
+   }
+  },
+  {
+   "id": "ev.dnsh.adaptation",
+   "field": "climate_risk_screen",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH adaptation (generic): the activity undergoes a proportionate climate risk and vulnerability assessment.",
+   "fail_message": "No climate risk screening. Not aligned.",
+   "source_ref": "JNGT Act.1 DNSH Climate Change Adaptation 'Generic criteria.', printed p.101 (PDF p.113); Box 4-3, printed pp.18-19 (PDF pp.30-31). Depth for vehicles: official JNGT FAQs Example 3, p.11",
+   "verification": {
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-15",
+    "note": "Generic DNSH row listed in the JNGT activity table; before, it was asked of large companies only (sign-off sheet row 2). Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns."
+   }
+  },
+  {
+   "id": "ev.dnsh.env_compliance",
+   "field": "env_compliance",
+   "operator": "is_true",
+   "kind": "dnsh",
+   "basis": "jngt",
+   "on_fail": "red",
+   "description": "DNSH water, pollution, circular economy and biodiversity (generic): complies with Jordanian water, pollution and waste law; EIA completed where Regulation 37 of 2005 requires one, and its measures implemented.",
+   "fail_message": "Environmental, water or waste compliance, or a required EIA, is not evidenced. Not aligned.",
+   "source_ref": "JNGT Act.1 DNSH Sustainable Water 'Generic criteria', printed p.101 (PDF p.113), and Biodiversity 'Generic criteria', printed p.102 (PDF p.114); Boxes 4-4 to 4-7, printed pp.19-20 (PDF pp.31-32)",
+   "verification": {
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-15",
+    "note": "Generic DNSH rows listed in the JNGT activity table; before, they were asked of large companies only (sign-off sheet row 2). Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns."
    }
   },
   {
@@ -205,13 +257,16 @@
    "field": "proceeds_to_vehicle",
    "operator": "is_true",
    "kind": "eligibility",
-   "basis": "eco",
+   "basis": "faq",
    "on_fail": "red",
-   "description": "Use of proceeds limited to the vehicle (ECO interpretation).",
+   "description": "Use of proceeds: the financed asset must be clearly identified. Where a financing covers aligned and non-aligned parts, only the identified part (the vehicle) is assessed and reported. Guidance from the official JNGT FAQs, not a technical screening criterion.",
    "fail_message": "Part of the loan finances other items.",
-   "source_ref": "Official JNGT FAQs 3.6 (p.8): part of a financing can be aligned; identify which part is assessed, what proportion is aligned and on what basis. FAQ 3.2 (p.7): the financed asset or use of proceeds must be clearly identifiable. JNGT s.1.6 printed pp.7-8. Splitting by supplier invoice lines is the ECO method.",
+   "source_ref": "Official JNGT FAQs (CBJ) 3.2, p.7: 'provided the financed asset or use of proceeds can be clearly identified'. FAQ 3.6, p.8: 'identify clearly which part is being assessed against the Taxonomy, what proportion is aligned, and on what basis'.",
    "verification": {
-    "status": "draft"
+    "status": "verified",
+    "verified_by": "Sufyan Sartawi",
+    "verified_on": "2026-12-15",
+    "note": "Was an ECO method (supplier-invoice split, borrower declaration); now only the FAQ test. Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns."
    }
   }
  ],
@@ -219,7 +274,7 @@
   "Dealer invoice/quotation: make, model, category (M1/N1/L), powertrain [p.101]",
   "Vehicle spec sheet showing zero tailpipe CO2 [p.101 Green]",
   "Proof of new vehicle: customs/first registration [p.101 'new']",
-  "Vehicle type-approval / registration under Jordan vehicle equipment instructions [pp.101-102 DNSH Pollution; FAQ Example 3 p.11]",
+  "Vehicle type-approval [pp.101-102 DNSH Pollution; FAQ Example 3 p.11]",
   "Seller confirmation of battery and tyre take-back [p.102 DNSH CE; FAQ Example 3 p.11]",
   "Bank's existing KYC / E&S due-diligence record [Box 4-1 p.17]"
  ]

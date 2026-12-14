@@ -1,0 +1,426 @@
+{
+ "_note": "Plain-language layer for the users side (ECO wording, draft). It explains each question; it never changes a rule. Keys are question keys, or activity_id:key where one key is asked differently in two activities. The exact rule wording and its JNGT page come from the rule files and are shown beside each explanation. 'auto' skips a question whose answer follows from an earlier answer, using an answer option that already exists in the rule file. Explanations paraphrase the rule; the rule wording and its page are always shown with them.",
+ "questions": {
+  "technology": {
+   "q": "What exactly will the loan pay for?",
+   "why": "The green rules cover solar power, solar heating and their batteries. A system with a diesel or other fossil-fuel backup is not covered.",
+   "q_ar": "ما الذي سيموّله القرض تحديدًا؟",
+   "why_ar": "تشمل القواعد الخضراء الطاقة الشمسية والتسخين الشمسي وبطارياتها. النظام الذي يعمل معه مولّد ديزل أو وقود أحفوري غير مشمول."
+  },
+  "capacity_kwp": {
+   "q": "How big is the system?",
+   "why": "The size is on your supplier's quotation, in kWp. It describes the project for the bank. It does not change whether the project is green.",
+   "na": "Optional. Leave it empty if you have no quotation yet.",
+   "q_ar": "ما حجم النظام؟",
+   "why_ar": "الحجم مذكور في عرض المورّد بوحدة kWp. يصف المشروع للبنك، ولا يغيّر كون المشروع أخضر.",
+   "na_ar": "اختياري. اتركه فارغًا إن لم يكن لديك عرض سعر بعد."
+  },
+  "annual_generation_kwh": {
+   "q": "How much electricity will it produce in a year?",
+   "why": "Your supplier's estimate, in kWh per year. It is used only to estimate the energy and CO₂ benefit. It does not change whether the project is green.",
+   "na": "Optional. Leave it empty if you do not know.",
+   "q_ar": "كم ستنتج من الكهرباء في السنة؟",
+   "why_ar": "تقدير المورّد بوحدة kWh في السنة. يُستخدم فقط لتقدير الفائدة من الطاقة وثاني أكسيد الكربون، ولا يغيّر كون المشروع أخضر.",
+   "na_ar": "اختياري. اتركه فارغًا إن لم تكن تعرف."
+  },
+  "mounting": {
+   "q": "Where will it be installed?",
+   "why": "A system on a roof, carport or wall needs fewer site checks than one on open land.",
+   "q_ar": "أين سيُركَّب؟",
+   "why_ar": "النظام على سطح أو مظلة سيارات أو جدار يحتاج فحوصًا أقل للموقع من النظام المقام على أرض مفتوحة."
+  },
+  "grid_permit": {
+   "q": "Do you have the approval to connect to the grid?",
+   "why": "A grid-connected system needs the electricity distribution company's approval. The installation has to follow the rules that apply to it.",
+   "na": "Off-grid system with no connection: answer Yes, no approval is required.",
+   "q_ar": "هل لديك موافقة الربط على الشبكة؟",
+   "why_ar": "النظام المربوط بالشبكة يحتاج موافقة شركة توزيع الكهرباء. يجب أن يلتزم التركيب بالقواعد المطبّقة عليه.",
+   "na_ar": "نظام غير مربوط بالشبكة: أجب «نعم»، فلا تلزم موافقة."
+  },
+  "safety_good_practice": {
+   "q": "Will a qualified installer fit it to electrical safety standards?",
+   "why": "The rules ask for a safe installation that follows recognised good practice. A certified installer's name on the quotation is usually enough.",
+   "q_ar": "هل سيركّبه فنّي مؤهل وفق معايير السلامة الكهربائية؟",
+   "why_ar": "تطلب القواعد تركيبًا آمنًا يتبع الممارسات المعتمدة. يكفي غالبًا اسم فنّي معتمد في عرض السعر."
+  },
+  "durable_components": {
+   "q": "Did the supplier give you datasheets and warranties for the panels and inverter?",
+   "why": "To avoid waste, the rules ask that the equipment is durable and can be recycled. Datasheets and warranties show this.",
+   "q_ar": "هل زوّدك المورّد بنشرات المواصفات والكفالات للألواح والعاكس؟",
+   "why_ar": "لتجنّب النفايات تطلب القواعد أن تكون المعدات متينة وقابلة لإعادة التدوير. نشرات المواصفات والكفالات تثبت ذلك."
+  },
+  "pv_end_of_life": {
+   "q": "Is there a plan for the panels when they reach the end of their life?",
+   "why": "Old panels must not end up dumped. A short statement that the supplier takes them back, or that a licensed recycler will, is enough.",
+   "q_ar": "هل توجد خطة للألواح عند انتهاء عمرها؟",
+   "why_ar": "يجب ألا تُرمى الألواح القديمة. يكفي بيان قصير بأن المورّد يستعيدها أو أن جهة مرخّصة ستعيد تدويرها."
+  },
+  "battery_waste_plan": {
+   "q": "Is there a plan for the battery when it reaches the end of its life?",
+   "why": "Batteries contain hazardous materials, so the rules ask how they will be collected or recycled.",
+   "na": "No battery in this project: choose {o}.",
+   "q_ar": "هل توجد خطة للبطارية عند انتهاء عمرها؟",
+   "why_ar": "البطاريات تحتوي مواد خطرة، لذلك تسأل القواعد عن طريقة جمعها أو إعادة تدويرها.",
+   "na_ar": "لا توجد بطارية في المشروع: اختر {o}.",
+   "na_opt": "No battery financed"
+  },
+  "climate_risk_screen": {
+   "q": "Have you checked climate risks such as heat, dust and floods, and dealt with the serious ones?",
+   "why": "A green project should keep working as the climate changes. The check asks which hazards affect the project and what was done about the important ones.",
+   "q_ar": "هل فحصت مخاطر المناخ مثل الحرارة والغبار والسيول وعالجت المهم منها؟",
+   "why_ar": "المشروع الأخضر يجب أن يستمر في العمل مع تغيّر المناخ. يسأل الفحص عن المخاطر التي تمس المشروع وما فُعل تجاه المهم منها."
+  },
+  "env_compliance": {
+   "q": "Does the project follow environmental, water and waste law?",
+   "why": "A green project must not harm water, air, soil or nature. If the law requires an environmental impact assessment, it must be done and its measures applied.",
+   "na": "No assessment required for your project: answer Yes.",
+   "q_ar": "هل يلتزم المشروع بقوانين البيئة والمياه والنفايات؟",
+   "why_ar": "المشروع الأخضر يجب ألا يضر بالمياه أو الهواء أو التربة أو الطبيعة. إذا اشترط القانون تقييم أثر بيئي فيجب إجراؤه وتطبيق إجراءاته.",
+   "na_ar": "لا يلزم تقييم لمشروعك: أجب «نعم»."
+  },
+  "sensitive_area": {
+   "q": "Is the site in or next to a nature reserve or other protected area?",
+   "why": "Projects in or near protected areas need an assessment and measures to protect nature.",
+   "na": "Most rooftop and town sites: choose {o}.",
+   "q_ar": "هل الموقع داخل محمية طبيعية أو منطقة محمية أو بجوارها؟",
+   "why_ar": "المشاريع داخل المناطق المحمية أو قربها تحتاج تقييمًا وإجراءات لحماية الطبيعة.",
+   "na_ar": "معظم الأسطح والمواقع داخل المدن: اختر {o}.",
+   "na_opt": "No"
+  },
+  "mss_ok": {
+   "q": "Does the business respect labour and workplace-safety law?",
+   "why": "A green loan also requires minimum social safeguards: labour rights and workplace safety. The bank confirms this from its own customer file.",
+   "q_ar": "هل تلتزم المنشأة بقانون العمل وسلامة مكان العمل؟",
+   "why_ar": "القرض الأخضر يشترط أيضًا حدًا أدنى من الضمانات الاجتماعية: حقوق العمل وسلامة مكان العمل. يؤكد البنك ذلك من ملف العميل لديه."
+  },
+  "vehicle_category": {
+   "q": "What kind of vehicle is it?",
+   "why": "This check covers cars, vans and motorbikes. Buses and trucks are checked under a different activity.",
+   "q_ar": "ما نوع المركبة؟",
+   "why_ar": "هذا الفحص يشمل السيارات والفانات والدراجات النارية. الحافلات والشاحنات تُفحص ضمن نشاط آخر."
+  },
+  "transport.passenger_vehicles:powertrain": {
+   "q": "What does the vehicle run on?",
+   "why": "To count as green, the vehicle must produce no CO₂ from its exhaust: fully electric or hydrogen. Hybrids and petrol or diesel vehicles do not meet this test.",
+   "q_ar": "بماذا تعمل المركبة؟",
+   "why_ar": "لتُعدّ خضراء يجب ألا يخرج من عادمها ثاني أكسيد الكربون: كهربائية بالكامل أو هيدروجينية. المركبات الهجينة أو العاملة بالبنزين أو الديزل لا تستوفي هذا الشرط."
+  },
+  "condition": {
+   "q": "Is the vehicle new or used?",
+   "why": "The taxonomy test is about the vehicle's exhaust CO₂. For a used vehicle the result stays at requiring further evidence until the bank has reviewed it.",
+   "q_ar": "هل المركبة جديدة أم مستعملة؟",
+   "why_ar": "اختبار التصنيف يتعلق بثاني أكسيد الكربون من عادم المركبة. للمركبة المستعملة تبقى النتيجة «يتطلب أدلة إضافية» إلى أن يراجعها البنك."
+  },
+  "annual_km": {
+   "q": "How far will it be driven in a year?",
+   "why": "Used only to estimate the fuel and CO₂ saved. It does not change whether the vehicle is green.",
+   "na": "Optional. Leave it empty if you do not know.",
+   "q_ar": "كم ستُقاد في السنة؟",
+   "why_ar": "يُستخدم فقط لتقدير الوقود وثاني أكسيد الكربون الموفَّرين، ولا يغيّر كون المركبة خضراء.",
+   "na_ar": "اختياري. اتركه فارغًا إن لم تكن تعرف."
+  },
+  "type_approved": {
+   "q": "Do the vehicle's approval papers show it meets the air-pollution, noise and tyre requirements?",
+   "why": "Besides CO₂, the vehicle has to meet the pollution requirements listed in the taxonomy. The type-approval or dealer papers show it.",
+   "q_ar": "هل تبيّن أوراق اعتماد المركبة استيفاءها متطلبات تلوث الهواء والضجيج والإطارات؟",
+   "why_ar": "إلى جانب ثاني أكسيد الكربون، يجب أن تستوفي المركبة متطلبات التلوث المذكورة في التصنيف. تثبت ذلك أوراق اعتماد الطراز أو أوراق الوكيل."
+  },
+  "battery_eol": {
+   "q": "Does the dealer or maker take back the battery at the end of its life?",
+   "why": "Vehicle batteries must be collected or recycled, not dumped. A short confirmation from the seller is enough.",
+   "q_ar": "هل يستعيد الوكيل أو الصانع البطارية عند انتهاء عمرها؟",
+   "why_ar": "بطاريات المركبات يجب أن تُجمع أو يُعاد تدويرها لا أن تُرمى. يكفي تأكيد قصير من البائع."
+  },
+  "transport.road_freight:powertrain": {
+   "q": "What do the trucks run on?",
+   "why": "Trucks with no CO₂ from the exhaust (electric or hydrogen) can be Green. For any other truck the result is requiring further evidence: the bank has to review the fleet-renewal conditions.",
+   "q_ar": "بماذا تعمل الشاحنات؟",
+   "why_ar": "الشاحنات التي لا يخرج من عادمها ثاني أكسيد الكربون (كهربائية أو هيدروجينية) يمكن أن تكون خضراء. لأي شاحنة أخرى تكون النتيجة «يتطلب أدلة إضافية»: على البنك مراجعة شروط تجديد الأسطول."
+  },
+  "fossil_cargo": {
+   "q": "Will the trucks mainly carry fuel, such as fuel tankers?",
+   "why": "Vehicles dedicated to carrying fossil fuels cannot be green, whatever they run on.",
+   "q_ar": "هل ستنقل الشاحنات الوقود أساسًا، مثل الصهاريج؟",
+   "why_ar": "المركبات المخصصة لنقل الوقود الأحفوري لا يمكن أن تكون خضراء مهما كان مصدر طاقتها."
+  },
+  "fleet_age_target": {
+   "q": "After this purchase, does your whole fleet meet the national fleet-renewal target?",
+   "why": "For trucks that are not zero-emission, the taxonomy looks at the national fleet-renewal target. The bank will ask for your fleet list with vehicle ages.",
+   "na": "Electric or hydrogen trucks: choose {o}.",
+   "q_ar": "بعد هذا الشراء، هل يستوفي أسطولك كله الهدف الوطني لتجديد الأسطول؟",
+   "why_ar": "للشاحنات غير عديمة الانبعاثات ينظر التصنيف إلى الهدف الوطني لتجديد الأسطول. سيطلب البنك قائمة الأسطول مع أعمار المركبات.",
+   "na_ar": "شاحنات كهربائية أو هيدروجينية: اختر {o}.",
+   "na_opt": "Not applicable: zero-emission vehicle"
+  },
+  "fleet_size": {
+   "q": "How many trucks will you have after the purchase?",
+   "why": "Helps the bank read your fleet list. It does not change the result.",
+   "na": "Optional.",
+   "q_ar": "كم شاحنة ستملك بعد الشراء؟",
+   "why_ar": "يساعد البنك على قراءة قائمة الأسطول، ولا يغيّر النتيجة.",
+   "na_ar": "اختياري."
+  },
+  "fleet_avg_age": {
+   "q": "What will the average age of your trucks be after the purchase?",
+   "why": "Helps the bank check the fleet-renewal answer. It does not change the result by itself.",
+   "na": "Optional.",
+   "q_ar": "كم سيكون متوسط عمر شاحناتك بعد الشراء؟",
+   "why_ar": "يساعد البنك على التحقق من إجابة تجديد الأسطول، ولا يغيّر النتيجة وحده.",
+   "na_ar": "اختياري."
+  },
+  "waste_ok": {
+   "q": "Do you handle used oil, tyres and batteries safely, and have a route for scrapping old vehicles?",
+   "why": "A green fleet must not pollute through its waste.",
+   "q_ar": "هل تتعامل بأمان مع الزيوت والإطارات والبطاريات المستعملة، ولديك طريقة للتخلص من المركبات القديمة؟",
+   "why_ar": "الأسطول الأخضر يجب ألا يلوّث بنفاياته."
+  },
+  "equipment_type": {
+   "q": "What equipment will the loan pay for?",
+   "why": "The taxonomy lists kinds of equipment that cut a building's energy, gas or water use. Choose the closest.",
+   "na": "Solar panels or solar water heaters have their own check: go back and pick solar.",
+   "q_ar": "ما المعدات التي سيموّلها القرض؟",
+   "why_ar": "يذكر التصنيف أنواع المعدات التي تخفّض استهلاك المبنى من الطاقة أو الغاز أو المياه. اختر الأقرب.",
+   "na_ar": "الألواح الشمسية أو السخانات الشمسية لها فحص خاص: عُد واختر الطاقة الشمسية."
+  },
+  "label_class": {
+   "q": "How efficient is the product, and how can you show it?",
+   "why": "Most equipment has to be among the most efficient on the market. The energy label on the product or the supplier's datasheet shows its class.",
+   "na": "Sensors, thermostats, meters and other controls have no label: choose {o}.",
+   "q_ar": "ما مدى كفاءة المنتج وكيف تثبت ذلك؟",
+   "why_ar": "معظم المعدات يجب أن تكون من الأكفأ في السوق. ملصق الطاقة على المنتج أو نشرة المورّد يبيّن فئته.",
+   "na_ar": "الحساسات والثرموستات والعدادات وأجهزة التحكم لا ملصق لها: اختر {o}.",
+   "na_opt": "Not applicable: control/monitoring equipment"
+  },
+  "annual_saving_kwh": {
+   "q": "How much energy will it save in a year?",
+   "why": "Your supplier's estimate, in kWh per year. Used only to estimate the benefit. It does not change whether the equipment is green.",
+   "na": "Optional. Leave it empty if you do not know.",
+   "q_ar": "كم ستوفّر من الطاقة في السنة؟",
+   "why_ar": "تقدير المورّد بوحدة kWh في السنة. يُستخدم فقط لتقدير الفائدة، ولا يغيّر كون المعدات خضراء.",
+   "na_ar": "اختياري. اتركه فارغًا إن لم تكن تعرف."
+  },
+  "no_fossil_increase": {
+   "q": "Can you confirm the new equipment will not make the building burn more diesel, gas or LPG?",
+   "why": "Energy-saving equipment must not increase fossil fuel use.",
+   "q_ar": "هل تؤكد أن المعدات الجديدة لن تزيد استهلاك المبنى للديزل أو الغاز؟",
+   "why_ar": "المعدات الموفرة للطاقة يجب ألا تزيد استخدام الوقود الأحفوري."
+  },
+  "water_fixtures": {
+   "q": "If taps, showers or toilets are being fitted, are they water-saving models?",
+   "why": "Jordan is short of water, so new water fittings must meet the Jordanian standard or carry a recognised water label.",
+   "na": "No taps, showers or toilets in this project: choose {o}.",
+   "q_ar": "إذا رُكّبت حنفيات أو مرشّات أو مراحيض، فهل هي من النوع الموفر للمياه؟",
+   "why_ar": "الأردن يعاني شحّ المياه، لذا يجب أن تستوفي التجهيزات المائية الجديدة المواصفة الأردنية أو تحمل ملصق مياه معتمدًا.",
+   "na_ar": "لا حنفيات أو مرشّات أو مراحيض في المشروع: اختر {o}.",
+   "na_opt": "No water appliances"
+  },
+  "hazardous_ok": {
+   "q": "Will the works avoid asbestos and handle hazardous waste as the law requires?",
+   "why": "Building works must not release harmful materials. Old refrigerant gas, asbestos and similar waste have to go to licensed handlers.",
+   "q_ar": "هل ستتجنب الأعمال الأسبستوس وتتعامل مع النفايات الخطرة كما يشترط القانون؟",
+   "why_ar": "أعمال البناء يجب ألا تطلق مواد ضارة. غاز التبريد القديم والأسبستوس وما شابه يُسلَّم لجهات مرخّصة."
+  },
+  "cd_waste": {
+   "q": "How much of the rubble and waste from the works will be reused or recycled?",
+   "why": "To limit landfill, at least 40% of construction and demolition waste, by weight, has to be reused or recycled.",
+   "q_ar": "كم من الركام ونفايات الأعمال سيُعاد استخدامه أو تدويره؟",
+   "why_ar": "للحد من الطمر يجب إعادة استخدام أو تدوير 40% على الأقل من نفايات البناء والهدم وزنًا."
+  },
+  "construction.building_retrofit:certification": {
+   "q": "Will the renovated building hold a green building certificate?",
+   "why": "A top-level certificate makes the renovation Green. Without one, the renovation can still reach the transition (Amber) level if it cuts energy use by 20% or more.",
+   "na": "No certificate planned: choose {o}. The next question covers the 20% route.",
+   "q_ar": "هل سيحصل المبنى بعد التجديد على شهادة مبنى أخضر؟",
+   "why_ar": "شهادة من أعلى مستوى تجعل التجديد أخضر. بدونها يمكن أن يبلغ التجديد المستوى الانتقالي (الكهرماني) إذا خفّض استهلاك الطاقة 20% أو أكثر.",
+   "na_ar": "لا شهادة مخططة: اختر {o}. السؤال التالي يغطي مسار الـ20%.",
+   "na_opt": "Lower rating or none"
+  },
+  "reduction_20": {
+   "q": "Will the renovation cut the whole building's energy use by at least 20%?",
+   "why": "This is the transition (Amber) route for renovations: a saving of 20% or more compared with before the works, for the whole building.",
+   "na": "Building has a top-level certificate: choose {o}.",
+   "q_ar": "هل سيخفّض التجديد استهلاك المبنى كله من الطاقة 20% على الأقل؟",
+   "why_ar": "هذا هو المسار الانتقالي (الكهرماني) للتجديد: توفير 20% أو أكثر مقارنة بما قبل الأعمال، للمبنى كله.",
+   "na_ar": "للمبنى شهادة من أعلى مستوى: اختر {o}.",
+   "na_opt": "Not needed: Green certification achieved"
+  },
+  "reduction_method": {
+   "q": "How will you show the 20% saving?",
+   "why": "The saving has to be shown, not only claimed. Small buildings can use utility bills adjusted for weather and occupancy. Larger buildings need an energy performance certificate or the RSS tool.",
+   "na": "Building has a top-level certificate: choose {o}.",
+   "q_ar": "كيف ستثبت توفير الـ20%؟",
+   "why_ar": "يجب إثبات التوفير لا ادّعاؤه فقط. المباني الصغيرة تستخدم فواتير الخدمات المعدّلة حسب الطقس والإشغال. المباني الأكبر تحتاج شهادة أداء طاقة أو أداة الجمعية العلمية الملكية.",
+   "na_ar": "للمبنى شهادة من أعلى مستوى: اختر {o}.",
+   "na_opt": "Not needed: Green certification achieved"
+  },
+  "energy_reduction_pct": {
+   "q": "What saving does your energy assessment estimate?",
+   "why": "In percent. Used to estimate the benefit and to tell you how far you are from the 20% level.",
+   "na": "Optional. Leave it empty if you have no assessment yet.",
+   "q_ar": "ما نسبة التوفير التي يقدّرها تقييم الطاقة؟",
+   "why_ar": "بالنسبة المئوية. تُستخدم لتقدير الفائدة ولإخبارك كم تبعد عن مستوى الـ20%.",
+   "na_ar": "اختياري. اتركه فارغًا إن لم يكن لديك تقييم بعد."
+  },
+  "baseline_kwh": {
+   "q": "How much energy does the building use in a year now?",
+   "why": "From your electricity and fuel bills, in kWh per year. Used only to estimate the benefit.",
+   "na": "Optional.",
+   "q_ar": "كم يستهلك المبنى من الطاقة في السنة حاليًا؟",
+   "why_ar": "من فواتير الكهرباء والوقود بوحدة kWh في السنة. يُستخدم فقط لتقدير الفائدة.",
+   "na_ar": "اختياري."
+  },
+  "construction.new_buildings:certification": {
+   "q": "Which green building certificate or energy rating will the building have?",
+   "why": "A new building is Green with a top-level certificate or energy rating, and at the transition (Amber) level with the next level down. Without either it is not green.",
+   "na": "No certificate planned: choose {o}.",
+   "q_ar": "أي شهادة مبنى أخضر أو تصنيف طاقة سيحمله المبنى؟",
+   "why_ar": "المبنى الجديد أخضر بشهادة أو تصنيف طاقة من أعلى مستوى، وانتقالي (كهرماني) بالمستوى الذي يليه. بدون أي منهما ليس أخضر.",
+   "na_ar": "لا شهادة مخططة: اختر {o}.",
+   "na_opt": "None or lower rating"
+  },
+  "third_party": {
+   "q": "Is the certificate issued by an independent body?",
+   "why": "The certificate or energy rating must come from an independent certifier or from the competent authority, not from the developer.",
+   "q_ar": "هل تصدر الشهادة عن جهة مستقلة؟",
+   "why_ar": "يجب أن تصدر الشهادة أو تصنيف الطاقة عن جهة مستقلة أو عن الجهة المختصة، لا عن المطوّر."
+  },
+  "brownfield": {
+   "q": "Could the land be contaminated from an earlier use?",
+   "why": "Land that was a factory, fuel station or dump has to be tested for contamination before building.",
+   "na": "Ordinary land with no such history: choose {o}.",
+   "q_ar": "هل يُحتمل أن تكون الأرض ملوّثة من استخدام سابق؟",
+   "why_ar": "الأرض التي كانت مصنعًا أو محطة وقود أو مكبًّا يجب فحصها قبل البناء.",
+   "na_ar": "أرض عادية بلا تاريخ كهذا: اختر {o}.",
+   "na_opt": "No, not a potentially contaminated site"
+  },
+  "site_ok": {
+   "q": "Are the works kept off forest and land rich in wildlife?",
+   "why": "Building works must not replace forest or valuable natural land.",
+   "q_ar": "هل الأعمال بعيدة عن الغابات والأراضي الغنية بالحياة البرية؟",
+   "why_ar": "أعمال البناء يجب ألا تحلّ محل غابة أو أرض طبيعية ثمينة."
+  },
+  "timber_70": {
+   "q": "Where does the wood used in the works come from?",
+   "why": "At least 70% of the wood has to be recycled, reused or certified as sustainably sourced.",
+   "q_ar": "من أين يأتي الخشب المستخدم في الأعمال؟",
+   "why_ar": "يجب أن يكون 70% على الأقل من الخشب معاد التدوير أو الاستخدام أو معتمدًا كمصدر مستدام."
+  },
+  "sc_outcome": {
+   "q": "Which level of the taxonomy wording does the project meet?",
+   "why": "This activity has no guided questions yet. Read the Green and Amber wording shown on this screen and choose the one your project meets. The bank will check it against your documents.",
+   "na": "If the Amber box below says N/A, the taxonomy has no Amber level for this activity.",
+   "q_ar": "أي مستوى من نص التصنيف يستوفيه المشروع؟",
+   "why_ar": "لا توجد أسئلة مبسّطة لهذا النشاط بعد. اقرأ نص الأخضر والكهرماني المعروض هنا واختر ما يستوفيه مشروعك. سيتحقق البنك من ذلك بمستنداتك.",
+   "na_ar": "إذا ورد في خانة الكهرماني أدناه «N/A» فالتصنيف لا يحدد مستوى كهرمانيًا لهذا النشاط."
+  },
+  "dnsh_ok": {
+   "q": "Does the project avoid harming the environment in other ways?",
+   "why": "A green project must not damage water, air, soil, nature or resilience to climate change while helping the climate. The conditions for this activity are in the taxonomy wording.",
+   "q_ar": "هل يتجنب المشروع الإضرار بالبيئة من نواحٍ أخرى؟",
+   "why_ar": "المشروع الأخضر يجب ألا يضر بالمياه أو الهواء أو التربة أو الطبيعة أو القدرة على التكيف مع المناخ وهو يخدم المناخ. شروط هذا النشاط مذكورة في نص التصنيف."
+  },
+  "no_fossil_lock_in": {
+   "q": "Can you confirm the equipment does not tie the building to diesel, gas or LPG for years to come?",
+   "why": "Green equipment must not lock the building into fuel-burning systems for the long term.",
+   "q_ar": "هل تؤكد أن المعدات لا تربط المبنى بالديزل أو الغاز لسنوات قادمة؟",
+   "why_ar": "المعدات الخضراء يجب ألا تُبقي المبنى معتمدًا على أنظمة حرق الوقود على المدى الطويل."
+  }
+ },
+ "auto": [
+  {
+   "activity": "energy.solar_pv",
+   "field": "battery_waste_plan",
+   "when": {
+    "technology": [
+     "Solar PV",
+     "Solar water heater / solar thermal"
+    ]
+   },
+   "set": "No battery financed",
+   "because": "Not applicable because no battery is part of this project.",
+   "because_ar": "لا ينطبق لأن المشروع لا يتضمن بطارية."
+  },
+  {
+   "activity": "construction.building_retrofit",
+   "field": "reduction_20",
+   "when": {
+    "certification": "@green"
+   },
+   "set": "Not needed: Green certification achieved",
+   "because": "Not applicable because the building's certificate already meets the Green level.",
+   "because_ar": "لا ينطبق لأن شهادة المبنى تستوفي المستوى الأخضر."
+  },
+  {
+   "activity": "construction.building_retrofit",
+   "field": "reduction_method",
+   "when": {
+    "certification": "@green"
+   },
+   "set": "Not needed: Green certification achieved",
+   "because": "Not applicable because the building's certificate already meets the Green level.",
+   "because_ar": "لا ينطبق لأن شهادة المبنى تستوفي المستوى الأخضر."
+  },
+  {
+   "activity": "transport.road_freight",
+   "field": "fleet_age_target",
+   "when": {
+    "powertrain": [
+     "Zero tailpipe CO2: battery electric, hydrogen or equivalent"
+    ]
+   },
+   "set": "Not applicable: zero-emission vehicle",
+   "because": "Not applicable because the trucks have no exhaust CO₂: the fleet-renewal test is for other trucks.",
+   "because_ar": "لا ينطبق لأن الشاحنات بلا انبعاثات عادم: اختبار تجديد الأسطول لغيرها من الشاحنات."
+  },
+  {
+   "activity": "construction.ee_equipment",
+   "field": "label_class",
+   "when": {
+    "equipment_type": [
+     "Controls and monitoring: occupancy/daylight sensors, building automation, zoned thermostats, smart or heat meters"
+    ]
+   },
+   "set": "Not applicable: control/monitoring equipment, eligible by function (no label exists)",
+   "because": "Not applicable because controls and monitoring equipment have no efficiency label: they qualify by what they do.",
+   "because_ar": "لا ينطبق لأن أجهزة التحكم والمراقبة لا ملصق كفاءة لها: تتأهل بوظيفتها."
+  }
+ ],
+ "cards": {
+  "energy.solar_pv": {
+   "title": "Solar panels or solar water heater",
+   "title_ar": "ألواح شمسية أو سخان مياه شمسي",
+   "blurb": "Rooftop or ground solar power, with or without a battery, and solar water heating.",
+   "blurb_ar": "طاقة شمسية على السطح أو الأرض، مع بطارية أو بدونها، وتسخين المياه بالشمس."
+  },
+  "construction.ee_equipment": {
+   "title": "Energy-saving equipment",
+   "title_ar": "معدات موفرة للطاقة",
+   "blurb": "Efficient air-conditioning, heat pumps, LED lighting, insulation, windows, sensors and controls.",
+   "blurb_ar": "تكييف وكفاءة عالية، مضخات حرارية، إنارة LED، عزل، نوافذ، حساسات وأجهزة تحكم."
+  },
+  "construction.building_retrofit": {
+   "title": "Renovating an existing building",
+   "title_ar": "تجديد مبنى قائم",
+   "blurb": "A renovation that earns a green certificate or cuts the building's energy use by 20% or more.",
+   "blurb_ar": "تجديد ينال شهادة خضراء أو يخفّض استهلاك المبنى من الطاقة 20% أو أكثر."
+  },
+  "construction.new_buildings": {
+   "title": "Building a new building or home",
+   "title_ar": "بناء مبنى أو منزل جديد",
+   "blurb": "A new building with a green building certificate or a high energy rating.",
+   "blurb_ar": "مبنى جديد بشهادة مبنى أخضر أو تصنيف طاقة مرتفع."
+  },
+  "transport.passenger_vehicles": {
+   "title": "A car, van or motorbike",
+   "title_ar": "سيارة أو فان أو دراجة نارية",
+   "blurb": "New electric or hydrogen cars, light vans and motorbikes.",
+   "blurb_ar": "سيارات وفانات خفيفة ودراجات نارية جديدة كهربائية أو هيدروجينية."
+  },
+  "transport.road_freight": {
+   "title": "Trucks or a freight fleet",
+   "title_ar": "شاحنات أو أسطول نقل",
+   "blurb": "Electric or hydrogen trucks, or renewing an old freight fleet.",
+   "blurb_ar": "شاحنات كهربائية أو هيدروجينية، أو تجديد أسطول نقل قديم."
+  }
+ }
+}

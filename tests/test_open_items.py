@@ -26,7 +26,7 @@ def test_amber_is_red_after_the_sunset_year():
     res = screen(retro(date(2036, 1, 1)))
     assert res.verdict.value == "red" and res.eligibility == "red" and res.green_score == 0
     stop = next(r for r in res.results if r.criterion_id == SUNSET_ID)
-    assert "2035" in stop.message and "p.124" in stop.source_ref and stop.status.value == "draft"
+    assert "2035" in stop.message and "p.124" in stop.source_ref and stop.status.value == "verified"
 
 
 def test_green_is_not_touched_by_the_sunset():
@@ -44,7 +44,7 @@ def test_new_building_amber_closes_after_2030():
     answers = {**base, "certification": "LEED Silver", "water_fixtures": "No water appliances",
                "brownfield": "No, not a potentially contaminated site",
                "cd_waste": "At least 40% by weight reused or recycled",
-               "timber_70": "No significant timber used"}
+               "timber_70": "At least 70% recycled/reused or FSC/PEFC certified"}
     mk = lambda d: screen(LoanRequest(bank_ref="N", borrower_name="Dev Co", borrower_type="sme", amount_jod=1,
                                       activity_id=act.id, granted_on=d, answers=answers))
     assert mk(date(2030, 6, 1)).verdict.value == "amber"
@@ -153,7 +153,7 @@ def test_manufacturing_amber_closes_after_2040():
     from app.engine import load_activities
     for aid in ("cat.manufacturing.a1", "cat.manufacturing.a2", "cat.manufacturing.a3", "cat.manufacturing.a4"):
         act = load_activities()[aid]
-        assert act.amber_sunset_year == 2040 and "printed p." in act.amber_sunset_ref
+        assert act.amber_sunset_year == 2040 and "printed p" in act.amber_sunset_ref
         mk = lambda d: screen(LoanRequest(bank_ref="M", borrower_name="Plant", borrower_type="sme", amount_jod=1,
                                           activity_id=aid, granted_on=d,
                                           answers={"sc_outcome": "Meets the Amber criteria", "dnsh_ok": True, "mss_ok": True}))
@@ -181,3 +181,38 @@ def test_loan_system_files_and_bank_view_by_connection(client):
     assert "Loans to verify" in client.get("/dashboard").text
     client.post("/admin", data={"what": "api_example"})
     assert len(db.all_loans()) == n + 2
+
+
+def test_every_question_has_a_plain_explanation():
+    """Users side: each question asked has plain wording and a reason; 'does not apply' hints and
+    skipped questions only ever use an answer the rule file itself provides."""
+    import json
+    from pathlib import Path
+    from app.engine import asked, load_activities
+    from app.main import explain, rule_ref
+    acts = load_activities()
+    data = json.loads((Path(__file__).parent.parent / "app" / "data" / "explain.json").read_text(encoding="utf-8"))
+    for a in acts.values():
+        for f in asked(a):
+            for lang in ("en", "ar"):
+                x = explain(a.id, f.key, lang)
+                assert x["q"] and x["why"], (a.id, f.key, lang)
+            if x["na_opt"] and a.tier == "guided":
+                assert any(o.startswith(x["na_opt"]) for o in f.options or []), (a.id, f.key)
+            if a.tier == "guided" and any(c.field == f.key for c in a.criteria):
+                assert rule_ref(a, f.key).get("ref"), (a.id, f.key)
+    for x in data["auto"]:
+        field = next(f for f in acts[x["activity"]].inputs if f.key == x["field"])
+        assert x["set"] in field.options and x["because"].startswith("Not applicable because")
+    text = json.dumps(data)
+    assert "EIB" not in text and "ECO interpretation" not in text
+
+
+def test_users_wizard_has_three_steps_and_categories(tmp_path, monkeypatch):
+    monkeypatch.setenv("MIZAN_DB", str(tmp_path / "t.db"))
+    from fastapi.testclient import TestClient
+    from app.main import app
+    with TestClient(app) as c:
+        w = c.get("/apply").text
+        assert "Select what you finance" in w and "Answer the questions" in w and "Your result" in w
+        assert '"guided": ["energy.solar_pv"' in w and '"auto": [' in w and "corporate_extra" not in w
