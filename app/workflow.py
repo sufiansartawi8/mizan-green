@@ -14,7 +14,8 @@ from . import db
 from . import workspace as ws
 from .demo import EE_OK, EV_OK, RETRO_AMBER, SOLAR_OK
 from .engine import load_activities, screen
-from .evidence import PROOF_DAYS_DEFAULT, file_state
+from .evidence import PROOF_DAYS_DEFAULT, file_state, signoff_record
+from .template3 import aligned_amount
 from .models import LoanRequest
 
 # Fictional borrowers. Every answer is filled so the example can run to a decision.
@@ -82,9 +83,14 @@ def advance(loan_id: int, step: str, banks: dict, matching_offers) -> None:
                 apps.upload(loan_id, d.key, f"{d.key[:40]}-example.png", "image/png", _PNG)
     elif step == "verify":
         who = _officer(slug)
-        db.update_meta(loan_id, checked={d.key: True for d in st.docs},
+        db.update_meta(loan_id, checked={d.key: True for d in st.docs}, verified_by=who["name"],
                        ticket="in_review" if meta.get("ticket") == "new" else meta.get("ticket"))
         ws.log(slug, loan_id, who["name"], "officer", "Documents verified", f"{len(st.docs)} documents")
+    elif step == "signoff" and st.status == "verified":
+        who = next((u for u in ws.users(slug) if u["role"] == "credit"), None) or {"name": "Credit risk"}
+        db.update_meta(loan_id, signoff=signoff_record(res, meta.get("checked", {}), who["name"], "credit",
+                                                       datetime.now(UTC).isoformat(timespec="seconds")))
+        ws.log(slug, loan_id, who["name"], "credit", "Green result signed off")
     elif step == "approve" and meta.get("ticket") != "approved":
         who = _officer(slug)
         db.update_meta(loan_id, ticket="approved", approved_at=today.isoformat())
@@ -113,5 +119,7 @@ def view(loan_id: int | None) -> dict | None:
         "sent": bool(meta.get("sent_at")), "ticket": meta.get("ticket"),
         "verified": bool(st.docs) and all(d.checked for d in st.docs),
         "approved": meta.get("ticket") == "approved", "disbursed": bool(meta.get("disbursed_at")),
-        "counted": res.verdict.value == "green" and st.status == "confirmed",
+        "signed": st.status == "confirmed", "awaiting": st.status == "verified",
+        "counted": st.status == "confirmed" and aligned_amount(loan, res) > 0,
+        "counted_jod": aligned_amount(loan, res),
     }

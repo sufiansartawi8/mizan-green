@@ -1,6 +1,6 @@
 """Green and transition (Amber) lending by taxonomy sector and activity, and by governorate.
 
-Only files whose documents are all checked count (Confirmed). Green and Amber are kept in
+Only files whose documents are all checked and signed off by a second person count (Confirmed). Green and Amber are kept in
 separate columns and never added together. Amounts: eligible share x balance at period end
 (stock) and eligible share x amount granted in the half-year (granted).
 """
@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import date
 
 from .engine import load_activities
-from .template3 import eligible_share, half_year
+from .template3 import half_year, parts
 
 # Guided activities report under the matching catalogue activity.
 GUIDED_TO_CATALOGUE = {
@@ -48,21 +48,21 @@ def compute(files, state_of, period_end: date) -> dict:
         sectors.append(sec)
     total, govs = _zero(), {}
     for loan, res, meta in files:
-        v = res.verdict.value
-        if v not in ("green", "amber") or loan.granted_on > end:
+        if loan.granted_on > end or state_of(loan, res, meta).status != "confirmed":
             continue
-        if state_of(loan, res, meta).status != "confirmed":
-            continue
-        hit = index.get(GUIDED_TO_CATALOGUE.get(res.activity_id or "", res.activity_id or ""))
-        if not hit:
-            continue
-        share = eligible_share(loan)
-        stock = share * (loan.outstanding_jod if loan.outstanding_jod is not None else loan.amount_jod)
-        new = share * loan.amount_jod if start <= loan.granted_on <= end else 0.0
-        gov = govs.setdefault(loan.governorate or "Not recorded", _zero())
-        for bucket in (hit[1], hit[0]["total"], total, gov):
-            bucket[f"{v}_stock"] += stock
-            bucket[f"{v}_new"] += new
-            bucket["n"] += 1
+        out = loan.outstanding_jod if loan.outstanding_jod is not None else loan.amount_jod
+        for part in parts(loan, res):                    # a split facility reports line by line
+            v = part.verdict
+            hit = index.get(GUIDED_TO_CATALOGUE.get(part.activity_id or "", part.activity_id or ""))
+            if v not in ("green", "amber") or not hit:
+                continue
+            share = part.amount_jod / loan.amount_jod
+            stock = share * out
+            new = part.amount_jod if start <= loan.granted_on <= end else 0.0
+            gov = govs.setdefault(loan.governorate or "Not recorded", _zero())
+            for bucket in (hit[1], hit[0]["total"], total, gov):
+                bucket[f"{v}_stock"] += stock
+                bucket[f"{v}_new"] += new
+                bucket["n"] += 1
     return {"sectors": sectors, "total": total, "period_start": start, "period_end": end,
             "governorates": sorted(govs.items(), key=lambda kv: -(kv[1]["green_stock"] + kv[1]["amber_stock"]))}

@@ -15,13 +15,13 @@ from fastapi.templating import Jinja2Templates
 from . import db
 from . import workspace as ws
 from .engine import load_activities, screen, visible_activities
-from .evidence import BANK_SIDE_FIELDS, file_state
+from .evidence import BANK_SIDE_FIELDS, file_state, signoff_record
 from .suggest import suggestions
 from . import applications as apps
 from . import breakdown
 from .scorecard import sme_card
-from .models import BorrowerType, LoanRequest, ScreeningResult
-from .template3 import VERDICT_LABEL, build_xlsx, compute, eligible_share
+from .models import BorrowerType, LoanLine, LoanRequest, ScreeningResult
+from .template3 import VERDICT_LABEL, OtherGreen, aligned_amount, build_xlsx, compute, eligible_share, half_year, parts
 
 BASE = Path(__file__).parent
 templates = Jinja2Templates(directory=BASE / "templates")
@@ -482,7 +482,7 @@ async def workflow_advance(request: Request):
     if not wf.view(loan_id):
         return RedirectResponse(f"/workflow/{side}", status_code=303)
     for step in (form.get("step") or "").split(","):      # a bank step may need the SME steps before it
-        if step in ("send", "upload", "verify", "approve", "disburse"):
+        if step in ("send", "upload", "verify", "signoff", "approve", "disburse"):
             wf.advance(loan_id, step, BANKS, matching_offers)
     r = RedirectResponse(f"/workflow/{side}#now", status_code=303)
     slug = db.get_meta(loan_id).get("bank")
@@ -606,6 +606,8 @@ def loan_view(request: Request, loan_id: int):
         "state": _state(loan_id, res, meta), "meta": meta, "tips": suggestions(loan, res),
         "home_bank": BANKS.get(meta.get("bank", "")), "uploads": db.uploads_for(loan_id),
         "ticket": ticket_of(meta), "log": ws.audit(loan_id=loan_id, limit=30),
+        "parts": parts(loan, res), "green_jod": aligned_amount(loan, res), "line_err": request.query_params.get("line_err"),
+        "sign_err": request.query_params.get("sign_err"), "line_choices": line_choices(),
     }, lock=meta.get("bank"))
 
 
@@ -622,7 +624,8 @@ def loan_memo(request: Request, loan_id: int):
         "loan": loan, "res": res, "act": load_activities().get(res.activity_id or ""), "meta": meta,
         "state": st, "impact": impact(loan), "grid_ef": GRID_EF, "ticket": ticket_of(meta),
         "home_bank": BANKS.get(meta.get("bank", "")), "log": ws.audit(loan_id=loan_id, limit=30),
-        "today": date.today().isoformat(), "share": eligible_share(loan),
+        "today": date.today().isoformat(), "share": eligible_share(loan, res),
+        "parts": parts(loan, res), "green_jod": aligned_amount(loan, res),
     })
 
 
@@ -640,6 +643,8 @@ async def loan_checks(request: Request, loan_id: int):
     checked = {k[4:]: True for k in form if k.startswith("doc_")}
     before = {k for k, v in meta.get("checked", {}).items() if v}
     changes = {"checked": checked}
+    if set(checked) != before:
+        changes["verified_by"] = user["name"]      # the second sign-off must come from someone else
     if form.get("action") == "to_credit":
         changes["to_credit_at"] = date.today().isoformat()
     db.update_meta(loan_id, **changes)
@@ -650,6 +655,142 @@ async def loan_checks(request: Request, loan_id: int):
     if form.get("action") == "to_credit":
         ws.log(sb["slug"], loan_id, user["name"], user["role"], "Sent to credit")
     return RedirectResponse(f"/loan/{loan_id}#docs", status_code=303)
+
+
+@app.post("/loan/{loan_id}/signoff")
+async def loan_signoff(request: Request, loan_id: int):
+    """Second key. Credit risk (or the admin) signs off the green result the officer verified,
+    or returns it. The person who verified the documents cannot sign off their own work.
+    The sign-off covers the file exactly as it stands: any later change to answers, lines or
+    document ticks removes it (evidence.digest)."""
+    got = db.get(loan_id)
+    if not got:
+        raise HTTPException(404)
+    loan, res = got
+    meta = db.get_meta(loan_id)
+    sb = staff_bank(request, meta.get("bank"))
+    user = staff_user(request, sb)
+    if not can(user, "signoff"):
+        return _deny(request, "Only credit risk and admins can sign off a green result.")
+    form = await request.form()
+    note = (form.get("note") or "").strip()[:200]
+    st = _state(loan_id, res, meta)
+    if st.status != "verified":
+        return RedirectResponse(f"/loan/{loan_id}#signoff", status_code=303)
+    if form.get("action") == "return":
+        db.update_meta(loan_id, signoff_returned={"by": user["name"], "at": date.today().isoformat(), "note": note},
+                       ticket="in_review" if ticket_of(meta) == "new" else ticket_of(meta))
+        ws.log(sb["slug"], loan_id, user["name"], user["role"], "Returned to the loan officer", note)
+        return RedirectResponse(f"/loan/{loan_id}#signoff", status_code=303)
+    if meta.get("verified_by") == user["name"]:
+        return RedirectResponse(f"/loan/{loan_id}?sign_err=same#signoff", status_code=303)
+    from datetime import UTC, datetime
+    db.update_meta(loan_id, signoff_returned=None,
+                   signoff=signoff_record(res, meta.get("checked", {}), user["name"], user["role"],
+                                          datetime.now(UTC).isoformat(timespec="seconds")))
+    ws.log(sb["slug"], loan_id, user["name"], user["role"], "Green result signed off", note)
+    return RedirectResponse(f"/loan/{loan_id}#signoff", status_code=303)
+
+
+def line_choices() -> list[tuple[str, list]]:
+    """What a further line can finance: the guided activities, then the catalogue by sector."""
+    guided, catalogue = visible_activities()
+    return [("Most common", guided)] + list(catalogue.items())
+
+
+def _line_gate(request: Request, loan_id: int):
+    got = db.get(loan_id)
+    if not got:
+        raise HTTPException(404)
+    meta = db.get_meta(loan_id)
+    sb = staff_bank(request, meta.get("bank"))
+    user = staff_user(request, sb)
+    return got[0], meta, sb, user
+
+
+def _line_input(loan: LoanRequest, label, amount) -> tuple[str, float] | None:
+    """A line needs a name and an amount that leaves something on the first line."""
+    label = (label or "").strip()[:80]
+    try:
+        amount = float(amount)
+    except (TypeError, ValueError):
+        return None
+    left = loan.amount_jod - sum(l.amount_jod for l in loan.lines)
+    if loan.eligible_amount_jod is not None and not loan.lines:
+        left = loan.amount_jod          # an older single eligible amount is replaced by the lines
+    if not label or amount <= 0 or amount >= left:
+        return None
+    return label, amount
+
+
+def _save_lines(loan: LoanRequest, meta: dict, sb: dict, user: dict, action: str, detail: str) -> None:
+    loan.eligible_amount_jod = None
+    db.update_loan(loan.id, loan, screen(loan))
+    ws.log(sb["slug"], loan.id, user["name"], user["role"], action, detail)
+
+
+@app.post("/loan/{loan_id}/lines")
+async def loan_line_add(request: Request, loan_id: int):
+    """Split the facility: add a line with its own purpose and amount. A line that finances a
+    taxonomy activity goes on to that activity's questions; a general-purpose line is Out of scope."""
+    loan, meta, sb, user = _line_gate(request, loan_id)
+    if not can(user, "work_ticket"):
+        return _deny(request, "Only loan officers and admins can split a loan into lines.")
+    form = await request.form()
+    ok = _line_input(loan, form.get("label"), form.get("amount_jod"))
+    kind = form.get("finances") or "general"
+    if not ok or (kind != "general" and kind not in load_activities()):
+        return RedirectResponse(f"/loan/{loan_id}?line_err=1#lines", status_code=303)
+    label, amount = ok
+    if kind == "general":
+        loan.lines.append(LoanLine(label=label, amount_jod=amount, purpose_type="general"))
+        _save_lines(loan, meta, sb, user, "Added a loan line", f"{label}: {amount:,.0f} JD, no taxonomy activity")
+        return RedirectResponse(f"/loan/{loan_id}#lines", status_code=303)
+    return RedirectResponse(f"/loan/{loan_id}/lines/new?activity={quote(kind)}&label={quote(label)}&amount={amount}",
+                            status_code=303)
+
+
+@app.get("/loan/{loan_id}/lines/new", response_class=HTMLResponse)
+def loan_line_form(request: Request, loan_id: int, activity: str, label: str, amount: float):
+    loan, meta, sb, user = _line_gate(request, loan_id)
+    act = load_activities().get(activity)
+    if not act or not _line_input(loan, label, amount):
+        return RedirectResponse(f"/loan/{loan_id}?line_err=1#lines", status_code=303)
+    return _staff(request, "line.html", {"loan": loan, "act": act, "label": label, "amount": amount},
+                  lock=meta.get("bank"))
+
+
+@app.post("/loan/{loan_id}/lines/new")
+async def loan_line_save(request: Request, loan_id: int):
+    loan, meta, sb, user = _line_gate(request, loan_id)
+    if not can(user, "work_ticket"):
+        return _deny(request, "Only loan officers and admins can split a loan into lines.")
+    form = await request.form()
+    act = load_activities().get(form.get("activity") or "")
+    ok = _line_input(loan, form.get("label"), form.get("amount_jod"))
+    if not act or not ok:
+        return RedirectResponse(f"/loan/{loan_id}?line_err=1#lines", status_code=303)
+    answers = {}
+    for f in act.inputs:
+        v = form.get("a_" + f.key)
+        if f.type == "boolean":
+            v = {"yes": True, "no": False}.get(v)
+        answers[f.key] = v if v not in ("", None) else None
+    label, amount = ok
+    loan.lines.append(LoanLine(label=label, amount_jod=amount, activity_id=act.id, answers=answers))
+    _save_lines(loan, meta, sb, user, "Added a loan line", f"{label}: {amount:,.0f} JD, {act.name}"[:250])
+    return RedirectResponse(f"/loan/{loan_id}#lines", status_code=303)
+
+
+@app.post("/loan/{loan_id}/lines/{n}/delete")
+async def loan_line_delete(request: Request, loan_id: int, n: int):
+    loan, meta, sb, user = _line_gate(request, loan_id)
+    if not can(user, "work_ticket"):
+        return _deny(request, "Only loan officers and admins can split a loan into lines.")
+    if 0 <= n < len(loan.lines):
+        gone = loan.lines.pop(n)
+        _save_lines(loan, meta, sb, user, "Removed a loan line", f"{gone.label}: {gone.amount_jod:,.0f} JD")
+    return RedirectResponse(f"/loan/{loan_id}#lines", status_code=303)
 
 
 
@@ -782,10 +923,10 @@ def portfolio(request: Request):
     kwh = tco2 = 0.0
     for loan, res, meta in db.all_files():
         st = _state(loan.id, res, meta)
-        key = st.headline if st.status in ("confirmed", "provisional", "lapsed") else VERDICT_LABEL[res.verdict.value].split(" (")[0]
+        key = st.headline if st.status in ("confirmed", "verified", "provisional", "lapsed") else VERDICT_LABEL[res.verdict.value].split(" (")[0]
         if st.status == "lapsed":
             cls = "lapsed"
-        elif st.status in ("confirmed", "provisional"):
+        elif st.status in ("confirmed", "verified", "provisional"):
             cls = st.potential
         else:
             cls = res.verdict.value
@@ -797,14 +938,14 @@ def portfolio(request: Request):
         s2 = by_sector.setdefault(sec, {"n": 0, "jod": 0.0, "green": 0.0})
         s2["n"] += 1
         s2["jod"] += loan.amount_jod
-        if res.verdict.value == "green":
-            s2["green"] += loan.amount_jod
+        s2["green"] += aligned_amount(loan, res)
         if st.status == "confirmed":
             imp = impact(loan)
             kwh += imp.get("kwh", 0)
             tco2 += imp.get("tco2e", 0)
         rows.append({"loan": loan, "res": res, "state": st, "sector": sec})
-    order = ["Confirmed Green", "Provisional Green", "Confirmed Amber", "Provisional Amber", "Lapsed", "Red",
+    order = ["Confirmed Green", "Green awaiting sign-off", "Provisional Green", "Confirmed Amber",
+             "Amber awaiting sign-off", "Provisional Amber", "Lapsed", "Red",
              "Out of scope", "Unknown"]
     statuses = sorted(by_status.items(), key=lambda kv: order.index(kv[0]) if kv[0] in order else 99)
     return templates.TemplateResponse(request, "portfolio.html", {
@@ -831,12 +972,12 @@ def dashboard(request: Request):
                 break
         rows.append({"loan": loan, "res": res, "state": st, "ticket": ticket_of(meta), "imp": imp, "mon": mon})
     counts = {k: sum(1 for r in rows if r["ticket"] == k) for k in ws.TICKET}
-    approved_green = [r for r in rows if r["ticket"] == "approved" and r["res"].verdict.value == "green"]
+    approved_green = [r for r in rows if r["ticket"] == "approved"]
     f = compute([(l, r) for l, r, _ in files], date.today(), None, confirmed_ids(files))
     live = [r for r in rows if r["ticket"] == "approved" and r["imp"]]
     kpi = {
         "open": counts["new"] + counts["in_review"] + counts["docs_missing"],
-        "green_jod": sum(r["loan"].amount_jod for r in approved_green),
+        "green_jod": sum(aligned_amount(r["loan"], r["res"]) for r in approved_green),
         "tco2": round(sum(r["imp"].get("tco2e", 0) for r in live), 1),
         "mwh": round(sum(r["imp"].get("kwh", 0) for r in live) / 1000),
         "t3": f.stock_kjod,
@@ -856,8 +997,9 @@ def dashboard(request: Request):
     conf = confirmed_ids(files)
     for loan, res, meta in files:
         k = (loan.granted_on.year, loan.granted_on.month)
-        if loan.id in conf and k in by_month and res.verdict.value in ("green", "amber") and meta.get("disbursed_at"):
-            by_month[k][res.verdict.value] += loan.amount_jod
+        if loan.id in conf and k in by_month and meta.get("disbursed_at"):
+            for v_ in ("green", "amber"):
+                by_month[k][v_] += aligned_amount(loan, res, v_)
     top = max([v["green"] + v["amber"] for v in by_month.values()] + [1])
     step = next(s_ for s_ in (10000, 20000, 25000, 50000, 100000, 200000, 250000, 500000, 1000000) if s_ * 4 >= top)
     series = {"max": step * 4, "ticks": [step * i for i in range(5)],
@@ -868,6 +1010,7 @@ def dashboard(request: Request):
     kpi["mon_n"] = len(mons)
     kpi["confirmed_n"] = len(conf)
     kpi["wait_docs"] = counts["docs_missing"]
+    kpi["wait_signoff"] = sum(1 for r in rows if r["state"].status == "verified")
     for r in rows:
         r["sent"] = (db.get_meta(r["loan"].id).get("sent_at") or "")[:10]
     bd = breakdown.compute(files, lambda l, r, m: _state(l.id, r, m), date.today())
@@ -894,13 +1037,16 @@ def officer(request: Request):
         shown = [r for r in rows if r["ticket"] in ("new", "in_review", "docs_missing")]
     elif tab == "closed":
         shown = [r for r in rows if r["ticket"] in ("approved", "rejected")]
+    elif tab == "signoff":
+        shown = [r for r in rows if r["state"].status == "verified"]
     elif tab in ws.TICKET:
         shown = [r for r in rows if r["ticket"] == tab]
     else:
         shown = rows
     order = {"new": 0, "docs_missing": 1, "in_review": 2, "approved": 3, "rejected": 4}
     shown.sort(key=lambda r: (order[r["ticket"]], -(r["loan"].id or 0)))
-    return _staff(request, "officer.html", {"rows": shown, "counts": counts, "tab": tab, "total": len(rows)})
+    return _staff(request, "officer.html", {"rows": shown, "counts": counts, "tab": tab, "total": len(rows),
+                                            "n_signoff": sum(1 for r in rows if r["state"].status == "verified")})
 
 
 def ticket_of(meta: dict) -> str:
@@ -1079,10 +1225,22 @@ EXCLUDE_REASON = {
 }
 
 
+INSTRUMENTS = ["Green bond", "Green sukuk", "Green shares", "Other green instrument"]
+
+
+def other_green(slug: str, period_end: date, assets: float | None = None) -> tuple[OtherGreen | None, list[dict]]:
+    """Section 2 entries for the half-year ending period_end. None when the bank has entered nothing:
+    rows 11-12 then stay blank rather than repeat the lending figure as if it were complete."""
+    end = half_year(period_end)[1].isoformat()
+    items = [i for i in (ws.get_setting(f"other:{slug}") or []) if i.get("period_end") == end]
+    if not items:
+        return None, []
+    return OtherGreen(sum(i["stock_jod"] for i in items), sum(i["flow_jod"] for i in items), assets, len(items)), items
+
+
 @app.get("/report", response_class=HTMLResponse)
 def report(request: Request, period_end: str | None = None, total: float | None = None,
-           bank_name: str | None = None):
-    from .template3 import eligible_share, half_year
+           bank_name: str | None = None, assets: float | None = None):
     pe = date.fromisoformat(period_end) if period_end else date.today()
     start_, end_ = half_year(pe)
     sb = staff_bank(request)
@@ -1093,25 +1251,67 @@ def report(request: Request, period_end: str | None = None, total: float | None 
     counted, excluded = [], []
     for loan, res, meta in files:
         st = _state(loan.id, res, meta)
-        share = eligible_share(loan)
+        share = eligible_share(loan, res)
         out = loan.outstanding_jod if loan.outstanding_jod is not None else loan.amount_jod
         if loan.granted_on > end_:
             excluded.append((loan, "Granted after the period end"))
         elif st.status == "lapsed":
             excluded.append((loan, "Lapsed: proof not delivered by the deadline"))
-        elif res.verdict.value == "green" and loan.id in conf:
-            counted.append({"loan": loan, "share": share, "stock": share * out,
+        elif share and loan.id in conf:
+            counted.append({"loan": loan, "share": share, "stock": share * out, "split": bool(res.lines),
                             "flow": share * loan.amount_jod if start_ <= loan.granted_on <= end_ else 0.0})
-        elif res.verdict.value == "green":
+        elif share and st.status == "verified":
+            excluded.append((loan, "Documents verified, awaiting the second sign-off"))
+        elif share:
             excluded.append((loan, EXCLUDE_REASON["insufficient_information"]))
         else:
             excluded.append((loan, EXCLUDE_REASON.get(res.verdict.value, res.verdict.value)))
+    other, items = other_green(sb["slug"], pe, assets)
     return _staff(request, "report.html", {
-        "f": compute(pairs, pe, total, conf), "pairs": pairs, "period_end": pe.isoformat(),
-        "total": total, "bank_name": bank, "counted": counted, "excluded": excluded,
+        "f": compute(pairs, pe, total, conf, other), "pairs": pairs, "period_end": pe.isoformat(),
+        "total": total, "assets": assets, "bank_name": bank, "counted": counted, "excluded": excluded,
         "export": ws.get_setting(f"export:{sb['slug']}"), "export_err": request.query_params.get("export_err"),
         "n_with_balance": sum(1 for c in counted if c["loan"].outstanding_jod is not None),
+        "other": other, "items": items, "INSTRUMENTS": INSTRUMENTS, "other_err": request.query_params.get("other_err"),
     })
+
+
+@app.post("/report/instruments")
+async def report_instruments(request: Request):
+    """Section 2 of Template 3: green bonds, sukuk and shares the bank holds, entered by hand.
+    The tool does not screen them: the reporting user declares the amounts and the taxonomy basis,
+    and the entry is logged with their name."""
+    sb = staff_bank(request)
+    user = staff_user(request, sb)
+    if not can(user, "report"):
+        return _deny(request, "Only reporting users and admins can enter other green instruments.")
+    form = await request.form()
+    pe = form.get("period_end") or date.today().isoformat()
+    back = f"/report?period_end={quote(pe)}" + "".join(
+        f"&{k}={quote(form.get(k))}" for k in ("total", "assets", "bank_name") if form.get(k))
+    key = f"other:{sb['slug']}"
+    items = ws.get_setting(key) or []
+    if form.get("delete"):
+        gone = [i for i in items if i["id"] == form.get("delete")]
+        ws.set_setting(key, [i for i in items if i["id"] != form.get("delete")])
+        for i in gone:
+            ws.log(sb["slug"], None, user["name"], user["role"], "Removed a green instrument", i["name"])
+        return RedirectResponse(back + "#section2", status_code=303)
+    name, basis = (form.get("name") or "").strip()[:80], (form.get("basis") or "").strip()[:160]
+    kind = form.get("kind") if form.get("kind") in INSTRUMENTS else INSTRUMENTS[-1]
+    try:
+        end = half_year(date.fromisoformat(pe))[1].isoformat()
+        stock, flow = float(form.get("stock_jod") or 0), float(form.get("flow_jod") or 0)
+    except ValueError:
+        return RedirectResponse(back + "&other_err=1#section2", status_code=303)
+    if not name or not basis or stock < 0 or (stock == 0 and flow == 0):
+        return RedirectResponse(back + "&other_err=1#section2", status_code=303)
+    items.append({"id": ws.new_token()[:8], "period_end": end, "kind": kind, "name": name, "basis": basis,
+                  "stock_jod": stock, "flow_jod": flow, "by": user["name"], "at": date.today().isoformat()})
+    ws.set_setting(key, items)
+    ws.log(sb["slug"], None, user["name"], user["role"], "Entered a green instrument",
+           f"{kind}: {name}, stock {stock:,.0f} JD, period end {end}")
+    return RedirectResponse(back + "#section2", status_code=303)
 
 
 @app.get("/report/loan-export-sample.csv")
@@ -1165,7 +1365,7 @@ async def loan_export_upload(request: Request):
 
 @app.get("/report/template3.xlsx")
 def report_xlsx(request: Request, period_end: str | None = None, total: float | None = None,
-                bank_name: str | None = None):
+                bank_name: str | None = None, assets: float | None = None):
     pe = date.fromisoformat(period_end) if period_end else date.today()
     sb = staff_bank(request)
     user = staff_user(request, sb)
@@ -1174,7 +1374,8 @@ def report_xlsx(request: Request, period_end: str | None = None, total: float | 
     ws.log(sb["slug"], None, user["name"], user["role"], "Downloaded Template 3", f"period end {pe}")
     bank = bank_name or sb["name"]
     files = [f for f in db.all_files() if f[2].get("bank") == sb["slug"]]
-    data = build_xlsx([(l, r) for l, r, _ in files], pe, total, bank, confirmed_ids(files))
+    data = build_xlsx([(l, r) for l, r, _ in files], pe, total, bank, confirmed_ids(files),
+                      other_green(sb["slug"], pe, assets)[0], BRAND)
     return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": f'attachment; filename="template3_{pe}.xlsx"'})
 

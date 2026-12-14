@@ -19,7 +19,10 @@ pip install pytest httpx && pytest -q
 
 - `app/rules/*.json`: one file per JNGT activity: questions, criteria, source page, `draft`/`verified` status, documents to collect. Adding an activity = adding a JSON file.
 - `app/engine.py`: evaluates criteria -> Green / Amber / Red / Insufficient information.
-- `app/template3.py`: rolls screened loans into Template 3 (stock and half-year flow, thousand JD, % of total facilities) plus a loan register sheet.
+- `app/template3.py`: rolls screened loans into Template 3 (stock and half-year flow, thousand JD, % of total facilities) plus a loan register sheet, one row per loan line.
+- Loan lines: a facility can be split into lines (`LoanRequest.lines`), each with its own JNGT activity, result and amount. Only Green lines count (JNGT FAQs v8 Q3.6, p.8). Bank side only; the borrower flow is unchanged.
+- Two keys: the loan officer verifies documents, then a second person (role Credit risk, or the admin) signs off the green result. Nobody signs off their own verification, and any later change to the file voids the sign-off (`evidence.digest`). Template 3 counts signed-off files only. This is an ECO control, not a JNGT or CBJ requirement.
+- Template 3 Section 2 (rows 11-12): treasury enters green bonds, sukuk and shares by hand on `/report`; rows stay blank until something is entered. Basis: Annex 2, Template 3, note in cell A17.
 - `app/main.py`: phone-first web UI and `POST /api/screen` JSON API.
 - See `docs/data-model.md`.
 

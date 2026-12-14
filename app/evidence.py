@@ -89,7 +89,7 @@ class DocItem:
 
 @dataclass
 class FileState:
-    status: str                       # confirmed | provisional | final | unknown
+    status: str                       # provisional | verified | confirmed | lapsed | final | unknown
     headline: str                     # e.g. "Provisional Green"
     potential: str | None             # verdict if every pending item is proven
     docs: list[DocItem] = field(default_factory=list)
@@ -145,21 +145,76 @@ def is_lapsed(meta: dict | None, today=None) -> bool:
     return bool(dl) and (today or date.today()).isoformat() > dl
 
 
+def digest(res: ScreeningResult, checked: dict[str, bool] | None) -> str:
+    """Fingerprint of what a second person signs: every result, every line and amount, every
+    document tick. Any later change gives a different fingerprint, so the sign-off stops applying."""
+    import hashlib
+    import json
+
+    def one(r: ScreeningResult):
+        return [r.activity_id, r.verdict.value, r.amount_jod, [(c.criterion_id, c.passed) for c in r.results]]
+    blob = json.dumps([one(res), [one(r) for r in res.lines], sorted(k for k, v in (checked or {}).items() if v)])
+    return hashlib.sha256(blob.encode()).hexdigest()[:16]
+
+
+def signoff_record(res: ScreeningResult, checked: dict[str, bool] | None, by: str, role: str, at: str) -> dict:
+    return {"by": by, "role": role, "at": at, "digest": digest(res, checked)}
+
+
+def signed_off(res: ScreeningResult, checked: dict[str, bool] | None, meta: dict | None) -> bool:
+    s = (meta or {}).get("signoff")
+    return bool(s) and s.get("digest") == digest(res, checked)
+
+
+def _claim(res: ScreeningResult) -> str | None:
+    """The Green or Amber result a line has, or would have once its open answers are proven."""
+    v = res.verdict.value
+    return v if v in ("green", "amber") else potential_verdict(res)
+
+
 def file_state(act: Activity | None, res: ScreeningResult, checked: dict[str, bool] | None = None,
                meta: dict | None = None) -> FileState:
-    docs = documents(act, res, checked or {})
-    v = res.verdict.value
-    if v in ("red", "out_of_scope"):
-        return FileState("final", "", None, docs)
-    pot = potential_verdict(res)
-    if v == "insufficient_information":
-        if pot is None:
+    """Where the file stands. Two keys before anything counts in Template 3:
+
+    1. the officer checks every document (grade A or B): Provisional -> Verified;
+    2. a second person signs off the green result: Verified -> Confirmed (four-eyes, ECO method).
+    A split facility is judged on every line that claims Green or Amber.
+    """
+    checked = checked or {}
+    if res.lines:
+        from .engine import load_activities
+        acts = load_activities()
+        items = [(act, res)] + [(acts.get(r.activity_id or ""), r) for r in res.lines]
+        claims = [(a, r, _claim(r)) for a, r in items if _claim(r)]
+        merged: dict[str, DocItem] = {}
+        order = {"D": 0, "C": 1, "B": 2, "A": 3}
+        for a, r, _ in claims or [(act, res, None)]:
+            for d in documents(a, r, checked):
+                have = merged.get(d.key)
+                if have is None:
+                    merged[d.key] = d
+                else:
+                    have.criteria += d.criteria
+                    if order[d.grade] < order[have.grade]:
+                        have.grade = d.grade
+        docs = sorted(merged.values(), key=lambda d: order[d.grade])
+        if not claims:
+            return FileState("final", "", None, docs)
+        best = "green" if any(c == "green" for _, _, c in claims) else "amber"
+        open_answers = any(r.verdict == Verdict.insufficient for _, r, _ in claims)
+    else:
+        docs = documents(act, res, checked)
+        v = res.verdict.value
+        if v in ("red", "out_of_scope"):
+            return FileState("final", "", None, docs)
+        best = _claim(res)
+        if best is None:
             return FileState("unknown", "Unknown", None, docs)
+        open_answers = v == "insufficient_information"
+    if open_answers or not all(d.ok for d in docs):
         if is_lapsed(meta):
-            return FileState("lapsed", "Lapsed", pot, docs)
-        return FileState("provisional", f"Provisional {pot.title()}", pot, docs)
-    if all(d.ok for d in docs):
-        return FileState("confirmed", f"Confirmed {v.title()}", v, docs)
-    if is_lapsed(meta):
-        return FileState("lapsed", "Lapsed", v, docs)
-    return FileState("provisional", f"Provisional {v.title()}", v, docs)
+            return FileState("lapsed", "Lapsed", best, docs)
+        return FileState("provisional", f"Provisional {best.title()}", best, docs)
+    if not signed_off(res, checked, meta):
+        return FileState("verified", f"{best.title()} awaiting sign-off", best, docs)
+    return FileState("confirmed", f"Confirmed {best.title()}", best, docs)
