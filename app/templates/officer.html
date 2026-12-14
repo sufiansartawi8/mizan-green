@@ -2,7 +2,7 @@
 {% block title %}{{ t("Officer queue") }} · Mizan Green{% endblock %}
 {% block body %}
 {% from "_logo.html" import logo %}<div class="bankpick" style="margin-bottom:10px">{{ logo(staff_bank, 40) }}<div><p class="kicker" style="margin:0">{{ staff_bank.name }}</p><h1 style="margin:0">{{ t("Officer queue") }}</h1></div></div>
-<p class="mute">{{ t("Each SME application is a ticket. Open one, check the documents, move it on. Every step is logged with your name.") }}</p>
+<p class="banner">{{ t("What to do: open a New ticket, check its documents, then approve, reject or ask for documents.") }}</p>
 <div class="tabs"><a href="?status=open" class="{{ 'on' if tab == 'open' }}">{{ t("Open") }} ({{ counts.new + counts.in_review + counts.docs_missing }})</a>
 {% for k, v in TICKET.items() %}<a href="?status={{ k }}" class="{{ 'on' if tab == k }}">{{ t(v[0]) }} ({{ counts[k] }})</a>{% endfor %}
 <a href="?status=all" class="{{ 'on' if tab == 'all' }}">{{ t("All") }} ({{ total }})</a></div>

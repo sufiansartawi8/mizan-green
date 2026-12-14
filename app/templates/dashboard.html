@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ t("Dashboard") }} · {{ staff_bank.name }}{% endblock %}
+{% block body %}
+{% from "_logo.html" import logo %}
+<div class="bankpick" style="margin-bottom:6px">{{ logo(staff_bank, 40) }}<div><p class="kicker" style="margin:0">{{ staff_bank.name }}</p><h1 style="margin:0">{{ t("Green lending dashboard") }}</h1></div></div>
+<p class="mute">{{ t("Start with the new tickets. Open one, check its documents, approve or ask for more.") }}</p>
+<div class="kpis">
+<a class="tile" href="/officer" style="text-decoration:none;color:inherit"><small>{{ t("Open tickets") }}</small><div class="big">{{ kpi.open }}</div><small>{{ counts.new }} {{ t("new") }} · {{ counts.docs_missing }} {{ t("docs missing") }}</small></a>
+<div class="tile"><small>{{ t("Green loans approved") }}</small><div class="big">{{ "{:,.0f}".format(kpi.green_jod / 1000) }}k</div><small>JD</small></div>
+<div class="tile"><small>{{ t("CO₂ avoided") }}</small><div class="big">{{ kpi.tco2 }}</div><small>t / {{ t("yr") }} · {{ t("draft grid factor") }}</small></div>
+<div class="tile"><small>{{ t("Clean energy") }}</small><div class="big">{{ kpi.mwh }}</div><small>MWh / {{ t("yr") }}</small></div>
+<a class="tile" href="/report" style="text-decoration:none;color:inherit"><small>{{ t("CBJ Template 3, B5") }}</small><div class="big">{{ kpi.t3 }}</div><small>{{ t("thousand JD") }} · {{ f.period_end }}</small></a>
+</div>
+<div class="tabs">{% for k, v in TICKET.items() %}<a href="/officer?status={{ k }}"><span class="pill {{ v[1] }}">{{ counts[k] }}</span> {{ t(v[0]) }}</a>{% endfor %}</div>
+<section class="card"><h2>{{ t("Loans") }}</h2><div class="table"><table>
+<tr><th>{{ t("Borrower") }}</th><th>{{ t("Ticket") }}</th><th>{{ t("Result") }}</th><th style="text-align:end">tCO₂e/{{ t("yr") }}</th><th>{{ t("Monitoring") }}</th></tr>
+{% for r in rows %}<tr>
+<td><a href="/loan/{{ r.loan.id }}"><b>{{ r.loan.borrower_name }}</b></a><br><small>{{ "{:,.0f}".format(r.loan.amount_jod) }} JD</small></td>
+<td><span class="pill {{ TICKET[r.ticket][1] }}">{{ t(TICKET[r.ticket][0]) }}</span></td>
+<td>{% if r.state.headline %}<span class="pill {{ 'lapsed' if r.state.status == 'lapsed' else r.state.potential }}">{{ t(r.state.headline) }}</span>{% else %}<span class="pill {{ r.res.verdict.value }}">{{ t(VERDICT_LABEL[r.res.verdict.value]).split(' (')[0] }}</span>{% endif %}</td>
+<td style="text-align:end">{{ r.imp.tco2e if r.imp.tco2e is defined else '—' }}</td>
+<td>{% if r.mon %}<div class="bar" title="{{ r.mon.pct }}%"><i style="width:{{ [r.mon.pct, 100]|min }}%;{{ 'background:var(--a)' if r.mon.pct < 90 }}"></i></div><small>{{ r.mon.pct }}% {{ t("of estimate") }}, {{ r.mon.months }} {{ t("mo") }}</small>{% elif r.ticket == 'approved' and r.imp %}<small>{{ t("Awaiting first reading") }}</small>{% else %}<small>—</small>{% endif %}</td>
+</tr>{% endfor %}</table></div>
+<p class="help">{{ t("Monitoring compares the borrower's meter readings with the estimate at 6 and 12 months. CO₂ uses a draft grid factor until an official one is confirmed.") }}</p></section>
+{% endblock %}

@@ -15,6 +15,7 @@ from . import workspace as ws
 from .engine import load_activities, screen, visible_activities
 from .evidence import BANK_SIDE_FIELDS, file_state
 from .suggest import suggestions
+from .scorecard import sme_card
 from .models import BorrowerType, LoanRequest, ScreeningResult
 from .template3 import VERDICT_LABEL, build_xlsx, compute
 
@@ -62,6 +63,19 @@ def offer_for(bank: dict, activity_id: str | None) -> dict:
     return next(p for p in bank["products"] if "*" in p["activities"])
 
 
+def matching_offers(activity_id: str | None) -> list[dict]:
+    """Marketplace: every bank with a dedicated green product for this activity (fictional banks)."""
+    out = []
+    for slug in BANKS:
+        b = _bank(slug)
+        p = next((p for p in b["products"] if activity_id in p["activities"]), None)
+        if p:
+            out.append({"bank": b, "offer": p})
+    if not out:   # no dedicated product anywhere: show general green business loans
+        out = [{"bank": _bank(s), "offer": offer_for(_bank(s), activity_id)} for s in BANKS]
+    return sorted(out, key=lambda o: -o["offer"]["max_tenor_months"])
+
+
 def _state(loan_id: int, res: ScreeningResult, meta: dict | None = None):
     meta = db.get_meta(loan_id) if meta is None else meta
     return file_state(load_activities().get(res.activity_id or ""), res, meta.get("checked", {}), meta)
@@ -106,14 +120,14 @@ def _start_page(request: Request, bank: dict | None, borrower: bool = False):
         "bank": {"slug": bank["slug"], "name": bank["name"]} if bank else None,
         "banks": [{"slug": k, "name": v["name"], "name_ar": v.get("name_ar"), "tagline": v["tagline"],
                    "logo": templates.env.from_string('{% from "_logo.html" import logo %}{{ logo(b, 40) }}').render(b=v)}
-                  for k, v in BANKS.items()] if borrower and not bank else [],
+                  for k, v in BANKS.items()] if False else [],   # marketplace: no bank picked up front
     }
     return templates.TemplateResponse(request, "wizard.html", {"payload": payload, "bank": bank})
 
 
 @app.get("/apply", response_class=HTMLResponse)
 def apply(request: Request):
-    """The one Mizan Green link for every bank: the SME picks its own bank first."""
+    """The one Mizan Green link: the SME answers, gets a green score, then compares banks' green offers."""
     return _start_page(request, None, borrower=True)
 
 
@@ -137,9 +151,10 @@ async def submit(request: Request):
     sec = form.get("cbj_section") or ""
     cbj_sector, _, cbj_section = sec.partition(" | ")
     bank = _bank(form["bank"]) if form.get("bank") else None
+    market = not bank and form.get("borrower") == "1"
     bank_ref = form.get("bank_ref") or ""
-    if bank and not bank_ref:
-        bank_ref = f"{bank['ref_prefix']}-{date.today():%y%m%d}-{len(db.all_loans()) + 1:03d}"
+    if (bank or market) and not bank_ref:
+        bank_ref = f"{bank['ref_prefix'] if bank else 'MG'}-{date.today():%y%m%d}-{len(db.all_loans()) + 1:03d}"
     loan = LoanRequest(
         bank_ref=bank_ref, borrower_name=form["borrower_name"], borrower_type=form["borrower_type"],
         activity_id=act.id if act else None, purpose_type=purpose_type if act or purpose_type != "asset" else "unknown",
@@ -150,16 +165,17 @@ async def submit(request: Request):
         purpose=form.get("purpose") or None, answers=answers,
     )
     res = screen(loan)
-    if bank:
+    if bank or market:
         token = ws.new_token()
-        loan_id = db.save(loan, res, {"bank": bank["slug"], "channel": "borrower_link", "sme_token": token})
+        loan_id = db.save(loan, res, {"bank": bank["slug"] if bank else None, "channel": "borrower_link",
+                                      "sme_token": token})
         quote = form.get("quote")
         if quote is not None and getattr(quote, "filename", ""):
             data = await quote.read()
             ctype = (quote.content_type or "").lower()
             if ctype in ALLOWED_UPLOADS and len(data) <= MAX_UPLOAD:
                 db.add_upload(loan_id, quote_key(act, res), Path(quote.filename).name[:120], ctype, data)
-        r = RedirectResponse(f"/b/{bank['slug']}/loan/{loan_id}", status_code=303)
+        r = RedirectResponse(f"/b/{bank['slug']}/loan/{loan_id}" if bank else f"/result/{loan_id}", status_code=303)
         r.set_cookie(f"sme_{loan_id}", token, max_age=3600 * 24 * 90, httponly=True, samesite="lax")
         return r
     return RedirectResponse(f"/loan/{db.save(loan, res, {'bank': staff_bank(request)['slug'], 'channel': 'officer'})}",
@@ -268,6 +284,11 @@ def home(request: Request):
         ("Working capital: Out of scope", "DEMO-09"),
     ) if ref in by_ref]
     return templates.TemplateResponse(request, "home.html", {"sample": sample, "cases": cases, "banks": BANKS})
+
+
+@app.get("/cases", response_class=HTMLResponse)
+def cases_page(request: Request):
+    return home(request)
 
 
 @app.get("/new", response_class=HTMLResponse)
@@ -551,6 +572,39 @@ def portfolio(request: Request):
     })
 
 
+@app.get("/dashboard", response_class=HTMLResponse)
+def dashboard(request: Request):
+    """Bank dashboard: tickets, green loans, energy and CO2 monitoring, Template 3 at a glance."""
+    sb = staff_bank(request)
+    rows, files = [], []
+    for loan, res, meta in db.all_files():
+        if meta.get("bank") != sb["slug"] or (meta.get("channel") == "borrower_link" and not meta.get("sent_at")):
+            continue
+        files.append((loan, res, meta))
+        st = _state(loan.id, res, meta)
+        imp = impact(loan) if (st.potential or res.verdict.value) in ("green", "amber") else {}
+        mon = None
+        for k, months in (("reading_12m", 12), ("reading_6m", 6)):
+            if meta.get(k) is not None and imp.get("kwh"):
+                mon = {"months": months, "pct": round(100 * float(meta[k]) / (imp["kwh"] * months / 12))}
+                break
+        rows.append({"loan": loan, "res": res, "state": st, "ticket": ticket_of(meta), "imp": imp, "mon": mon})
+    counts = {k: sum(1 for r in rows if r["ticket"] == k) for k in ws.TICKET}
+    approved_green = [r for r in rows if r["ticket"] == "approved" and r["res"].verdict.value == "green"]
+    f = compute([(l, r) for l, r, _ in files], date.today(), None, confirmed_ids(files))
+    live = [r for r in rows if r["ticket"] == "approved" and r["imp"]]
+    kpi = {
+        "open": counts["new"] + counts["in_review"] + counts["docs_missing"],
+        "green_jod": sum(r["loan"].amount_jod for r in approved_green),
+        "tco2": round(sum(r["imp"].get("tco2e", 0) for r in live), 1),
+        "mwh": round(sum(r["imp"].get("kwh", 0) for r in live) / 1000),
+        "t3": f.stock_kjod,
+    }
+    rows.sort(key=lambda r: ({"new": 0, "docs_missing": 1, "in_review": 2, "approved": 3, "rejected": 4}[r["ticket"]],
+                             -(r["loan"].id or 0)))
+    return _staff(request, "dashboard.html", {"rows": rows, "counts": counts, "kpi": kpi, "f": f, "wide": True})
+
+
 @app.get("/officer", response_class=HTMLResponse)
 def officer(request: Request):
     """Officer queue: files sent from the bank's link first, then every screening."""
@@ -646,6 +700,7 @@ def bank_result(request: Request, slug: str, loan_id: int):
         "state": _state(loan_id, res, meta), "offer": offer_for(bank, res.activity_id),
         "tips": suggestions(loan, res), "impact": impact(loan), "uploads": db.uploads_for(loan_id),
         "ticket": ticket_of(meta), "sme_status": ws.SME_STATUS[ticket_of(meta)],
+        "card": sme_card(act, res, _state(loan_id, res, meta)),
     })
 
 
@@ -664,6 +719,44 @@ async def bank_send(request: Request, slug: str, loan_id: int):
     db.update_meta(loan_id, sent_at=datetime.now(UTC).isoformat(timespec="seconds"), ticket="new",
                    sme_contact=contact, sme_code=ws.new_code())
     ws.log(slug, loan_id, "SME (no account)", "borrower", "Sent to bank", "one-time code issued (mock)")
+    return RedirectResponse(f"/b/{slug}/loan/{loan_id}", status_code=303)
+
+
+@app.get("/result/{loan_id}", response_class=HTMLResponse)
+def market_result(request: Request, loan_id: int):
+    """SME result: green score, why, how to raise it, then green loan offers from several banks."""
+    got = db.get(loan_id)
+    if not got:
+        raise HTTPException(404)
+    loan, res = got
+    meta = db.get_meta(loan_id)
+    if not sme_ok(request, loan_id, meta):
+        return RedirectResponse("/track", status_code=303)
+    if meta.get("bank") and meta.get("sent_at"):
+        return RedirectResponse(f"/b/{meta['bank']}/loan/{loan_id}", status_code=303)
+    act = load_activities().get(res.activity_id or "")
+    st = _state(loan_id, res, meta)
+    return templates.TemplateResponse(request, "market_result.html", {
+        "loan": loan, "res": res, "act": act, "state": st, "card": sme_card(act, res, st),
+        "tips": suggestions(loan, res), "offers": matching_offers(res.activity_id),
+        "uploads": db.uploads_for(loan_id), "need": request.query_params.get("need"),
+    })
+
+
+@app.post("/result/{loan_id}/send")
+async def market_send(request: Request, loan_id: int):
+    meta = db.get_meta(loan_id)
+    if not db.get(loan_id) or not sme_ok(request, loan_id, meta):
+        raise HTTPException(404)
+    form = await request.form()
+    slug, contact = form.get("bank") or "", (form.get("contact") or "").strip()[:80]
+    if slug not in BANKS or not contact:
+        return RedirectResponse(f"/result/{loan_id}?need=1#offers", status_code=303)
+    from datetime import datetime, UTC
+    db.update_meta(loan_id, bank=slug, sent_at=datetime.now(UTC).isoformat(timespec="seconds"), ticket="new",
+                   sme_contact=contact, sme_code=ws.new_code())
+    ws.log(slug, loan_id, "SME (no account)", "borrower", "Chose this bank's offer and sent",
+           "one-time code issued (mock)")
     return RedirectResponse(f"/b/{slug}/loan/{loan_id}", status_code=303)
 
 

@@ -3,19 +3,20 @@
 {% block body %}
 <p class="kicker">{{ staff_bank.name }} · {{ t("Reporting and compliance") }}</p>
 <h1>{{ t("CBJ Template 3: Green Finance Report") }}</h1>
-<p class="mute">{{ t("Annex 2 is the CBJ Excel workbook every bank files. Template 3 is its \"Green Finance Report\" sheet, filed half-yearly within two months of 30 June and 31 December (CBJ Regulations 1/2026, Art.12).") }}</p>
-<section class="card"><h2>{{ t("How the numbers get here") }}</h2>
+<p class="mute">{{ t("Twice a year, within two months of 30 June and 31 December (CBJ Regulations 1/2026, Art.12).") }}</p>
+<p class="banner">{{ t("What to do: enter your bank's total credit facilities, check the figures, then download the filled CBJ workbook.") }}</p>
+<section class="card"><details><summary>{{ t("How the numbers get here") }}</summary>
 <div class="issue"><span class="ic na">1</span><div><b>{{ t("Every loan is screened") }}</b><br><small>{{ t("Borrower link or officer entry: Green, Amber, Red, Out of scope") }}</small></div></div>
 <div class="issue"><span class="ic na">2</span><div><b>{{ t("The officer verifies documents") }}</b><br><small>{{ t("Green becomes Confirmed when every document is at grade A or B") }}</small></div></div>
 <div class="issue"><span class="ic na">3</span><div><b>{{ t("Mizan Green adds up Confirmed Green loans") }}</b><br><small>{{ t("Eligible share × balance, period") }} {{ f.period_start }} – {{ f.period_end }}</small></div></div>
 <div class="issue"><span class="ic na">4</span><div><b>{{ t("The bank adds its totals and files") }}</b><br><small>{{ t("Download fills the official Annex 2 workbook; the reporting officer signs off") }}</small></div></div>
-</section>
+</details></section>
 <div class="tiles">
 <div class="tile"><small>B5 · {{ t("Stock") }}</small><div class="big">{{ f.stock_kjod }}</div><small>{{ t("Thousand JD") }}{% if total %} · C5 {{ f.share(f.stock_jod) }}%{% endif %}</small></div>
 <div class="tile"><small>B6 · {{ t("Half-year flow") }}</small><div class="big">{{ f.flow_kjod }}</div><small>{{ t("Thousand JD") }}{% if total %} · C6 {{ f.share(f.flow_jod) }}%{% endif %}</small></div>
 </div>
 {% if f.n_pending %}<div class="banner">{{ f.n_pending }} {{ t("Green loans") }} ({{ "{:,.0f}".format(f.pending_jod) }} JD) {{ t("still require further evidence and are not counted until their documents are checked (JNGT FAQs Q3.8, p.9).") }} <a href="/officer">{{ t("Officer queue") }}</a></div>{% endif %}
-<section class="card"><h2>{{ t("Where each cell comes from") }}</h2><div class="table"><table>
+<section class="card"><details><summary>{{ t("Where each cell comes from") }}</summary><div class="table"><table>
 <tr><th>{{ t("Cell") }}</th><th>{{ t("What it is") }}</th><th>{{ t("Source") }}</th></tr>
 <tr><td><b>B5</b></td><td>{{ t("Stock of taxonomy-aligned green credit facilities at period end, thousand JD") }}</td><td><span class="pill green">{{ t("Automatic") }}</span><br><small>{{ t("Σ eligible share × outstanding balance of Confirmed Green loans. Balance = loan amount until the bank's core-banking export is connected.") }}</small></td></tr>
 <tr><td><b>C5</b></td><td>{{ t("B5 as % of total credit facilities") }}</td><td><span class="pill amber">{{ t("Bank provides") }}</span><br><small>{{ t("Total credit facilities, from finance (form below)") }}</small></td></tr>
@@ -23,7 +24,7 @@
 <tr><td><b>C6</b></td><td>{{ t("B6 as % of total credit facilities") }}</td><td><span class="pill amber">{{ t("Bank provides") }}</span></td></tr>
 <tr><td><b>B11–B12</b></td><td>{{ t("Wider green finance incl. green bonds, sukuk and shares (stock, flow)") }}</td><td><span class="pill insufficient_information">{{ t("Not held") }}</span><br><small>{{ t("Treasury and investment data, outside lending") }}</small></td></tr>
 <tr><td><b>C11–C12</b></td><td>{{ t("B11–B12 as % of total assets") }}</td><td><span class="pill insufficient_information">{{ t("Not held") }}</span></td></tr>
-</table></div><p class="help">{{ t("Cells from the official CBJ Annex 2 workbook, sheet \"Green Finance Report\". Introduction sheet C15 = bank name, C20 = report date.") }}</p></section>
+</table></div><p class="help">{{ t("Cells from the official CBJ Annex 2 workbook, sheet \"Green Finance Report\". Introduction sheet C15 = bank name, C20 = report date.") }}</p></details></section>
 <form class="card" method="get"><h2>{{ t("Bank totals") }}</h2>
 <label for="pe" style="margin-top:0">{{ t("Period end") }}</label><input id="pe" type="date" name="period_end" value="{{ period_end }}">
 <label for="tot">{{ t("Total credit facilities (JD)") }}</label><input id="tot" type="number" inputmode="decimal" step="any" name="total" value="{{ total or '' }}">

@@ -187,11 +187,10 @@ def test_bank_flow(tmp_path, monkeypatch):
         data |= {"a_" + k: ("yes" if v is True else v) for k, v in SOLAR_OK.items() if k not in ("grid_permit", "mss_ok")}
         r = c.post("/submit", data=data, follow_redirects=True)
         assert "/b/demo-bank/loan/1" in str(r.url)
-        assert "Provisional Green" in r.text and "Solar Loan" in r.text and "Send to my bank" in r.text
+        assert "Green score" in r.text and "Solar Loan" in r.text and "Send to" in r.text and "+" in r.text
         assert "Distribution company approval" in r.text           # missing grid approval listed (grade D)
-        assert "DB-" in r.text                                      # reference generated for the borrower
         r = c.post("/b/demo-bank/loan/1/send", data={"contact": "0790000000"}, follow_redirects=True)
-        assert "Sent to" in r.text and "Send to my bank" not in r.text
+        assert "Your request is with" in r.text and 'name="contact"' not in r.text and "DB-" in r.text
         q = c.get("/officer").text
         assert "New (1)" in q and "Test SME" in q
         f = c.get("/loan/1").text
@@ -225,9 +224,11 @@ def test_workflow_pages(tmp_path, monkeypatch):
         c.cookies.set("lang", "en")
         home = c.get("/").text
         links = {u for u in re.findall(r'href="(/[^"#]*)"', home) if not u.startswith("/lang/")}
-        assert len(links) > 12
+        links |= {"/dashboard", "/officer", "/report", "/portfolio", "/start", "/track", "/rules"}
         for u in links:
             assert c.get(u).status_code == 200, u
+        from app import db as _db
+        home = "".join(f"/loan/{l.id}/track" for l, _, _ in _db.all_files() if l.bank_ref.endswith("-101"))
         rep = c.get("/report?bank=olive-bank").text
         assert "Where each cell comes from" in rep and "Lapsed: proof not delivered" in rep
         assert "Madaba Olive Press" in c.get("/portfolio").text
@@ -237,7 +238,7 @@ def test_workflow_pages(tmp_path, monkeypatch):
         assert "/track" in str(c.get(f"/b/demo-bank/loan/{sid}/docs").url)        # no code yet: no access
         assert "not recognised" in c.post("/track", data={"ref": ref, "code": "000000"}, follow_redirects=True).text
         r = c.post("/track", data={"ref": ref, "code": "123456"}, follow_redirects=True)
-        assert f"/b/demo-bank/loan/{sid}" in str(r.url) and "Status" in r.text
+        assert f"/b/demo-bank/loan/{sid}" in str(r.url) and "Your request is with" in r.text
         page = c.get(f"/b/demo-bank/loan/{sid}/docs").text
         key = re.search(r'name="doc_key" value="([^"]+)"', page).group(1)
         r = c.post(f"/b/demo-bank/loan/{sid}/docs", data={"doc_key": key},
@@ -254,27 +255,31 @@ def test_workflow_pages(tmp_path, monkeypatch):
         assert "Missing proof due by" in r.text
 
 
-def test_one_link_mvp(tmp_path, monkeypatch):
-    """One Mizan Green link: SME picks a bank, uploads the quote once; only that bank sees the file."""
+def test_marketplace(tmp_path, monkeypatch):
+    """One link: SME gets a green score, compares matching banks' offers, sends to one; only that bank sees it."""
     from fastapi.testclient import TestClient
     monkeypatch.setenv("DEMO_SEED", "0")
     monkeypatch.setattr("app.db.DB_PATH", str(tmp_path / "m.db"))
     from app.main import app
-    from app.demo import SOLAR_OK
+    from app.demo import EV_OK
     with TestClient(app) as c:
         c.cookies.set("lang", "en")
-        w = c.get("/apply").text
-        assert "Juniper Bank" in w and "Olive Grove Bank" in w and "svg" in w
-        data = {"bank": "juniper-bank", "borrower_name": "Quote SME", "borrower_type": "sme", "amount_jod": "20000",
-                "purpose_type": "asset", "activity_id": "energy.solar_pv"}
-        data |= {"a_" + k: ("yes" if v is True else v) for k, v in SOLAR_OK.items() if k != "mss_ok"}
+        assert "Find out if your project qualifies" in c.get("/apply").text
+        data = {"borrower": "1", "borrower_name": "Quote SME", "borrower_type": "individual", "amount_jod": "20000",
+                "purpose_type": "asset", "activity_id": "transport.passenger_vehicles"}
+        data |= {"a_" + k: ("yes" if v is True else v) for k, v in EV_OK.items() if k != "mss_ok"}
         r = c.post("/submit", data=data, files={"quote": ("quote.pdf", b"%PDF-1.4 demo", "application/pdf")},
                    follow_redirects=True)
-        assert "/b/juniper-bank/loan/1" in str(r.url) and "Quote received" in r.text and "Juniper Bank" in r.text
-        c.post("/b/juniper-bank/loan/1/send", data={"contact": "sme@example.com"})
+        assert "/result/1" in str(r.url) and "Quote received" in r.text and "Green score" in r.text
+        assert "Juniper Bank" in r.text and "Green Car Loan" in r.text
+        assert "Basalt Bank" not in r.text                     # Basalt has no car loan: not a match
+        r = c.post("/result/1/send", data={"bank": "juniper-bank"}, follow_redirects=True)
+        assert "Pick a bank" in r.text                         # contact missing
+        r = c.post("/result/1/send", data={"bank": "juniper-bank", "contact": "sme@example.com"}, follow_redirects=True)
+        assert "/b/juniper-bank/loan/1" in str(r.url) and "Your request is with" in r.text
         assert "Quote SME" in c.get("/officer?bank=juniper-bank").text
-        assert "Quote SME" not in c.get("/officer?bank=basalt-bank").text
-        assert "Demo mode, no login" in c.get("/officer").text
+        assert "Quote SME" not in c.get("/officer?bank=olive-bank").text
+        assert "Quote SME" in c.get("/dashboard?bank=juniper-bank").text
         f = c.get("/loan/1").text
         assert "quote.pdf" in f and "Received, to verify" in f
 

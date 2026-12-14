@@ -1,0 +1,13 @@
+<section class="card scorecard">
+<p class="kicker">{% if not meta.sent_at %}{{ t("Step 2 of 3 · Your result") }}{% else %}{{ t("Your result") }}{% endif %}</p>
+<div class="bigscore">
+<div class="ring lg {{ 'bad' if card.band == 'Not eligible' else '' }}" style="--p:{{ card.score }}"><span>{{ card.score }}</span></div>
+<div><b class="band">{{ t(card.band) }}</b><br><small>{{ t("Green score out of 100") }}</small><br>
+<small>{% if ok and state.potential == 'green' %}{{ t("Eligible for a green loan") }}{% elif ok %}{{ t("Eligible as a transition (Amber) project") }}{% elif v == 'red' %}{{ t("Not eligible as green") }}{% elif v == 'out_of_scope' %}{{ t("Not a green project") }}{% else %}{{ t("Answer the open questions to see if it qualifies") }}{% endif %}</small></div>
+</div>
+<h2 style="margin-top:20px">{{ t("Why") }}</h2>
+<ul class="plain">{% for w in card.why %}<li>{{ t(w) }}</li>{% endfor %}</ul>
+{% if card.improve or tips %}<h2 style="margin-top:18px">{{ t("How to raise your score") }}</h2>
+<ul class="plain">{% for i in card.improve %}<li>{{ t(i.text) }} <span class="pill green">+{{ i.points }}</span></li>{% endfor %}
+{% for tip in tips %}<li>{{ t(tip.text) }}</li>{% endfor %}</ul>{% endif %}
+</section>

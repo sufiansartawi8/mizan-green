@@ -119,8 +119,9 @@ def _save_checked(loan: LoanRequest) -> int:
     checked = {d.key: True for d in documents(act, res, {})}
     meta = {"checked": checked, "channel": "officer", "bank": "demo-bank",
             "ticket": {"green": "approved", "amber": "approved", "red": "rejected"}.get(res.verdict.value, "in_review")}
-    if loan.bank_ref == "DEMO-01":   # monitored after disbursement: 6-month meter reading in
-        meta |= {"approved_at": "2026-06-10", "disbursed_at": "2026-06-15", "reading_6m": 96500}
+    readings = {"DEMO-01": 96500, "DEMO-02": 5900, "DEMO-06": 7400, "DEMO-07": 7100}  # 6-month kWh (demo)
+    if loan.bank_ref in readings:   # monitored after disbursement
+        meta |= {"approved_at": "2026-06-10", "disbursed_at": "2026-06-15", "reading_6m": readings[loan.bank_ref]}
     lid = db.save(loan, res, meta)
     if meta["ticket"] in ("approved", "rejected"):
         ws.log("demo-bank", lid, "Omar (loan officer)", "officer", "Documents verified", f"{len(checked)} documents")

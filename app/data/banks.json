@@ -1,5 +1,5 @@
 {
-  "_note": "FICTIONAL banks for the demo. No real bank names or logos: the banks are the judges and we have no partnerships. Logos are generated initials. Terms are example values a bank would set.",
+  "_note": "FICTIONAL banks for the demo marketplace. No real bank names or logos. Tenors and rates are example values, labelled as such in the app.",
   "banks": {
     "demo-bank": {
       "name": "Demo Bank",
@@ -19,7 +19,7 @@
           "name": "Solar Loan",
           "finances": "Rooftop and ground solar PV, solar water heaters, battery storage",
           "max_tenor_months": 84,
-          "rate": "Set by the bank after review"
+          "rate": "From 7.5% (example)"
         },
         {
           "activities": [
@@ -28,7 +28,7 @@
           "name": "Green Car Loan",
           "finances": "New battery-electric and hydrogen cars",
           "max_tenor_months": 84,
-          "rate": "Set by the bank after review"
+          "rate": "From 7.5% (example)"
         },
         {
           "activities": [
@@ -39,7 +39,7 @@
           "name": "Green Building Loan",
           "finances": "Efficient equipment, retrofits and certified green buildings",
           "max_tenor_months": 120,
-          "rate": "Set by the bank after review"
+          "rate": "From 7.5% (example)"
         },
         {
           "activities": [
@@ -47,8 +47,8 @@
           ],
           "name": "Green Fleet Loan",
           "finances": "Zero-emission trucks and fleet renewal",
-          "max_tenor_months": 72,
-          "rate": "Set by the bank after review"
+          "max_tenor_months": 84,
+          "rate": "From 7.5% (example)"
         },
         {
           "activities": [
@@ -57,7 +57,7 @@
           "name": "Green Business Loan",
           "finances": "Other activities in the Jordan National Green Taxonomy",
           "max_tenor_months": 60,
-          "rate": "Set by the bank after review"
+          "rate": "From 7.5% (example)"
         }
       ]
     },
@@ -78,8 +78,8 @@
           ],
           "name": "Solar Loan",
           "finances": "Rooftop and ground solar PV, solar water heaters, battery storage",
-          "max_tenor_months": 84,
-          "rate": "Set by the bank after review"
+          "max_tenor_months": 96,
+          "rate": "From 7.0% (example)"
         },
         {
           "activities": [
@@ -87,8 +87,8 @@
           ],
           "name": "Green Car Loan",
           "finances": "New battery-electric and hydrogen cars",
-          "max_tenor_months": 84,
-          "rate": "Set by the bank after review"
+          "max_tenor_months": 96,
+          "rate": "From 7.0% (example)"
         },
         {
           "activities": [
@@ -98,8 +98,8 @@
           ],
           "name": "Green Building Loan",
           "finances": "Efficient equipment, retrofits and certified green buildings",
-          "max_tenor_months": 120,
-          "rate": "Set by the bank after review"
+          "max_tenor_months": 144,
+          "rate": "From 7.0% (example)"
         },
         {
           "activities": [
@@ -107,8 +107,8 @@
           ],
           "name": "Green Fleet Loan",
           "finances": "Zero-emission trucks and fleet renewal",
-          "max_tenor_months": 72,
-          "rate": "Set by the bank after review"
+          "max_tenor_months": 96,
+          "rate": "From 7.0% (example)"
         },
         {
           "activities": [
@@ -117,7 +117,7 @@
           "name": "Green Business Loan",
           "finances": "Other activities in the Jordan National Green Taxonomy",
           "max_tenor_months": 60,
-          "rate": "Set by the bank after review"
+          "rate": "From 7.0% (example)"
         }
       ]
     },
@@ -138,17 +138,8 @@
           ],
           "name": "Solar Loan",
           "finances": "Rooftop and ground solar PV, solar water heaters, battery storage",
-          "max_tenor_months": 84,
-          "rate": "Set by the bank after review"
-        },
-        {
-          "activities": [
-            "transport.passenger_vehicles"
-          ],
-          "name": "Green Car Loan",
-          "finances": "New battery-electric and hydrogen cars",
-          "max_tenor_months": 84,
-          "rate": "Set by the bank after review"
+          "max_tenor_months": 72,
+          "rate": "From 6.75% (example)"
         },
         {
           "activities": [
@@ -158,8 +149,8 @@
           ],
           "name": "Green Building Loan",
           "finances": "Efficient equipment, retrofits and certified green buildings",
-          "max_tenor_months": 120,
-          "rate": "Set by the bank after review"
+          "max_tenor_months": 96,
+          "rate": "From 6.75% (example)"
         },
         {
           "activities": [
@@ -168,7 +159,7 @@
           "name": "Green Fleet Loan",
           "finances": "Zero-emission trucks and fleet renewal",
           "max_tenor_months": 72,
-          "rate": "Set by the bank after review"
+          "rate": "From 6.75% (example)"
         },
         {
           "activities": [
@@ -177,7 +168,7 @@
           "name": "Green Business Loan",
           "finances": "Other activities in the Jordan National Green Taxonomy",
           "max_tenor_months": 60,
-          "rate": "Set by the bank after review"
+          "rate": "From 6.75% (example)"
         }
       ]
     },
@@ -198,8 +189,8 @@
           ],
           "name": "Solar Loan",
           "finances": "Rooftop and ground solar PV, solar water heaters, battery storage",
-          "max_tenor_months": 84,
-          "rate": "Set by the bank after review"
+          "max_tenor_months": 120,
+          "rate": "From 7.25% (example)"
         },
         {
           "activities": [
@@ -207,8 +198,8 @@
           ],
           "name": "Green Car Loan",
           "finances": "New battery-electric and hydrogen cars",
-          "max_tenor_months": 84,
-          "rate": "Set by the bank after review"
+          "max_tenor_months": 120,
+          "rate": "From 7.25% (example)"
         },
         {
           "activities": [
@@ -218,17 +209,8 @@
           ],
           "name": "Green Building Loan",
           "finances": "Efficient equipment, retrofits and certified green buildings",
-          "max_tenor_months": 120,
-          "rate": "Set by the bank after review"
-        },
-        {
-          "activities": [
-            "transport.road_freight"
-          ],
-          "name": "Green Fleet Loan",
-          "finances": "Zero-emission trucks and fleet renewal",
-          "max_tenor_months": 72,
-          "rate": "Set by the bank after review"
+          "max_tenor_months": 180,
+          "rate": "From 7.25% (example)"
         },
         {
           "activities": [
@@ -237,7 +219,7 @@
           "name": "Green Business Loan",
           "finances": "Other activities in the Jordan National Green Taxonomy",
           "max_tenor_months": 60,
-          "rate": "Set by the bank after review"
+          "rate": "From 7.25% (example)"
         }
       ]
     }

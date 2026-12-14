@@ -9,6 +9,7 @@
 {% if state.status == 'lapsed' %}<span class="status">{{ t("Proof not delivered by the deadline: removed from Template 3") }}</span>{% endif %}
 {% if state.status == 'provisional' %}<span class="status">{{ t("Requiring further evidence: not counted in Template 3 yet") }}</span>{% endif %}
 </div>
+<p class="banner">{{ t("What to do: tick each document once checked, then approve, reject or ask for documents. Your name goes in the log.") }}</p>
 <form class="card" method="post" action="/loan/{{ loan.id }}/ticket" style="padding:16px 18px">
 <p style="margin:0 0 10px"><b>{{ t("Ticket") }}:</b> <span class="pill {{ TICKET[ticket][1] }}">{{ t(TICKET[ticket][0]) }}</span>{% if meta.sme_contact %} · <small>{{ t("SME notified at") }} {{ meta.sme_contact }}</small>{% endif %}</p>
 {% if can('work_ticket') %}<div class="tbar">{% for k in ['in_review', 'docs_missing', 'approved', 'rejected'] if k != ticket %}<button name="status" value="{{ k }}" class="{{ '' if k == 'approved' else 'btn alt' }}">{{ t({'in_review': 'Start review', 'docs_missing': 'Ask for documents', 'approved': 'Approve', 'rejected': 'Reject'}[k]) }}</button>{% endfor %}</div>
@@ -26,8 +27,8 @@
 {% for r in failed %}<div class="issue"><span class="ic bad">✗</span><div><b>{{ r.message }}</b><br><small>{{ r.source_ref }}</small></div></div>{% endfor %}
 </section>{% endif %}
 
-{% if tips %}<section class="card"><h2>{{ t("Green options to offer") }}</h2>
-{% for tip in tips %}<div class="tip"><span class="ic">✦</span><div>{{ t(tip.text) }}<br><small>{{ tip.source }}</small></div></div>{% endfor %}</section>{% endif %}
+{% if tips %}<section class="card"><details><summary>{{ t("Green options to offer") }} ({{ tips|length }})</summary>
+{% for tip in tips %}<div class="tip"><span class="ic">✦</span><div>{{ t(tip.text) }}<br><small>{{ tip.source }}</small></div></div>{% endfor %}</details></section>{% endif %}
 
 {% if state.docs %}
 <form class="card" id="docs" method="post" action="/loan/{{ loan.id }}/checks">

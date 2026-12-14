@@ -28,7 +28,7 @@ const QF = el('<input type="file" name="quote" accept="image/*,application/pdf" 
 // ---------- step definitions ----------
 function steps() {
   // Purpose comes second: it decides the outcome. Borrower details follow the taxonomy questions.
-  const st = (B && D.banks.length) ? [stBank, stBorrowerType, stPurpose] : [stBorrowerType, stPurpose];
+  const st = B ? (D.banks.length ? [stIntro, stBank, stBorrowerType, stPurpose] : [stIntro, stBorrowerType, stPurpose]) : [stBorrowerType, stPurpose];
   const p = D.purposes.find(x => x.id === S.purpose);
   const tail = B ? [stBasics, stGovernorate, stAmount] : [stBasics, stSector, stGovernorate, stAmount];
   if (p && p.purpose_type) return st.concat(tail, [stReview]);
@@ -45,9 +45,10 @@ function render() {
   const st = steps(); const box = document.getElementById('step');
   box.innerHTML = ''; box.appendChild(st[idx]());
   document.getElementById('bar').style.width = Math.round(100 * (idx + 1) / st.length) + '%';
-  const f = st[idx]; document.getElementById('stage').textContent =
-    f === stBank ? tr('Your bank') : f === stQuote ? tr('Documents') : f === stBorrowerType ? tr('Borrower') : f === stPurpose ? tr('Purpose') : f === stActivity ? tr('Activity')
+  const f = st[idx]; const lab =
+    f === stIntro ? '' : f === stBank ? tr('Your bank') : f === stQuote ? tr('Documents') : f === stBorrowerType ? tr('Borrower') : f === stPurpose ? tr('Purpose') : f === stActivity ? tr('Activity')
     : [stBasics, stSector, stGovernorate, stAmount, stEligible].includes(f) ? tr('Loan details') : f === stReview ? tr('Review') : tr('Questions');
+  document.getElementById('stage').textContent = (B && lab) ? tr('Step 1 of 3') + ' · ' + lab : lab;
   document.getElementById('back').style.visibility = idx ? 'visible' : 'hidden';
   const first = box.querySelector('input,select'); if (first) first.focus({preventScroll: true});
   window.scrollTo(0, 0);
@@ -72,6 +73,17 @@ function fields(title, sub, inner, ok, raw) {
 }
 const err = (n, m) => { let e = n.querySelector('.err'); if (!e) { e = el('<p class="err"></p>'); n.insertBefore(e, n.querySelector('.next')); } e.textContent = m; return false; };
 
+// intro: clear instructions before anything else (borrower link)
+function stIntro() {
+  const n = el(`<div><p class="kicker">${tr('Free green check · about 5 minutes · no account')}</p><h1>${tr('Find out if your project qualifies for a green loan')}</h1>
+    <div class="steps3">
+      <div><span class="flow-n">1</span><span><b>${tr('Tell us about your project')}</b><br><small>${tr('One short question per screen. Not sure? Tap "Not sure yet" and carry on.')}</small></span></div>
+      <div><span class="flow-n">2</span><span><b>${tr('Get your green score')}</b><br><small>${tr('See why, and what would raise it.')}</small></span></div>
+      <div><span class="flow-n">3</span><span><b>${tr('Compare green loan offers')}</b><br><small>${tr('Banks with a matching green loan. Pick one and send in one tap. Follow it with a code, no password.')}</small></span></div>
+    </div><button type="button" class="next">${tr('Start')} →</button></div>`);
+  n.querySelector('.next').onclick = () => go(1);
+  return n;
+}
 // 0. which bank (one Mizan Green link for every bank; the file goes to this bank only)
 function stBank() {
   const n = el(`<div><h1>${tr('Which bank do you want to apply to?')}</h1><p class="mute">${tr('Your answers go to this bank only.')}</p><div class="choices"></div></div>`);
@@ -204,7 +216,7 @@ function stReview() {
     <tr><td>${tr('Pays for')}</td><td>${esc((AR && p.label_ar) ? p.label_ar : p.label)}</td></tr>
     ${a ? `<tr><td>${tr('JNGT activity')}</td><td>${esc(nm(a))}</td></tr>` : ''}
     ${pending ? `<tr><td colspan="2"><span class="pill insufficient_information">${pending} ${tr('answers pending')}</span></td></tr>` : ''}
-    </table><button type="button" class="next big">${B ? tr('See my result') : tr('Screen this loan')} ✓</button></div>`);
+    </table><button type="button" class="next big">${B ? tr('See my green score') : tr('Screen this loan')} ✓</button></div>`);
   n.querySelector('.next').onclick = submit;
   return n;
 }
@@ -213,7 +225,7 @@ function submit() {
   const add = (k, v) => { if (v === undefined || v === null || v === '') return; const i = document.createElement('input'); i.name = k; i.value = v; f.appendChild(i); };
   add('borrower_type', S.btype); add('borrower_name', S.bname); add('bank_ref', S.bref); add('cbj_section', S.section);
   add('governorate', S.gov); add('amount_jod', S.amount); add('granted_on', S.date); add('purpose', p.label);
-  if (B) { add('bank', S.bank); if (QF.files[0]) { f.enctype = 'multipart/form-data'; QF.hidden = true; f.appendChild(QF); } }
+  if (B) { add('borrower', '1'); add('bank', S.bank); if (QF.files[0]) { f.enctype = 'multipart/form-data'; QF.hidden = true; f.appendChild(QF); } }
   add('purpose_type', p.purpose_type || 'asset'); add('activity_id', S.activity); if (S.mixed) add('eligible_amount_jod', S.eligible);
   Object.entries(S.answers).forEach(([k, v]) => add('a_' + k, v === true ? 'yes' : v === false ? 'no' : v));
   f.submit();
