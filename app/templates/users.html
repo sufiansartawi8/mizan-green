@@ -1,15 +1,15 @@
 {% extends "base.html" %}
-{% block title %}{{ t("Users") }} · {{ t("Mizan Green") }}{% endblock %}
+{% block title %}{{ t("Users") }} · {{ t(BRAND) }}{% endblock %}
 {% block mainclass %}wide{% endblock %}
 {% block body %}
-<section class="intro">
+<section class="heropanel slim">
+<div class="herotext">
 <h1>{{ t("Does your project qualify for a green loan?") }}</h1>
-<p class="lede">{{ t("Answer a few questions, see your green score, and send one application to the banks you choose. No account needed.") }}</p>
-</section>
-<div class="doors">
-<a class="door" href="/apply"><b>{{ t("Start a new application") }}</b><small>{{ t("About 5 minutes. You can answer \"Not sure yet\" and come back.") }}</small><span class="btn go">{{ t("Start") }}</span></a>
-<a class="door" href="/track"><b>{{ t("Track an application") }}</b><small>{{ t("Use your reference and the code we sent you to open your dashboard.") }}</small><span class="btn alt go">{{ t("Track") }}</span></a>
+<p>{{ t("Answer a few questions, see your green score, and send one application to the banks you choose. No account needed.") }}</p>
+<div class="herocta"><a class="btn light go" href="/apply">{{ t("Start a new application") }}</a><a class="btn outline" href="/track">{{ t("Track an application") }}</a></div>
 </div>
+<div class="heroicons" aria-hidden="true"><img src="/static/icons/money_bag.png" alt=""><img src="/static/icons/sun.png" alt=""><img src="/static/icons/check_mark_button.png" alt=""></div>
+</section>
 {% if mine %}<section class="card"><h2>{{ t("Your applications on this device") }}</h2>
 <div class="table"><table class="rows"><thead><tr><th>{{ t("Reference") }}</th><th>{{ t("Project") }}</th><th class="n">{{ t("Amount (JD)") }}</th><th>{{ t("Banks") }}</th><th></th></tr></thead>
 {% for m in mine %}<tr><td><a class="rowlink ref" href="/my/{{ m.loan.id }}">{{ m.loan.bank_ref }}</a></td>

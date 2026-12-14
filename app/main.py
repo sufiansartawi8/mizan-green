@@ -41,6 +41,9 @@ def _lang_ctx(request):
 
 templates.context_processors = [_lang_ctx]
 templates.env.globals["TICKET"] = ws.TICKET
+# Product name shown everywhere. Change here (or set BRAND_NAME) when the brand changes; colours live in :root of static/app.css.
+BRAND = os.environ.get("BRAND_NAME", "Mizan Green")
+templates.env.globals["BRAND"] = BRAND
 # Ticket states in the user's words
 templates.env.globals["USER_TICKET"] = {"new": "Received", "in_review": "Being reviewed", "docs_missing": "Needs documents",
                                         "approved": "Approved", "rejected": "Not approved"}

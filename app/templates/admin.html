@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ t("Bank admin") }} · {{ t("Mizan Green") }}{% endblock %}
+{% block title %}{{ t("Bank admin") }} · {{ t(BRAND) }}{% endblock %}
 {% block body %}
 {% from "_logo.html" import logo %}<div class="bankpick" style="margin-bottom:10px">{{ logo(staff_bank, 40) }}<div><p class="kicker" style="margin:0">{{ bname(staff_bank) }}</p><h1 style="margin:0">{{ t("Bank admin") }}</h1></div></div>
 <p class="mute">{{ t("One workspace per bank, several named users. Every action is logged with the person who took it, so each Template 3 figure traces to an approval.") }}</p>
