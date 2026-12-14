@@ -377,7 +377,64 @@ AR.update({
 })
 
 
+# ---------------------------------------------------------------------------------------
+# 14 Dec: hand-written Arabic (app/i18n_ar.py) overrides the machine drafts above, then one
+# glossary pass keeps the terms the same on every screen.
+from .i18n_ar import AR as _HAND, PATTERNS  # noqa: E402
+
+AR.update(_HAND)
+_TERMS = [("القالب", "النموذج"), ("اللون الكهرماني", "كهرماني"), ("«Demo Bank»", "البنك التجريبي"), ("Demo Bank", "البنك التجريبي"),
+          ("JNGT", "التصنيف الأخضر"), ("الخاص بـ التصنيف", "الخاص بالتصنيف"), ("لـ التصنيف", "للتصنيف"),
+          ("CBJ", "البنك المركزي الأردني"), ("دينار أردني", "دينار")]
+for _k, _v in list(AR.items()):
+    if _k in _HAND:
+        continue
+    for _a, _b in _TERMS:
+        _v = _v.replace(_a, _b)
+    AR[_k] = _v
+
+
+def lookup(s: str) -> str | None:
+    """Arabic for an English UI string: exact match first, then the patterns for strings with numbers or names in them."""
+    if not isinstance(s, str):
+        return None
+    hit = AR.get(s)
+    if hit is not None:
+        return hit
+    for rx, tpl in PATTERNS:
+        m = rx.match(s)
+        if m:
+            if callable(tpl):
+                return tpl(m, lookup)
+            return tpl.format(*[(lookup(g) or g) if g else "" for g in m.groups()])
+    return None
+
+
+def absorb(activities) -> None:
+    """Take the Arabic names and question labels already held in the rule files, so text built
+    from the English label (score card, document list) also comes out in Arabic."""
+    for a in activities:
+        if getattr(a, "name_ar", None):
+            AR.setdefault(a.name, a.name_ar)
+        for f in a.inputs:
+            if getattr(f, "label_ar", None):
+                AR.setdefault(f.label, f.label_ar)
+
+
 def make_t(lang: str):
     def t(s: str) -> str:
-        return AR.get(s, s) if lang == "ar" else s
+        if lang != "ar":
+            return s
+        return lookup(s) or s
     return t
+
+
+def money(x, lang: str = "en", unit: bool = True) -> str:
+    """42,000 JD / 42,000 دينار. Western digits in both languages, as Jordanian banks print them."""
+    try:
+        n = f"{float(x):,.0f}"
+    except (TypeError, ValueError):
+        return ""
+    if not unit:
+        return n
+    return f"{n} دينار" if lang == "ar" else f"{n} JD"

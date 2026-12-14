@@ -211,9 +211,9 @@ def test_bank_flow(tmp_path, monkeypatch):
         r = c.post("/b/demo-bank/loan/1/send", data={"contact": "0790000000"}, follow_redirects=True)
         assert "Your request is with" in r.text and 'name="contact"' not in r.text and "DB-" in r.text
         q = c.get("/officer").text
-        assert "New (1)" in q and "Test SME" in q
+        assert 'New <span class="ct">1</span>' in q and "Test SME" in q
         f = c.get("/loan/1").text
-        assert "Approved subject to:" in f and "via Demo Bank" in f
+        assert "Approved subject to:" in f and "from the Demo Bank borrower link" in f
         assert c.get("/b/demo-bank/loan/999").status_code == 404
 
 

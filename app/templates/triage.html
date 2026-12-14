@@ -2,14 +2,14 @@
 {% block body %}
 <h1>{{ t("New loan: what does it finance?") }}</h1>
 <form method="post" class="card" id="f">
-<label><input type="radio" name="purpose_type" value="asset" checked style="width:auto"> {{ t("A specific asset or project (solar, equipment, vehicle, building…)") }}</label>
+<label class="check"><input type="radio" name="purpose_type" value="asset" checked > {{ t("A specific asset or project (solar, equipment, vehicle, building…)") }}</label>
 <select name="activity_id" id="act">
 <option value="">{{ t("Select…") }}</option>
-<optgroup label="{{ t('Guided') }}">{% for a in guided %}<option value="{{ a.id }}">{{ a.name_ar if lang=='ar' and a.name_ar else a.name }}</option>{% endfor %}</optgroup>
-{% for sector, acts in catalogue.items() %}<optgroup label="{{ sector }}">{% for a in acts %}<option value="{{ a.id }}">{{ a.name }}</option>{% endfor %}</optgroup>{% endfor %}
+<optgroup label="{{ t('Guided') }}">{% for a in guided %}<option value="{{ a.id }}">{{ aname(a) }}</option>{% endfor %}</optgroup>
+{% for sector, acts in catalogue.items() %}<optgroup label="{{ t(sector) }}">{% for a in acts %}<option value="{{ a.id }}">{{ aname(a) }}</option>{% endfor %}</optgroup>{% endfor %}
 </select>
-<label><input type="radio" name="purpose_type" value="general" style="width:auto"> {{ t("Working capital or general purpose (no specific asset)") }}</label>
-<label><input type="radio" name="purpose_type" value="unknown" style="width:auto"> {{ t("Not known yet") }}</label>
+<label class="check"><input type="radio" name="purpose_type" value="general" > {{ t("Working capital or general purpose (no specific asset)") }}</label>
+<label class="check"><input type="radio" name="purpose_type" value="unknown" > {{ t("Not known yet") }}</label>
 <div id="basics">
 <p class="mute">{{ t("For working capital or unknown purpose, record the loan here:") }}</p>
 <label>{{ t("Loan reference") }}</label><input name="bank_ref">

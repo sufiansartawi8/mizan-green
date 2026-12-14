@@ -8,6 +8,7 @@ from pathlib import Path
 
 from fastapi import FastAPI, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from . import db
@@ -22,17 +23,24 @@ from .template3 import VERDICT_LABEL, build_xlsx, compute
 BASE = Path(__file__).parent
 templates = Jinja2Templates(directory=BASE / "templates")
 templates.env.globals["VERDICT_LABEL"] = VERDICT_LABEL
+templates.env.globals["VERDICT_SHORT"] = {k: v.split(" (")[0] for k, v in VERDICT_LABEL.items()}
 
 
 def _lang_ctx(request):
     lang = request.cookies.get("lang", "en")
-    from .i18n import make_t
-    return {"lang": lang, "t": make_t(lang)}
+    from .i18n import make_t, money
+    t = make_t(lang)
+    return {"lang": lang, "t": t,
+            "aname": lambda a: (getattr(a, "name_ar", None) or t(a.name)) if lang == "ar" else a.name,
+            "bname": lambda b: (b.get("name_ar") if lang == "ar" else None) or b["name"],
+            "jd": lambda x, unit=True: money(x, lang, unit)}
 
 
 templates.context_processors = [_lang_ctx]
 
 app = FastAPI(title="Mizan Green")
+app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
+templates.env.globals["ASSET_V"] = str(int((BASE / "static" / "app.css").stat().st_mtime))
 
 
 @app.on_event("startup")
@@ -40,6 +48,8 @@ def _seed():
     from .demo import seed_if_empty
     seed_if_empty()
     ws.seed_users(BANKS)
+    from .i18n import absorb
+    absorb(load_activities().values())
 
 CBJ_SECTIONS = json.loads((BASE / "data" / "cbj_sections.json").read_text(encoding="utf-8"))["sections"]
 GOVERNORATES = json.loads((BASE / "data" / "governorates.json").read_text(encoding="utf-8"))["governorates"]
@@ -602,7 +612,7 @@ def dashboard(request: Request):
     }
     rows.sort(key=lambda r: ({"new": 0, "docs_missing": 1, "in_review": 2, "approved": 3, "rejected": 4}[r["ticket"]],
                              -(r["loan"].id or 0)))
-    return _staff(request, "dashboard.html", {"rows": rows, "counts": counts, "kpi": kpi, "f": f, "wide": True})
+    return _staff(request, "dashboard.html", {"rows": rows, "counts": counts, "kpi": kpi, "f": f})
 
 
 @app.get("/officer", response_class=HTMLResponse)

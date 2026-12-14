@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}{{ t("Bank admin") }} · Mizan Green{% endblock %}
+{% block title %}{{ t("Bank admin") }} · {{ t("Mizan Green") }}{% endblock %}
 {% block body %}
-{% from "_logo.html" import logo %}<div class="bankpick" style="margin-bottom:10px">{{ logo(staff_bank, 40) }}<div><p class="kicker" style="margin:0">{{ staff_bank.name }} · {{ t("workspace") }}</p><h1 style="margin:0">{{ t("Bank admin") }}</h1></div></div>
+{% from "_logo.html" import logo %}<div class="bankpick" style="margin-bottom:10px">{{ logo(staff_bank, 40) }}<div><p class="kicker" style="margin:0">{{ bname(staff_bank) }}</p><h1 style="margin:0">{{ t("Bank admin") }}</h1></div></div>
 <p class="mute">{{ t("One workspace per bank, several named users. Every action is logged with the person who took it, so each Template 3 figure traces to an approval.") }}</p>
 
 <section class="card"><h2>{{ t("Users") }}</h2><div class="table"><table>
-{% for u in bank_users %}<tr><td><b>{{ u.name }}</b></td><td>{{ t(u.role_label) }}</td></tr>{% endfor %}</table></div>
+{% for u in bank_users %}<tr><td><b>{{ t(u.name) }}</b></td><td>{{ t(u.role_label) }}</td></tr>{% endfor %}</table></div>
 <form method="post" style="margin-top:10px"><input type="hidden" name="what" value="user">
 <label>{{ t("Add a user") }}</label><input name="name" placeholder="{{ t('Name') }}" required>
 <select name="role" style="margin-top:8px">{% for k, v in ROLES.items() %}<option value="{{ k }}">{{ t(v) }}</option>{% endfor %}</select>
@@ -28,6 +28,6 @@
 {% for k, v in TICKET.items() %}<tr><td><span class="pill {{ v[1] }}">{{ t(v[0]) }}</span></td><td><small>{{ t("SME sees:") }} {{ t(SME_STATUS[k]) }}</small></td></tr>{% endfor %}</table></div></section>
 
 <section class="card"><h2>{{ t("Activity log") }}</h2>{% if log %}<div class="table"><table class="log">
-{% for e in log %}<tr><td style="white-space:nowrap">{{ e.at[5:16] }}</td><td><b>{{ e.actor }}</b> · {{ e.action }}{% if e.loan_id %} · <a href="/loan/{{ e.loan_id }}">#{{ e.loan_id }}</a>{% endif %}{% if e.detail %}<br><small>{{ e.detail }}</small>{% endif %}</td></tr>{% endfor %}
+{% for e in log %}<tr><td style="white-space:nowrap" class="ref">{{ e.at[5:16] }}</td><td><b>{{ t(e.actor) }}</b> · {{ t(e.action) }}{% if e.loan_id %} · <a href="/loan/{{ e.loan_id }}">#{{ e.loan_id }}</a>{% endif %}{% if e.detail %}<br><small>{{ t(e.detail) }}</small>{% endif %}</td></tr>{% endfor %}
 </table></div>{% else %}<p class="mute">{{ t("Nothing logged yet.") }}</p>{% endif %}</section>
 {% endblock %}

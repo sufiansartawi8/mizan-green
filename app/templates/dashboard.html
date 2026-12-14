@@ -1,25 +1,26 @@
 {% extends "base.html" %}
-{% block title %}{{ t("Dashboard") }} · {{ staff_bank.name }}{% endblock %}
+{% block title %}{{ t("Dashboard") }} · {{ bname(staff_bank) }}{% endblock %}
 {% block body %}
-{% from "_logo.html" import logo %}
-<div class="bankpick" style="margin-bottom:6px">{{ logo(staff_bank, 40) }}<div><p class="kicker" style="margin:0">{{ staff_bank.name }}</p><h1 style="margin:0">{{ t("Green lending dashboard") }}</h1></div></div>
-<p class="mute">{{ t("Start with the new tickets. Open one, check its documents, approve or ask for more.") }}</p>
+<div class="pagehead"><div><p class="kicker">{{ bname(staff_bank) }}</p><h1>{{ t("Green lending dashboard") }}</h1></div>
+<div class="acts"><a class="btn alt" href="/start">{{ t("Screen a loan at the branch") }}</a><a class="btn" href="/officer">{{ t("Open tickets") }} ({{ kpi.open }})</a></div></div>
 <div class="kpis">
-<a class="tile" href="/officer" style="text-decoration:none;color:inherit"><small>{{ t("Open tickets") }}</small><div class="big">{{ kpi.open }}</div><small>{{ counts.new }} {{ t("new") }} · {{ counts.docs_missing }} {{ t("docs missing") }}</small></a>
-<div class="tile"><small>{{ t("Green loans approved") }}</small><div class="big">{{ "{:,.0f}".format(kpi.green_jod / 1000) }}k</div><small>JD</small></div>
-<div class="tile"><small>{{ t("CO₂ avoided") }}</small><div class="big">{{ kpi.tco2 }}</div><small>t / {{ t("yr") }} · {{ t("draft grid factor") }}</small></div>
-<div class="tile"><small>{{ t("Clean energy") }}</small><div class="big">{{ kpi.mwh }}</div><small>MWh / {{ t("yr") }}</small></div>
-<a class="tile" href="/report" style="text-decoration:none;color:inherit"><small>{{ t("CBJ Template 3, B5") }}</small><div class="big">{{ kpi.t3 }}</div><small>{{ t("thousand JD") }} · {{ f.period_end }}</small></a>
+<a class="tile" href="/officer"><small>{{ t("Open tickets") }}</small><div class="big">{{ kpi.open }}</div><small>{{ t("{a} new, {b} missing documents").replace("{a}", counts.new|string).replace("{b}", counts.docs_missing|string) }}</small></a>
+<div class="tile"><small>{{ t("Green loans approved") }}</small><div class="big">{{ "{:,.0f}".format(kpi.green_jod) }}</div><small>{{ t("JD") }}</small></div>
+<div class="tile"><small>{{ t("CO₂ avoided") }}</small><div class="big">{{ kpi.tco2 }}</div><small>{{ t("tCO₂e per year, draft grid factor") }}</small></div>
+<div class="tile"><small>{{ t("Clean energy") }}</small><div class="big">{{ kpi.mwh }}</div><small>{{ t("MWh per year") }}</small></div>
+<a class="tile" href="/report"><small>{{ t("CBJ Template 3, cell B5") }}</small><div class="big">{{ kpi.t3 }}</div><small>{{ t("thousand JD") }} · <span class="ref">{{ f.period_end }}</span></small></a>
 </div>
-<div class="tabs">{% for k, v in TICKET.items() %}<a href="/officer?status={{ k }}"><span class="pill {{ v[1] }}">{{ counts[k] }}</span> {{ t(v[0]) }}</a>{% endfor %}</div>
-<section class="card"><h2>{{ t("Loans") }}</h2><div class="table"><table>
-<tr><th>{{ t("Borrower") }}</th><th>{{ t("Ticket") }}</th><th>{{ t("Result") }}</th><th style="text-align:end">tCO₂e/{{ t("yr") }}</th><th>{{ t("Monitoring") }}</th></tr>
+<section class="card"><h2>{{ t("Loans") }}</h2>
+<div class="tabs" style="margin-top:-4px">{% for k, v in TICKET.items() %}<a href="/officer?status={{ k }}">{{ t(v[0]) }} <span class="ct">{{ counts[k] }}</span></a>{% endfor %}</div>
+<div class="table"><table class="rows">
+<thead><tr><th>{{ t("Borrower") }}</th><th>{{ t("Ticket") }}</th><th>{{ t("Result") }}</th><th class="n">{{ t("Amount (JD)") }}</th><th class="n">{{ t("tCO₂e per year") }}</th><th>{{ t("Monitoring") }}</th></tr></thead>
 {% for r in rows %}<tr>
-<td><a href="/loan/{{ r.loan.id }}"><b>{{ r.loan.borrower_name }}</b></a><br><small>{{ "{:,.0f}".format(r.loan.amount_jod) }} JD</small></td>
+<td><a class="rowlink" href="/loan/{{ r.loan.id }}">{{ t(r.loan.borrower_name) }}</a><br><small class="ref">{{ r.loan.bank_ref }}</small></td>
 <td><span class="pill {{ TICKET[r.ticket][1] }}">{{ t(TICKET[r.ticket][0]) }}</span></td>
-<td>{% if r.state.headline %}<span class="pill {{ 'lapsed' if r.state.status == 'lapsed' else r.state.potential }}">{{ t(r.state.headline) }}</span>{% else %}<span class="pill {{ r.res.verdict.value }}">{{ t(VERDICT_LABEL[r.res.verdict.value]).split(' (')[0] }}</span>{% endif %}</td>
-<td style="text-align:end">{{ r.imp.tco2e if r.imp.tco2e is defined else '—' }}</td>
-<td>{% if r.mon %}<div class="bar" title="{{ r.mon.pct }}%"><i style="width:{{ [r.mon.pct, 100]|min }}%;{{ 'background:var(--a)' if r.mon.pct < 90 }}"></i></div><small>{{ r.mon.pct }}% {{ t("of estimate") }}, {{ r.mon.months }} {{ t("mo") }}</small>{% elif r.ticket == 'approved' and r.imp %}<small>{{ t("Awaiting first reading") }}</small>{% else %}<small>—</small>{% endif %}</td>
+<td class="wide-cell">{% if r.state.headline %}<span class="pill {{ 'lapsed' if r.state.status == 'lapsed' else r.state.potential }}">{{ t(r.state.headline) }}</span>{% else %}<span class="pill {{ r.res.verdict.value }}">{{ t(VERDICT_SHORT[r.res.verdict.value]) }}</span>{% endif %}</td>
+<td class="n" data-l="{{ t("Amount (JD)") }}">{{ "{:,.0f}".format(r.loan.amount_jod) }}</td>
+<td class="n" data-l="{{ t("tCO₂e per year") }}">{{ r.imp.tco2e if r.imp.tco2e is defined else '' }}</td>
+<td class="wide-cell">{% if r.mon %}<div class="bar"><i class="{{ 'low' if r.mon.pct < 90 }}" style="width:{{ [r.mon.pct, 100]|min }}%"></i></div><small>{{ t("{p}% of estimate at {m} months").replace("{p}", r.mon.pct|string).replace("{m}", r.mon.months|string) }}</small>{% elif r.ticket == 'approved' and r.imp %}<small>{{ t("Awaiting first reading") }}</small>{% endif %}</td>
 </tr>{% endfor %}</table></div>
-<p class="help">{{ t("Monitoring compares the borrower's meter readings with the estimate at 6 and 12 months. CO₂ uses a draft grid factor until an official one is confirmed.") }}</p></section>
+<p class="help" style="margin-top:14px">{{ t("Monitoring compares the borrower's meter readings with the estimate at 6 and 12 months. CO₂ uses a draft grid factor until an official one is confirmed.") }}</p></section>
 {% endblock %}

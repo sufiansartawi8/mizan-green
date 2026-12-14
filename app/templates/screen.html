@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 {% block body %}
-<h1>{{ act.name_ar if lang=='ar' and act.name_ar else act.name }}</h1>
-<p class="mute">{{ act.description }}<br><small>Source: {{ act.source_ref }}</small></p>
+<h1>{{ aname(act) }}</h1>
+<p class="mute"><span class="en-source">{{ act.description }}</span><small>{{ t('Source') }}: <span class="ref">{{ act.source_ref }}</span></small></p>
 {% if act.criteria_text %}
 <div class="card"><h2>{{ t('Taxonomy criteria (JNGT text)') }}</h2>
 {% for k in ['green','amber','red','dnsh'] %}{% if act.criteria_text.get(k) %}
-<details{% if k=='green' %} open{% endif %}><summary><span class="pill {{ k if k!='dnsh' else 'draft' }}">{{ k|upper }}</span></summary>
-<p style="white-space:pre-line;font-size:14px">{{ act.criteria_text[k] }}</p></details>
+<details{% if k=='green' %} open{% endif %}><summary><span class="pill {{ k if k!='dnsh' else 'dnsh' }}">{{ t({'green':'Green','amber':'Amber','red':'Red','dnsh':'DNSH'}[k]) }}</span></summary>
+<p class="quote">{{ act.criteria_text[k] }}</p></details>
 {% endif %}{% endfor %}
 {% if act.criteria_text.get('tables') %}<details><summary>{{ t("Threshold tables (not yet checked by a person)") }}</summary>
 <pre class="tables">{{ act.criteria_text['tables'] }}</pre></details>{% endif %}</div>
 {% endif %}
 <form method="post" class="card">
 <h2>{{ t("Loan") }}</h2>
-<label>{{ t('Loan reference') }}</label><input name="bank_ref" required placeholder="e.g. SME-2026-0142">
+<label>{{ t('Loan reference') }}</label><input name="bank_ref" required placeholder="SME-2026-0142" dir="ltr">
 <label>{{ t('Borrower name') }}</label><input name="borrower_name" required>
 <label>{{ t('Borrower type') }}</label>
 <select name="borrower_type">{% for b in borrower_types %}<option value="{{ b }}">{{ t(b) if lang=='ar' else (b|upper if b=='sme' else b|capitalize) }}</option>{% endfor %}</select>
@@ -25,17 +25,16 @@
 <option value="{{ s.sector }} | {{ s.section }}">{{ s.section }}</option>{% endfor %}</optgroup></select>
 <h2 style="margin-top:22px">{{ t('Taxonomy questions') }}</h2>
 {% for f in act.inputs %}
-<label>{{ f.label_ar if lang=='ar' and f.label_ar else f.label }}{% if f.unit %} ({{ f.unit }}){% endif %}{% if not f.required %} <small>{{ t('optional') }}</small>{% endif %}</label>
-{% if f.label_ar and lang!='ar' %}<small dir="rtl">{{ f.label_ar }}</small>{% endif %}
+<label>{{ f.label_ar if lang=='ar' and f.label_ar else f.label }}{% if f.unit %} <span class="ref">({{ f.unit }})</span>{% endif %}{% if not f.required %} <small>{{ t('optional') }}</small>{% endif %}</label>
 {% if f.type == 'select' %}
-<select name="{{ f.key }}"><option value="">{{ t('Select…') }}</option>{% for o in f.options %}<option>{{ o }}</option>{% endfor %}</select>
+<select name="{{ f.key }}"><option value="">{{ t('Select…') }}</option>{% for o in f.options %}<option value="{{ o }}">{{ t(o) }}</option>{% endfor %}</select>
 {% elif f.type == 'boolean' %}
-<div class="yn"><label><input type="radio" name="{{ f.key }}" value="yes">{{ t("Yes") }}</label><label><input type="radio" name="{{ f.key }}" value="no">{{ t("No") }}</label></div>
+<div class="tbar"><label class="check" style="border:0"><input type="radio" name="{{ f.key }}" value="yes">{{ t("Yes") }}</label><label class="check" style="border:0"><input type="radio" name="{{ f.key }}" value="no">{{ t("No") }}</label></div>
 {% else %}
 <input name="{{ f.key }}" type="{{ 'number' if f.type=='number' else 'text' }}" step="any">
 {% endif %}
-{% if f.help %}<small>{{ f.help }}</small>{% endif %}
+{% if f.help %}{% if f.help|length > 400 %}<details><summary>{{ t('See the taxonomy wording') }}</summary><p class="quote">{{ f.help }}</p></details>{% else %}<small>{{ t(f.help) }}</small>{% endif %}{% endif %}
 {% endfor %}
-<button type="submit">{{ t("Screen") }}</button>
+<button type="submit" class="next">{{ t("Screen") }}</button>
 </form>
 {% endblock %}
