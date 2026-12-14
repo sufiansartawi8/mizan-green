@@ -13,6 +13,7 @@ from .models import (
 
 RULES_DIR = Path(__file__).parent / "rules"
 SCOPE = json.loads((Path(__file__).parent / "data" / "borrower_scope.json").read_text(encoding="utf-8"))
+SUNSETS = json.loads((Path(__file__).parent / "data" / "sunsets.json").read_text(encoding="utf-8"))
 # One statement of what the loan pays for: the loan's eligible amount. These rule-file
 # questions repeat it, so they are not asked; unanswered counts as met (JNGT FAQs v8 Q3.6, p.8).
 PROCEEDS_PREFIX = "proceeds_to_"
@@ -38,6 +39,9 @@ def load_activities() -> dict[str, Activity]:
         data = json.loads(p.read_text(encoding="utf-8"))
         for item in data if isinstance(data, list) else [data]:
             a = Activity.model_validate(item)
+            extra = SUNSETS.get(a.id)
+            if extra and not a.amber_sunset_year:      # draft years kept outside the verified rule files
+                a = a.model_copy(update={"amber_sunset_year": extra["year"], "amber_sunset_ref": extra["ref"]})
             acts[a.id] = a
     return acts
 

@@ -1177,8 +1177,8 @@ AR.update({
         "يُحتسب الأصل أخضر مرة واحدة. عند وجود الرقم نفسه في ملفين يتوقف الاعتماد الثاني إلى أن يُرفض أحد الملفين أو يُصحَّح الرقم.",
     "Check that this is not the same request entered twice. This is a warning only.":
         "تأكّد من أن الطلب لم يُدخل مرتين. هذا تنبيه فقط.",
-    "Left open by the borrower. Record what this document shows, and tick it:":
-        "تركه المقترض دون إجابة. سجّل ما يثبته هذا المستند ثم ضع علامة عليه:",
+    "Still open. Record what this document shows, and tick it:":
+        "ما زال دون إجابة. سجّل ما يثبته هذا المستند ثم ضع علامة عليه:",
     "Answers recorded from documents:": "إجابات مسجّلة من المستندات:",
     "Another file carries the same asset identifier. Sign-off is blocked until one file is rejected or the identifier is corrected.":
         "يوجد ملف آخر يحمل رقم تعريف الأصل نفسه. الاعتماد متوقف إلى أن يُرفض أحد الملفين أو يُصحَّح الرقم.",
@@ -1202,3 +1202,28 @@ AR.update({
 })
 PATTERNS.append((re.compile(r"^The Amber route for this activity closed at the end of (\d{4})\. A loan granted after that is eligible only under the Green criteria\.$"),
                  "أُغلق المسار الكهرماني لهذا النشاط في نهاية {0}. القرض الممنوح بعد ذلك مؤهل وفق معايير الأخضر فقط."))
+
+# ---- 14 Dec (night): bank view by connection type
+AR.update({
+    "Screened loans": "القروض المفحوصة", "Loans arrive from the bank's loan system.": "تصل القروض من نظام القروض في البنك.",
+    "Each row is a loan the bank's loan system sent for screening. The credit decision stays in that system. Here the documents are verified and the green result is signed off, so the loan can count in Template 3.":
+        "كل سطر قرض أرسله نظام القروض في البنك للفحص. القرار الائتماني يبقى في ذلك النظام. هنا يُتحقق من المستندات وتُعتمد النتيجة الخضراء ليُحتسب القرض في النموذج 3.",
+    "To verify": "بانتظار التحقق", "Confirmed": "مؤكد", "Source": "المصدر",
+    "Loans sent by the bank's loan system are listed too, marked Loan system.": "تظهر هنا أيضًا القروض المرسلة من نظام القروض في البنك، وعليها علامة «نظام القروض».",
+    "Nothing here yet. Settings has a button that sends an example loan from the loan system.": "لا شيء هنا بعد. في الإعدادات زر يرسل قرضًا نموذجيًا من نظام القروض.",
+    "Borrower link": "رابط المقترض", "Walk-in": "طلب من الفرع", "Loan system": "نظام القروض",
+    "Loans to verify": "قروض بانتظار التحقق", "Green loans confirmed": "القروض الخضراء المؤكدة",
+    "Screening pipeline": "مراحل الفحص", "Not green": "غير أخضر", "Loans that need work": "قروض تحتاج إلى متابعة",
+    "All loans": "كل القروض", "Nothing waiting.": "لا شيء بانتظار المتابعة.",
+    "from the bank's loan system": "من نظام القروض في البنك", "Credit decision": "القرار الائتماني",
+    "Made in the bank's loan system, not here. This file only carries the green result: verify the documents, then credit risk signs it off.":
+        "يُتخذ في نظام القروض في البنك وليس هنا. هذا الملف يحمل النتيجة الخضراء فقط: تحقّق من المستندات ثم تعتمدها مخاطر الائتمان.",
+    "With save, the loan is also kept as a file of this bank, so its documents can be verified and the green result signed off. Sending the same reference again updates the file.":
+        "مع خيار الحفظ يُحفظ القرض كملف لهذا البنك، فيمكن التحقق من مستنداته واعتماد النتيجة الخضراء. إرسال المرجع نفسه مرة أخرى يحدّث الملف.",
+    "Try it: a loan from the loan system": "جرّب: قرض من نظام القروض",
+    "Sends one example loan through the same screening API the bank's system would call. It appears in the list with the source Loan system.":
+        "يرسل قرضًا نموذجيًا عبر واجهة الفحص نفسها التي يستدعيها نظام البنك. يظهر في القائمة بمصدر «نظام القروض».",
+    "Send an example loan": "أرسل قرضًا نموذجيًا",
+    "Screened from the loan system": "فُحص من نظام القروض", "Screened again from the loan system": "أُعيد فحصه من نظام القروض",
+})
+PATTERNS.append((re.compile(r"^(\d+) loans on file$"), "{0} قرضًا في الملفات"))

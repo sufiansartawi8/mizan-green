@@ -5,8 +5,9 @@
 <div class="acts">{% if can("report") %}<a class="btn" href="/report/template3.xlsx">{{ t("Download Template 3") }}</a>{% else %}<a class="btn alt" href="/report">{{ t("CBJ report") }}</a>{% endif %}</div></div>
 
 <div class="stats">
-<a class="stat" href="/officer"><img class="sico" src="/static/icons/clipboard.png" alt=""><small>{{ t("Open tickets") }}</small><div class="big">{{ kpi.open }}</div><span>{{ t("{a} new, {b} missing documents").replace("{a}", counts.new|string).replace("{b}", counts.docs_missing|string) }}</span></a>
-<div class="stat"><img class="sico" src="/static/icons/money_bag.png" alt=""><small>{{ t("Green loans approved") }}</small><div class="big">{{ "{:,.0f}".format(kpi.green_jod) }}</div><span>{{ t("JD") }} · {{ t("{n} confirmed files").replace("{n}", kpi.confirmed_n|string) }}{% if kpi.wait_signoff %} · <a href="/officer?status=signoff">{{ t("{n} awaiting sign-off").replace("{n}", kpi.wait_signoff|string) }}</a>{% endif %}</span></div>
+{% if mode == 'api' %}<a class="stat" href="/officer"><img class="sico" src="/static/icons/clipboard.png" alt=""><small>{{ t("Loans to verify") }}</small><div class="big">{{ stage.verify }}</div><span>{{ t("{n} loans on file").replace("{n}", rows|length|string) }}</span></a>
+{% else %}<a class="stat" href="/officer"><img class="sico" src="/static/icons/clipboard.png" alt=""><small>{{ t("Open tickets") }}</small><div class="big">{{ kpi.open }}</div><span>{{ t("{a} new, {b} missing documents").replace("{a}", counts.new|string).replace("{b}", counts.docs_missing|string) }}</span></a>{% endif %}
+<div class="stat"><img class="sico" src="/static/icons/money_bag.png" alt=""><small>{{ t("Green loans confirmed") if mode == 'api' else t("Green loans approved") }}</small><div class="big">{{ "{:,.0f}".format(kpi.green_jod) }}</div><span>{{ t("JD") }} · {{ t("{n} confirmed files").replace("{n}", kpi.confirmed_n|string) }}{% if kpi.wait_signoff %} · <a href="/officer?status=signoff">{{ t("{n} awaiting sign-off").replace("{n}", kpi.wait_signoff|string) }}</a>{% endif %}</span></div>
 <div class="stat"><img class="sico" src="/static/icons/seedling.png" alt=""><small>{{ t("CO₂ avoided") }}</small><div class="big">{{ "{:,.0f}".format(kpi.tco2) }}</div><span>{{ t("tCO₂e per year, draft grid factor") }}</span></div>
 <div class="stat"><img class="sico" src="/static/icons/high_voltage.png" alt=""><small>{{ t("Clean energy") }}</small><div class="big">{{ "{:,.0f}".format(kpi.mwh) }}</div><span>{{ t("MWh per year") }}</span></div>
 <a class="stat" href="/report"><img class="sico" src="/static/icons/bar_chart.png" alt=""><small>{{ t("CBJ Template 3, cell B5") }}</small><div class="big">{{ "{:,.1f}".format(kpi.t3) }}</div><span>{{ t("thousand JD") }}</span></a>
@@ -24,25 +25,26 @@
 <div class="tip"><b>{{ b.month }}</b><span><i class="sw g"></i>{{ t("Green") }} <bdi class="num">{{ "{:,.0f}".format(b.green) }}</bdi></span><span><i class="sw a"></i>{{ t("Amber") }} <bdi class="num">{{ "{:,.0f}".format(b.amber) }}</bdi></span></div>
 <small>{{ t(b.label) }}</small></div>{% endfor %}</div></div>
 </section>
-<section class="card"><h2>{{ t("Ticket pipeline") }}</h2>
+<section class="card"><h2>{{ t("Screening pipeline") if mode == 'api' else t("Ticket pipeline") }}</h2>
 {% set tot = rows|length or 1 %}
-<div class="pipe">{% for k, v in TICKET.items() %}<a href="/officer?status={{ k }}" class="piperow"><span>{{ t(v[0]) }}</span><span class="pipebar"><i class="p-{{ k }}" style="width:{{ 100 * counts[k] / tot }}%"></i></span><bdi class="num">{{ counts[k] }}</bdi></a>{% endfor %}</div>
+{% if mode == 'api' %}<div class="pipe">{% for k, lab, css in [("verify", "To verify", "in_review"), ("signoff", "Awaiting sign-off", "new"), ("confirmed", "Confirmed", "approved"), ("not_green", "Not green", "rejected")] %}<a href="/officer?status={{ k if k != 'not_green' else 'all' }}" class="piperow"><span>{{ t(lab) }}</span><span class="pipebar"><i class="p-{{ css }}" style="width:{{ 100 * stage[k] / tot }}%"></i></span><bdi class="num">{{ stage[k] }}</bdi></a>{% endfor %}</div>
+{% else %}<div class="pipe">{% for k, v in TICKET.items() %}<a href="/officer?status={{ k }}" class="piperow"><span>{{ t(v[0]) }}</span><span class="pipebar"><i class="p-{{ k }}" style="width:{{ 100 * counts[k] / tot }}%"></i></span><bdi class="num">{{ counts[k] }}</bdi></a>{% endfor %}</div>{% endif %}
 <div class="mini">
 <div><small>{{ t("Monitoring") }}</small><b>{% if kpi.mon_avg is not none %}{{ kpi.mon_avg }}%{% else %}–{% endif %}</b><span>{{ t("of estimated energy, {n} loans with readings").replace("{n}", kpi.mon_n|string) }}</span></div>
 </div>
 </section>
 </div>
 
-<section class="card"><div class="lanehead" style="margin-bottom:8px"><h2>{{ t("Tickets that need work") }}</h2><a class="btn alt go" href="/officer">{{ t("All tickets") }}</a></div>
+<section class="card"><div class="lanehead" style="margin-bottom:8px"><h2>{{ t("Loans that need work") if mode == 'api' else t("Tickets that need work") }}</h2><a class="btn alt go" href="/officer?status=all">{{ t("All loans") if mode == 'api' else t("All tickets") }}</a></div>
 {% if recent %}<div class="table"><table class="rows">
-<thead><tr><th>{{ t("Borrower") }}</th><th>{{ t("Received") }}</th><th>{{ t("Ticket") }}</th><th>{{ t("Result") }}</th><th class="n">{{ t("Amount (JD)") }}</th></tr></thead>
+<thead><tr><th>{{ t("Borrower") }}</th><th>{{ t("Received") }}</th><th>{{ t("Source") if mode == 'api' else t("Ticket") }}</th><th>{{ t("Result") }}</th><th class="n">{{ t("Amount (JD)") }}</th></tr></thead>
 {% for r in recent %}<tr>
 <td><a class="rowlink" href="/loan/{{ r.loan.id }}">{{ t(r.loan.borrower_name) }}</a><br><small class="ref">{{ r.loan.bank_ref }}</small></td>
 <td data-l="{{ t("Received") }}"><span class="ref">{{ r.sent }}</span></td>
-<td><span class="pill {{ TICKET[r.ticket][1] }}">{{ t(TICKET[r.ticket][0]) }}</span></td>
+<td>{% if mode == 'api' or r.meta.channel == 'api' %}<span class="pill plain">{{ t(SOURCE.get(r.meta.channel, 'Walk-in')) }}</span>{% else %}<span class="pill {{ TICKET[r.ticket][1] }}">{{ t(TICKET[r.ticket][0]) }}</span>{% endif %}</td>
 <td class="wide-cell">{% if r.state.headline %}<span class="pill {{ 'lapsed' if r.state.status == 'lapsed' else r.state.potential }}">{{ t(r.state.headline) }}</span>{% else %}<span class="pill {{ r.res.verdict.value }}">{{ t(VERDICT_SHORT[r.res.verdict.value]) }}</span>{% endif %}</td>
 <td class="n" data-l="{{ t("Amount (JD)") }}">{{ "{:,.0f}".format(r.loan.amount_jod) }}</td>
-</tr>{% endfor %}</table></div>{% else %}<p class="mute">{{ t("No open tickets.") }}</p>{% endif %}</section>
+</tr>{% endfor %}</table></div>{% else %}<p class="mute">{{ t("Nothing waiting.") if mode == 'api' else t("No open tickets.") }}</p>{% endif %}</section>
 
 <div class="split even">
 <section class="card"><h2>{{ t("Confirmed lending by sector") }}</h2>

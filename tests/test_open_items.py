@@ -147,3 +147,37 @@ def test_preview_and_api_label(client):
     assert "After shortlisting" in client.get("/admin").text
     assert client.post("/api/screen", json={"bank_ref": "x", "borrower_name": "y", "borrower_type": "sme",
                                             "activity_id": "energy.solar_pv", "amount_jod": 1}).status_code == 200
+
+
+def test_manufacturing_amber_closes_after_2040():
+    from app.engine import load_activities
+    for aid in ("cat.manufacturing.a1", "cat.manufacturing.a2", "cat.manufacturing.a3", "cat.manufacturing.a4"):
+        act = load_activities()[aid]
+        assert act.amber_sunset_year == 2040 and "printed p." in act.amber_sunset_ref
+        mk = lambda d: screen(LoanRequest(bank_ref="M", borrower_name="Plant", borrower_type="sme", amount_jod=1,
+                                          activity_id=aid, granted_on=d,
+                                          answers={"sc_outcome": "Meets the Amber criteria", "dnsh_ok": True, "mss_ok": True}))
+        assert mk(date(2040, 12, 31)).verdict.value == "amber" and mk(date(2041, 1, 1)).verdict.value == "red"
+
+
+def test_loan_system_files_and_bank_view_by_connection(client):
+    from app import db
+    body = {"bank_ref": "LOS-1", "borrower_name": "Cold Store", "borrower_type": "sme",
+            "activity_id": "energy.solar_pv", "amount_jod": 50000, "answers": {**SOLAR_OK, "mss_ok": None}}
+    n = len(db.all_loans())
+    assert client.post("/api/screen", json=body).status_code == 200 and len(db.all_loans()) == n     # default: nothing saved
+    assert client.post("/api/screen?save=true&bank=nope", json=body).status_code == 422
+    client.post("/api/screen?save=true&bank=demo-bank", json=body)
+    client.post("/api/screen?save=true&bank=demo-bank", json={**body, "amount_jod": 60000})          # same reference: updated
+    assert len(db.all_loans()) == n + 1
+    lid = _id("LOS-1")
+    assert db.get(lid)[0].amount_jod == 60000 and db.get_meta(lid)["channel"] == "api"
+    page = client.get(f"/loan/{lid}").text
+    assert "Credit decision" in page and f'action="/loan/{lid}/ticket"' not in page
+    assert "Tickets" in client.get("/officer").text
+    client.post("/admin", data={"what": "integration", "integration": "api", "loan_system": "Appian"})
+    page = client.get("/officer").text
+    assert "Screened loans" in page and "To verify" in page and "Add a walk-in application" not in page
+    assert "Loans to verify" in client.get("/dashboard").text
+    client.post("/admin", data={"what": "api_example"})
+    assert len(db.all_loans()) == n + 2

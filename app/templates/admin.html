@@ -33,8 +33,15 @@
 
 200 OK
 {"eligibility": "green", "dnsh": "yes", "safeguards": "open", "verdict": "insufficient_information", "results": [...]}</pre>
+<pre class="tables" dir="ltr">POST {{ api_url }}?bank={{ staff_bank.slug }}&amp;save=true</pre>
+<p class="help">{{ t("With save, the loan is also kept as a file of this bank, so its documents can be verified and the green result signed off. Sending the same reference again updates the file.") }}</p>
 <p class="help">{{ t("Example build: the endpoint answers today so the bank's IT team can try it, with no key. The connection to the bank's system, a key per bank and the field mapping are built after shortlisting.") }}</p></details>{% endif %}
 </form>
+
+{% if staff_bank.integration in ("api", "both") %}<form class="card" method="post"><input type="hidden" name="what" value="api_example">
+<h2>{{ t("Try it: a loan from the loan system") }}</h2>
+<p class="help">{{ t("Sends one example loan through the same screening API the bank's system would call. It appears in the list with the source Loan system.") }}</p>
+<button class="btn alt">{{ t("Send an example loan") }}</button></form>{% endif %}
 
 <form class="card" method="post"><input type="hidden" name="what" value="bank">
 <h2>{{ t("Green loan offers and branding") }}</h2>

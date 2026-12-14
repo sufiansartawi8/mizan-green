@@ -170,7 +170,9 @@
           "max_tenor_months": 60,
           "rate": "From 6.75% (example)"
         }
-      ]
+      ],
+      "integration": "both",
+      "loan_system": "Loan origination system (LOS)"
     },
     "olive-bank": {
       "name": "Olive Grove Bank",
