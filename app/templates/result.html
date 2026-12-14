@@ -10,12 +10,16 @@
 <div class="sub"><b style="color:var(--ink)">{{ t(loan.borrower_name) }}</b> · <span class="ref">{{ loan.bank_ref }}</span> · {{ jd(loan.amount_jod) }}{% if home_bank %} · {{ t("from the {bank} borrower link").replace("{bank}", bname(home_bank)) }}{% endif %}</div>
 <h1>{% if state.headline %}{{ t(state.headline) }}{% elif v == 'red' and res.eligibility in ('green', 'amber') %}{{ t('Not aligned') }}{% else %}{{ t(VERDICT_LABEL[v]) }}{% endif %}</h1>
 <div class="sub">{% if act %}{{ aname(act) }} · <span class="ref">{{ act.source_ref.split(',')[0] }}</span>{% else %}{{ t(res.activity_name) }}{% endif %}</div>
+{% if res.amber_until and hv == 'amber' %}<span class="status">{{ t("Amber route open for loans granted until the end of") }} <bdi class="num">{{ res.amber_until }}</bdi> · <span class="ref">{{ act.amber_sunset_ref.split(':')[0] if act and act.amber_sunset_ref else '' }}</span></span>{% endif %}
 {% if state.status == 'lapsed' %}<span class="status">{{ t("Proof not delivered by the deadline: removed from Template 3") }}</span>{% endif %}
 {% if state.status == 'verified' %}<span class="status">{{ t("Awaiting the second sign-off: not counted in Template 3 yet") }}</span>{% endif %}
 {% if state.status == 'provisional' %}<span class="status">{{ t("Requiring further evidence: not counted in Template 3 yet") }}</span>{% endif %}
 </div>
 {% from "_three.html" import three_results with context %}{{ three_results(res) }}
 <p class="help" style="margin:-6px 0 16px">{{ t("Three separate results. A loan counts as green only when the first is Green and the other two are Yes (JNGT FAQs Q1.4, p.2).") }}</p>
+{% if dups %}<div class="banner" id="dup"><b>{{ t("Same asset, already financed?") if dups[0].level == 'same' else t("Possible duplicate") }}</b>
+{% for d in dups %}<br><a href="/loan/{{ d.id }}"><span class="ref">{{ d.bank_ref }}</span></a> · {{ t(d.borrower) }} · {{ jd(d.amount_jod) }} · {{ t("same asset identifier") if d.level == 'same' else t("same borrower, activity and amount") }}{% endfor %}
+<br><small>{{ t("An asset counts as green once. With the same identifier on two files, the second sign-off is blocked until one file is rejected or the identifier is corrected.") if dups[0].level == 'same' else t("Check that this is not the same request entered twice. This is a warning only.") }}</small></div>{% endif %}
 <div class="cols">
 <div>
 {% set failed = res.results|selectattr("passed", "sameas", false)|list %}
@@ -50,7 +54,13 @@
 <h2>{{ t("Documents") }}</h2>
 <p class="help">{{ t("Tick a document once you have checked it: right supplier, right model, right site, dated. A = third-party document checked · B = borrower or bank document checked · C = declaration only · D = missing.") }}</p>
 {% for d in state.docs %}{% set up = uploads.get(d.key, []) %}<label class="check"><span class="grade {{ d.grade }}">{{ d.grade }}</span><span style="flex:1">{{ t(d.label) }}<br><small>{{ t({"third_party": "Third party", "borrower": "Borrower", "bank": "Bank's own file"}[d.source]) }} · {% if d.checked %}<span class="ok">{{ t("Verified") }}</span>{% elif up %}<span class="wait">{{ t("Received, to verify") }}</span>{% else %}<span class="bad">{{ t("Missing") }}</span>{% endif %}</small>
-{% for u in up %}<br><a class="file" href="/upload/{{ u.id }}" target="_blank" rel="noopener"><bdi>{{ u.filename }}</bdi></a>{% endfor %}</span><input type="checkbox" name="doc_{{ d.key }}" {{ 'checked' if d.checked }}></label>{% endfor %}
+{% for u in up %}<br><a class="file" href="/upload/{{ u.id }}" target="_blank" rel="noopener"><bdi>{{ u.filename }}</bdi></a>{% endfor %}</span><input type="checkbox" name="doc_{{ d.key }}" {{ 'checked' if d.checked }}></label>
+{% if doc_qs.get(d.key) and can('work_ticket') %}<div class="docq"><small><b>{{ t("Left open by the borrower. Record what this document shows, and tick it:") }}</b></small>
+{% for f in doc_qs[d.key] %}<label for="q_{{ f.key }}">{{ f.label_ar if lang=='ar' and f.label_ar else t(f.label) }}</label>
+{% if f.type == 'boolean' %}<select id="q_{{ f.key }}" name="q_{{ f.key }}"><option value="">{{ t("Not answered yet") }}</option><option value="yes">{{ t("Yes") }}</option><option value="no">{{ t("No") }}</option></select>
+{% elif f.type == 'select' %}<select id="q_{{ f.key }}" name="q_{{ f.key }}"><option value="">{{ t("Not answered yet") }}</option>{% for o in f.options %}<option value="{{ o }}">{{ t(o) }}</option>{% endfor %}</select>
+{% else %}<input id="q_{{ f.key }}" name="q_{{ f.key }}" type="{{ 'number' if f.type == 'number' else 'text' }}" step="any">{% endif %}{% endfor %}</div>{% endif %}{% endfor %}
+{% if meta.settled %}<p class="help" style="margin-top:10px">{{ t("Answers recorded from documents:") }} {% for k, x in meta.settled.items() %}{{ t(x.by) }} <span class="ref">{{ x.at }}</span>{{ t("; ") if not loop.last }}{% endfor %}</p>{% endif %}
 {% if state.conditions and state.status == 'provisional' %}<div class="banner" style="margin-top:14px"><b>{{ t("Approved subject to:") }}</b> {% for c in state.conditions %}{{ t(c) }}{{ t("; ") if not loop.last }}{% endfor %}</div>{% endif %}
 <div class="cta" style="margin-top:14px"><button name="action" value="save">{{ t("Save checks") }}</button>
 <button class="btn alt" name="action" value="to_credit">{% if meta.to_credit_at %}{{ t("Sent to credit risk") }} <span class="ref">{{ meta.to_credit_at }}</span>{% else %}{{ t("Save and send to credit risk") }}{% endif %}</button></div>
@@ -91,7 +101,8 @@
 {% if meta.signoff %}<p class="wait">{{ t("The file changed after the last sign-off, so it must be signed again.") }}</p>{% endif %}
 {% if meta.signoff_returned %}<p class="wait">{{ t("Returned to the loan officer") }} · {{ t(meta.signoff_returned.by) }}{% if meta.signoff_returned.note %}<br><small><bdi>{{ meta.signoff_returned.note }}</bdi></small>{% endif %}</p>{% endif %}
 <p class="help">{{ t("Documents verified. A second person now confirms the green result before it counts in Template 3.") }}{% if meta.verified_by %} {{ t("Verified by") }} {{ t(meta.verified_by) }}.{% endif %}</p>
-{% if sign_err %}<p class="err">{{ t("The person who verified the documents cannot also sign off. Switch to another user.") }}</p>{% endif %}
+{% if sign_err == 'same' %}<p class="err">{{ t("The person who verified the documents cannot also sign off. Switch to another user.") }}</p>{% endif %}
+{% if sign_err == 'dup' or (dups and dups[0].level == 'same') %}<p class="err">{{ t("Another file carries the same asset identifier. Sign-off is blocked until one file is rejected or the identifier is corrected.") }}</p>{% endif %}
 {% if can('signoff') %}<form method="post" action="/loan/{{ loan.id }}/signoff">
 <label for="snote" style="margin-top:0">{{ t("Note for the log (optional)") }}</label><input id="snote" name="note">
 <div class="tbar" style="margin-top:12px"><button name="action" value="sign">{{ t("Sign off") }}</button><button class="btn alt" name="action" value="return">{{ t("Return to officer") }}</button></div></form>
@@ -100,13 +111,20 @@
 </section>{% endif %}
 <section class="card">
 <h2>{{ t("Green credit score") }}</h2>
-<div class="scorehead"><span class="scorenum" style="font-size:40px">{{ res.green_score if res.green_score is not none else "–" }}<small> / 100</small></span></div>
-{{ score(res.green_score or 0, v == 'red', False) }}
+<div class="scorehead"><span class="scorenum" style="font-size:40px">{{ res.loan_score if res.loan_score is not none else "–" }}<small> / 100</small></span></div>
+{{ score(res.loan_score or 0, v == 'red' and not res.lines, False) }}
+{% if res.lines %}<p class="help">{{ t("Split loan: each line's score, weighted by its amount. A line with no taxonomy activity scores 0.") }}</p>{% endif %}
 <table style="margin-top:8px">
 <tr><td class="mute">{{ t("Counts in Template 3") }}</td><td class="n">{{ "{:,.0f}".format(green_jod if state.status == 'confirmed' else 0) }} / {{ "{:,.0f}".format(loan.amount_jod) }}</td></tr>
 {% if impact.tco2e is defined and hv in ('green','amber') %}<tr><td class="mute">{{ t("Impact estimate") }}<br><small>{{ t("tCO₂e per year, draft grid factor") }}</small></td><td class="n">{{ impact.tco2e }}</td></tr>{% endif %}
 </table>
 </section>
+<form class="card" id="asset" method="post" action="/loan/{{ loan.id }}/asset">
+<h2>{{ t("Asset identifier") }}</h2>
+<p class="help">{{ t("Chassis number (VIN), electricity meter number, land plot number or quotation number. Used only to spot the same asset financed twice at this bank.") }}</p>
+{% if can('work_ticket') %}<input name="asset_id" maxlength="60" value="{{ loan.asset_id or '' }}" dir="ltr" aria-label="{{ t('Asset identifier') }}">
+<button class="btn alt" style="margin-top:10px">{{ t("Save") }}</button>{% else %}<p><bdi class="ref">{{ loan.asset_id or "–" }}</bdi></p>{% endif %}
+</form>
 {% if log %}<section class="card"><h2>{{ t("Activity log") }}</h2><table class="log">
 {% for e in log %}<tr><td><span class="ref">{{ e.at[5:16] }}</span><br><b>{{ t(e.actor) }}</b> · {{ t(e.action) }}{% if e.detail %}<br><small>{{ t(e.detail) }}</small>{% endif %}</td></tr>{% endfor %}
 </table></section>{% endif %}

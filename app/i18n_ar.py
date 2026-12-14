@@ -1165,3 +1165,40 @@ PATTERNS = [
     (re.compile(r"^Subject to: (.+)$"), _joined),
     (re.compile(r"^(\d+) of (\d+) rows matched$"), "طابق {0} من {1} أسطر"),
 ]
+
+# ---- 14 Dec (evening): sunset dates, duplicate assets, split-loan score, answers from documents
+AR.update({
+    "Amber route open for loans granted until the end of": "المسار الكهرماني متاح للقروض الممنوحة حتى نهاية",
+    "Same asset, already financed?": "الأصل نفسه، هل سبق تمويله؟",
+    "Possible duplicate": "تكرار محتمل",
+    "same asset identifier": "رقم تعريف الأصل نفسه",
+    "same borrower, activity and amount": "المقترض والنشاط والمبلغ أنفسهم",
+    "An asset counts as green once. With the same identifier on two files, the second sign-off is blocked until one file is rejected or the identifier is corrected.":
+        "يُحتسب الأصل أخضر مرة واحدة. عند وجود الرقم نفسه في ملفين يتوقف الاعتماد الثاني إلى أن يُرفض أحد الملفين أو يُصحَّح الرقم.",
+    "Check that this is not the same request entered twice. This is a warning only.":
+        "تأكّد من أن الطلب لم يُدخل مرتين. هذا تنبيه فقط.",
+    "Left open by the borrower. Record what this document shows, and tick it:":
+        "تركه المقترض دون إجابة. سجّل ما يثبته هذا المستند ثم ضع علامة عليه:",
+    "Answers recorded from documents:": "إجابات مسجّلة من المستندات:",
+    "Another file carries the same asset identifier. Sign-off is blocked until one file is rejected or the identifier is corrected.":
+        "يوجد ملف آخر يحمل رقم تعريف الأصل نفسه. الاعتماد متوقف إلى أن يُرفض أحد الملفين أو يُصحَّح الرقم.",
+    "Split loan: each line's score, weighted by its amount. A line with no taxonomy activity scores 0.":
+        "قرض مقسّم: درجة كل بند مرجّحة بمبلغه. البند الذي لا يموّل نشاطًا في التصنيف درجته 0.",
+    "Asset identifier": "رقم تعريف الأصل",
+    "Chassis number (VIN), electricity meter number, land plot number or quotation number. Used only to spot the same asset financed twice at this bank.":
+        "رقم الشاصي أو رقم عداد الكهرباء أو رقم قطعة الأرض أو رقم عرض السعر. يُستخدم فقط لكشف تمويل الأصل نفسه مرتين في هذا البنك.",
+    "After shortlisting": "بعد التأهل للقائمة المختصرة",
+    "Lead generation works today. Connecting the bank's own loan system comes after the pilot is agreed: the choice is saved now so the bank's preference is on record.":
+        "استقبال الطلبات من المقترضين يعمل اليوم. ربط نظام القروض الخاص بالبنك يأتي بعد الاتفاق على المرحلة التجريبية، ويُحفظ الاختيار الآن لتوثيق رغبة البنك.",
+    "preview": "معاينة",
+    "Example build: the endpoint answers today so the bank's IT team can try it, with no key. The connection to the bank's system, a key per bank and the field mapping are built after shortlisting.":
+        "نسخة تجريبية: الواجهة تجيب اليوم ليجرّبها فريق تقنية المعلومات في البنك دون مفتاح. الربط بنظام البنك ومفتاح لكل بنك ومطابقة الحقول تُبنى بعد التأهل للقائمة المختصرة.",
+    "Result so far": "النتيجة حتى الآن",
+    "This cannot be negative. Please check the number.": "لا يمكن أن يكون الرقم سالبًا. يرجى التحقق.",
+    "A percentage cannot be above 100. Please check the number.": "لا يمكن أن تزيد النسبة على 100. يرجى التحقق.",
+    "Answer recorded from a document": "إجابة مسجّلة من مستند",
+    "Asset identifier set": "تسجيل رقم تعريف الأصل",
+    "Only loan officers and admins can change the asset identifier.": "تعديل رقم تعريف الأصل متاح لموظفي القروض والمديرين فقط.",
+})
+PATTERNS.append((re.compile(r"^The Amber route for this activity closed at the end of (\d{4})\. A loan granted after that is eligible only under the Green criteria\.$"),
+                 "أُغلق المسار الكهرماني لهذا النشاط في نهاية {0}. القرض الممنوح بعد ذلك مؤهل وفق معايير الأخضر فقط."))

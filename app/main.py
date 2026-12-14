@@ -19,6 +19,7 @@ from .evidence import BANK_SIDE_FIELDS, file_state, signoff_record
 from .suggest import suggestions
 from . import applications as apps
 from . import breakdown
+from . import duplicates
 from .scorecard import sme_card
 from .models import BorrowerType, LoanLine, LoanRequest, ScreeningResult
 from .template3 import VERDICT_LABEL, OtherGreen, aligned_amount, build_xlsx, compute, eligible_share, half_year, parts
@@ -200,6 +201,7 @@ async def submit(request: Request):
         eligible_amount_jod=float(form["eligible_amount_jod"]) if form.get("eligible_amount_jod") else None,
         granted_on=date.fromisoformat(form.get("granted_on") or date.today().isoformat()),
         purpose=form.get("purpose") or None, answers=answers,
+        asset_id=(form.get("asset_id") or "").strip()[:60] or None,
     )
     res = screen(loan)
     if bank or market:
@@ -607,6 +609,38 @@ def api_screen(loan: LoanRequest):
         raise HTTPException(404, str(e))
 
 
+@app.post("/api/preview")
+async def api_preview(request: Request):
+    """The three results so far, while the questions are still being answered. Nothing is saved."""
+    body = await request.json()
+    try:
+        loan = LoanRequest(bank_ref="-", borrower_name="-", amount_jod=1, borrower_type=body.get("borrower_type") or "sme",
+                           activity_id=body.get("activity_id"), answers=body.get("answers") or {},
+                           granted_on=date.fromisoformat(body.get("granted_on") or date.today().isoformat()))
+        res = screen(loan)
+    except (KeyError, ValueError):
+        raise HTTPException(422, "Unknown activity or bad input")
+    stop = next((r for r in res.results if r.passed is False), None)
+    return {"rows": [{k: x[k] for k in ("title", "plain", "value", "css", "met", "total")} for x in three(res)],
+            "stop": {"message": stop.message, "source": stop.source_ref} if stop else None,
+            "amber_until": res.amber_until}
+
+
+def doc_questions(act, res, state) -> dict[str, list]:
+    """For each document, the questions still open that this document answers."""
+    if not act:
+        return {}
+    by_field = {f.key: f for f in open_questions(act, res)}
+    fields = {c.id: c.field for c in act.criteria}
+    open_ids = {r.criterion_id: (r.field or fields.get(r.criterion_id)) for r in res.results if r.passed is None}
+    out: dict[str, list] = {}
+    for d in state.docs:
+        qs = [by_field[open_ids[c]] for c in d.criteria if open_ids.get(c) in by_field]
+        if qs:
+            out[d.key] = list({q.key: q for q in qs}.values())
+    return out
+
+
 @app.get("/loan/{loan_id}", response_class=HTMLResponse)
 def loan_view(request: Request, loan_id: int):
     got = db.get(loan_id)
@@ -615,9 +649,11 @@ def loan_view(request: Request, loan_id: int):
     loan, res = got
     act = activity_of(res)
     meta = db.get_meta(loan_id)
+    st = _state(loan_id, res, meta)
     return _staff(request, "result.html", {
         "loan": loan, "res": res, "act": act, "impact": impact(loan), "grid_ef": GRID_EF,
-        "state": _state(loan_id, res, meta), "meta": meta, "tips": suggestions(loan, res),
+        "doc_qs": doc_questions(act, res, st), "dups": duplicates.find(loan, meta, db.all_files()),
+        "state": st, "meta": meta, "tips": suggestions(loan, res),
         "home_bank": BANKS.get(meta.get("bank", "")), "uploads": db.uploads_for(loan_id),
         "ticket": ticket_of(meta), "log": ws.audit(loan_id=loan_id, limit=30),
         "parts": parts(loan, res), "green_jod": aligned_amount(loan, res), "line_err": request.query_params.get("line_err"),
@@ -639,6 +675,7 @@ def loan_memo(request: Request, loan_id: int):
         "state": st, "impact": impact(loan), "grid_ef": GRID_EF, "ticket": ticket_of(meta),
         "home_bank": BANKS.get(meta.get("bank", "")), "log": ws.audit(loan_id=loan_id, limit=30),
         "today": date.today().isoformat(), "share": eligible_share(loan, res),
+        "dups": duplicates.find(loan, meta, db.all_files()),
         "parts": parts(loan, res), "green_jod": aligned_amount(loan, res),
     })
 
@@ -655,6 +692,27 @@ async def loan_checks(request: Request, loan_id: int):
         return _deny(request, "Only loan officers and admins can verify documents.")
     form = await request.form()
     checked = {k[4:]: True for k in form if k.startswith("doc_")}
+    # A question the borrower left open is settled by what the checked document shows: the
+    # officer records the answer next to the document, under their own name.
+    loan, res = db.get(loan_id)
+    act = activity_of(res)
+    settled = {}
+    for dkey, qs in doc_questions(act, res, _state(loan_id, res, meta)).items():
+        for f in qs:
+            v = form.get("q_" + f.key)
+            if f.type == "boolean":
+                v = {"yes": True, "no": False}.get(v)
+            if v not in ("", None) and dkey in checked:
+                settled[f.key] = (v, dkey)
+    if settled:
+        loan.answers = {**loan.answers, **{k: v for k, (v, _) in settled.items()}}
+        db.update_loan(loan_id, loan, screen(loan))
+        by = {k: {"by": user["name"], "at": date.today().isoformat(), "doc": d} for k, (_, d) in settled.items()}
+        meta = db.update_meta(loan_id, settled={**meta.get("settled", {}), **by})
+        labels = {f.key: f.label for f in act.inputs}
+        ws.log(sb["slug"], loan_id, user["name"], user["role"], "Answer recorded from a document",
+               "; ".join(f"{labels.get(k, k)}: {'Yes' if v is True else 'No' if v is False else v}"
+                         for k, (v, _) in settled.items())[:250])
     before = {k for k, v in meta.get("checked", {}).items() if v}
     changes = {"checked": checked}
     if set(checked) != before:
@@ -669,6 +727,21 @@ async def loan_checks(request: Request, loan_id: int):
     if form.get("action") == "to_credit":
         ws.log(sb["slug"], loan_id, user["name"], user["role"], "Sent to credit")
     return RedirectResponse(f"/loan/{loan_id}#docs", status_code=303)
+
+
+@app.post("/loan/{loan_id}/asset")
+async def loan_asset(request: Request, loan_id: int):
+    """Record what identifies the financed asset, so the same asset is not counted twice."""
+    loan, meta, sb, user = _line_gate(request, loan_id)
+    if not can(user, "work_ticket"):
+        return _deny(request, "Only loan officers and admins can change the asset identifier.")
+    form = await request.form()
+    new = (form.get("asset_id") or "").strip()[:60] or None
+    if new != loan.asset_id:
+        loan.asset_id = new
+        db.update_loan(loan_id, loan, db.get(loan_id)[1])
+        ws.log(sb["slug"], loan_id, user["name"], user["role"], "Asset identifier set", new or "removed")
+    return RedirectResponse(f"/loan/{loan_id}#asset", status_code=303)
 
 
 @app.post("/loan/{loan_id}/signoff")
@@ -698,6 +771,8 @@ async def loan_signoff(request: Request, loan_id: int):
         return RedirectResponse(f"/loan/{loan_id}#signoff", status_code=303)
     if meta.get("verified_by") == user["name"]:
         return RedirectResponse(f"/loan/{loan_id}?sign_err=same#signoff", status_code=303)
+    if duplicates.blocking(duplicates.find(loan, meta, db.all_files())):
+        return RedirectResponse(f"/loan/{loan_id}?sign_err=dup#signoff", status_code=303)
     from datetime import UTC, datetime
     db.update_meta(loan_id, signoff_returned=None,
                    signoff=signoff_record(res, meta.get("checked", {}), user["name"], user["role"],

@@ -561,3 +561,11 @@ footer{border-top:0}
 .scorecard .three{margin:12px 0}
 @media(max-width:640px){.three{grid-template-columns:1fr}}
 @media print{.three{grid-template-columns:repeat(3,1fr)}}
+
+/* v6: answers recorded from a document, live result while answering */
+.docq{margin:0 0 6px;padding:10px 14px 14px;background:var(--tint);border-radius:14px}
+.docq label{margin-top:10px;font-size:14.5px}
+.live{margin-top:14px}.live>small{display:block;margin:0 4px 8px;color:var(--mute,#667)}
+.live .three{margin:0}.live .three-i{padding:10px 12px}.live .three-i b{font-size:14px}
+.live .err{margin:10px 4px 0}
+@media(max-width:560px){.live .three{grid-template-columns:1fr}.live .three-i{flex-direction:row;align-items:center;justify-content:space-between}.live .three-i small{display:none}}
