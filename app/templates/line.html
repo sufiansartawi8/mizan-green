@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ t("Add line") }} · {{ loan.bank_ref }}{% endblock %}
+{% block body %}
+<p class="kicker"><a href="/loan/{{ loan.id }}#lines" class="back" style="display:inline-flex;gap:8px;align-items:center;text-decoration:none">{{ t("Back to the file") }}</a></p>
+<h1>{{ label }}</h1>
+<p class="mute">{{ t(loan.borrower_name) }} · <span class="ref">{{ loan.bank_ref }}</span> · {{ jd(amount) }} · {{ aname(act) }} · <span class="ref">{{ act.source_ref.split(',')[0] }}</span></p>
+<form method="post" class="card">
+<input type="hidden" name="activity" value="{{ act.id }}"><input type="hidden" name="label" value="{{ label }}"><input type="hidden" name="amount_jod" value="{{ amount }}">
+<h2>{{ t("Taxonomy questions") }}</h2>
+<p class="help">{{ t("Answer for this line only. Leave a question empty if the answer is not known yet.") }}</p>
+{% for f in act.inputs %}
+<label>{{ f.label_ar if lang=='ar' and f.label_ar else f.label }}{% if f.unit %} <span class="ref">({{ f.unit }})</span>{% endif %}{% if not f.required %} <small>{{ t('optional') }}</small>{% endif %}</label>
+{% if f.type == 'select' %}
+<select name="a_{{ f.key }}"><option value="">{{ t('Select…') }}</option>{% for o in f.options %}<option value="{{ o }}">{{ t(o) }}</option>{% endfor %}</select>
+{% elif f.type == 'boolean' %}
+<div class="tbar"><label class="check" style="border:0"><input type="radio" name="a_{{ f.key }}" value="yes">{{ t("Yes") }}</label><label class="check" style="border:0"><input type="radio" name="a_{{ f.key }}" value="no">{{ t("No") }}</label></div>
+{% else %}
+<input name="a_{{ f.key }}" type="{{ 'number' if f.type=='number' else 'text' }}" step="any">
+{% endif %}
+{% if f.help %}{% if f.help|length > 400 %}<details><summary>{{ t('See the taxonomy wording') }}</summary><p class="quote">{{ f.help }}</p></details>{% else %}<small>{{ t(f.help) }}</small>{% endif %}{% endif %}
+{% endfor %}
+<button type="submit" class="next">{{ t("Add line") }}</button>
+</form>
+{% endblock %}

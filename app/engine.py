@@ -133,6 +133,19 @@ def triage(loan: LoanRequest) -> ScreeningResult:
 
 
 def screen(loan: LoanRequest) -> ScreeningResult:
+    """Screen the loan and, for a split facility, each further line on its own activity."""
+    res = _screen_one(loan)
+    for ln in loan.lines:
+        part = loan.model_copy(update={"lines": [], "activity_id": ln.activity_id, "answers": ln.answers,
+                                       "purpose_type": ln.purpose_type, "amount_jod": ln.amount_jod,
+                                       "eligible_amount_jod": None})
+        r = _screen_one(part)
+        r.line_label, r.amount_jod = ln.label, ln.amount_jod
+        res.lines.append(r)
+    return res
+
+
+def _screen_one(loan: LoanRequest) -> ScreeningResult:
     if loan.purpose_type in TRIAGE or not loan.activity_id:
         return triage(loan if loan.purpose_type in TRIAGE else loan.model_copy(update={"purpose_type": "unknown"}))
     act = load_activities().get(loan.activity_id)

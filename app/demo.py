@@ -10,8 +10,8 @@ from datetime import date
 from . import db
 from . import workspace as ws
 from .engine import load_activities, screen
-from .evidence import documents
-from .models import LoanRequest
+from .evidence import documents, signoff_record
+from .models import LoanLine, LoanRequest
 
 SOLAR_OK = {"technology": "Solar PV", "capacity_kwp": 120, "annual_generation_kwh": 200000,
             "mounting": "On or adjacent to a building (rooftop, carport, façade)",
@@ -66,7 +66,8 @@ def seed_if_empty() -> int:
                     purpose_type="general", amount_jod=150000, cbj_sector="Industrial sector",
                     cbj_section="Ready-to-wear Clothing", granted_on=today),
         LoanRequest(bank_ref="DEMO-10", borrower_name="Bakery: solar + new oven (mixed loan)", borrower_type="sme",
-                    activity_id="energy.solar_pv", amount_jod=60000, eligible_amount_jod=38000,
+                    activity_id="energy.solar_pv", amount_jod=60000, purpose="Rooftop solar for the bakery",
+                    lines=[LoanLine(label="New oven", amount_jod=22000, purpose_type="general")],
                     cbj_sector="Industrial sector", cbj_section="Food and beverage", granted_on=today,
                     answers={**SOLAR_OK, "proceeds_to_solar": True, "capacity_kwp": 60, "annual_generation_kwh": 100000}),
     ]
@@ -119,7 +120,8 @@ def _save_checked(loan: LoanRequest) -> int:
     res = screen(loan)
     act = load_activities().get(res.activity_id or "")
     checked = {d.key: True for d in documents(act, res, {})}
-    meta = {"checked": checked, "channel": "officer", "bank": "demo-bank",
+    meta = {"checked": checked, "channel": "officer", "bank": "demo-bank", "verified_by": "Omar (loan officer)",
+            "signoff": signoff_record(res, checked, "Sami (credit risk)", "credit", date.today().isoformat()),
             "ticket": {"green": "approved", "amber": "approved", "red": "rejected"}.get(res.verdict.value, "in_review")}
     readings = {"DEMO-01": 96500, "DEMO-02": 5900, "DEMO-06": 7400, "DEMO-07": 7100}  # 6-month kWh (demo)
     if loan.bank_ref in readings:   # monitored after disbursement
@@ -127,6 +129,8 @@ def _save_checked(loan: LoanRequest) -> int:
     lid = db.save(loan, res, meta)
     if meta["ticket"] in ("approved", "rejected"):
         ws.log("demo-bank", lid, "Omar (loan officer)", "officer", "Documents verified", f"{len(checked)} documents")
+        if meta["ticket"] == "approved":
+            ws.log("demo-bank", lid, "Sami (credit risk)", "credit", "Green result signed off")
         ws.log("demo-bank", lid, "Omar (loan officer)", "officer",
                "Ticket → " + ("Approved" if meta["ticket"] == "approved" else "Rejected"))
     return lid

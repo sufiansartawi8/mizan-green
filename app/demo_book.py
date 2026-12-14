@@ -12,7 +12,7 @@ from . import db
 from . import workspace as ws
 from .demo import EE_OK, EV_OK, RETRO_AMBER, SOLAR_OK
 from .engine import load_activities, screen
-from .evidence import PROOF_DAYS_DEFAULT, documents
+from .evidence import PROOF_DAYS_DEFAULT, documents, signoff_record
 from .models import LoanRequest
 
 GOVS = ["Capital Governorate"] * 5 + ["Irbid Governorate"] * 3 + ["Zarqa Governorate"] * 3 + [
@@ -134,16 +134,24 @@ def seed_book(banks: dict, today: date | None = None) -> int:
                 meta["reading_6m"] = round(kwh / 2 * rnd.uniform(0.84, 1.07))
             if kwh and months >= 12:
                 meta["reading_12m"] = round(kwh * rnd.uniform(0.88, 1.05))
+        officer = next((u["name"] for u in ws.users(slug) if u["role"] == "officer"), "Loan officer")
+        credit = next((u["name"] for u in ws.users(slug) if u["role"] == "credit"), "Credit risk")
+        if meta.get("checked"):
+            meta["verified_by"] = officer
+        if stage == "live":        # second key turned; files only "approved" still wait for it
+            meta["signoff"] = signoff_record(res, meta["checked"], credit, "credit",
+                                             (sent + timedelta(days=8)).isoformat())
         lid = db.save(loan, res, meta)
         if not walk_in:
             db.update_meta(lid, app=lid)
-        officer = next((u["name"] for u in ws.users(slug) if u["role"] == "officer"), "Loan officer")
         if walk_in:
             ws.log(slug, lid, officer, "officer", "Added a walk-in application")
         else:
             ws.log(slug, lid, "SME (no account)", "borrower", "Chose this bank's offer and sent")
         if meta.get("checked"):
             ws.log(slug, lid, officer, "officer", "Documents verified", f"{len(meta['checked'])} documents")
+        if meta.get("signoff"):
+            ws.log(slug, lid, credit, "credit", "Green result signed off")
         if ticket != "new":
             ws.log(slug, lid, officer, "officer", f"Ticket → {ws.TICKET[ticket][0]}")
         if stage == "live":

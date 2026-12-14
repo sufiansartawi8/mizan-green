@@ -10,15 +10,22 @@
 <h1>{{ t(loan.borrower_name) }}</h1></div>
 <div class="memoref"><span class="ref">{{ loan.bank_ref }}</span><br><small>{{ t("Printed") }} <span class="ref">{{ today }}</span></small></div></div>
 <table class="review">
-<tr><td>{{ t("Result") }}</td><td><span class="pill {{ hv }}">{% if state.headline %}{{ t(state.headline) }}{% else %}{{ t(VERDICT_LABEL[v]) }}{% endif %}</span>{% if state.status == 'provisional' %} <small>{{ t("Requiring further evidence: not counted in Template 3 yet") }}</small>{% endif %}</td></tr>
+<tr><td>{{ t("Result") }}</td><td><span class="pill {{ hv }}">{% if state.headline %}{{ t(state.headline) }}{% else %}{{ t(VERDICT_LABEL[v]) }}{% endif %}</span>{% if state.status == 'verified' %} <small>{{ t("Awaiting the second sign-off: not counted in Template 3 yet") }}</small>{% endif %}{% if state.status == 'provisional' %} <small>{{ t("Requiring further evidence: not counted in Template 3 yet") }}</small>{% endif %}</td></tr>
 <tr><td>{{ t("Taxonomy activity") }}</td><td>{% if act %}{{ aname(act) }}<br><small class="ref">{{ act.source_ref }}</small>{% else %}{{ t(res.activity_name) }}<br><small class="ref">JNGT Table 3-2, printed p.16</small>{% endif %}</td></tr>
 <tr><td>{{ t("Borrower type") }}</td><td>{{ t(loan.borrower_type.value) }}</td></tr>
-<tr><td>{{ t("Loan amount") }}</td><td>{{ jd(loan.amount_jod) }}{% if share < 1 %} · {{ t("eligible share") }} <bdi class="num">{{ (share * 100)|round|int }}%</bdi> ({{ jd(loan.eligible_amount_jod) }}){% endif %}</td></tr>
+<tr><td>{{ t("Loan amount") }}</td><td>{{ jd(loan.amount_jod) }}{% if parts|length > 1 %} · {{ t("Green lines") }} <bdi class="num">{{ (share * 100)|round|int }}%</bdi> ({{ jd(green_jod) }}){% endif %}</td></tr>
 <tr><td>{{ t("Date granted") }}</td><td><span class="ref">{{ loan.granted_on }}</span></td></tr>
 <tr><td>{{ t("Green credit score") }}</td><td><bdi class="num">{{ res.green_score if res.green_score is not none else "–" }} / 100</bdi></td></tr>
-<tr><td>{{ t("Counts in Template 3") }}</td><td>{% if v == 'green' and state.status == 'confirmed' %}{{ jd(loan.eligible_amount_jod if loan.eligible_amount_jod is not none else loan.amount_jod) }}{% else %}{{ jd(0) }}{% endif %}</td></tr>
+<tr><td>{{ t("Counts in Template 3") }}</td><td>{{ jd(green_jod if state.status == 'confirmed' else 0) }}</td></tr>
 {% if impact.tco2e is defined and hv in ('green','amber') %}<tr><td>{{ t("Impact estimate") }}</td><td><bdi class="num">{{ impact.tco2e }}</bdi> {{ t("tCO₂e per year") }}<br><small class="ref">{{ grid_ef }} kg/kWh · {{ impact.ef_source }}</small></td></tr>{% endif %}
 </table>
+
+{% if parts|length > 1 %}<h2>{{ t("Loan lines") }}</h2>
+<table class="memotable">
+<thead><tr><th>{{ t("Line") }}</th><th>{{ t("Taxonomy activity") }}</th><th>{{ t("Result") }}</th><th>{{ t("Amount (JD)") }}</th></tr></thead>
+{% for p in parts %}<tr><td>{{ t(p.label) }}</td><td>{{ t(p.activity_name) }}</td><td><span class="pill {{ p.verdict }}">{{ t(VERDICT_SHORT[p.verdict]) }}</span></td><td><bdi class="num">{{ "{:,.0f}".format(p.amount_jod) }}</bdi></td></tr>{% endfor %}
+</table>
+<p class="help">{{ t("Only the Green lines count in Template 3 (JNGT FAQs Q3.6, p.8). The criteria below are those of the first line.") }}</p>{% endif %}
 
 <h2>{{ t("Criteria and sources") }}</h2>
 {% if lang == 'ar' %}<p class="help">{{ t("Criteria are quoted in English, the language of the taxonomy text they were checked against.") }}</p>{% endif %}
@@ -42,7 +49,7 @@
 {% if log %}<h2>{{ t("Activity log") }}</h2>
 <table class="log">{% for e in log %}<tr><td style="white-space:nowrap" class="ref">{{ e.at[:16] }}</td><td>{{ t(e.actor) }}</td><td>{{ t(e.action) }}{% if e.detail %} · <small>{{ t(e.detail) }}</small>{% endif %}</td></tr>{% endfor %}</table>{% endif %}
 
-<div class="signoff"><div><span></span>{{ t("Prepared by") }}</div><div><span></span>{{ t("Reviewed by") }}</div><div><span></span>{{ t("Date") }}</div></div>
+<div class="signoff"><div><span>{{ t(meta.verified_by) if meta.verified_by }}</span>{{ t("Documents verified by") }}</div><div><span>{{ t(meta.signoff.by) if state.status == 'confirmed' }}</span>{{ t("Green result signed off by") }}</div><div><span class="ref">{{ meta.signoff.at[:10] if state.status == 'confirmed' }}</span>{{ t("Date") }}</div></div>
 <p class="help">{{ t("Screened against the Jordan National Green Taxonomy (January 2026). Demo build: JNGT wording verified, ECO interpretations draft. A screening record, not a credit decision.") }}</p>
 </article>
 {% endblock %}

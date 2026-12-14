@@ -1,7 +1,8 @@
 """Bank workspaces: users with roles, ticket statuses, audit log, bank settings.
 
 One workspace per bank, several named users, so every approval is traceable to a
-person (the audit trail behind the Template 3 figures). Demo: users are picked with a
+person. Two keys on every green result: the loan officer prepares and verifies, a second
+person (credit risk, or the admin) signs off. Nobody signs off their own verification (the audit trail behind the Template 3 figures). Demo: users are picked with a
 switcher, no password. Production: the bank's own SSO / login.
 """
 from __future__ import annotations
@@ -11,10 +12,12 @@ import secrets
 
 from . import db
 
-ROLES = {"admin": "Admin", "officer": "Loan officer", "reporting": "Reporting"}
+ROLES = {"admin": "Admin", "officer": "Loan officer", "credit": "Credit risk", "reporting": "Reporting"}
 CAN = {  # role -> actions
-    "admin": {"work_ticket", "report", "admin"},
+    "admin": {"work_ticket", "report", "admin", "signoff"},
     "officer": {"work_ticket"},
+    # second key: signs off the green result the officer prepared (never their own work)
+    "credit": {"signoff"},
     "reporting": {"report"},
 }
 
@@ -34,7 +37,7 @@ SME_STATUS = {  # what the SME sees
 }
 
 DEMO_USERS = [("Rania (admin)", "admin"), ("Omar (loan officer)", "officer"),
-              ("Dina (loan officer)", "officer"), ("Hala (reporting)", "reporting")]
+              ("Dina (loan officer)", "officer"), ("Sami (credit risk)", "credit"), ("Hala (reporting)", "reporting")]
 
 
 def seed_users(banks) -> None:

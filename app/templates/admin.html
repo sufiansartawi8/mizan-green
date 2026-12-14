@@ -10,7 +10,7 @@
 <label>{{ t("Add a user") }}</label><input name="name" placeholder="{{ t('Name') }}" required>
 <select name="role" style="margin-top:8px">{% for k, v in ROLES.items() %}<option value="{{ k }}">{{ t(v) }}</option>{% endfor %}</select>
 <button class="next">{{ t("Add user") }}</button></form>
-<p class="help" style="margin-top:10px">{{ t("Admin: offers, branding, users. Loan officer: works tickets and verifies documents. Reporting: downloads Template 3. In a pilot these come from the bank's own single sign-on.") }}</p></section>
+<p class="help" style="margin-top:10px">{{ t("Admin: offers, branding, users. Loan officer: works tickets and verifies documents. Credit risk: signs off each green result as a second person. Reporting: downloads Template 3. In a pilot these come from the bank's own single sign-on.") }}</p></section>
 
 <form class="card" method="post"><input type="hidden" name="what" value="bank">
 <h2>{{ t("Green loan offers and branding") }}</h2>

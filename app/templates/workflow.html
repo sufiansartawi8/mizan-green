@@ -101,9 +101,14 @@
 <div class="acts"><a class="btn alt go" href="/loan/{{ x.loan.id }}{{ bq }}">{{ t("Open the loan file") }}</a></div>{% endif %}{% endcall %}
 
 {% call step(t("Verify the documents"), done=x and x.verified, ready=x and x.sent) %}
-<p>{{ t("The officer ticks each document once checked. Grades run from A (third-party document, checked) to D (missing). The result stays Provisional until every document is at A or B, then becomes Confirmed.") }}</p>
+<p>{{ t("The officer ticks each document once checked. Grades run from A (third-party document, checked) to D (missing). The result stays Provisional until every document is at A or B.") }}</p>
 {% if x and x.sent %}<p><bdi class="num">{{ x.n_checked }} / {{ x.n_docs }}</bdi> {{ t("verified") }}</p>
 <div class="acts"><a class="btn alt go" href="/loan/{{ x.loan.id }}{{ bq }}#docs">{{ t("Verify them myself") }}</a>{% if not x.verified %}{{ fill("upload,verify", t("Verify with example data")) }}{% endif %}</div>{% endif %}{% endcall %}
+
+{% call step(t("Credit risk signs off the green result"), done=x and x.signed, ready=x and x.verified) %}
+<p>{{ t("A second person confirms the result before it counts: the officer who verified the documents cannot sign off their own file, and any later change to the file removes the sign-off. Only then is the loan Confirmed Green.") }}</p>
+{% if x and x.verified %}<p>{% if x.signed %}<span class="ok">{{ t("Signed off") }}</span> · {{ t(x.meta.signoff.by) }}{% else %}<span class="wait">{{ t("Awaiting sign-off") }}</span>{% endif %}</p>
+<div class="acts"><a class="btn alt go" href="/loan/{{ x.loan.id }}{{ bq }}#signoff">{{ t("Sign off on the loan file") }}</a>{% if not x.signed %}{{ fill("signoff", t("Sign off with example data")) }}{% endif %}</div>{% endif %}{% endcall %}
 
 {% call step(t("Decide: approve, reject or ask for documents"), done=x and x.approved, ready=x and x.sent) %}
 <p>{{ t("Every action is logged with the user's name and the SME's status page updates at once. The green result supports the credit decision; it does not replace it.") }}</p>
@@ -123,8 +128,8 @@
 {% if x and x.sent %}<div class="acts"><a class="btn alt go" href="/report{{ bq }}#export">{{ t("Open the loan export") }}</a></div>{% endif %}{% endcall %}
 
 {% call step(t("File CBJ Template 3"), done=false, ready=x and x.sent) %}
-<p>{{ t("Twice a year. Confirmed Green loans are added up into the stock and flow cells of the official CBJ Annex 2 workbook, and every cell traces back to its loans.") }}</p>
-{% if x and x.sent %}<p>{% if x.counted %}<span class="ok">{{ t("This loan is counted:") }}</span> {{ jd(x.loan.eligible_amount_jod if x.loan.eligible_amount_jod is not none else x.loan.amount_jod) }}{% else %}<span class="wait">{{ t("This loan is not counted yet.") }}</span> {{ t("Only Confirmed Green counts.") }}{% endif %}</p>
+<p>{{ t("Twice a year. Confirmed Green loans are added up into the stock and flow cells of the official CBJ Annex 2 workbook, and every cell traces back to its loans. A loan split into lines counts its Green lines only; treasury adds green bonds, sukuk and shares by hand for Section 2.") }}</p>
+{% if x and x.sent %}<p>{% if x.counted %}<span class="ok">{{ t("This loan is counted:") }}</span> {{ jd(x.counted_jod) }}{% else %}<span class="wait">{{ t("This loan is not counted yet.") }}</span> {{ t("Only Confirmed Green counts.") }}{% endif %}</p>
 <div class="acts"><a class="btn alt go" href="/report{{ bq }}">{{ t("Open Template 3") }}</a></div>{% endif %}{% endcall %}
 {% endif %}
 </ol></section>

@@ -97,12 +97,24 @@ def test_official_annex2_filled(client):
     keys = re.findall(r'name="(doc_[^"]+)"', page)
     assert keys
     r = client.post("/loan/1/checks", data={k: "on" for k in keys}, follow_redirects=True)
-    assert "Confirmed Green" in r.text
+    assert "Green awaiting sign-off" in r.text      # first key only: still not counted
     x = client.get("/report/template3.xlsx?period_end=2026-12-31&total=1000000&bank=Demo%20Bank")
+    assert load_workbook(BytesIO(x.content))["Green Finance Report "]["B5"].value == 0
+    # four-eyes: the user who verified cannot sign off; a credit risk user can
+    r = client.post("/loan/1/signoff", data={"action": "sign"}, follow_redirects=True)
+    assert "cannot also sign off" in r.text and "Confirmed Green" not in r.text
+    from app import workspace as wsp
+    wsp.add_user("demo-bank", "Sami (credit risk)", "credit")
+    uid = next(u["id"] for u in wsp.users("demo-bank") if u["role"] == "credit")
+    r = client.post(f"/loan/1/signoff?user={uid}", data={"action": "sign"}, follow_redirects=True)
+    assert "Confirmed Green" in r.text
+    wsp.add_user("demo-bank", "Hala (reporting)", "reporting")
+    rid = next(u["id"] for u in wsp.users("demo-bank") if u["role"] == "reporting")
+    x = client.get(f"/report/template3.xlsx?period_end=2026-12-31&total=1000000&bank=Demo%20Bank&user={rid}")
     wb = load_workbook(BytesIO(x.content))
     ws = wb["Green Finance Report "]
     assert ws["B5"].value == 50.0 and ws["B6"].value == 50.0
     assert abs(ws["C5"].value - 0.05) < 1e-9
     assert wb["Introduction"]["C15"].value == "Demo Bank"
-    reg = wb["Mizan loan register"]
-    assert reg.cell(2, 3).value == "Housing sector"
+    reg = wb["Loan register"]
+    assert reg.cell(2, 4).value == "Housing sector"   # column 2 is the loan line

@@ -101,6 +101,20 @@ class BorrowerType(str, Enum):
     individual = "individual"
 
 
+class LoanLine(BaseModel):
+    """One further part of a facility: its own purpose, amount and taxonomy result.
+
+    Part of a financing can be aligned when the part, its proportion and the basis are
+    stated (JNGT FAQs v8 Q3.6, p.8). The first line is the loan itself; its amount is
+    what is left after the lines here.
+    """
+    label: str
+    amount_jod: float = Field(gt=0)
+    purpose_type: str = "asset"          # asset | general
+    activity_id: Optional[str] = None
+    answers: dict[str, Any] = {}
+
+
 class LoanRequest(BaseModel):
     id: Optional[int] = None
     bank_ref: str
@@ -118,6 +132,7 @@ class LoanRequest(BaseModel):
     tenor_months: Optional[int] = None
     purpose: Optional[str] = None
     answers: dict[str, Any] = {}
+    lines: list[LoanLine] = []           # further lines of a split facility (bank side)
     created_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
@@ -153,12 +168,17 @@ class ScreeningResult(BaseModel):
     # Green credit score 0-100 (T&C 1.1 objective 1). None if information is missing.
     green_score: Optional[int] = None
     score_breakdown: list[dict] = []
+    # Split facility: one result per further line, with that line's label and amount.
+    lines: list["ScreeningResult"] = []
+    line_label: Optional[str] = None
+    amount_jod: Optional[float] = None
     screened_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
 
 class RegisterRow(BaseModel):
     """Loan-level line behind the Template 3 aggregates (audit trail)."""
     bank_ref: str
+    line: str
     borrower_type: str
     cbj_sector: str
     cbj_section: str
