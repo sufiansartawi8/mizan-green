@@ -1301,3 +1301,9 @@ AR.update({
     "Your dashboard lists the questions still open and the documents the bank needs, and shows where your application stands.": "تعرض لوحتك الأسئلة المفتوحة والمستندات التي يحتاجها البنك، وتبيّن أين وصل طلبك.",
     "still wait for documents and are not counted until then (JNGT FAQs Q3.8, p.9).": "ما زالت بانتظار المستندات ولا تُحتسب حتى ذلك الحين (الأسئلة الشائعة 3.8، ص 9).",
 })
+AR.update({
+    "Still to answer": "أسئلة بانتظار إجابتك", "Worth knowing": "معلومة مفيدة", "How it works": "كيف يعمل",
+    "Documents your bank will ask for": "المستندات التي سيطلبها بنكك",
+    "About 5 minutes. No account. \"Not sure yet\" is always allowed.": "نحو 5 دقائق. بلا حساب. «لست متأكدًا بعد» متاح دائمًا.",
+    "Answer a few questions, see your result, and send the application to your bank. No account needed.": "أجب عن بضعة أسئلة، اطّلع على نتيجتك، وأرسل الطلب إلى بنكك. لا حاجة إلى حساب.",
+})

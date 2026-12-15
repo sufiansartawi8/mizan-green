@@ -10,12 +10,12 @@
 <p class="eyebrow">{{ t("My application") }} · <span class="ref">{{ loan.bank_ref }}</span></p>
 <h1>{{ t(loan.purpose) if loan.purpose else (aname(act) if act else t("My application")) }}</h1>
 <p>{{ t(loan.borrower_name) }} · {{ jd(loan.amount_jod) }}</p>
-<div class="quick noprint">
+{% if not mvp %}<div class="quick noprint">
 <a href="#todo"><i>{{ todo }}</i><span>{{ t("To do") }}</span></a>
 <a href="#docs"><i>{{ docs|selectattr("ups")|list|length }}/{{ docs|length }}</i><span>{{ t("Documents") }}</span></a>
 <a href="#{{ 'banks' if with_bank else 'offers' }}"><i>{{ with_bank|length }}</i><span>{{ t("Banks") }}</span></a>
 <a href="/apply"><i>+</i><span>{{ t("New") }}</span></a>
-</div></div>
+</div>{% endif %}</div>
 <div class="heroscore {{ 'bad' if bad }}">
 <svg class="gauge onhero {{ 'bad' if bad }} {{ 'mid' if not bad and card.score < 70 }}" viewBox="0 0 200 112" role="img" aria-label="{{ card.score }} / 100">
 <path class="gt" d="M16 100 A84 84 0 0 1 184 100" pathLength="100"/>
@@ -47,10 +47,32 @@
 
 {% include "_scorecard.html" %}
 
-<section class="card" id="todo">
+{% set offers_block %}{% if more and not (mvp and with_bank) %}
+<form class="card" id="offers" method="post" action="/my/{{ aid }}/send">
+<h2>{% if mvp %}{{ t("Send to your bank") }}{% elif with_bank %}{{ t("Add another bank") }}{% else %}{{ t("Compare offers and choose your banks") }}{% endif %}</h2>
+<p class="mute">{% if mvp %}{{ t("Choose the bank you want to apply to. It receives your answers, your result and your documents.") }} <span class="pill plain">{{ t("Coming soon") }}</span> {{ t("Comparing offers from several banks.") }}{% else %}{{ t("Tick one bank or several. Each bank you tick receives its own copy of your application, and you follow them all here.") }}{% endif %}</p>
+<div class="choices">{% for o in more %}
+<label class="choice"><span class="bankpick">{{ logo(o.bank, 40) }}<span><b>{{ bname(o.bank) }}</b>
+<small>{{ t(o.offer.name) }}</small>{% if not mvp %}<span class="terms"><span>{{ t("Up to {n} years").replace("{n}", (o.offer.max_tenor_months // 12)|string) }}</span><span>{{ t(o.offer.rate) }}</span></span>{% endif %}</span></span>
+<input type="{{ 'radio' if mvp else 'checkbox' }}" name="bank" value="{{ o.bank.slug }}" {{ 'checked' if loop.first and not with_bank }} aria-label="{{ bname(o.bank) }}"></label>{% endfor %}</div>
+{% if need %}<p class="err">{{ t("Tick at least one bank and enter your mobile or email.") }}</p>{% endif %}
+{% if not meta.sme_contact %}
+<label for="contact">{{ t("Mobile or email") }}</label>
+<input id="contact" name="contact" required autocomplete="tel" placeholder="07X XXX XXXX" dir="ltr">
+<p class="help" style="margin-top:6px">{{ t("No account needed. We send you a code so you can come back to this dashboard.") }}</p>{% endif %}
+<button class="next go">{{ t("Send to this bank") if mvp else t("Send to the banks I ticked") }}</button>
+</form>
+{% elif not ok %}
+<section class="card"><h2>{{ t("Why there are no bank offers yet") }}</h2>
+<p class="mute">{% if v == 'insufficient_information' %}{{ t("Answer the open questions above first. Offers appear once the project can qualify.") }}{% else %}{{ t("This project does not qualify for a green loan as described. The tips above show what would change that.") }}{% endif %}</p></section>
+{% endif %}
+{% endset %}
+{% if mvp %}{{ offers_block }}{% endif %}
+
+<section class="card" id="todo"{% if mvp and not questions and not docs %} hidden{% endif %}>
 <h2>{{ t("Your to-do list") }} {% if todo %}<span class="pill plain dnsh">{{ todo }}</span>{% else %}<span class="pill green plain">{{ t("All done") }}</span>{% endif %}</h2>
 {% if not todo %}<p class="mute">{{ t("Nothing is waiting on you. The banks will take it from here.") }}</p>{% endif %}
-{% if ok and not with_bank %}<p><a class="btn go" href="#offers">{{ t("Send to your bank") if mvp else t("Choose the banks to send to") }}</a></p>{% endif %}
+{% if ok and not with_bank and not mvp %}<p><a class="btn go" href="#offers">{{ t("Send to your bank") if mvp else t("Choose the banks to send to") }}</a></p>{% endif %}
 
 {% if questions %}
 <form method="post" action="/my/{{ aid }}/answers" class="sub">
@@ -72,7 +94,7 @@
 
 {% if docs %}
 <div class="sub" id="docs">
-<h3>{{ t("Documents") }}</h3>
+{% if mvp %}<details {{ 'open' if with_bank }}><summary>{{ t("Documents your bank will ask for") }} <span class="pill plain">{{ docs|length }}</span></summary>{% else %}<h3>{{ t("Documents") }}</h3>{% endif %}
 <p class="mute">{{ t("A photo from your phone is fine. Upload each document once and every bank you chose receives it.") }}</p>
 {% if err %}<p class="err">{{ t("Please choose a photo (JPG, PNG) or PDF under 5 MB.") }}</p>{% endif %}
 {% for x in docs %}
@@ -83,29 +105,12 @@
 <input type="file" name="file" accept="image/*,application/pdf" required aria-label="{{ t(x.d.label) }}">
 <button class="btn alt">{{ t("Upload") }}</button></div>{% endif %}
 </form>{% endfor %}
+{% if mvp %}</details>{% endif %}
 </div>
 {% endif %}
 </section>
 
-{% if more and not (mvp and with_bank) %}
-<form class="card" id="offers" method="post" action="/my/{{ aid }}/send">
-<h2>{% if mvp %}{{ t("Send to your bank") }}{% elif with_bank %}{{ t("Add another bank") }}{% else %}{{ t("Compare offers and choose your banks") }}{% endif %}</h2>
-<p class="mute">{% if mvp %}{{ t("Choose the bank you want to apply to. It receives your answers, your result and your documents.") }} <span class="pill plain">{{ t("Coming soon") }}</span> {{ t("Comparing offers from several banks.") }}{% else %}{{ t("Tick one bank or several. Each bank you tick receives its own copy of your application, and you follow them all here.") }}{% endif %}</p>
-<div class="choices">{% for o in more %}
-<label class="choice"><span class="bankpick">{{ logo(o.bank, 40) }}<span><b>{{ bname(o.bank) }}</b>
-<small>{{ t(o.offer.name) }}</small>{% if not mvp %}<span class="terms"><span>{{ t("Up to {n} years").replace("{n}", (o.offer.max_tenor_months // 12)|string) }}</span><span>{{ t(o.offer.rate) }}</span></span>{% endif %}</span></span>
-<input type="{{ 'radio' if mvp else 'checkbox' }}" name="bank" value="{{ o.bank.slug }}" {{ 'checked' if loop.first and not with_bank }} aria-label="{{ bname(o.bank) }}"></label>{% endfor %}</div>
-{% if need %}<p class="err">{{ t("Tick at least one bank and enter your mobile or email.") }}</p>{% endif %}
-{% if not meta.sme_contact %}
-<label for="contact">{{ t("Mobile or email") }}</label>
-<input id="contact" name="contact" required autocomplete="tel" placeholder="07X XXX XXXX" dir="ltr">
-<p class="help" style="margin-top:6px">{{ t("No account needed. We send you a code so you can come back to this dashboard.") }}</p>{% endif %}
-<button class="next go">{{ t("Send to this bank") if mvp else t("Send to the banks I ticked") }}</button>
-</form>
-{% elif not ok %}
-<section class="card"><h2>{{ t("Why there are no bank offers yet") }}</h2>
-<p class="mute">{% if v == 'insufficient_information' %}{{ t("Answer the open questions above first. Offers appear once the project can qualify.") }}{% else %}{{ t("This project does not qualify for a green loan as described. The tips above show what would change that.") }}{% endif %}</p></section>
-{% endif %}
+{% if not mvp %}{{ offers_block }}{% endif %}
 </div>
 
 <aside>

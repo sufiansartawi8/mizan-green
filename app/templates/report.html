@@ -37,7 +37,7 @@
 <div class="cta" style="margin-top:20px"><button>{{ t("Update") }}</button>
 <a class="btn alt" href="/report/template3.xlsx?{{ q }}&bank={{ staff_bank.slug }}">{{ t("Download CBJ Annex 2") }}</a></div>
 </form>
-<section class="card" id="section2"><h2>{{ t("Section 2: other green instruments") }}</h2>
+<section class="card" id="section2">{% if mvp %}<details><summary>{{ t("Section 2: other green instruments") }} <span class="pill plain">{{ t("optional") }}</span></summary>{% else %}<h2>{{ t("Section 2: other green instruments") }}</h2>{% endif %}
 <p class="help">{{ t("Rows 11 and 12 ask for total green finance: the green loans above plus green bonds, sukuk and shares the bank holds (Annex 2, Template 3, note under the table). Treasury enters those here by hand. They are the bank's own declaration; the tool does not screen them.") }}</p>
 {% if items %}<div class="table"><table>
 <tr><th>{{ t("Instrument") }}</th><th>{{ t("Taxonomy basis") }}</th><th class="n">{{ t("Stock") }}</th><th class="n">{{ t("Flow") }}</th><th></th></tr>
@@ -56,8 +56,8 @@
 <label for="is">{{ t("Held at period end (JD)") }}</label><input id="is" name="stock_jod" type="number" inputmode="decimal" step="any" min="0" required>
 <label for="if">{{ t("Change in the half-year (JD)") }}</label><input id="if" name="flow_jod" type="number" inputmode="decimal" step="any" value="0">
 <button class="next">{{ t("Add instrument") }}</button></form></details>{% endif %}
-</section>
-<section class="card" id="export"><h2>{{ t("Loan export from your core banking system") }}</h2>
+{% if mvp %}</details>{% endif %}</section>
+<section class="card" id="export">{% if mvp %}<details><summary>{{ t("Loan export from your core banking system") }} <span class="pill plain">{{ t("optional") }}</span></summary>{% else %}<h2>{{ t("Loan export from your core banking system") }}</h2>{% endif %}
 <p class="help">{{ t("Template 3 stock is the outstanding balance at period end. Upload a CSV or Excel file with one row per loan: a reference column and an outstanding balance column. Until then the tool uses the amount granted.") }}</p>
 {% if export_err %}<p class="err">{{ t(export_err) }}</p>{% endif %}
 {% if export %}<table class="review">
@@ -70,7 +70,7 @@
 <label for="lx" style="margin-top:0">{{ t("Loan export file (CSV or XLSX, under 2 MB)") }}</label>
 <input id="lx" type="file" name="file" accept=".csv,.xlsx,text/csv" required>
 <div class="cta" style="margin-top:12px"><button>{{ t("Upload loan export") }}</button><a class="btn alt" href="/report/loan-export-sample.csv">{{ t("Download a sample file") }}</a></div></form>
-</section>
+{% if mvp %}</details>{% endif %}</section>
 <section class="card"><h2>{{ t("Loans counted") }} ({{ counted|length }})</h2><div class="table"><table>
 <tr><th>{{ t("Loan") }}</th><th>{{ t("Balance from") }}</th><th class="n">{{ t("Stock") }}</th><th class="n">{{ t("Flow") }}</th></tr>
 {% for c in counted %}<tr><td><a class="ref" href="/loan/{{ c.loan.id }}">{{ c.loan.bank_ref }}</a> {{ t(c.loan.borrower_name) }}{% if c.share < 1 %}<br><small>{{ t("Green lines") }} {{ (c.share * 100)|round|int }}%</small>{% endif %}</td><td><small>{{ t("Loan export") if c.loan.outstanding_jod is not none else t("Amount granted") }}</small></td><td class="n">{{ "{:,.0f}".format(c.stock) }}</td><td class="n">{{ "{:,.0f}".format(c.flow) }}</td></tr>{% endfor %}

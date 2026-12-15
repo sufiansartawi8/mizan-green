@@ -1,11 +1,11 @@
 {# The three separate results: green eligibility (traffic light), DNSH (yes/no), safeguards (yes/no). #}
-{% macro three_results(res, plain=False) -%}
+{% macro three_results(res, plain=False, simple=False) -%}
 <div class="three">
 {% for x in three(res) %}<div class="three-i">
-<small>{{ loop.index }} · {{ t(x.scope) }}</small>
+{% if not simple %}<small>{{ loop.index }} · {{ t(x.scope) }}</small>{% endif %}
 <b>{{ t(x.plain if plain else x.title) }}</b>
-<span class="pill {{ x.css }}">{{ t(x.value) }}</span>
-{% if x.note %}<small>{{ t(x.note) }}</small>{% elif x.total %}<small><bdi class="num">{{ x.met }} / {{ x.total }}</bdi> {{ t("checks met") }}</small>{% endif %}
+<span class="pill {{ x.css }}">{{ t("Your bank checks this") if simple and loop.index == 3 and x.css == "insufficient_information" else t(x.value) }}</span>
+{% if simple %}{% elif x.note %}<small>{{ t(x.note) }}</small>{% elif x.total %}<small><bdi class="num">{{ x.met }} / {{ x.total }}</bdi> {{ t("checks met") }}</small>{% endif %}
 </div>{% endfor %}
 </div>
 {%- endmacro %}

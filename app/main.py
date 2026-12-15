@@ -424,14 +424,14 @@ def my_dashboard(request: Request, aid: int):
     docs = [{"d": d, "ups": ups.get(d.key, []), "checked": checked_any.get(d.key, False)}
             for d in st.docs if d.source != "bank"]
     ok = st.potential in ("green", "amber")
-    qs = open_questions(act, res)
-    todo = len(qs) + sum(1 for x in docs if not x["ups"] and not x["checked"]) + (0 if with_bank or not ok else 1)
+    qs = [f for f in open_questions(act, res) if not (features.MVP and f.key in BANK_SIDE_FIELDS)]   # MVP: the bank confirms these
+    todo = len(qs) + sum(1 for x in docs if not x["ups"] and not x["checked"]) + (0 if with_bank or not ok or features.MVP else 1)
     return templates.TemplateResponse(request, "my.html", {
         "aid": aid, "loan": loan, "res": res, "act": act, "state": st, "meta": meta, "card": sme_card(act, res, st),
         "tips": suggestions(loan, res), "with_bank": with_bank, "ok": ok, "todo": todo,
         "more": [o for o in matching_offers(res.activity_id) if o["bank"]["slug"] not in have] if ok else [],
         "questions": qs, "docs": docs, "need": request.query_params.get("need"),
-        "err": request.query_params.get("err"), "impact": impact(loan),
+        "err": request.query_params.get("err"), "impact": impact(loan), "BANK_SIDE": BANK_SIDE_FIELDS,
     })
 
 
