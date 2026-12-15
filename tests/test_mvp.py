@@ -61,3 +61,21 @@ def test_mvp_report_opens_filled_and_large_company_is_coming_soon(tmp_path, monk
         own = c.get("/report?total=1000000&assets=2000000").text
         assert "Example value for the demo." not in own and "1,000,000" in own
         assert "soon: D.mvp" in c.get("/apply").text and '"mvp": true' in c.get("/apply").text
+
+
+def test_track_by_mobile_number_or_reference_always_needs_the_code(tmp_path, monkeypatch):
+    monkeypatch.setenv("MIZAN_DB", str(tmp_path / "t.db"))
+    from app import db
+    from app.main import app
+    with TestClient(app) as c:
+        c.post("/demo/reset")
+        loan, _, meta = next(f for f in db.all_files() if f[2].get("sme_code") and f[2].get("app"))
+        db.update_meta(loan.id, sme_contact="079 555 0101")
+        code = meta["sme_code"]
+        for who in (loan.bank_ref, "0795550101", "+962 79 555 0101"):
+            c.cookies.clear()
+            step2 = c.post("/track", data={"who": who})
+            assert "One-time code" in step2.text and "/my/" not in str(step2.url)      # no way in without the code
+            assert "not right" in c.post("/track", data={"who": who, "code": "000000"}).text
+            assert "/my/" in str(c.post("/track", data={"who": who, "code": code}, follow_redirects=True).url)
+        assert "could not find" in c.post("/track", data={"who": "0790000000"}).text

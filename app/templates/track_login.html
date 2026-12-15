@@ -1,12 +1,22 @@
 {% extends "base.html" %}
 {% block title %}{{ t("Track my application") }} · {{ t(BRAND) }}{% endblock %}
 {% block body %}
-<form class="card" method="post">
+<form class="card" method="post" style="max-width:520px;margin-inline:auto">
 <h1>{{ t("Track my application") }}</h1>
-<p class="mute">{{ t("No account needed. Enter your reference and the 6-digit code we sent by SMS or email.") }}</p>
-{% if err %}<p class="err">{{ t("Reference or code not recognised.") }}</p>{% endif %}
-<label for="ref">{{ t("Reference") }}</label><input id="ref" name="ref" placeholder="JB-261214-015" dir="ltr" autocomplete="off" required>
-<label for="code">{{ t("One-time code") }}</label><input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required>
+{% if step == 1 %}
+<p class="mute">{{ t("No account or password. Enter the mobile number you gave when you sent your application, or your reference.") }}</p>
+{% if err == "who" %}<p class="err">{{ t("We could not find a sent application with that mobile number or reference.") }}</p>{% elif err %}<p class="err">{{ t("Reference or code not recognised.") }}</p>{% endif %}
+<label for="who">{{ t("Mobile number or reference") }}</label><input id="who" name="who" value="{{ who }}" placeholder="079 000 0000 · DB-261214-A1B2" dir="ltr" autocomplete="off" required autofocus>
+<button class="next go">{{ t("Send me a code") }}</button>
+<p class="help" style="margin-top:12px">{{ t("We send a one-time code to the mobile number or email on the application. Your bank verifies your identity when you apply with them, so no ID is needed here.") }}</p>
+{% else %}
+<p class="mute">{{ t("Enter the 6-digit code we sent to the mobile number or email on your application.") }}</p>
+<div class="banner">{{ t("Demo: no SMS is sent. Your code is") }} <b class="ref" dir="ltr">{{ demo_code }}</b></div>
+{% if err %}<p class="err">{{ t("That code is not right. Try again.") }}</p>{% endif %}
+<input type="hidden" name="who" value="{{ who }}">
+<label for="code">{{ t("One-time code") }}</label><input id="code" name="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" dir="ltr" required autofocus>
 <button class="next go">{{ t("See my status") }}</button>
+<p class="help" style="margin-top:12px"><a href="/track">{{ t("Use a different number or reference") }}</a></p>
+{% endif %}
 </form>
 {% endblock %}
