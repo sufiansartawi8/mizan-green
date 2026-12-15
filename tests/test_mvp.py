@@ -42,3 +42,22 @@ def test_mvp_borrower_sends_to_one_bank(tmp_path, monkeypatch):
         r = c.post("/submit", data=data, follow_redirects=True)
         assert "Send to your bank" in r.text and 'type="radio" name="bank"' in r.text
         assert "Compare offers and choose your banks" not in r.text
+
+
+def test_mvp_report_opens_filled_and_large_company_is_coming_soon(tmp_path, monkeypatch):
+    monkeypatch.setenv("MIZAN_DB", str(tmp_path / "t.db"))
+    monkeypatch.setattr(features, "MVP", True)
+    monkeypatch.setenv("DEMO_BOOK", "1")
+    from app import db
+    from app.main import app
+    with TestClient(app) as c:
+        c.post("/demo/reset")                     # fresh demo book, whatever an earlier test left behind
+        page = c.get("/report").text
+        assert "What fills this report" in page and "From your core banking export" in page
+        assert "250,000,000" in page and "Example value for the demo." in page
+        assert "B11" in page                      # the example Section 2 holding fills rows 11-12
+        assert any(l.outstanding_jod is not None for l, _, _ in db.all_files())
+        # a figure the bank types in replaces the example
+        own = c.get("/report?total=1000000&assets=2000000").text
+        assert "Example value for the demo." not in own and "1,000,000" in own
+        assert "soon: D.mvp" in c.get("/apply").text and '"mvp": true' in c.get("/apply").text

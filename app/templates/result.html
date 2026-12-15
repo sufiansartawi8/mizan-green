@@ -119,7 +119,7 @@
 {% if res.lines %}<p class="help">{{ t("Split loan: each line's score, weighted by its amount. A line with no taxonomy activity scores 0.") }}</p>{% endif %}
 <table style="margin-top:8px">
 <tr><td class="mute">{{ t("Counts in Template 3") }}</td><td class="n">{{ "{:,.0f}".format(green_jod if state.status == 'confirmed' else 0) }} / {{ "{:,.0f}".format(loan.amount_jod) }}</td></tr>
-{% if impact.tco2e is defined and hv in ('green','amber') %}<tr><td class="mute">{{ t("Impact estimate") }}<br><small>{{ t("tCO₂e per year, draft grid factor") }}</small></td><td class="n">{{ impact.tco2e }}</td></tr>{% endif %}
+{% if not mvp and impact.tco2e is defined and hv in ('green','amber') %}<tr><td class="mute">{{ t("Impact estimate") }}<br><small>{{ t("tCO₂e per year, draft grid factor") }}</small></td><td class="n">{{ impact.tco2e }}</td></tr>{% endif %}
 </table>
 </section>
 {% if not mvp %}<form class="card" id="asset" method="post" action="/loan/{{ loan.id }}/asset">

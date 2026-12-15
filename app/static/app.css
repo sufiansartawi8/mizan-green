@@ -610,3 +610,13 @@ main:has(.wiz.wide){max-width:980px}
 @media(max-width:560px){.s3 li span{display:none}.s3 li.on span{display:inline}.s3{grid-template-columns:auto 1fr auto}.s3 li.on{grid-column:auto}.tiles{grid-template-columns:1fr}.tile{min-height:0}}
 .live .three-i{flex-direction:column!important;align-items:flex-start!important;gap:6px}.live .pill{white-space:normal;text-align:start}
 .soon{margin:10px 0 0;font-size:14px}.soon small{color:var(--mute)}
+
+/* v9: coming-soon choice, CBJ report sources */
+.choice[disabled]{opacity:.6;cursor:not-allowed;background:var(--tint)}.choice[disabled]:hover{border-color:#aab4bd;box-shadow:none}.choice[disabled]::after{display:none}
+.reporthead{display:flex;flex-wrap:wrap;gap:12px;align-items:end;justify-content:space-between;margin:14px 0 16px}
+.reporthead form{display:flex;gap:8px;align-items:center;margin:0}.reporthead label{margin:0;white-space:nowrap}.reporthead select{width:auto;min-width:220px}
+.sources td{vertical-align:top}.sources td.n{white-space:nowrap;font-weight:600}
+.hero .sub{border-top:0;margin-top:0;padding-top:0}.hero h1{margin:4px 0 6px}
+.s3 li span{white-space:normal;line-height:1.25}
+.fold>summary h2{margin:0;display:inline}
+@media(max-width:560px){.sources td.n{font-size:13px;padding-inline-start:6px}.sources .pill{white-space:normal}.reporthead select{min-width:0;width:100%}.reporthead form{flex:1 1 100%}.reporthead .btn{flex:1 1 100%}}

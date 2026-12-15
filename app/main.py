@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 import os
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 from urllib.parse import quote
 
@@ -65,6 +65,7 @@ def _seed():
         seed_book(BANKS)
         for n in range(0 if features.MVP else 3):      # Basalt Bank shows the "both" view: tickets plus loans from its loan system
             api_file("basalt-bank", demo_api_loan(n))
+        demo_bank_figures()
     from .i18n import absorb
     absorb(load_activities().values())
 
@@ -561,6 +562,7 @@ def demo_reset():
         seed_book(BANKS)
         for n in range(0 if features.MVP else 3):
             api_file("basalt-bank", demo_api_loan(n))
+        demo_bank_figures()
     r = RedirectResponse("/workflow/sme?reset=1", status_code=303)
     for k in ("staff_bank", "staff_user", "wf_loan"):
         r.delete_cookie(k)
@@ -1432,11 +1434,39 @@ def other_green(slug: str, period_end: date, assets: float | None = None) -> tup
     return OtherGreen(sum(i["stock_jod"] for i in items), sum(i["flow_jod"] for i in items), assets, len(items)), items
 
 
+def demo_bank_figures() -> None:
+    """MVP demo only: what a bank's core banking export would bring, so the CBJ report opens filled.
+    Loans granted before the current half-year get an example outstanding balance (90% of the amount),
+    and each bank gets one example Section 2 holding. Fictional values, labelled as examples on the page."""
+    if not features.MVP:
+        return
+    start_, end_ = half_year(date.today())
+    for loan, _res, meta in db.all_files():
+        if meta.get("bank") and loan.granted_on < start_ and loan.outstanding_jod is None:
+            db.set_outstanding(loan.id, round(loan.amount_jod * 0.9, -2))
+    for slug in BANKS:
+        if ws.get_setting(f"other:{slug}") is None:
+            ws.set_setting(f"other:{slug}", [{
+                "id": "example1", "period_end": end_.isoformat(), "kind": "Green sukuk",
+                "name": "Example green sukuk holding", "basis": "Example entry for the demo",
+                "stock_jod": 500000.0, "flow_jod": 0.0, "by": "Example data", "at": date.today().isoformat()}])
+
+
+def report_defaults(total: float | None, assets: float | None) -> tuple[float | None, float | None, bool]:
+    """In the MVP demo the bank-wide totals arrive pre-filled with example values. -> (total, assets, is_example)"""
+    if features.MVP and total is None and assets is None:
+        return features.EXAMPLE_TOTALS["total"], features.EXAMPLE_TOTALS["assets"], True
+    return total, assets, False
+
+
 @app.get("/report", response_class=HTMLResponse)
 def report(request: Request, period_end: str | None = None, total: float | None = None,
            bank_name: str | None = None, assets: float | None = None):
     pe = date.fromisoformat(period_end) if period_end else date.today()
     start_, end_ = half_year(pe)
+    total, assets, example_totals = report_defaults(total, assets)
+    prev_end = half_year(date.today())[0] - timedelta(days=1)
+    periods = [half_year(date.today()), half_year(prev_end)]
     sb = staff_bank(request)
     bank = bank_name or sb["name"]
     files = [f for f in db.all_files() if f[2].get("bank") == sb["slug"]]
@@ -1467,6 +1497,7 @@ def report(request: Request, period_end: str | None = None, total: float | None 
         "export": ws.get_setting(f"export:{sb['slug']}"), "export_err": request.query_params.get("export_err"),
         "n_with_balance": sum(1 for c in counted if c["loan"].outstanding_jod is not None),
         "other": other, "items": items, "INSTRUMENTS": INSTRUMENTS, "other_err": request.query_params.get("other_err"),
+        "example_totals": example_totals, "periods": periods, "period": (start_, end_),
     })
 
 
@@ -1566,6 +1597,7 @@ def report_xlsx(request: Request, period_end: str | None = None, total: float | 
     if not can(user, "report"):
         return _deny(request, "Only reporting users and admins can download Template 3.")
     ws.log(sb["slug"], None, user["name"], user["role"], "Downloaded Template 3", f"period end {pe}")
+    total, assets, _ = report_defaults(total, assets)
     bank = bank_name or sb["name"]
     files = [f for f in db.all_files() if f[2].get("bank") == sb["slug"]]
     data = build_xlsx([(l, r) for l, r, _ in files], pe, total, bank, confirmed_ids(files),

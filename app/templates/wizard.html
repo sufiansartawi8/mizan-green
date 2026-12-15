@@ -105,8 +105,8 @@ function choices(title, sub, opts, key, after) {
   const n = el(`<div>${title ? `<h1>${title}</h1>` : ''}${sub ? `<p class="mute">${sub}</p>` : ''}<div class="choices"></div></div>`);
   const c = n.querySelector('.choices');
   opts.forEach(o => {
-    const b = el(`<button type="button" class="choice ${S[key] === o.v ? 'sel' : ''}"><span><b>${esc(o.l)}</b>${o.d ? `<small>${esc(o.d)}</small>` : ''}</span></button>`);
-    b.onclick = () => { S[key] = o.v; if (after) after(o.v); go(1); };
+    const b = el(`<button type="button" class="choice ${S[key] === o.v ? 'sel' : ''}" ${o.soon ? 'disabled' : ''}><span><b>${esc(o.l)}</b>${o.d ? `<small>${esc(o.d)}</small>` : ''}</span>${o.soon ? `<span class="pill plain">${tr('Coming soon')}</span>` : ''}</button>`);
+    if (!o.soon) b.onclick = () => { S[key] = o.v; if (after) after(o.v); go(1); };
     c.appendChild(b);
   });
   return n;
@@ -152,8 +152,8 @@ function stQuote() {
 function stBorrowerType() {
   return choices(B ? tr('Who is applying?') : tr('Who is borrowing?'), B ? tr('A few quick questions. No documents needed to start.') : tr('Start with the customer. The tool suggests the taxonomy activity later.'), [
     {v: 'sme', l: tr('Small or medium business (MSME)')},
-    {v: 'corporate', l: tr('Large company')},
     {v: 'individual', l: tr('Individual / household')},
+    {v: 'corporate', l: tr('Large company'), soon: D.mvp},
   ], 'btype');
 }
 // 2. basics
