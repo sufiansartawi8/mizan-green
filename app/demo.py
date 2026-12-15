@@ -50,9 +50,48 @@ CASES = [
      {**EV_OK, "powertrain": "Hybrid (HEV)"}),
     ("DEMO-06", "Petra View Hotel", "sme", "construction.ee_equipment", 32000, "Tourism, Hotels and Restaurants", "Hotels, Restaurants, and Amusement Parks", EE_OK),
     ("DEMO-07", "Clinic building retrofit", "sme", "construction.building_retrofit", 55000, "Services and Public Facilities", "Educational, Healthcare, and Cultural Institutions", RETRO_AMBER),
-    ("DEMO-08", "Office retrofit, no evidence", "corporate", "construction.building_retrofit", 120000, "Construction, excluding the housing sector", "Private Organizations, Companies and Firms",
+    ("DEMO-08", "Office retrofit, no evidence", "sme", "construction.building_retrofit", 120000, "Construction, excluding the housing sector", "Private Organizations, Companies and Firms",
      {**RETRO_AMBER, "reduction_20": "No or not demonstrated", "energy_reduction_pct": 15}),
 ]
+
+
+# Ready demo cases: one per result, each a borrower application the home page opens on the user side and the bank side.
+# Fictional people and businesses. (key, reference, borrower, type, activity, amount JD, sector, section, answers)
+READY = [
+    ("green", "CASE-GREEN", "Hadeel Carpentry (rooftop solar)", "sme", "energy.solar_pv", 38000,
+     "Industrial sector", None, {**SOLAR_OK, "capacity_kwp": 55, "annual_generation_kwh": 90000}),
+    ("amber", "CASE-AMBER", "Al-Shifa Clinic (building retrofit)", "sme", "construction.building_retrofit", 52000,
+     "Services and Public Facilities", "Educational, Healthcare, and Cultural Institutions", RETRO_AMBER),
+    ("red", "CASE-RED", "Sami T. (hybrid car)", "individual", "transport.passenger_vehicles", 22000,
+     "Cars Financing", "Including: Hybrid cars", {**EV_OK, "powertrain": "Hybrid (HEV)"}),
+    ("evidence", "CASE-EVIDENCE", "Rana S. (used electric car)", "individual", "transport.passenger_vehicles", 14000,
+     "Cars Financing", None, {**EV_OK, "condition": "Used"}),
+]
+
+
+def seed_ready_cases() -> None:
+    """Each case is a borrower application sent to the fictional Demo Bank, so it shows on both sides.
+    Tracking code 123456 (no SMS is sent in the demo)."""
+    today = date.today()
+    for key, ref, name, btype, act, amt, sector, section, answers in READY:
+        loan = LoanRequest(bank_ref=ref, borrower_name=name, borrower_type=btype, activity_id=act, amount_jod=amt,
+                           cbj_sector=sector, cbj_section=section, governorate="Capital Governorate",
+                           granted_on=today, answers=answers)
+        res = screen(loan)
+        meta = {"bank": "demo-bank", "channel": "borrower_link", "sme_token": f"case-{key}", "case": key}
+        sent = res.verdict.value != "red"            # a Red result has nothing to send: the borrower sees why, and stops
+        if sent:
+            meta |= {"sent_at": f"{today.isoformat()}T08:00:00+00:00", "ticket": "new",
+                     "sme_contact": "07X XXX XXXX (demo)", "sme_code": "123456"}
+        lid = db.save(loan, res, meta)
+        db.update_meta(lid, app=lid)
+        if sent:
+            ws.log("demo-bank", lid, "SME (no account)", "borrower", "Sent to bank", "one-time code issued (mock)")
+
+
+def ready_case(key: str):
+    """-> (loan, result, meta) of a ready case, or None."""
+    return next((f for f in db.all_files() if f[2].get("case") == key and f[2].get("app") == f[0].id), None)
 
 
 def seed_if_empty() -> int:
@@ -123,6 +162,7 @@ def seed_if_empty() -> int:
     db.save(lapsed, res, {"bank": "olive-bank", "ticket": "approved", "channel": "borrower_link", "sent_at": "2026-08-02T08:00:00+00:00",
                           "checked": checked, "approved_at": "2026-08-18", "disbursed_at": "2026-08-20",
                           "proof_deadline": "2026-11-18"})
+    seed_ready_cases()
     return len(CASES) + len(extra) + len(bank_files) + 2
 
 

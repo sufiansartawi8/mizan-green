@@ -620,3 +620,8 @@ main:has(.wiz.wide){max-width:980px}
 .s3 li span{white-space:normal;line-height:1.25}
 .fold>summary h2{margin:0;display:inline}
 @media(max-width:560px){.sources td.n{font-size:13px;padding-inline-start:6px}.sources .pill{white-space:normal}.reporthead select{min-width:0;width:100%}.reporthead form{flex:1 1 100%}.reporthead .btn{flex:1 1 100%}}
+
+/* v10: ready examples on the home page */
+.cases{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-top:12px}
+.case{border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px;justify-content:space-between}
+.case b{display:block;margin-top:8px;font-size:15.5px}.case .cta{display:flex;gap:8px;margin:0}.case .cta .btn{flex:1;padding:8px 10px;font-size:14px;text-align:center;justify-content:center}
