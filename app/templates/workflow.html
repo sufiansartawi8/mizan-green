@@ -55,11 +55,11 @@
 {% if x %}<p><span class="pill {{ x.state.potential or x.res.verdict.value }}">{{ t(x.state.headline) if x.state.headline else t(VERDICT_SHORT[x.res.verdict.value]) }}</span> <bdi class="num">{{ x.res.loan_score if x.res.loan_score is not none else "–" }} / 100</bdi></p>
 <div class="acts"><a class="btn alt go" href="{{ sme_url }}">{{ t("Open my dashboard") }}</a></div>{% endif %}{% endcall %}
 
-{% call step(t("Compare the banks' green loans and send"), done=x and x.sent, ready=x) %}
-<p>{{ t("Every bank with a green loan for this project is listed with its rate and repayment period. The SME ticks one bank or several and gives a mobile number or email. Each bank receives its own copy.") }}</p>
+{% call step(t("Send the request to a bank") if mvp else t("Compare the banks' green loans and send"), done=x and x.sent, ready=x) %}
+<p>{% if mvp %}{{ t("The SME picks a bank and gives a mobile number or email. The bank receives the answers, the result and the documents. Comparing offers from several banks is coming soon.") }}{% else %}{{ t("Every bank with a green loan for this project is listed with its rate and repayment period. The SME ticks one bank or several and gives a mobile number or email. Each bank receives its own copy.") }}{% endif %}</p>
 {% if x and x.sent %}<p>{{ t("Sent to") }} <b>{{ bname(wbank) }}</b></p>
 {% elif x %}<p class="mute">{{ t("{n} banks have a green loan for this").replace("{n}", offers|length|string) }}</p>
-<div class="acts"><a class="btn alt go" href="{{ sme_url }}#offers">{{ t("Pick a bank myself") }}</a>{{ fill("send", t("Send to two banks with example data")) }}</div>{% endif %}{% endcall %}
+<div class="acts"><a class="btn alt go" href="{{ sme_url }}#offers">{{ t("Pick a bank myself") }}</a>{{ fill("send", t("Send it with example data") if mvp else t("Send to two banks with example data")) }}</div>{% endif %}{% endcall %}
 
 {% call step(t("Keep the reference and the code"), done=x and x.sent, ready=x and x.sent) %}
 <p>{{ t("The SME gets a reference and a one-time code by SMS or email, and uses them to come back from any device. No password.") }}</p>
@@ -77,17 +77,18 @@
 {% if x and x.sent %}<p><span class="pill {{ TICKET[x.ticket][1] }}">{{ t(TICKET[x.ticket][0]) }}</span> {{ t(SME_STATUS[x.ticket]) }}</p>
 <div class="acts"><a class="btn alt go" href="{{ sme_url }}">{{ t("Open my dashboard") }}</a><a class="btn alt go" href="/workflow/bank">{{ t("Go to the bank workflow") }}</a></div>{% endif %}{% endcall %}
 
-{% call step(t("Receive the decision and the loan"), done=x and x.disbursed, ready=x and x.approved) %}
+{% call step(t("Receive the decision and the loan"), done=x and (x.approved if mvp else x.disbursed), ready=x and x.approved) %}
 <p>{{ t("The bank approves, subject to any document still missing. The credit decision and the loan terms stay with the bank.") }}</p>
 {% if x and x.disbursed %}<p>{{ t("Disbursed") }} <span class="ref">{{ x.meta.disbursed_at }}</span></p>{% endif %}{% endcall %}
 
-{% call step(t("Send meter readings at 6 and 12 months"), done=false, ready=x and x.disbursed) %}
-<p>{{ t("A reading or a photo of the meter. The bank compares it with the estimate, which gives the energy and CO₂ figures it reports. Later phase: built, but outside the pilot.") }}</p>{% endcall %}
+{% if not mvp %}{% call step(t("Send meter readings at 6 and 12 months"), done=false, ready=x and x.disbursed) %}
+<p>{{ t("A reading or a photo of the meter. The bank compares it with the estimate, which gives the energy and CO₂ figures it reports. Later phase: built, but outside the pilot.") }}</p>{% endcall %}{% endif %}
 
 {% else %}
 {% call step(t("Set up the bank's workspace"), done=true) %}
 <p>{{ t("Named users with a role each (admin, loan officer, reporting), the bank's green loan offers and its branding. In a pilot the users come from the bank's own sign-in.") }}</p>
-<div class="acts"><a class="btn alt go" href="/admin{{ bq }}">{{ t("Open the admin page") }}</a></div>{% endcall %}
+{% if mvp %}<p>{{ t("The bank also chooses how requests reach it: lead generation (live), integration with its own loan system by API (coming soon), or both.") }}</p>{% endif %}
+<div class="acts"><a class="btn alt go" href="/admin{{ bq }}">{{ t("Open the admin page") }}</a>{% if mvp %}<a class="btn alt" href="/admin{{ bq }}#connect">{{ t("How this bank connects") }}</a>{% endif %}</div>{% endcall %}
 
 {% call step(t("Receive the request, already screened"), done=x and x.sent, ready=x) %}
 <p>{{ t("When an SME sends a request it appears in the bank's ticket list with its result, score and missing documents. A loan started at the branch is screened the same way by the officer.") }}</p>
@@ -101,14 +102,14 @@
 <div class="acts"><a class="btn alt go" href="/loan/{{ x.loan.id }}{{ bq }}">{{ t("Open the loan file") }}</a></div>{% endif %}{% endcall %}
 
 {% call step(t("Verify the documents"), done=x and x.verified, ready=x and x.sent) %}
-<p>{{ t("The officer ticks each document once checked. Grades run from A (third-party document, checked) to D (missing). The result stays Provisional until every document is at A or B.") }}</p>
+<p>{{ t("The officer ticks each document once checked. Grades run from A (third-party document, checked) to D (missing). The result stays Provisional until every document is at A or B.") }}{% if mvp %} {{ t("Then it is Confirmed and counts in Template 3. A second sign-off by credit risk is coming soon.") }}{% endif %}</p>
 {% if x and x.sent %}<p><bdi class="num">{{ x.n_checked }} / {{ x.n_docs }}</bdi> {{ t("verified") }}</p>
 <div class="acts"><a class="btn alt go" href="/loan/{{ x.loan.id }}{{ bq }}#docs">{{ t("Verify them myself") }}</a>{% if not x.verified %}{{ fill("upload,verify", t("Verify with example data")) }}{% endif %}</div>{% endif %}{% endcall %}
 
-{% call step(t("Credit risk signs off the green result"), done=x and x.signed, ready=x and x.verified) %}
+{% if not mvp %}{% call step(t("Credit risk signs off the green result"), done=x and x.signed, ready=x and x.verified) %}
 <p>{{ t("A second person confirms the result before it counts: the officer who verified the documents cannot sign off their own file, and any later change to the file removes the sign-off. Only then is the loan Confirmed Green.") }}</p>
 {% if x and x.verified %}<p>{% if x.signed %}<span class="ok">{{ t("Signed off") }}</span> · {{ t(x.meta.signoff.by) }}{% else %}<span class="wait">{{ t("Awaiting sign-off") }}</span>{% endif %}</p>
-<div class="acts"><a class="btn alt go" href="/loan/{{ x.loan.id }}{{ bq }}#signoff">{{ t("Sign off on the loan file") }}</a>{% if not x.signed %}{{ fill("signoff", t("Sign off with example data")) }}{% endif %}</div>{% endif %}{% endcall %}
+<div class="acts"><a class="btn alt go" href="/loan/{{ x.loan.id }}{{ bq }}#signoff">{{ t("Sign off on the loan file") }}</a>{% if not x.signed %}{{ fill("signoff", t("Sign off with example data")) }}{% endif %}</div>{% endif %}{% endcall %}{% endif %}
 
 {% call step(t("Decide: approve, reject or ask for documents"), done=x and x.approved, ready=x and x.sent) %}
 <p>{{ t("Every action is logged with the user's name and the SME's status page updates at once. The green result supports the credit decision; it does not replace it.") }}</p>
@@ -119,9 +120,9 @@
 <p>{{ t("A one-page record for the credit file: result, every criterion with its source, evidence grades, the log and sign-off lines. Print it or save it as PDF.") }}</p>
 {% if x and x.sent %}<div class="acts"><a class="btn alt go" href="/loan/{{ x.loan.id }}/memo{{ bq }}">{{ t("Open the screening memo") }}</a></div>{% endif %}{% endcall %}
 
-{% call step(t("Disburse against proof and monitor"), done=x and x.disbursed, ready=x and x.approved) %}
+{% if not mvp %}{% call step(t("Disburse against proof and monitor"), done=x and x.disbursed, ready=x and x.approved) %}
 <p>{{ t("Disbursement starts the deadline for any proof still missing; a loan whose proof never arrives lapses and leaves the report. Meter readings at 6 and 12 months feed the energy and CO₂ figures on the dashboard. Later phase: built, but outside the pilot.") }}</p>
-{% if x and x.approved %}<div class="acts"><a class="btn alt go" href="/loan/{{ x.loan.id }}/track">{{ t("Open loan status") }}</a><a class="btn alt go" href="/dashboard{{ bq }}">{{ t("Open the dashboard") }}</a>{% if not x.disbursed %}{{ fill("disburse", t("Record disbursement with example data")) }}{% endif %}</div>{% endif %}{% endcall %}
+{% if x and x.approved %}<div class="acts"><a class="btn alt go" href="/loan/{{ x.loan.id }}/track">{{ t("Open loan status") }}</a><a class="btn alt go" href="/dashboard{{ bq }}">{{ t("Open the dashboard") }}</a>{% if not x.disbursed %}{{ fill("disburse", t("Record disbursement with example data")) }}{% endif %}</div>{% endif %}{% endcall %}{% endif %}
 
 {% call step(t("Upload the loan export"), done=false, ready=x and x.sent) %}
 <p>{{ t("Balances at period end come from the bank's core banking system as a CSV or Excel file. Until it is uploaded the tool uses the amount granted.") }}</p>

@@ -34,7 +34,7 @@
 <a href="/dashboard" class="{{ 'on' if path == '/dashboard' }}">{{ t("Dashboard") }}</a>
 <a href="/officer" class="{{ 'on' if path == '/officer' or path.startswith('/loan') }}">{{ t("Screened loans") if mode == 'api' else t("Tickets") }}</a>
 <a href="/report" class="{{ 'on' if path == '/report' }}">{{ t("CBJ report") }}</a>
-<a href="/portfolio" class="{{ 'on' if path == '/portfolio' }}">{{ t("Monitoring") }}</a>
+{% if not mvp %}<a href="/portfolio" class="{{ 'on' if path == '/portfolio' }}">{{ t("Monitoring") }}</a>{% endif %}
 <a href="/admin" class="{{ 'on' if path == '/admin' }}">{{ t("Settings") }}</a>
 <a href="/workflow/bank">{{ t("How it works") }}</a></nav>
 {% if mode != 'api' %}<a class="btn sidecta" href="/start">{{ t("Add a walk-in application") }}</a>{% else %}<p class="sidenote">{{ t("Loans arrive from the bank's loan system.") }}</p>{% endif %}</aside>
@@ -45,6 +45,6 @@
 {{ self.body() }}
 </main>{% endif %}
 {% if bank %}<footer><span>{{ t("Green check by Ishara") }}</span><span>{{ t("Fictional bank for this demo. Not an offer of credit.") }}</span></footer>
-{% else %}<footer><span>{{ t(BRAND) }} · ECO Consult</span><span>{{ t("Example data and fictional banks. Rule wording follows the JNGT and the CBJ FAQs. Not a credit decision.") }}</span><a href="/rules">{{ t("Rule library") }}</a><a href="/portfolio">{{ t("Portfolio (later phase)") }}</a></footer>{% endif %}
+{% else %}<footer><span>{{ t(BRAND) }} · ECO Consult</span><span>{{ t("Example data and fictional banks. Rule wording follows the JNGT and the CBJ FAQs. Not a credit decision.") }}</span><a href="/rules">{{ t("Rule library") }}</a>{% if not mvp %}<a href="/portfolio">{{ t("Portfolio (later phase)") }}</a>{% endif %}</footer>{% endif %}
 </body>
 </html>

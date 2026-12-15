@@ -6,13 +6,13 @@
 <div class="herotext">
 <p class="eyebrow">{{ t("Green loans in Jordan") }}</p>
 <h1>{{ t("Green loans, checked once and followed to the end") }}</h1>
-<p>{{ t("Businesses find out if their project qualifies for a green loan and apply to several banks with one form. Banks receive requests already checked against Jordan's green rules, and their green lending report fills itself.") }}</p>
+<p>{% if mvp %}{{ t("Businesses find out if their project qualifies for a green loan and send the request to their bank. Banks receive requests already checked against Jordan's green rules, and their green lending report fills itself.") }}{% else %}{{ t("Businesses find out if their project qualifies for a green loan and apply to several banks with one form. Banks receive requests already checked against Jordan's green rules, and their green lending report fills itself.") }}{% endif %}</p>
 <div class="herocta"><a class="btn light go" href="/users">{{ t("I want a green loan") }}</a><a class="btn outline" href="/dashboard">{{ t("I work at a bank") }}</a></div>
 </div>
 <div class="herostack" aria-hidden="true">
 <img class="float f1" src="/static/icons/coin.png" alt=""><img class="float f2" src="/static/icons/seedling.png" alt="">
 <div class="hc c1"><span>{{ t("CBJ report") }}</span></div>
-<div class="hc c2"><span>{{ t("Bank offers") }}</span></div>
+<div class="hc c2"><span>{{ t("Sent to the bank") if mvp else t("Bank offers") }}</span></div>
 <div class="hc c3"><span class="hcrow"><b>{{ t("Green score") }}</b><em>{{ t("Excellent") }}</em></span><small>{{ t("Rooftop solar, 120 kWp") }}</small><strong>92<i>/100</i></strong></div>
 </div>
 </section>
@@ -21,6 +21,12 @@
 <div class="lanehead"><div><img class="ico3" src="/static/icons/money_bag.png" alt=""><p class="kicker">{{ t("For businesses and individuals") }}</p><h2>{{ t("How it works for users") }}</h2></div>
 <a class="btn go" href="/users">{{ t("Go to Users") }}</a></div>
 {{ flow([
+ ("Select what you finance", "Solar, equipment, a building, a vehicle"),
+ ("Answer the questions", "Each one explained in plain words"),
+ ("See your result", "Three results, with the reasons"),
+ ("Send to your bank", "One tap, with your documents"),
+ ("Follow the bank's answer", "A reference and a code, no password"),
+] if mvp else [
  ("Answer a few questions", "About 5 minutes, no account"),
  ("Get your green score", "With the reasons and how to raise it"),
  ("Compare bank offers", "Send to one bank or several"),
@@ -30,12 +36,18 @@
 ]) }}
 </section>
 
-<div class="handoff" aria-hidden="true"><span>{{ t("The request reaches each bank the user picked") }}</span></div>
+<div class="handoff" aria-hidden="true"><span>{{ t("The request reaches the bank the user picked") if mvp else t("The request reaches each bank the user picked") }}</span></div>
 
 <section class="card lane bank">
 <div class="lanehead"><div><img class="ico3" src="/static/icons/bank.png" alt=""><p class="kicker">{{ t("For banks") }}</p><h2>{{ t("How it works for banks") }}</h2></div>
 <a class="btn go" href="/dashboard">{{ t("Go to Banks") }}</a></div>
 {{ flow([
+ ("Receive a ticket", "Already checked, or entered at the branch"),
+ ("Open the loan file", "Three results, each with its JNGT page"),
+ ("Verify the documents", "Tick each one off"),
+ ("Decide", "Approve, reject or ask for more"),
+ ("Export CBJ Template 3", "Confirmed Green loans, filled in"),
+] if mvp else [
  ("Receive a ticket", "Already checked, with a score"),
  ("Open the file", "Result, reasons and sources"),
  ("Check the documents", "Tick each one off"),
@@ -43,6 +55,8 @@
  ("Pay out and monitor", "Proof first, then meter readings"),
  ("Report to the CBJ", "Green lending figures filled in"),
 ]) }}
+{% if mvp %}<p class="help" style="margin-top:12px"><b>{{ t("How the bank connects") }}:</b> <span class="pill green plain">{{ t("Live") }}</span> {{ t("Lead generation") }} · <span class="pill plain">{{ t("Coming soon") }}</span> {{ t("Bank system integration (API)") }} · <span class="pill plain">{{ t("Coming soon") }}</span> {{ t("Both") }}. <a href="/admin#connect">{{ t("Set in the bank's settings") }}</a></p>
+<details class="more"><summary>{{ t("Coming soon") }} <span class="pill plain">{{ COMING_SOON|length }}</span></summary>{% for a, b in COMING_SOON %}<p class="soon"><b>{{ t(a) }}</b><br><small>{{ t(b) }}</small></p>{% endfor %}</details>{% endif %}
 </section>
 <p class="help">{{ t("Every bank shown is fictional and all data is example data.") }}</p>
 {% endblock %}

@@ -125,7 +125,7 @@ function stIntro() {
     <div class="steps3">
       <div><span><b>${tr('Tell us about your project')}</b><small>${tr('One short question per screen. Not sure? Tap "Not sure yet" and carry on.')}</small></span></div>
       <div><span><b>${tr('Get your green score')}</b><small>${tr('See why, and what would raise it.')}</small></span></div>
-      <div><span><b>${tr('Compare green loan offers')}</b><small>${tr('Banks with a matching green loan. Pick one and send in one tap. Follow it with a code, no password.')}</small></span></div>
+      <div><span><b>${D.mvp ? tr('Send it to your bank') : tr('Compare green loan offers')}</b><small>${D.mvp ? tr('Pick your bank and send in one tap. Follow it with a code, no password.') : tr('Banks with a matching green loan. Pick one and send in one tap. Follow it with a code, no password.')}</small></span></div>
     </div><button type="button" class="next go">${tr('Start')}</button></div>`);
   n.querySelector('.next').onclick = () => go(1);
   return n;
@@ -187,7 +187,7 @@ function stAmount() {
   return fields(B ? tr('How much do you want to borrow?') : tr('Loan amount'), '',
     `<label>${tr('Amount (JD)')}</label><input id="amt" type="number" inputmode="decimal" min="1" value="${esc(S.amount)}">
      ${B ? '' : `<label>${tr('Date granted')}</label><input id="dt" type="date" value="${esc(S.date || D.today)}">
-     <label>${tr('Asset identifier')} <small>${tr('optional')}</small></label><input id="aid" maxlength="60" dir="ltr" value="${esc(S.asset)}"><p class="help">${tr('Chassis number (VIN), electricity meter number, land plot number or quotation number. Used only to spot the same asset financed twice at this bank.')}</p>`}`,
+     ${D.mvp ? '<input id="aid" type="hidden" value="">' : `<label>${tr('Asset identifier')} <small>${tr('optional')}</small></label><input id="aid" maxlength="60" dir="ltr" value="${esc(S.asset)}"><p class="help">${tr('Chassis number (VIN), electricity meter number, land plot number or quotation number. Used only to spot the same asset financed twice at this bank.')}</p>`}`}`,
     n => { S.amount = n.querySelector('#amt').value; S.date = B ? D.today : n.querySelector('#dt').value; if (!B) S.asset = n.querySelector('#aid').value.trim();
            if (!(+S.amount > 0)) return err(n, tr('Enter the loan amount.')); });
 }

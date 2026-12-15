@@ -215,6 +215,7 @@ def file_state(act: Activity | None, res: ScreeningResult, checked: dict[str, bo
         if is_lapsed(meta):
             return FileState("lapsed", "Lapsed", best, docs)
         return FileState("provisional", f"Provisional {best.title()}", best, docs)
-    if not signed_off(res, checked, meta):
+    from . import features
+    if not features.MVP and not signed_off(res, checked, meta):
         return FileState("verified", f"{best.title()} awaiting sign-off", best, docs)
     return FileState("confirmed", f"Confirmed {best.title()}", best, docs)

@@ -20,6 +20,7 @@ from .suggest import suggestions
 from . import applications as apps
 from . import breakdown
 from . import duplicates
+from . import features
 from .scorecard import sme_card
 from .models import BorrowerType, LoanLine, LoanRequest, ScreeningResult
 from .template3 import VERDICT_LABEL, OtherGreen, aligned_amount, build_xlsx, compute, eligible_share, half_year, parts
@@ -34,7 +35,7 @@ def _lang_ctx(request):
     lang = request.cookies.get("lang", "en")
     from .i18n import make_t, money
     t = make_t(lang)
-    return {"lang": lang, "t": t,
+    return {"lang": lang, "t": t, "mvp": features.MVP, "COMING_SOON": features.COMING_SOON,
             "aname": lambda a: (getattr(a, "name_ar", None) or t(a.name)) if lang == "ar" else a.name,
             "bname": lambda b: (b.get("name_ar") if lang == "ar" else None) or b["name"],
             "jd": lambda x, unit=True: money(x, lang, unit)}
@@ -62,7 +63,7 @@ def _seed():
     if fresh and os.environ.get("DEMO_BOOK", "1") != "0":
         from .demo_book import seed_book
         seed_book(BANKS)
-        for n in range(3):      # Basalt Bank shows the "both" view: tickets plus loans from its loan system
+        for n in range(0 if features.MVP else 3):      # Basalt Bank shows the "both" view: tickets plus loans from its loan system
             api_file("basalt-bank", demo_api_loan(n))
     from .i18n import absorb
     absorb(load_activities().values())
@@ -119,7 +120,7 @@ def offer_for(bank: dict, activity_id: str | None) -> dict:
 def matching_offers(activity_id: str | None) -> list[dict]:
     """Marketplace: every bank with a dedicated green product for this activity (fictional banks)."""
     out = []
-    takes_leads = [s for s in BANKS if _bank(s)["integration"] != "api"]   # API-only banks take no leads
+    takes_leads = [s for s in BANKS if view_mode(_bank(s)) != "api"]   # API-only banks take no leads
     for slug in takes_leads:
         b = _bank(slug)
         p = next((p for p in b["products"] if activity_id in p["activities"]), None)
@@ -184,7 +185,7 @@ def _start_page(request: Request, bank: dict | None, borrower: bool = False):
                        if not (borrower and f.key in BANK_SIDE_FIELDS)]} for i in order},
         "explain": EXPLAIN["questions"], "auto": auto, "cards": EXPLAIN["cards"],
         "guided": [i for i in EXPLAIN["cards"] if i in acts] + [a.id for a in guided if a.id not in EXPLAIN["cards"]],
-        "borrower": borrower,
+        "borrower": borrower, "mvp": features.MVP,
         "bank": {"slug": bank["slug"], "name": bank["name"]} if bank else None,
         "banks": [{"slug": k, "name": v["name"], "name_ar": v.get("name_ar"), "tagline": v["tagline"],
                    "logo": templates.env.from_string('{% from "_logo.html" import logo %}{{ logo(b, 40) }}').render(b=v)}
@@ -297,11 +298,17 @@ def _staff(request: Request, name: str, ctx: dict, lock: str | None = None):
     sb = staff_bank(request, lock)
     su = staff_user(request, sb)
     r = templates.TemplateResponse(request, name, {
-        **ctx, "staff_bank": sb, "staff_user": su, "mode": sb["integration"], "SOURCE": SOURCE, "all_banks": BANKS, "bank_users": ws.users(sb["slug"]),
+        **ctx, "staff_bank": sb, "staff_user": su, "mode": view_mode(sb), "SOURCE": SOURCE, "all_banks": BANKS, "bank_users": ws.users(sb["slug"]),
         "lock_bank": bool(lock), "can": lambda a: can(su, a), "TICKET": ws.TICKET})
     r.set_cookie("staff_bank", sb["slug"], max_age=3600 * 24 * 30)
     r.set_cookie("staff_user", str(su["id"]), max_age=3600 * 24 * 30)
     return r
+
+
+def view_mode(sb: dict) -> str:
+    """Which bank view to show. In the MVP demo every bank works as lead generation; the bank's
+    choice of API or both is saved in Settings and applies once the connection is built."""
+    return "leads" if features.MVP else sb["integration"]
 
 
 # Where a file came from: the borrower link, the branch, or the bank's own loan system.
@@ -552,7 +559,7 @@ def demo_reset():
     if fresh and os.environ.get("DEMO_BOOK", "1") != "0":
         from .demo_book import seed_book
         seed_book(BANKS)
-        for n in range(3):      # Basalt Bank shows the "both" view: tickets plus loans from its loan system
+        for n in range(0 if features.MVP else 3):
             api_file("basalt-bank", demo_api_loan(n))
     r = RedirectResponse("/workflow/sme?reset=1", status_code=303)
     for k in ("staff_bank", "staff_user", "wf_loan"):
@@ -710,7 +717,7 @@ def loan_view(request: Request, loan_id: int):
     st = _state(loan_id, res, meta)
     return _staff(request, "result.html", {
         "loan": loan, "res": res, "act": act, "impact": impact(loan), "grid_ef": GRID_EF,
-        "doc_qs": doc_questions(act, res, st), "dups": duplicates.find(loan, meta, db.all_files()),
+        "doc_qs": doc_questions(act, res, st), "dups": [] if features.MVP else duplicates.find(loan, meta, db.all_files()),
         "state": st, "meta": meta, "tips": suggestions(loan, res),
         "home_bank": BANKS.get(meta.get("bank", "")), "uploads": db.uploads_for(loan_id),
         "ticket": ticket_of(meta), "log": ws.audit(loan_id=loan_id, limit=30),
@@ -733,7 +740,7 @@ def loan_memo(request: Request, loan_id: int):
         "state": st, "impact": impact(loan), "grid_ef": GRID_EF, "ticket": ticket_of(meta),
         "home_bank": BANKS.get(meta.get("bank", "")), "log": ws.audit(loan_id=loan_id, limit=30),
         "today": date.today().isoformat(), "share": eligible_share(loan, res),
-        "dups": duplicates.find(loan, meta, db.all_files()),
+        "dups": [] if features.MVP else duplicates.find(loan, meta, db.all_files()),
         "parts": parts(loan, res), "green_jod": aligned_amount(loan, res),
     })
 
@@ -1167,7 +1174,7 @@ def dashboard(request: Request):
     bd = breakdown.compute(files, lambda l, r, m: _state(l.id, r, m), date.today())
     return _staff(request, "dashboard.html", {"rows": rows, "counts": counts, "kpi": kpi, "f": f, "bd": bd, "series": series, "stage": stage,
                                               "recent": ([r for r in rows if r["state"].status in ("provisional", "unknown", "verified")]
-                                                         if sb["integration"] == "api" else
+                                                         if view_mode(sb) == "api" else
                                                          [r for r in rows if r["ticket"] not in ("approved", "rejected")])[:8]})
 
 
@@ -1184,7 +1191,7 @@ def officer(request: Request):
             continue          # SME has not pressed Send: the bank does not see it
         rows.append({"loan": loan, "res": res, "meta": meta, "state": st, "ticket": ticket_of(meta),
                      "sent": (meta.get("sent_at") or loan.created_at.isoformat())[:10]})
-    tab = request.query_params.get("status") or ("verify" if sb["integration"] == "api" else "open")
+    tab = request.query_params.get("status") or ("verify" if view_mode(sb) == "api" else "open")
     counts = {k: sum(1 for r in rows if r["ticket"] == k) for k in ws.TICKET}
     if tab == "open":
         shown = [r for r in rows if r["ticket"] in ("new", "in_review", "docs_missing")]

@@ -609,3 +609,4 @@ main:has(.wiz.wide){max-width:980px}
 .qx{margin:2px 0 6px;font-size:13px;color:var(--mute)}.qx b{color:var(--ink);font-weight:500}
 @media(max-width:560px){.s3 li span{display:none}.s3 li.on span{display:inline}.s3{grid-template-columns:auto 1fr auto}.s3 li.on{grid-column:auto}.tiles{grid-template-columns:1fr}.tile{min-height:0}}
 .live .three-i{flex-direction:column!important;align-items:flex-start!important;gap:6px}.live .pill{white-space:normal;text-align:start}
+.soon{margin:10px 0 0;font-size:14px}.soon small{color:var(--mute)}
