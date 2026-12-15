@@ -1340,25 +1340,60 @@ def market_result(request: Request, loan_id: int):
     return RedirectResponse(f"/my/{apps.app_id(loan_id, db.get_meta(loan_id))}", status_code=303)
 
 
+def _phone(v: str) -> str:
+    """Last nine digits of a mobile number, so 079..., +96279... and 0096279... all match. '' when it is not a number."""
+    digits = "".join(ch for ch in v if ch.isdigit())
+    return digits[-9:] if len(digits) >= 9 else ""
+
+
+def track_find(who: str):
+    """The sent application a borrower means: by reference, or by the mobile number or email given when sending.
+    Several under one contact: the most recent. -> (loan, meta) or None."""
+    who = who.strip()
+    if not who:
+        return None
+    ref, phone, hit = who.upper(), _phone(who), None
+    for loan, _, meta in db.all_files():
+        if not meta.get("sme_code"):
+            continue
+        contact = meta.get("sme_contact") or ""
+        if loan.bank_ref.upper() == ref:
+            return loan, meta
+        if (phone and _phone(contact) == phone) or ("@" in who and contact.lower() == who.lower()):
+            if hit is None or loan.id > hit[0].id:
+                hit = (loan, meta)
+    return hit
+
+
 @app.get("/track", response_class=HTMLResponse)
 def track_form(request: Request, err: str | None = None):
-    return templates.TemplateResponse(request, "track_login.html", {"err": err})
+    return templates.TemplateResponse(request, "track_login.html", {"err": err, "who": "", "step": 1})
 
 
 @app.post("/track")
 async def track_login(request: Request):
-    """Reference + one-time code (sent by SMS/email in production; shown on screen in the demo)."""
+    """Step 1: mobile number or reference. Step 2: the one-time code (sent by SMS/email in production; shown on
+    screen in the demo). Either way in, the code is required."""
     form = await request.form()
-    ref = (form.get("ref") or "").strip().upper()
+    who = (form.get("who") or form.get("ref") or "").strip()[:80]
     code = (form.get("code") or "").strip()
-    for loan, _, meta in db.all_files():
-        if loan.bank_ref.upper() == ref and meta.get("sme_code") and meta["sme_code"] == code:
-            aid = meta.get("app")
-            r = RedirectResponse(f"/my/{aid}" if aid else f"/b/{meta['bank']}/loan/{loan.id}", status_code=303)
-            r.set_cookie(f"sme_{aid or loan.id}", meta["sme_token"], max_age=3600 * 24 * 90, httponly=True,
-                         samesite="lax")
-            ws.log(meta["bank"], loan.id, "SME (no account)", "borrower", "Opened status with one-time code")
-            return r
+    found = track_find(who)
+    if not code:
+        if not found:
+            return templates.TemplateResponse(request, "track_login.html", {"err": "who", "who": who, "step": 1})
+        return templates.TemplateResponse(request, "track_login.html", {
+            "err": None, "who": who, "step": 2, "demo_code": found[1]["sme_code"]})
+    if found and found[1]["sme_code"] == code:
+        loan, meta = found
+        aid = meta.get("app")
+        r = RedirectResponse(f"/my/{aid}" if aid else f"/b/{meta['bank']}/loan/{loan.id}", status_code=303)
+        r.set_cookie(f"sme_{aid or loan.id}", meta["sme_token"], max_age=3600 * 24 * 90, httponly=True,
+                     samesite="lax")
+        ws.log(meta["bank"], loan.id, "SME (no account)", "borrower", "Opened status with one-time code")
+        return r
+    if form.get("who") and found:
+        return templates.TemplateResponse(request, "track_login.html", {
+            "err": "code", "who": who, "step": 2, "demo_code": found[1]["sme_code"]})
     return RedirectResponse("/track?err=1", status_code=303)
 
 

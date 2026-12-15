@@ -59,7 +59,7 @@
 {% if not meta.sme_contact %}
 <label for="contact">{{ t("Mobile or email") }}</label>
 <input id="contact" name="contact" required autocomplete="tel" placeholder="07X XXX XXXX" dir="ltr">
-<p class="help" style="margin-top:6px">{{ t("No account needed. We send you a code so you can come back to this dashboard.") }}</p>{% endif %}
+<p class="help" style="margin-top:6px">{{ t("No account needed. We send you a code so you can come back to this dashboard.") }} {{ t("Your bank verifies your identity when you apply with them, so no ID is needed here.") }}</p>{% endif %}
 <button class="next go">{{ t("Send to this bank") if mvp else t("Send to the banks I ticked") }}</button>
 </form>
 {% elif not ok %}

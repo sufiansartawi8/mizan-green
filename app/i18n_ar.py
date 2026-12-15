@@ -1336,3 +1336,17 @@ AR.update({
     "Applicant": "مقدّم الطلب",
     "answers still open, your bank can settle them": "إجابات ما زالت مفتوحة، يستطيع بنكك حسمها",
 })
+
+# Track by mobile number or reference, 15 Dec
+AR.update({
+    "No account or password. Enter the mobile number you gave when you sent your application, or your reference.": "بلا حساب أو كلمة مرور. أدخل رقم الهاتف الذي أعطيته عند إرسال طلبك، أو الرقم المرجعي.",
+    "We could not find a sent application with that mobile number or reference.": "لم نجد طلبًا مُرسلًا بهذا الرقم أو المرجع.",
+    "Mobile number or reference": "رقم الهاتف أو الرقم المرجعي",
+    "Send me a code": "أرسل لي الرمز",
+    "We send a one-time code to the mobile number or email on the application. Your bank verifies your identity when you apply with them, so no ID is needed here.": "نرسل رمزًا لمرة واحدة إلى رقم الهاتف أو البريد الإلكتروني المسجّل في الطلب. بنكك يتحقق من هويتك عند التقدّم لديه، فلا حاجة إلى هوية هنا.",
+    "Enter the 6-digit code we sent to the mobile number or email on your application.": "أدخل الرمز المكوّن من 6 أرقام الذي أرسلناه إلى رقم الهاتف أو البريد الإلكتروني المسجّل في طلبك.",
+    "Demo: no SMS is sent. Your code is": "عرض تجريبي: لا تُرسل رسالة نصية. رمزك هو",
+    "That code is not right. Try again.": "الرمز غير صحيح. حاول مرة أخرى.",
+    "Use a different number or reference": "استخدم رقمًا أو مرجعًا آخر",
+    "Your bank verifies your identity when you apply with them, so no ID is needed here.": "بنكك يتحقق من هويتك عند التقدّم لديه، فلا حاجة إلى هوية هنا.",
+})
