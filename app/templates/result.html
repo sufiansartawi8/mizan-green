@@ -98,7 +98,7 @@
 </form>{% endif %}
 {% if not mvp and state.status in ('provisional', 'verified', 'confirmed') %}<section class="card" id="signoff">
 <h2>{{ t("Second sign-off") }}</h2>
-{% if state.status == 'confirmed' %}<p><span class="ok">{{ t("Signed off") }}</span> · {{ t(meta.signoff.by) }} · <span class="ref">{{ meta.signoff.at[:10] }}</span></p>
+{% if state.status == 'confirmed' %}<p><span class="ok">{{ t("Signed off") }}</span> · {{ t(meta.signoff.by) }} · <span>{{ meta.signoff.at[:10]|nice }}</span></p>
 <p class="help">{{ t("Covers the file as it stands. Any later change to answers, lines or documents removes the sign-off.") }}</p>
 {% elif state.status == 'verified' %}
 {% if meta.signoff %}<p class="wait">{{ t("The file changed after the last sign-off, so it must be signed again.") }}</p>{% endif %}
@@ -119,7 +119,7 @@
 {% if res.lines %}<p class="help">{{ t("Split loan: each line's score, weighted by its amount. A line with no taxonomy activity scores 0.") }}</p>{% endif %}
 <table style="margin-top:8px">
 <tr><td class="mute">{{ t("Counts in Template 3") }}</td><td class="n">{{ "{:,.0f}".format(green_jod if state.status == 'confirmed' else 0) }} / {{ "{:,.0f}".format(loan.amount_jod) }}</td></tr>
-{% if impact.tco2e is defined and hv in ('green','amber') %}<tr><td class="mute">{{ t("Impact estimate") }}<br><small>{{ t("tCO₂e per year, draft grid factor") }}</small></td><td class="n">{{ impact.tco2e }}</td></tr>{% endif %}
+{% if not mvp and impact.tco2e is defined and hv in ('green','amber') %}<tr><td class="mute">{{ t("Impact estimate") }}<br><small>{{ t("tCO₂e per year, draft grid factor") }}</small></td><td class="n">{{ impact.tco2e }}</td></tr>{% endif %}
 </table>
 </section>
 {% if not mvp %}<form class="card" id="asset" method="post" action="/loan/{{ loan.id }}/asset">
@@ -129,7 +129,7 @@
 <button class="btn alt" style="margin-top:10px">{{ t("Save") }}</button>{% else %}<p><bdi class="ref">{{ loan.asset_id or "–" }}</bdi></p>{% endif %}
 </form>{% endif %}
 {% if log %}<section class="card"><h2>{{ t("Activity log") }}</h2><table class="log">
-{% for e in log %}<tr><td><span class="ref">{{ e.at[5:16] }}</span><br><b>{{ t(e.actor) }}</b> · {{ t(e.action) }}{% if e.detail %}<br><small>{{ t(e.detail) }}</small>{% endif %}</td></tr>{% endfor %}
+{% for e in log %}<tr><td><small class="mute">{{ e.at[:16]|nice }}</small><br><b>{{ t(e.actor) }}</b> · {{ t(e.action) }}{% if e.detail %}<br><small>{{ t(e.detail) }}</small>{% endif %}</td></tr>{% endfor %}
 </table></section>{% endif %}
 <a class="btn alt" style="width:100%;margin-bottom:16px" href="/loan/{{ loan.id }}/memo">{{ t("Screening memo for the credit file") }}</a>
 {% if mvp %}<section class="card later"><details><summary>{{ t("Coming soon") }} <span class="pill plain">{{ COMING_SOON|length }}</span></summary>

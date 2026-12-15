@@ -1307,3 +1307,32 @@ AR.update({
     "About 5 minutes. No account. \"Not sure yet\" is always allowed.": "نحو 5 دقائق. بلا حساب. «لست متأكدًا بعد» متاح دائمًا.",
     "Answer a few questions, see your result, and send the application to your bank. No account needed.": "أجب عن بضعة أسئلة، اطّلع على نتيجتك، وأرسل الطلب إلى بنكك. لا حاجة إلى حساب.",
 })
+
+# CBJ report that fills itself (MVP), 15 Dec
+AR.update({
+    "The report fills itself from your confirmed green loans. Check the sources below, then download the CBJ workbook.": "يُعبَّأ التقرير تلقائيًا من القروض الخضراء المؤكدة. راجع المصادر أدناه ثم نزّل ملف البنك المركزي.",
+    "Reporting period": "فترة التقرير",
+    "What fills this report": "من أين تأتي أرقام التقرير",
+    "Figure": "البند", "Value": "القيمة", "Where it comes from": "المصدر",
+    "Green loans counted": "القروض الخضراء المحتسبة",
+    "Every loan with a Confirmed green result. Listed below.": "كل قرض نتيجته الخضراء مؤكدة. القائمة أدناه.",
+    "Outstanding balances": "الأرصدة القائمة",
+    "From your core banking export": "من ملف النظام المصرفي الأساسي لديكم",
+    "Example balances are loaded for the demo. A loan without one counts at the amount granted.": "أرصدة تجريبية محمّلة للعرض. القرض الذي لا رصيد له يُحتسب بالمبلغ الممنوح.",
+    "Total credit facilities": "إجمالي التسهيلات الائتمانية",
+    "Example value for the demo.": "قيمة تجريبية للعرض.",
+    "Total assets": "إجمالي الموجودات",
+    "Green bonds, sukuk and shares": "السندات والصكوك والأسهم الخضراء",
+    "From your treasury": "من دائرة الخزينة لديكم",
+    "Section 2 below": "القسم 2 أدناه",
+    "Change the bank totals": "تعديل إجماليات البنك",
+    "Core banking export": "ملف النظام المصرفي",
+    "Example green sukuk holding": "صكوك خضراء (مثال تجريبي)",
+    "Example entry for the demo": "إدخال تجريبي للعرض",
+    "Example data": "بيانات تجريبية",
+})
+AR.update({
+    "Check your answers": "راجع إجاباتك",
+    "Applicant": "مقدّم الطلب",
+    "answers still open, your bank can settle them": "إجابات ما زالت مفتوحة، يستطيع بنكك حسمها",
+})

@@ -105,8 +105,8 @@ function choices(title, sub, opts, key, after) {
   const n = el(`<div>${title ? `<h1>${title}</h1>` : ''}${sub ? `<p class="mute">${sub}</p>` : ''}<div class="choices"></div></div>`);
   const c = n.querySelector('.choices');
   opts.forEach(o => {
-    const b = el(`<button type="button" class="choice ${S[key] === o.v ? 'sel' : ''}"><span><b>${esc(o.l)}</b>${o.d ? `<small>${esc(o.d)}</small>` : ''}</span></button>`);
-    b.onclick = () => { S[key] = o.v; if (after) after(o.v); go(1); };
+    const b = el(`<button type="button" class="choice ${S[key] === o.v ? 'sel' : ''}" ${o.soon ? 'disabled' : ''}><span><b>${esc(o.l)}</b>${o.d ? `<small>${esc(o.d)}</small>` : ''}</span>${o.soon ? `<span class="pill plain">${tr('Coming soon')}</span>` : ''}</button>`);
+    if (!o.soon) b.onclick = () => { S[key] = o.v; if (after) after(o.v); go(1); };
     c.appendChild(b);
   });
   return n;
@@ -152,8 +152,8 @@ function stQuote() {
 function stBorrowerType() {
   return choices(B ? tr('Who is applying?') : tr('Who is borrowing?'), B ? tr('A few quick questions. No documents needed to start.') : tr('Start with the customer. The tool suggests the taxonomy activity later.'), [
     {v: 'sme', l: tr('Small or medium business (MSME)')},
-    {v: 'corporate', l: tr('Large company')},
     {v: 'individual', l: tr('Individual / household')},
+    {v: 'corporate', l: tr('Large company'), soon: D.mvp},
   ], 'btype');
 }
 // 2. basics
@@ -261,15 +261,15 @@ function stEligible() {
 function stReview() {
   const p = D.purposes.find(x => x.id === S.purpose), a = S.activity ? A[S.activity] : null;
   const pending = a ? inputsFor(a).filter(f => S.answers[f.key] === null || S.answers[f.key] === undefined).length : 0;
-  const n = el(`<div><h1>${tr('Check and screen')}</h1><table class="review">
+  const n = el(`<div><h1>${B ? tr('Check your answers') : tr('Check and screen')}</h1><table class="review">
     ${B && (S.bankName || D.bank) ? `<tr><td>${tr('Bank')}</td><td>${esc(S.bankName || D.bank.name)}</td></tr>` : ''}
-    <tr><td>${tr('Borrower')}</td><td>${esc(S.bname)} · ${tr(S.btype)}</td></tr>
+    <tr><td>${B ? tr('Applicant') : tr('Borrower')}</td><td>${esc(S.bname)} · ${tr({sme: 'Small or medium business (MSME)', individual: 'Individual / household', corporate: 'Large company'}[S.btype] || S.btype)}</td></tr>
     ${B && QF.files[0] ? `<tr><td>${tr('Quote')}</td><td><bdi class="file">${esc(QF.files[0].name)}</bdi></td></tr>` : ''}
     <tr><td>${tr('Loan')}</td><td><bdi class="num">${Number(S.amount).toLocaleString('en-US')}</bdi> ${tr('JD')}${S.mixed ? ` (${tr('eligible')}: <bdi class="num">${Number(S.eligible).toLocaleString('en-US')}</bdi>)` : ''}</td></tr>
     <tr><td>${tr('Pays for')}</td><td>${esc(S.plabel || ((AR && p.label_ar) ? p.label_ar : p.label))}</td></tr>
-    ${a ? `<tr><td>${tr('JNGT activity')}</td><td>${esc(nm(a))}</td></tr>` : ''}
+    ${a && !B ? `<tr><td>${tr('JNGT activity')}</td><td>${esc(nm(a))}</td></tr>` : ''}
     ${a ? autos().map(x => `<tr><td>${tr('Not asked')}</td><td>${esc((AR && x.because_ar) || x.because)}</td></tr>`).join('') : ''}
-    ${pending ? `<tr><td colspan="2"><span class="pill insufficient_information">${pending} ${tr('answers pending')}</span></td></tr>` : ''}
+    ${pending ? `<tr><td colspan="2"><span class="pill insufficient_information">${pending} ${B ? tr('answers still open, your bank can settle them') : tr('answers pending')}</span></td></tr>` : ''}
     </table><button type="button" class="next go">${B ? tr('See my green score') : tr('Screen this loan')}</button></div>`);
   n.querySelector('.next').onclick = submit;
   return n;

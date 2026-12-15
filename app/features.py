@@ -17,3 +17,8 @@ COMING_SOON = [
     ("Comparing offers from several banks", "Borrowers see each bank's green loan side by side."),
     ("Monitoring after disbursement", "Proof deadlines and meter readings at 6 and 12 months."),
 ]
+
+
+# Example bank-wide totals shown on the CBJ report while MVP is on. A live bank's finance system supplies
+# these (the tool never sees the balance sheet). Fictional values, labelled "example" on the page.
+EXAMPLE_TOTALS = {"total": 250_000_000.0, "assets": 400_000_000.0}
