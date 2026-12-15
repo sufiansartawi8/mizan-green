@@ -14,6 +14,7 @@ from . import db
 from . import workspace as ws
 from .demo import EE_OK, EV_OK, RETRO_AMBER, SOLAR_OK
 from .engine import load_activities, screen, activity_of
+from . import features
 from .evidence import PROOF_DAYS_DEFAULT, file_state, signoff_record
 from .template3 import aligned_amount
 from .models import LoanRequest
@@ -70,7 +71,7 @@ def advance(loan_id: int, step: str, banks: dict, matching_offers) -> None:
     loan, res, meta, act, st = _state(loan_id)
     today = date.today()
     if step == "send" and not meta.get("sent_at"):
-        slugs = [o["bank"]["slug"] for o in matching_offers(res.activity_id)[:2]]   # two banks at once
+        slugs = [o["bank"]["slug"] for o in matching_offers(res.activity_id)[:1 if features.MVP else 2]]   # MVP: one bank; full: two at once
         apps.send(loan_id, slugs, "07X XXX XXXX (example)")
         return
     slug = meta.get("bank")

@@ -9,7 +9,7 @@
 <section class="card"><details><summary>{{ t("How the numbers get here") }}</summary>
 <div class="issue"><span class="ic">1</span><div><b>{{ t("Every loan is screened") }}</b><br><small>{{ t("Borrower link or officer entry: Green, Amber, Red, Out of scope") }}</small></div></div>
 <div class="issue"><span class="ic">2</span><div><b>{{ t("The officer verifies documents") }}</b><br><small>{{ t("Every document must reach grade A or B") }}</small></div></div>
-<div class="issue"><span class="ic">3</span><div><b>{{ t("Credit risk signs off") }}</b><br><small>{{ t("A second person confirms the green result. Only then is it Confirmed") }}</small></div></div>
+<div class="issue"><span class="ic">3</span><div><b>{{ t("The result is confirmed") if mvp else t("Credit risk signs off") }}</b><br><small>{{ t("Once every document is verified the green result is Confirmed. A second sign-off by credit risk is coming soon") if mvp else t("A second person confirms the green result. Only then is it Confirmed") }}</small></div></div>
 <div class="issue"><span class="ic">4</span><div><b>{{ t("Confirmed Green lines are added up") }}</b><br><small>{{ t("Green lines × balance, period") }} <span class="ref">{{ f.period_start }} – {{ f.period_end }}</span></small></div></div>
 <div class="issue"><span class="ic">5</span><div><b>{{ t("The bank adds its totals and files") }}</b><br><small>{{ t("Download fills the official Annex 2 workbook; the reporting officer signs off") }}</small></div></div>
 </details></section>
@@ -19,7 +19,7 @@
 {% if other %}<div class="tile"><small>B11 · {{ t("Total green finance, stock") }}</small><div class="big">{{ "{:,.1f}".format(f.gf_stock_jod / 1000) }}</div><small>{{ t("Thousand JD") }}{% if assets %} · C11 {{ f.asset_share(f.gf_stock_jod) }}%{% endif %}</small></div>
 <div class="tile"><small>B12 · {{ t("Total green finance, flow") }}</small><div class="big">{{ "{:,.1f}".format(f.gf_flow_jod / 1000) }}</div><small>{{ t("Thousand JD") }}{% if assets %} · C12 {{ f.asset_share(f.gf_flow_jod) }}%{% endif %}</small></div>{% endif %}
 </div>
-{% if f.n_pending %}<div class="banner">{{ f.n_pending }} {{ t("Green loans") }} ({{ jd(f.pending_jod) }}) {{ t("still wait for documents or the second sign-off and are not counted until then (JNGT FAQs Q3.8, p.9).") }} <a href="/officer">{{ t("Open tickets") }}</a></div>{% endif %}
+{% if f.n_pending %}<div class="banner">{{ f.n_pending }} {{ t("Green loans") }} ({{ jd(f.pending_jod) }}) {{ t("still wait for documents and are not counted until then (JNGT FAQs Q3.8, p.9).") if mvp else t("still wait for documents or the second sign-off and are not counted until then (JNGT FAQs Q3.8, p.9).") }} <a href="/officer">{{ t("Open tickets") }}</a></div>{% endif %}
 <section class="card"><details><summary>{{ t("Where each cell comes from") }}</summary><div class="table"><table>
 <tr><th>{{ t("Cell") }}</th><th>{{ t("What it is") }}</th><th>{{ t("Source") }}</th></tr>
 <tr><td><span class="ref">B5</span></td><td>{{ t("Stock of taxonomy-aligned green credit facilities at period end, thousand JD") }}</td><td><span class="pill green">{{ t("Automatic") }}</span><br><small>{{ t("Σ Green lines × outstanding balance of Confirmed loans. Balance = loan amount until the bank's loan export is uploaded.") }}</small></td></tr>

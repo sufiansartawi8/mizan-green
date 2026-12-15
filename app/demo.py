@@ -11,6 +11,7 @@ from . import db
 from . import workspace as ws
 from .engine import load_activities, screen, activity_of
 from .evidence import documents, signoff_record
+from . import features
 from .models import LoanLine, LoanRequest
 
 SOLAR_OK = {"technology": "Solar PV", "capacity_kwp": 120, "annual_generation_kwh": 200000,
@@ -69,9 +70,9 @@ def seed_if_empty() -> int:
         LoanRequest(bank_ref="DEMO-09", borrower_name="Amman Textiles: working capital", borrower_type="sme",
                     purpose_type="general", amount_jod=150000, cbj_sector="Industrial sector",
                     cbj_section="Ready-to-wear Clothing", granted_on=today),
-        LoanRequest(bank_ref="DEMO-10", borrower_name="Bakery: solar + new oven (mixed loan)", borrower_type="sme",
+        LoanRequest(bank_ref="DEMO-10", borrower_name="Bakery rooftop solar" if features.MVP else "Bakery: solar + new oven (mixed loan)", borrower_type="sme",
                     activity_id="energy.solar_pv", amount_jod=60000, purpose="Rooftop solar for the bakery",
-                    lines=[LoanLine(label="New oven", amount_jod=22000, purpose_type="general")],
+                    lines=[] if features.MVP else [LoanLine(label="New oven", amount_jod=22000, purpose_type="general")],
                     cbj_sector="Industrial sector", cbj_section="Food and beverage", granted_on=today,
                     answers={**SOLAR_OK, "proceeds_to_solar": True, "capacity_kwp": 60, "annual_generation_kwh": 100000}),
     ]

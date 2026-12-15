@@ -14,6 +14,7 @@
 {% if state.status == 'lapsed' %}<span class="status">{{ t("Proof not delivered by the deadline: removed from Template 3") }}</span>{% endif %}
 {% if state.status == 'verified' %}<span class="status">{{ t("Awaiting the second sign-off: not counted in Template 3 yet") }}</span>{% endif %}
 {% if state.status == 'provisional' %}<span class="status">{{ t("Requiring further evidence: not counted in Template 3 yet") }}</span>{% endif %}
+{% if mvp and state.status == 'confirmed' %}<span class="status">{{ t("Every document verified: counted in Template 3") }}</span>{% endif %}
 </div>
 {% from "_three.html" import three_results with context %}{{ three_results(res) }}
 <p class="help" style="margin:-6px 0 16px">{{ t("Three separate results. A loan counts as green only when the first is Green and the other two are Yes (JNGT FAQs Q1.4, p.2).") }}</p>
@@ -27,7 +28,7 @@
 {% for r in failed %}<div class="issue"><span class="mk"></span><div><b>{{ t(r.message) }}</b><br><small class="ref">{{ r.source_ref }}</small></div></div>{% endfor %}
 </section>{% endif %}
 
-<section class="card" id="lines">
+<section class="card" id="lines"{% if mvp and parts|length < 2 %} hidden{% endif %}>
 {% if parts|length > 1 %}<h2>{{ t("Loan lines") }}</h2>
 <div class="table"><table>
 <tr><th>{{ t("Line") }}</th><th>{{ t("Result") }}</th><th class="n">{{ t("Amount (JD)") }}</th>{% if loan.lines and can('work_ticket') %}<th></th>{% endif %}</tr>
@@ -37,7 +38,7 @@
 {% if loan.lines and can('work_ticket') %}<td class="n">{% if not p.lead %}<form method="post" action="/loan/{{ loan.id }}/lines/{{ loop.index0 - 1 }}/delete"><button class="btn alt" style="padding:4px 10px;font-size:13px">{{ t("Remove") }}</button></form>{% endif %}</td>{% endif %}</tr>{% endfor %}
 <tr class="total"><td>{{ t("Green lines, counted when confirmed") }}</td><td></td><td class="n">{{ "{:,.0f}".format(green_jod) }} / {{ "{:,.0f}".format(loan.amount_jod) }}</td>{% if loan.lines and can('work_ticket') %}<td></td>{% endif %}</tr>
 </table></div>{% endif %}
-{% if can('work_ticket') %}<details{% if line_err %} open{% endif %}><summary>{{ t("Split this loan into lines") }}</summary>
+{% if can('work_ticket') and not mvp %}<details{% if line_err %} open{% endif %}><summary>{{ t("Split this loan into lines") }}</summary>
 <p class="help">{{ t("When one loan pays for several things, give each its own line. Only the Green lines count in Template 3 (JNGT FAQs Q3.6, p.8). The first line keeps whatever amount is left.") }}</p>
 {% if line_err %}<p class="err">{{ t("Give the line a name and an amount smaller than what is left on the first line.") }}</p>{% endif %}
 <form method="post" action="/loan/{{ loan.id }}/lines">
@@ -63,7 +64,7 @@
 {% if meta.settled %}<p class="help" style="margin-top:10px">{{ t("Answers recorded from documents:") }} {% for k, x in meta.settled.items() %}{{ t(x.by) }} <span class="ref">{{ x.at }}</span>{{ t("; ") if not loop.last }}{% endfor %}</p>{% endif %}
 {% if state.conditions and state.status == 'provisional' %}<div class="banner" style="margin-top:14px"><b>{{ t("Approved subject to:") }}</b> {% for c in state.conditions %}{{ t(c) }}{{ t("; ") if not loop.last }}{% endfor %}</div>{% endif %}
 <div class="cta" style="margin-top:14px"><button name="action" value="save">{{ t("Save checks") }}</button>
-<button class="btn alt" name="action" value="to_credit">{% if meta.to_credit_at %}{{ t("Sent to credit risk") }} <span class="ref">{{ meta.to_credit_at }}</span>{% else %}{{ t("Save and send to credit risk") }}{% endif %}</button></div>
+{% if not mvp %}<button class="btn alt" name="action" value="to_credit">{% if meta.to_credit_at %}{{ t("Sent to credit risk") }} <span class="ref">{{ meta.to_credit_at }}</span>{% else %}{{ t("Save and send to credit risk") }}{% endif %}</button>{% endif %}</div>
 </form>
 {% elif act and act.required_documents %}<section class="card"><h2>{{ t("Documents to collect") }}</h2>
 {% for d in act.required_documents %}<div class="issue"><span>{{ t(d) }}</span></div>{% endfor %}</section>{% endif %}
@@ -95,7 +96,7 @@
 <p class="help" style="margin-top:10px">{{ t("Your name goes in the log with each action.") }}</p>
 {% else %}<p class="help">{{ t("Viewing as") }} {{ t(staff_user.name) }}: {{ t("read only.") }}</p>{% endif %}
 </form>{% endif %}
-{% if state.status in ('provisional', 'verified', 'confirmed') %}<section class="card" id="signoff">
+{% if not mvp and state.status in ('provisional', 'verified', 'confirmed') %}<section class="card" id="signoff">
 <h2>{{ t("Second sign-off") }}</h2>
 {% if state.status == 'confirmed' %}<p><span class="ok">{{ t("Signed off") }}</span> · {{ t(meta.signoff.by) }} · <span class="ref">{{ meta.signoff.at[:10] }}</span></p>
 <p class="help">{{ t("Covers the file as it stands. Any later change to answers, lines or documents removes the sign-off.") }}</p>
@@ -121,19 +122,21 @@
 {% if impact.tco2e is defined and hv in ('green','amber') %}<tr><td class="mute">{{ t("Impact estimate") }}<br><small>{{ t("tCO₂e per year, draft grid factor") }}</small></td><td class="n">{{ impact.tco2e }}</td></tr>{% endif %}
 </table>
 </section>
-<form class="card" id="asset" method="post" action="/loan/{{ loan.id }}/asset">
+{% if not mvp %}<form class="card" id="asset" method="post" action="/loan/{{ loan.id }}/asset">
 <h2>{{ t("Asset identifier") }}</h2>
 <p class="help">{{ t("Chassis number (VIN), electricity meter number, land plot number or quotation number. Used only to spot the same asset financed twice at this bank.") }}</p>
 {% if can('work_ticket') %}<input name="asset_id" maxlength="60" value="{{ loan.asset_id or '' }}" dir="ltr" aria-label="{{ t('Asset identifier') }}">
 <button class="btn alt" style="margin-top:10px">{{ t("Save") }}</button>{% else %}<p><bdi class="ref">{{ loan.asset_id or "–" }}</bdi></p>{% endif %}
-</form>
+</form>{% endif %}
 {% if log %}<section class="card"><h2>{{ t("Activity log") }}</h2><table class="log">
 {% for e in log %}<tr><td><span class="ref">{{ e.at[5:16] }}</span><br><b>{{ t(e.actor) }}</b> · {{ t(e.action) }}{% if e.detail %}<br><small>{{ t(e.detail) }}</small>{% endif %}</td></tr>{% endfor %}
 </table></section>{% endif %}
 <a class="btn alt" style="width:100%;margin-bottom:16px" href="/loan/{{ loan.id }}/memo">{{ t("Screening memo for the credit file") }}</a>
-<section class="card later"><details><summary>{{ t("Later phase: after approval") }}</summary>
+{% if mvp %}<section class="card later"><details><summary>{{ t("Coming soon") }} <span class="pill plain">{{ COMING_SOON|length }}</span></summary>
+{% for a, b in COMING_SOON %}<p class="soon"><b>{{ t(a) }}</b><br><small>{{ t(b) }}</small></p>{% endfor %}</details></section>
+{% else %}<section class="card later"><details><summary>{{ t("Later phase: after approval") }}</summary>
 <p class="help">{{ t("Not part of the pilot: disbursement against proof, Lapsed status, 6 and 12-month meter readings.") }}</p>
-<a class="btn alt" href="/loan/{{ loan.id }}/track">{{ t("Loan status and monitoring") }}</a></details></section>
+<a class="btn alt" href="/loan/{{ loan.id }}/track">{{ t("Loan status and monitoring") }}</a></details></section>{% endif %}
 </aside>
 </div>
 {% endblock %}

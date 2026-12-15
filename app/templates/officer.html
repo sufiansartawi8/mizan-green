@@ -12,7 +12,7 @@
 <div class="tabs"><a href="?status=open" class="{{ 'on' if tab == 'open' }}">{{ t("Open") }} <span class="ct">{{ counts.new + counts.in_review + counts.docs_missing }}</span></a>
 <a href="?status=closed" class="{{ 'on' if tab == 'closed' }}">{{ t("Closed") }} <span class="ct">{{ counts.approved + counts.rejected }}</span></a>
 <a href="?status=all" class="{{ 'on' if tab == 'all' }}">{{ t("All") }} <span class="ct">{{ total }}</span></a>
-<a href="?status=signoff" class="{{ 'on' if tab == 'signoff' }}">{{ t("Awaiting sign-off") }} <span class="ct">{{ n_signoff }}</span></a>
+{% if not mvp %}<a href="?status=signoff" class="{{ 'on' if tab == 'signoff' }}">{{ t("Awaiting sign-off") }} <span class="ct">{{ n_signoff }}</span></a>{% endif %}
 <span class="tabsep"></span>{% for k, v in TICKET.items() %}<a href="?status={{ k }}" class="minor {{ 'on' if tab == k }}">{{ t(v[0]) }} <span class="ct">{{ counts[k] }}</span></a>{% endfor %}</div>{% endif %}
 <section class="card">{% if rows %}<div class="table"><table class="rows">
 <thead><tr><th>{{ t("Borrower") }}</th><th>{{ t("Received") }}</th><th>{{ t("Source") if api else t("Ticket") }}</th><th>{{ t("Result") }}</th><th class="n">{{ t("Amount (JD)") }}</th><th>{{ t("Documents") }}</th></tr></thead>

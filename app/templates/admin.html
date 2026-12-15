@@ -10,7 +10,7 @@
 <label>{{ t("Add a user") }}</label><input name="name" placeholder="{{ t('Name') }}" required>
 <select name="role" style="margin-top:8px">{% for k, v in ROLES.items() %}<option value="{{ k }}">{{ t(v) }}</option>{% endfor %}</select>
 <button class="next">{{ t("Add user") }}</button></form>
-<p class="help" style="margin-top:10px">{{ t("Admin: offers, branding, users. Loan officer: works tickets and verifies documents. Credit risk: signs off each green result as a second person. Reporting: downloads Template 3. In a pilot these come from the bank's own single sign-on.") }}</p></section>
+<p class="help" style="margin-top:10px">{{ t("Admin: offers, branding, users. Loan officer: works tickets and verifies documents. Credit risk: signs off each green result as a second person (coming soon). Reporting: downloads Template 3. In a pilot these come from the bank's own single sign-on.") }}</p></section>
 
 <form class="card" method="post" id="connect"><input type="hidden" name="what" value="integration">
 <h2>{{ t("How this bank connects") }}</h2>
@@ -18,13 +18,14 @@
 <p class="help"><span class="pill plain">{{ t("After shortlisting") }}</span> {{ t("Lead generation works today. Connecting the bank's own loan system comes after the pilot is agreed: the choice is saved now so the bank's preference is on record.") }}</p>
 <div class="choices">
 {% for k, d in [("leads", "Borrowers check their project here and send it to the bank. It arrives as a ticket."), ("api", "The bank's own loan system sends each request for screening and gets the three results back. The bank is not listed to borrowers."), ("both", "Tickets from borrowers, and screening from the bank's own loan system.")] %}
-<label class="choice"><span><b>{{ t(INTEGRATION[k]) }}</b>{% if k != 'leads' %} <span class="pill plain">{{ t("After shortlisting") }}</span>{% endif %}<small>{{ t(d) }}</small></span><input type="radio" name="integration" value="{{ k }}" {{ 'checked' if staff_bank.integration == k }}></label>{% endfor %}
+<label class="choice"><span><b>{{ t(INTEGRATION[k]) }}</b>{% if k != 'leads' %} <span class="pill plain">{{ t("Coming soon") if mvp else t("After shortlisting") }}</span>{% else %} <span class="pill green plain">{{ t("Live") }}</span>{% endif %}<small>{{ t(d) }}</small></span><input type="radio" name="integration" value="{{ k }}" {{ 'checked' if staff_bank.integration == k }}></label>{% endfor %}
 </div>
-<label for="ls">{{ t("Loan system to connect") }}</label>
+{% if mvp %}<p class="help" style="margin-top:12px"><span class="pill plain">{{ t("Coming soon") }}</span> {{ t("With API integration, loans arrive from the bank's own loan system and appear in a Screened loans list instead of tickets. With both, one list shows tickets and loan-system files together. Until the connection is built, this bank works as lead generation.") }}</p>
+<input type="hidden" name="loan_system" value="{{ staff_bank.loan_system }}">{% else %}<label for="ls">{{ t("Loan system to connect") }}</label>
 <select id="ls" name="loan_system">{% for x in LOAN_SYSTEMS %}<option value="{{ x }}" {{ 'selected' if staff_bank.loan_system == x }}>{{ t(x) }}</option>{% endfor %}</select>
-<p class="help" style="margin-top:6px">{{ t("This list is a placeholder until banks tell us which systems they run. No connector to any of them is built yet.") }}</p>
+<p class="help" style="margin-top:6px">{{ t("This list is a placeholder until banks tell us which systems they run. No connector to any of them is built yet.") }}</p>{% endif %}
 <button class="next">{{ t("Save") }}</button>
-{% if staff_bank.integration in ("api", "both") %}<details style="margin-top:14px" open><summary>{{ t("Screening API for the bank's system") }} · {{ t("preview") }}</summary>
+{% if not mvp and staff_bank.integration in ("api", "both") %}<details style="margin-top:14px" open><summary>{{ t("Screening API for the bank's system") }} · {{ t("preview") }}</summary>
 <p class="help">{{ t("The bank's system sends one loan request and receives the three results: green eligibility, do no significant harm, and minimum social safeguards. Nothing is saved by this call.") }}</p>
 <pre class="tables" dir="ltr">POST {{ api_url }}
 {"bank_ref": "LOS-000123", "borrower_name": "Example Co", "borrower_type": "sme",
@@ -38,7 +39,7 @@
 <p class="help">{{ t("Example build: the endpoint answers today so the bank's IT team can try it, with no key. The connection to the bank's system, a key per bank and the field mapping are built after shortlisting.") }}</p></details>{% endif %}
 </form>
 
-{% if staff_bank.integration in ("api", "both") %}<form class="card" method="post"><input type="hidden" name="what" value="api_example">
+{% if not mvp and staff_bank.integration in ("api", "both") %}<form class="card" method="post"><input type="hidden" name="what" value="api_example">
 <h2>{{ t("Try it: a loan from the loan system") }}</h2>
 <p class="help">{{ t("Sends one example loan through the same screening API the bank's system would call. It appears in the list with the source Loan system.") }}</p>
 <button class="btn alt">{{ t("Send an example loan") }}</button></form>{% endif %}

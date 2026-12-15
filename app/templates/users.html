@@ -21,7 +21,14 @@
 <section class="card">
 <h2>{{ t("The whole process, step by step") }}</h2>
 <ol class="wsteps plainsteps">
-{% for title, text in [
+{% for title, text in ([
+ ("Select what you finance", "Pick your project from the cards: solar, energy-saving equipment, a building, a vehicle, or search every activity in Jordan's green taxonomy."),
+ ("Answer the questions", "One question per screen. Each says why it is asked and what to pick if it does not apply to you. \"Not sure yet\" is always allowed."),
+ ("See your result", "Three results in plain words: is the project green, does it avoid harming the environment, and the labour and safety check your bank confirms. Each comes with its reasons."),
+ ("Send to your bank", "Choose your bank and send once, with your documents. Comparing offers from several banks is coming soon."),
+ ("Get your reference and code", "A reference is created for you automatically, and a code arrives by SMS or email. Together they open your dashboard from any phone or computer."),
+ ("Follow the bank's answer", "Your dashboard lists the questions still open and the documents the bank needs, and shows where your application stands."),
+] if mvp else [
  ("Tell us about your project", "What you want to buy or build, roughly what it costs, and where. Add the supplier quote if you have one."),
  ("See your green score", "A score out of 100, in plain words: what already counts as green, what does not, and what would raise the score."),
  ("Compare offers from banks", "You see every bank with a green loan for your kind of project, with its rate and repayment period side by side."),
@@ -30,7 +37,7 @@
  ("Finish your to-do list", "Your dashboard lists the questions still open and the documents each bank needs. Upload a document once and every bank you chose receives it."),
  ("Follow each bank's answer", "See where your application stands with each bank, and compare the loans they offer."),
  ("Get the loan", "The bank you choose approves and pays out. After that, a meter reading at 6 and 12 months shows the project is doing what it promised."),
-] %}<li class="wstep"><span class="wl">{{ "ABCDEFGH"[loop.index0] }}</span><div><h3>{{ t(title) }}</h3><p>{{ t(text) }}</p></div></li>{% endfor %}
+]) %}<li class="wstep"><span class="wl">{{ "ABCDEFGH"[loop.index0] }}</span><div><h3>{{ t(title) }}</h3><p>{{ t(text) }}</p></div></li>{% endfor %}
 </ol>
 <div class="cta" style="margin-top:18px"><a class="btn go" href="/apply">{{ t("Start a new application") }}</a><a class="btn alt" href="/workflow/sme">{{ t("Watch an example go through every step") }}</a></div>
 </section>

@@ -21,7 +21,7 @@
 {% if impact.tco2e is defined and hv in ('green','amber') %}<tr><td>{{ t("Impact estimate") }}</td><td><bdi class="num">{{ impact.tco2e }}</bdi> {{ t("tCO₂e per year") }}<br><small class="ref">{{ grid_ef }} kg/kWh · {{ impact.ef_source }}</small></td></tr>{% endif %}
 </table>
 
-{% if loan.asset_id or dups %}<p>{{ t("Asset identifier") }}: <bdi class="ref">{{ loan.asset_id or "–" }}</bdi>{% for d in dups %}<br><b>{{ t("Same asset, already financed?") if d.level == 'same' else t("Possible duplicate") }}</b> <span class="ref">{{ d.bank_ref }}</span> · {{ t(d.borrower) }} · {{ jd(d.amount_jod) }}{% endfor %}</p>{% endif %}
+{% if not mvp and (loan.asset_id or dups) %}<p>{{ t("Asset identifier") }}: <bdi class="ref">{{ loan.asset_id or "–" }}</bdi>{% for d in dups %}<br><b>{{ t("Same asset, already financed?") if d.level == 'same' else t("Possible duplicate") }}</b> <span class="ref">{{ d.bank_ref }}</span> · {{ t(d.borrower) }} · {{ jd(d.amount_jod) }}{% endfor %}</p>{% endif %}
 {% if res.amber_until %}<p>{{ t("Amber route open for loans granted until the end of") }} <bdi class="num">{{ res.amber_until }}</bdi> · <span class="ref">{{ act.amber_sunset_ref if act else '' }}</span></p>{% endif %}
 {% if parts|length > 1 %}<h2>{{ t("Loan lines") }}</h2>
 <table class="memotable">
