@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 import os
 from datetime import date, timedelta
+
+from jinja2 import pass_context
 from pathlib import Path
 from urllib.parse import quote
 
@@ -91,6 +93,25 @@ def rule_ref(act, key: str) -> dict:
 
 
 templates.env.globals["explain"] = explain
+
+
+@pass_context
+def nice_date(ctx, v) -> str:
+    """ISO date or datetime -> '13 Dec 2026' (with the time when there is one). Arabic: 13/12/2026."""
+    if not v:
+        return ""
+    txt = v.isoformat() if hasattr(v, "isoformat") else str(v)
+    try:
+        d = date.fromisoformat(txt[:10])
+    except ValueError:
+        return txt
+    clock = f", {txt[11:16]}" if len(txt) >= 16 and txt[13] == ":" else ""
+    if ctx.get("lang") == "ar":
+        return f"{d.day}/{d.month}/{d.year}{clock}"
+    return f"{d.day} {d.strftime('%b')} {d.year}{clock}"
+
+
+templates.env.filters["nice"] = nice_date
 templates.env.globals["rule_ref"] = rule_ref
 PURPOSES = json.loads((BASE / "data" / "purposes.json").read_text(encoding="utf-8"))["purposes"]
 ALLOWED_UPLOADS = {"image/jpeg", "image/png", "image/webp", "image/heic", "application/pdf"}

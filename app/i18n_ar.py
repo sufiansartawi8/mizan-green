@@ -1331,3 +1331,8 @@ AR.update({
     "Example entry for the demo": "إدخال تجريبي للعرض",
     "Example data": "بيانات تجريبية",
 })
+AR.update({
+    "Check your answers": "راجع إجاباتك",
+    "Applicant": "مقدّم الطلب",
+    "answers still open, your bank can settle them": "إجابات ما زالت مفتوحة، يستطيع بنكك حسمها",
+})

@@ -7,7 +7,7 @@
 <p class="mute">{{ t("Twice a year, within two months of 30 June and 31 December (CBJ Regulations 1/2026, Art.12).") }}</p>
 {% if mvp %}<p class="mute">{{ t("The report fills itself from your confirmed green loans. Check the sources below, then download the CBJ workbook.") }}</p>
 <div class="reporthead noprint">
-<form method="get"><label for="pe">{{ t("Reporting period") }}</label><select id="pe" name="period_end" onchange="this.form.submit()">{% for a, b in periods %}<option value="{{ b }}" {{ 'selected' if b == period[1] }}>{{ a }} – {{ b }}</option>{% endfor %}</select></form>
+<form method="get"><label for="pe">{{ t("Reporting period") }}</label><select id="pe" name="period_end" onchange="this.form.submit()">{% for a, b in periods %}<option value="{{ b }}" {{ 'selected' if b == period[1] }}>{{ a|nice }} – {{ b|nice }}</option>{% endfor %}</select></form>
 <a class="btn go" href="/report/template3.xlsx?{{ q }}&bank={{ staff_bank.slug }}">{{ t("Download CBJ Annex 2") }}</a>
 </div>
 <div class="tiles">

@@ -60,6 +60,6 @@
 {% for k, v in TICKET.items() %}<tr><td><span class="pill {{ v[1] }}">{{ t(v[0]) }}</span></td><td><small>{{ t("SME sees:") }} {{ t(SME_STATUS[k]) }}</small></td></tr>{% endfor %}</table></div>{% if mvp %}</details>{% endif %}</section>
 
 <section class="card">{% if mvp %}<details><summary>{{ t("Activity log") }} <span class="pill plain">{{ log|length }}</span></summary>{% else %}<h2>{{ t("Activity log") }}</h2>{% endif %}{% if log %}<div class="table"><table class="log">
-{% for e in log %}<tr><td style="white-space:nowrap" class="ref">{{ e.at[5:16] }}</td><td><b>{{ t(e.actor) }}</b> · {{ t(e.action) }}{% if e.loan_id %} · <a href="/loan/{{ e.loan_id }}">#{{ e.loan_id }}</a>{% endif %}{% if e.detail %}<br><small>{{ t(e.detail) }}</small>{% endif %}</td></tr>{% endfor %}
+{% for e in log %}<tr><td style="white-space:nowrap" class="mute"><small>{{ e.at[:16]|nice }}</small></td><td><b>{{ t(e.actor) }}</b> · {{ t(e.action) }}{% if e.loan_id %} · <a href="/loan/{{ e.loan_id }}">#{{ e.loan_id }}</a>{% endif %}{% if e.detail %}<br><small>{{ t(e.detail) }}</small>{% endif %}</td></tr>{% endfor %}
 </table></div>{% else %}<p class="mute">{{ t("Nothing logged yet.") }}</p>{% endif %}{% if mvp %}</details>{% endif %}</section>
 {% endblock %}
