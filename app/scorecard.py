@@ -30,7 +30,7 @@ def sme_card(act, res, state) -> dict:
     improve = []
     for r in pending:
         q = labels.get(r.field or fields.get(r.criterion_id), r.description)
-        improve.append({"text": f"Confirm: {q}", "points": round(100 * KIND_WEIGHTS.get(r.kind, 1) / den)})
+        improve.append({"key": r.field or fields.get(r.criterion_id), "text": f"Confirm: {q}", "points": round(100 * KIND_WEIGHTS.get(r.kind, 1) / den)})
     improve.sort(key=lambda x: -x["points"])
     docs = [d.label for d in state.missing if d.source != "bank"]
     return {"score": score, "band": band, "why": why, "improve": improve[:5], "docs": docs}

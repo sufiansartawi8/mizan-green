@@ -8,9 +8,9 @@
 {% if mode == 'api' %}<a class="stat" href="/officer"><img class="sico" src="/static/icons/clipboard.png" alt=""><small>{{ t("Loans to verify") }}</small><div class="big">{{ stage.verify }}</div><span>{{ t("{n} loans on file").replace("{n}", rows|length|string) }}</span></a>
 {% else %}<a class="stat" href="/officer"><img class="sico" src="/static/icons/clipboard.png" alt=""><small>{{ t("Open tickets") }}</small><div class="big">{{ kpi.open }}</div><span>{{ t("{a} new, {b} missing documents").replace("{a}", counts.new|string).replace("{b}", counts.docs_missing|string) }}</span></a>{% endif %}
 <div class="stat"><img class="sico" src="/static/icons/money_bag.png" alt=""><small>{{ t("Green loans confirmed") if mode == 'api' else t("Green loans approved") }}</small><div class="big">{{ "{:,.0f}".format(kpi.green_jod) }}</div><span>{{ t("JD") }} · {{ t("{n} confirmed files").replace("{n}", kpi.confirmed_n|string) }}{% if kpi.wait_signoff %} · <a href="/officer?status=signoff">{{ t("{n} awaiting sign-off").replace("{n}", kpi.wait_signoff|string) }}</a>{% endif %}</span></div>
-<div class="stat"><img class="sico" src="/static/icons/seedling.png" alt=""><small>{{ t("CO₂ avoided") }}</small><div class="big">{{ "{:,.0f}".format(kpi.tco2) }}</div><span>{{ t("tCO₂e per year, draft grid factor") }}</span></div>
+{% if not mvp %}<div class="stat"><img class="sico" src="/static/icons/seedling.png" alt=""><small>{{ t("CO₂ avoided") }}</small><div class="big">{{ "{:,.0f}".format(kpi.tco2) }}</div><span>{{ t("tCO₂e per year, draft grid factor") }}</span></div>
 <div class="stat"><img class="sico" src="/static/icons/high_voltage.png" alt=""><small>{{ t("Clean energy") }}</small><div class="big">{{ "{:,.0f}".format(kpi.mwh) }}</div><span>{{ t("MWh per year") }}</span></div>
-<a class="stat" href="/report"><img class="sico" src="/static/icons/bar_chart.png" alt=""><small>{{ t("CBJ Template 3, cell B5") }}</small><div class="big">{{ "{:,.1f}".format(kpi.t3) }}</div><span>{{ t("thousand JD") }}</span></a>
+{% endif %}<a class="stat" href="/report"><img class="sico" src="/static/icons/bar_chart.png" alt=""><small>{{ t("CBJ Template 3, cell B5") }}</small><div class="big">{{ "{:,.1f}".format(kpi.t3) }}</div><span>{{ t("thousand JD") }}</span></a>
 </div>
 
 <div class="grid21">
@@ -29,9 +29,9 @@
 {% set tot = rows|length or 1 %}
 {% if mode == 'api' %}<div class="pipe">{% for k, lab, css in [("verify", "To verify", "in_review"), ("signoff", "Awaiting sign-off", "new"), ("confirmed", "Confirmed", "approved"), ("not_green", "Not green", "rejected")] %}<a href="/officer?status={{ k if k != 'not_green' else 'all' }}" class="piperow"><span>{{ t(lab) }}</span><span class="pipebar"><i class="p-{{ css }}" style="width:{{ 100 * stage[k] / tot }}%"></i></span><bdi class="num">{{ stage[k] }}</bdi></a>{% endfor %}</div>
 {% else %}<div class="pipe">{% for k, v in TICKET.items() %}<a href="/officer?status={{ k }}" class="piperow"><span>{{ t(v[0]) }}</span><span class="pipebar"><i class="p-{{ k }}" style="width:{{ 100 * counts[k] / tot }}%"></i></span><bdi class="num">{{ counts[k] }}</bdi></a>{% endfor %}</div>{% endif %}
-<div class="mini">
+{% if not mvp %}<div class="mini">
 <div><small>{{ t("Monitoring") }}</small><b>{% if kpi.mon_avg is not none %}{{ kpi.mon_avg }}%{% else %}–{% endif %}</b><span>{{ t("of estimated energy, {n} loans with readings").replace("{n}", kpi.mon_n|string) }}</span></div>
-</div>
+</div>{% endif %}
 </section>
 </div>
 
@@ -56,5 +56,5 @@
 {% for name, g in bd.governorates %}<tr><td>{{ t(name) }}</td><td class="n">{{ g.n }}</td><td class="n">{{ "{:,.0f}".format(g.green_stock) }}</td><td class="n">{{ "{:,.0f}".format(g.amber_stock) }}</td></tr>
 {% else %}<tr><td colspan="4" class="mute">{{ t("No confirmed loans yet.") }}</td></tr>{% endfor %}</table></div></section>
 </div>
-<p class="help">{{ t("Monitoring compares the borrower's meter readings with the estimate at 6 and 12 months. CO₂ uses a draft grid factor until an official one is confirmed.") }}</p>
+{% if not mvp %}<p class="help">{{ t("Monitoring compares the borrower's meter readings with the estimate at 6 and 12 months. CO₂ uses a draft grid factor until an official one is confirmed.") }}</p>{% endif %}
 {% endblock %}
