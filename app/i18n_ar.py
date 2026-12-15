@@ -1350,3 +1350,19 @@ AR.update({
     "Use a different number or reference": "استخدم رقمًا أو مرجعًا آخر",
     "Your bank verifies your identity when you apply with them, so no ID is needed here.": "بنكك يتحقق من هويتك عند التقدّم لديه، فلا حاجة إلى هوية هنا.",
 })
+
+# Ready examples on the home page, 15 Dec
+AR.update({
+    "Ready examples": "أمثلة جاهزة",
+    "One application for each result. Open it as the borrower sees it, or as the bank sees it.": "طلب واحد لكل نتيجة. افتحه كما يراه المقترض أو كما يراه البنك.",
+    "User side": "واجهة المستخدم", "Bank side": "واجهة البنك",
+    "Rooftop solar for a workshop": "طاقة شمسية على سطح ورشة",
+    "Clinic building retrofit": "تأهيل مبنى عيادة",
+    "Hybrid car": "سيارة هجينة", "Used electric car": "سيارة كهربائية مستعملة",
+    "A Red result is not sent to a bank. Its bank side shows the same request made at the branch.": "النتيجة الحمراء لا تُرسل إلى البنك. واجهة البنك تعرض الطلب نفسه مقدَّمًا في الفرع.",
+})
+AR.update({
+    "Requiring further evidence: your bank decides": "يتطلب أدلة إضافية: القرار لبنكك",
+    "What needs evidence": "ما الذي يحتاج إلى دليل",
+    "Needs evidence": "يحتاج إلى دليل",
+})

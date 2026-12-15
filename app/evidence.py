@@ -131,6 +131,10 @@ def potential_verdict(res: ScreeningResult) -> str | None:
     """Verdict if every pending answer is later proven. Insufficient only arises with no red failure."""
     if res.verdict != Verdict.insufficient or not res.activity_id:
         return None
+    # An answer was given and the text does not decide it (on_fail "unknown"): no document can turn that
+    # into Green, so there is no provisional result to show. It stays "requiring further evidence".
+    if any(r.passed is None and not r.message.startswith("Answer missing") for r in res.results):
+        return None
     return "amber" if any(r.passed is False for r in res.results) else "green"
 
 

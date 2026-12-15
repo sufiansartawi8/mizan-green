@@ -69,7 +69,7 @@
 {% endset %}
 {% if mvp %}{{ offers_block }}{% endif %}
 
-<section class="card" id="todo"{% if mvp and not questions and not docs %} hidden{% endif %}>
+<section class="card" id="todo"{% if mvp and ((not questions and not docs) or v == 'red') %} hidden{% endif %}>
 <h2>{{ t("Your to-do list") }} {% if todo %}<span class="pill plain dnsh">{{ todo }}</span>{% else %}<span class="pill green plain">{{ t("All done") }}</span>{% endif %}</h2>
 {% if not todo %}<p class="mute">{{ t("Nothing is waiting on you. The banks will take it from here.") }}</p>{% endif %}
 {% if ok and not with_bank and not mvp %}<p><a class="btn go" href="#offers">{{ t("Send to your bank") if mvp else t("Choose the banks to send to") }}</a></p>{% endif %}

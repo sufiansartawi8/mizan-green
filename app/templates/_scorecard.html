@@ -1,11 +1,13 @@
 <section class="card scorecard">
 <h2>{{ t("Your result") }}</h2>
-<p style="margin:0 0 4px"><span class="pill {{ state.potential if ok else ('red' if v == 'red' else 'out_of_scope') }}">{% if ok and state.potential == 'green' %}{{ t("Eligible for a green loan") }}{% elif ok %}{{ t("Eligible as a transition (Amber) project") }}{% elif v == 'red' %}{{ t("Not eligible as green") }}{% elif v == 'out_of_scope' %}{{ t("Not a green project") }}{% else %}{{ t("Answer the open questions to see if it qualifies") }}{% endif %}</span></p>
+<p style="margin:0 0 4px"><span class="pill {{ 'insufficient_information' if state.status == 'unknown' else (state.potential if ok else ('red' if v == 'red' else 'out_of_scope')) }}">{% if state.status == 'unknown' %}{{ t("Requiring further evidence: your bank decides") }}{% elif ok and state.potential == 'green' %}{{ t("Eligible for a green loan") }}{% elif ok %}{{ t("Eligible as a transition (Amber) project") }}{% elif v == 'red' %}{{ t("Not eligible as green") }}{% elif v == 'out_of_scope' %}{{ t("Not a green project") }}{% else %}{{ t("Answer the open questions to see if it qualifies") }}{% endif %}</span></p>
 {% from "_three.html" import three_results with context %}{{ three_results(res, True, mvp) }}
 {% if mvp %}
 {% set stops = res.results|selectattr("passed", "sameas", false)|list %}
 {% if stops %}<h3 class="sech">{{ t("What stops it being green") }}</h3>
 {% for r in stops[:3] %}<div class="issue"><span class="mk"></span><div><b>{{ t(r.message) }}</b><br><small class="ref">{{ r.source_ref }}</small></div></div>{% endfor %}{% endif %}
+{% if card.undecided %}<h3 class="sech">{{ t("What needs evidence") }}</h3>
+{% for r in card.undecided[:3] %}<div class="issue"><span class="mk"></span><div><b>{{ t(r.message) }}</b><br><small class="ref">{{ r.source_ref }}</small></div></div>{% endfor %}{% endif %}
 {% set mine = card.improve|rejectattr("key", "in", BANK_SIDE)|list %}
 {% if mine %}<h3 class="sech">{{ t("Still to answer") }}</h3>
 <div class="rowsx">{% for i in mine %}<div><span>{{ explain(act.id, i.key, lang).q or t(i.text) }}</span></div>{% endfor %}</div>{% endif %}

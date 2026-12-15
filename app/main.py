@@ -374,9 +374,39 @@ def healthz():
     return {"ok": True, "activities": len(load_activities())}
 
 
+# Ready demo cases on the home page: (key, pill class, result label, title)
+DEMO_CASES = [("green", "green", "Green", "Rooftop solar for a workshop"),
+              ("amber", "amber", "Amber", "Clinic building retrofit"),
+              ("red", "red", "Red", "Hybrid car"),
+              ("evidence", "insufficient_information", "Requiring further evidence", "Used electric car")]
+
+
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
-    return templates.TemplateResponse(request, "home.html", {})
+    from .demo import ready_case
+    cases = [c for c in DEMO_CASES if ready_case(c[0])]
+    return templates.TemplateResponse(request, "home.html", {"cases": cases})
+
+
+@app.get("/demo/case/{key}/{side}")
+def demo_case(key: str, side: str):
+    """Open a ready demo case as the borrower sees it, or as the bank sees it. Example data only."""
+    from .demo import ready_case
+    got = ready_case(key)
+    if not got or side not in ("user", "bank"):
+        raise HTTPException(404)
+    loan, _res, meta = got
+    if side == "user":
+        r = RedirectResponse(f"/my/{loan.id}", status_code=303)
+        r.set_cookie(f"sme_{loan.id}", meta["sme_token"], max_age=3600 * 24 * 90, httponly=True, samesite="lax")
+        return r
+    target = loan.id
+    if not meta.get("sent_at"):      # Red is never sent from the borrower side: show the same request made at the branch
+        target = next((l.id for l, _, _ in db.all_files() if l.bank_ref == "DEMO-05"), loan.id)
+    r = RedirectResponse(f"/loan/{target}", status_code=303)
+    r.set_cookie("staff_bank", "demo-bank", max_age=3600 * 24 * 30)
+    r.delete_cookie("staff_user")
+    return r
 
 
 def my_apps(request: Request) -> list[dict]:
@@ -414,7 +444,9 @@ def open_questions(act, res) -> list:
     if not act:
         return []
     fields = {c.id: c.field for c in act.criteria}
-    want = {r.field or fields.get(r.criterion_id) for r in res.results if r.passed is None}
+    # only answers that are missing: an answer the text does not decide is not an open question
+    want = {r.field or fields.get(r.criterion_id) for r in res.results
+            if r.passed is None and r.message.startswith("Answer missing")}
     return [f for f in asked(act) if f.key in want]
 
 
@@ -445,7 +477,7 @@ def my_dashboard(request: Request, aid: int):
             checked_any[d.key] = checked_any.get(d.key, False) or d.checked
     docs = [{"d": d, "ups": ups.get(d.key, []), "checked": checked_any.get(d.key, False)}
             for d in st.docs if d.source != "bank"]
-    ok = st.potential in ("green", "amber")
+    ok = st.potential in ("green", "amber") or st.status == "unknown"   # the bank settles "requiring further evidence"
     qs = [f for f in open_questions(act, res) if not (features.MVP and f.key in BANK_SIDE_FIELDS)]   # MVP: the bank confirms these
     todo = len(qs) + sum(1 for x in docs if not x["ups"] and not x["checked"]) + (0 if with_bank or not ok or features.MVP else 1)
     return templates.TemplateResponse(request, "my.html", {
@@ -720,7 +752,8 @@ def doc_questions(act, res, state) -> dict[str, list]:
         return {}
     by_field = {f.key: f for f in open_questions(act, res)}
     fields = {c.id: c.field for c in act.criteria}
-    open_ids = {r.criterion_id: (r.field or fields.get(r.criterion_id)) for r in res.results if r.passed is None}
+    open_ids = {r.criterion_id: (r.field or fields.get(r.criterion_id)) for r in res.results if r.passed is None
+                and r.message.startswith("Answer missing")}
     out: dict[str, list] = {}
     for d in state.docs:
         qs = [by_field[open_ids[c]] for c in d.criteria if open_ids.get(c) in by_field]

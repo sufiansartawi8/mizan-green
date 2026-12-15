@@ -20,7 +20,10 @@ def sme_card(act, res, state) -> dict:
     band = ("Not eligible" if v in ("red", "out_of_scope") else
             "Excellent" if score >= 90 else "Good" if score >= 70 else "Needs work")
     failed = [r for r in rs if r.passed is False]
-    pending = [r for r in rs if r.passed is None]
+    pending = [r for r in rs if r.passed is None and r.message.startswith("Answer missing")]
+    undecided = [r for r in rs if r.passed is None and not r.message.startswith("Answer missing")]
+    if undecided and v not in ("red", "out_of_scope"):
+        band = "Needs evidence"
     why = []
     if rs:
         why.append(f"{sum(1 for r in rs if r.passed)} of {len(rs)} green checks met")
@@ -33,4 +36,4 @@ def sme_card(act, res, state) -> dict:
         improve.append({"key": r.field or fields.get(r.criterion_id), "text": f"Confirm: {q}", "points": round(100 * KIND_WEIGHTS.get(r.kind, 1) / den)})
     improve.sort(key=lambda x: -x["points"])
     docs = [d.label for d in state.missing if d.source != "bank"]
-    return {"score": score, "band": band, "why": why, "improve": improve[:5], "docs": docs}
+    return {"score": score, "band": band, "why": why, "improve": improve[:5], "docs": docs, "undecided": undecided}

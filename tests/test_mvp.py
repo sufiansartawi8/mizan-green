@@ -79,3 +79,25 @@ def test_track_by_mobile_number_or_reference_always_needs_the_code(tmp_path, mon
             assert "not right" in c.post("/track", data={"who": who, "code": "000000"}).text
             assert "/my/" in str(c.post("/track", data={"who": who, "code": code}, follow_redirects=True).url)
         assert "could not find" in c.post("/track", data={"who": "0790000000"}).text
+
+
+def test_ready_cases_open_on_both_sides_with_the_four_results(tmp_path, monkeypatch):
+    monkeypatch.setenv("MIZAN_DB", str(tmp_path / "t.db"))
+    monkeypatch.setattr(features, "MVP", True)
+    from app import db
+    from app.demo import ready_case
+    from app.main import app
+    with TestClient(app) as c:
+        c.post("/demo/reset")
+        assert "Ready examples" in c.get("/").text
+        want = {"green": "green", "amber": "amber", "red": "red", "evidence": "insufficient_information"}
+        for key, verdict in want.items():
+            assert ready_case(key)[1].verdict.value == verdict
+            user = c.get(f"/demo/case/{key}/user", follow_redirects=True)
+            assert user.status_code == 200 and "/my/" in str(user.url)
+            bank = c.get(f"/demo/case/{key}/bank", follow_redirects=True)
+            assert bank.status_code == 200 and "/loan/" in str(bank.url)
+        # the text does not decide a used electric car: never shown as provisional green
+        page = c.get("/demo/case/evidence/bank", follow_redirects=True).text
+        assert "Requiring further evidence" in page and "Provisional Green" not in page
+        assert not any(l.borrower_type.value == "corporate" for l, _, _ in db.all_files())
