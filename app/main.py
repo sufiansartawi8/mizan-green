@@ -23,6 +23,7 @@ from . import applications as apps
 from . import breakdown
 from . import duplicates
 from . import features
+from . import loan_report, safeguards, suppliers
 from .scorecard import sme_card
 from .models import BorrowerType, LoanLine, LoanRequest, ScreeningResult
 from .template3 import VERDICT_LABEL, OtherGreen, aligned_amount, build_xlsx, compute, eligible_share, half_year, parts
@@ -205,6 +206,8 @@ def _start_page(request: Request, bank: dict | None, borrower: bool = False):
             "bank_side": [f.key for f in acts[i].inputs if borrower and f.key in BANK_SIDE_FIELDS],
             "inputs": [f.model_dump() | rule_ref(acts[i], f.key) for f in asked(acts[i])
                        if not (borrower and f.key in BANK_SIDE_FIELDS)]} for i in order},
+        "suppliers": {i: [p for p in suppliers.products(i)
+                          if set(p["answers"]) <= {f.key for f in acts[i].inputs}] for i in order if suppliers.products(i)},
         "explain": EXPLAIN["questions"], "auto": auto, "cards": EXPLAIN["cards"],
         "guided": [i for i in EXPLAIN["cards"] if i in acts] + [a.id for a in guided if a.id not in EXPLAIN["cards"]],
         "borrower": borrower, "mvp": features.MVP,
@@ -239,6 +242,12 @@ async def submit(request: Request):
             if f.type == "boolean":
                 v = {"yes": True, "no": False}.get(v)
             answers[f.key] = v if v not in ("", None) else None
+        # Borrower profile and the supplier product record used; neither is a rule input.
+        if form.get("employees") and form.get("borrower_type") != "individual":
+            answers[safeguards.ANSWER_KEY] = form.get("employees")
+        prod = suppliers.product(form.get("supplier_product"))
+        if prod and prod["activity_id"] == act.id:
+            answers[suppliers.ANSWER_KEY] = prod["id"]
     sec = form.get("cbj_section") or ""
     cbj_sector, _, cbj_section = sec.partition(" | ")
     bank = _bank(form["bank"]) if form.get("bank") else None
@@ -799,6 +808,32 @@ def loan_memo(request: Request, loan_id: int):
         "dups": [] if features.MVP else duplicates.find(loan, meta, db.all_files()),
         "parts": parts(loan, res), "green_jod": aligned_amount(loan, res),
     })
+
+
+def _report_page(request: Request, loan, res, meta, back: str, staff: bool):
+    """The report for one loan: green result, DNSH with the tool lookups, minimum safeguards."""
+    act = activity_of(res)
+    ctx = {"loan": loan, "res": res, "act": act, "meta": meta, "state": _state(loan.id, res, meta),
+           "rep": loan_report.build(loan, res, act), "today": date.today().isoformat(), "back": back}
+    return _staff(request, "loan_report.html", ctx, lock=meta.get("bank")) if staff \
+        else templates.TemplateResponse(request, "loan_report.html", ctx)
+
+
+@app.get("/loan/{loan_id}/report", response_class=HTMLResponse)
+def loan_report_page(request: Request, loan_id: int):
+    got = db.get(loan_id)
+    if not got:
+        raise HTTPException(404)
+    return _report_page(request, got[0], got[1], db.get_meta(loan_id), f"/loan/{loan_id}", True)
+
+
+@app.get("/my/{aid}/report", response_class=HTMLResponse)
+def my_report(request: Request, aid: int):
+    rows = _my(request, aid)
+    if rows is None:
+        return RedirectResponse("/track", status_code=303)
+    loan, res, meta = rows[0]
+    return _report_page(request, loan, res, meta, f"/my/{aid}", False)
 
 
 @app.post("/loan/{loan_id}/checks")

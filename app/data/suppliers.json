@@ -1,0 +1,97 @@
+{
+ "_note": "Fictional example suppliers and products for the demo. Nothing here is copied from the EBRD Green Technology Selector (techselector.com): its terms of use were not readable on 17 Dec 2026, so real supplier names need written permission first. A product record is evidence the bank still checks; it is never an automatic pass (JNGT and FAQs: no certified-supplier rule found; supplier documents are accepted evidence, FAQ Example 1 p.10, Example 3 p.11).",
+ "suppliers": [
+  {
+   "id": "sup-shams",
+   "name": "Shams Rooftop Systems (example)",
+   "name_ar": "شمس لأنظمة الأسطح (مثال)",
+   "listing_url": null,
+   "products": [
+    {
+     "id": "shams-pv-grid",
+     "name": "Rooftop solar PV system, grid-tied, no battery",
+     "name_ar": "نظام خلايا شمسية للأسطح مربوط بالشبكة، بدون بطارية",
+     "activity_id": "energy.solar_pv",
+     "answers": {
+      "technology": "Solar PV",
+      "safety_good_practice": true,
+      "durable_components": true,
+      "pv_end_of_life": true,
+      "battery_waste_plan": "No battery financed"
+     },
+     "documents": [
+      "Module and inverter datasheets with certifications and warranties",
+      "Installer qualification or completion certificate",
+      "Supplier take-back or recycling commitment"
+     ]
+    },
+    {
+     "id": "shams-pv-battery",
+     "name": "Rooftop solar PV system with battery storage",
+     "name_ar": "نظام خلايا شمسية للأسطح مع بطارية تخزين",
+     "activity_id": "energy.solar_pv",
+     "answers": {
+      "technology": "Solar PV + battery storage",
+      "safety_good_practice": true,
+      "durable_components": true,
+      "pv_end_of_life": true,
+      "battery_waste_plan": "Yes"
+     },
+     "documents": [
+      "Module and inverter datasheets with certifications and warranties",
+      "Installer qualification or completion certificate",
+      "Supplier take-back or recycling commitment"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sup-naseem",
+   "name": "Naseem Cooling Supplies (example)",
+   "name_ar": "نسيم لتجهيزات التبريد (مثال)",
+   "listing_url": null,
+   "products": [
+    {
+     "id": "naseem-ac-top",
+     "name": "Inverter air-conditioner, JSMO label in the two highest classes",
+     "name_ar": "مكيف إنفرتر ببطاقة كفاءة من أعلى فئتين",
+     "activity_id": "construction.ee_equipment",
+     "answers": {
+      "equipment_type": "Air-conditioner / heat pump / HVAC",
+      "label_class": "JSMO label: one of the two highest populated classes",
+      "water_fixtures": "No water appliances"
+     },
+     "documents": [
+      "Supplier quotation: model and efficiency label or benchmark"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sup-masar",
+   "name": "Masar Electric Motors (example)",
+   "name_ar": "مسار للسيارات الكهربائية (مثال)",
+   "listing_url": null,
+   "products": [
+    {
+     "id": "masar-bev-new",
+     "name": "New battery electric passenger car",
+     "name_ar": "سيارة ركاب كهربائية جديدة",
+     "activity_id": "transport.passenger_vehicles",
+     "answers": {
+      "vehicle_category": "M1 passenger car",
+      "powertrain": "Battery electric (BEV)",
+      "condition": "New",
+      "type_approved": true,
+      "battery_eol": true
+     },
+     "documents": [
+      "Dealer quotation or pro-forma invoice: model, powertrain, new",
+      "Vehicle registration or type approval",
+      "Dealer or manufacturer battery take-back statement"
+     ]
+    }
+   ]
+  }
+ ]
+}

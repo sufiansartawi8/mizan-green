@@ -43,14 +43,24 @@ function autos() {
   });
   return out;
 }
+// A supplier's product record answers the product questions once; they are not asked again.
+const supProd = () => (D.suppliers[S.activity] || []).find(p => p.id === S.sup);
+const supKeys = () => { const p = supProd(); return p ? Object.keys(p.answers) : []; };
+function pickSup(id) {
+  supKeys().forEach(k => delete S.answers[k]);
+  S.sup = id; const p = supProd(); if (p) Object.assign(S.answers, p.answers);
+}
 function inputsFor(a) {
-  const skip = autos().map(x => x.field);
+  const skip = autos().map(x => x.field).concat(supKeys());
   return a.inputs.filter(f => !skip.includes(f.key));
 }
 // ---------- step definitions ----------
 function steps() {
   // EIB-style order: 1 select what is financed, 2 answer its questions, 3 the result. One screen per question.
-  const st = B ? [stIntro, stBorrowerType, stSelect] : [stBorrowerType, stSelect];
+  const st = B ? [stIntro, stBorrowerType] : [stBorrowerType];
+  if (S.btype && S.btype !== 'individual') st.push(stEmployees);
+  st.push(stSelect);
+  if (S.activity && (D.suppliers[S.activity] || []).length) st.push(stSupplier);
   const p = D.purposes.find(x => x.id === S.purpose);
   const tail = B ? [stBasics, stGovernorate, stAmount] : [stBasics, stSector, stGovernorate, stAmount];
   if (p && p.purpose_type) return st.concat(tail, [stReview]);
@@ -66,8 +76,8 @@ function render() {
   const st = steps(); const box = document.getElementById('step');
   box.innerHTML = ''; box.appendChild(st[idx]());
   document.getElementById('bar').style.width = Math.round(100 * (idx + 1) / st.length) + '%';
-  const f = st[idx]; const one = [stIntro, stBorrowerType, stSelect].includes(f);
-  const lab = f === stIntro ? '' : f === stQuote ? tr('Documents') : f === stBorrowerType ? tr('Borrower') : f === stSelect ? tr('Project')
+  const f = st[idx]; const one = [stIntro, stBorrowerType, stEmployees, stSelect, stSupplier].includes(f);
+  const lab = f === stIntro ? '' : f === stQuote ? tr('Documents') : [stBorrowerType, stEmployees].includes(f) ? tr('Borrower') : [stSelect, stSupplier].includes(f) ? tr('Project')
     : [stBasics, stSector, stGovernorate, stAmount, stEligible].includes(f) ? tr('Loan details') : f === stReview ? tr('Review') : tr('Questions');
   document.getElementById('stage').textContent = lab;
   document.querySelectorAll('#s3 li').forEach((li, i) => li.className = i < (one ? 0 : 1) ? 'done' : i === (one ? 0 : 1) ? 'on' : '');
@@ -75,7 +85,7 @@ function render() {
   document.getElementById('back').style.visibility = idx ? 'visible' : 'hidden';
   const first = box.querySelector('input,select'); if (first) first.focus({preventScroll: true});
   window.scrollTo(0, 0);
-  preview(!one && !!S.activity);
+  preview((!one || f === stSupplier) && !!S.activity);
 }
 // Result so far, updated after every answer (nothing is saved until the end).
 let pv = 0;
@@ -90,6 +100,7 @@ async function preview(show) {
     if (!r.ok || my !== pv) return;
     const j = await r.json();
     const skipped = autos().map(x => `<li><b>${esc(X(S.activity, x.field).q || x.field)}</b><br>${esc((AR && x.because_ar) || x.because)}</li>`)
+      .concat(supProd() ? supKeys().map(k => `<li><b>${esc(X(S.activity, k).q || k)}</b><br>${tr('Filled from the supplier product record.')}</li>`) : [])
       .concat(a.bank_side.map(k => `<li><b>${esc(X(S.activity, k).q || k)}</b><br>${esc(X(S.activity, k).why || '')} ${tr('Not asked at this step.')}</li>`));
     box.innerHTML = `<small>${tr('Result so far')}</small><p class="livet">${esc(card(S.activity).title)}</p><div class="three">` + j.rows.map((x, i) =>
       `<div class="three-i"><b>${esc(tr(B ? x.plain : x.title))}</b><span class="pill ${none ? 'insufficient_information' : x.css}">${esc(none ? tr('Not answered yet') : (B && i === 2 && x.css === 'insufficient_information' && a.bank_side.length) ? tr('Your bank checks this') : tr(x.value))}</span></div>`).join('') + '</div>'
@@ -156,6 +167,25 @@ function stBorrowerType() {
     {v: 'corporate', l: tr('Large company'), soon: D.mvp},
   ], 'btype');
 }
+// 1b. number of employees (businesses only): sets the safeguards evidence the bank asks for, not the result
+function stEmployees() {
+  return fields(B ? tr('How many people work in your business?') : tr('How many people does the borrower employ?'),
+    tr('This sets which labour and safety documents the bank asks for. It does not change the green result. Leave empty if you do not know.'),
+    `<input id="emp" type="number" inputmode="numeric" min="0" step="1" value="${esc(S.employees)}">`,
+    n => { const v = n.querySelector('#emp').value; if (v !== '' && !(+v >= 0)) return err(n, tr('This cannot be negative. Please check the number.')); S.employees = v; });
+}
+// 1c. supplier product record: pre-fills the product questions
+function stSupplier() {
+  const n = el(`<div><p class="kicker">${esc(card(S.activity).title)}</p><h1>${B ? tr('Are you buying from a registered supplier?') : tr('Is it bought from a registered supplier?')}</h1>
+    <p class="mute">${tr('Pick the product and its technical answers are filled in for you. The bank still checks the supplier documents.')}</p><div class="choices"></div>
+    <p class="help" style="margin-top:14px">${tr('Example suppliers for this demo.')}</p></div>`);
+  const c = n.querySelector('.choices');
+  D.suppliers[S.activity].map(p => ({v: p.id, l: (AR && p.name_ar) || p.name, d: ((AR && p.supplier_ar) || p.supplier) + ' · ' + Object.keys(p.answers).length + ' ' + tr('answers filled')}))
+    .concat([{v: null, l: tr('No, or my supplier is not listed'), d: tr('You answer the product questions yourself.')}]).forEach(o => {
+      const b = el(`<button type="button" class="choice ${o.v === null ? 'pend' : ''} ${S.sup === o.v && 'sup' in S ? 'sel' : ''}"><span><b>${esc(o.l)}</b><small>${esc(o.d)}</small></span></button>`);
+      b.onclick = () => { pickSup(o.v); go(1); }; c.appendChild(b); });
+  return n;
+}
 // 2. basics
 function stBasics() {
   if (B) return fields(tr('Your name or business name'), tr('So the bank knows who the request is from.'),
@@ -198,7 +228,7 @@ function stSelect() {
     <input id="q" type="search" placeholder="${tr('Search, e.g. solar, wind, battery, hotel')}" aria-label="${tr('Search')}">
     <div id="cats"></div></div>`);
   const cats = n.querySelector('#cats'), q = n.querySelector('#q');
-  const pickAct = id => { if (S.activity !== id) { S.answers = {}; S.auto = {}; } S.activity = id;
+  const pickAct = id => { if (S.activity !== id) { S.answers = {}; S.auto = {}; delete S.sup; } S.activity = id;
     const p = D.purposes.find(x => (x.suggest || [])[0] === id); S.purpose = p ? p.id : 'other'; S.plabel = card(id).title; go(1); };
   const tile = id => { const a = A[id], c = card(id), g = a.tier === 'guided';
     const b = el(`<button type="button" class="tile ${S.activity === id ? 'sel' : ''}"><b>${esc(c.title)}</b><small>${esc(c.blurb || (AR ? '' : (a.description || '').replace(/\s+/g, ' ').slice(0, 110) + '…'))}</small><span class="tag ${g ? 'g' : ''}">${g ? tr('Guided questions') : tr('Taxonomy wording check')}</span></button>`);
@@ -214,7 +244,7 @@ function stSelect() {
     if (w && !cats.children.length) cats.appendChild(el(`<p class="mute">${tr('Nothing matches. Try another word, or choose an option below.')}</p>`));
     const o = el(`<div class="cat other"><p><b>${tr('Not a specific project?')}</b></p><div class="tiles"></div></div>`);
     D.purposes.filter(p => p.purpose_type).forEach(p => { const b = el(`<button type="button" class="tile ${S.purpose === p.id ? 'sel' : ''}"><b>${esc((AR && p.label_ar) || p.label)}</b></button>`);
-      b.onclick = () => { S.purpose = p.id; S.plabel = null; S.activity = null; S.answers = {}; go(1); }; o.querySelector('.tiles').appendChild(b); });
+      b.onclick = () => { S.purpose = p.id; S.plabel = null; S.activity = null; S.answers = {}; delete S.sup; go(1); }; o.querySelector('.tiles').appendChild(b); });
     cats.appendChild(o); };
   q.oninput = fill; fill();
   return n;
@@ -268,6 +298,8 @@ function stReview() {
     <tr><td>${tr('Loan')}</td><td><bdi class="num">${Number(S.amount).toLocaleString('en-US')}</bdi> ${tr('JD')}${S.mixed ? ` (${tr('eligible')}: <bdi class="num">${Number(S.eligible).toLocaleString('en-US')}</bdi>)` : ''}</td></tr>
     <tr><td>${tr('Pays for')}</td><td>${esc(S.plabel || ((AR && p.label_ar) ? p.label_ar : p.label))}</td></tr>
     ${a && !B ? `<tr><td>${tr('JNGT activity')}</td><td>${esc(nm(a))}</td></tr>` : ''}
+    ${S.btype !== 'individual' && S.employees ? `<tr><td>${tr('Employees')}</td><td><bdi class="num">${esc(S.employees)}</bdi></td></tr>` : ''}
+    ${a && supProd() ? `<tr><td>${tr('Supplier')}</td><td>${esc((AR && supProd().supplier_ar) || supProd().supplier)}<br><small>${esc((AR && supProd().name_ar) || supProd().name)} · ${supKeys().length} ${tr('answers filled')}</small></td></tr>` : ''}
     ${a ? autos().map(x => `<tr><td>${tr('Not asked')}</td><td>${esc((AR && x.because_ar) || x.because)}</td></tr>`).join('') : ''}
     ${pending ? `<tr><td colspan="2"><span class="pill insufficient_information">${pending} ${B ? tr('answers still open, your bank can settle them') : tr('answers pending')}</span></td></tr>` : ''}
     </table><button type="button" class="next go">${B ? tr('See my green score') : tr('Screen this loan')}</button></div>`);
@@ -280,6 +312,7 @@ function submit() {
   add('borrower_type', S.btype); add('borrower_name', S.bname); add('cbj_section', S.section);
   add('governorate', S.gov); add('amount_jod', S.amount); add('granted_on', S.date); add('asset_id', S.asset); add('purpose', S.plabel || p.label);
   if (B) { add('borrower', '1'); add('bank', S.bank); if (QF.files[0]) { f.enctype = 'multipart/form-data'; QF.hidden = true; f.appendChild(QF); } }
+  if (S.btype !== 'individual') add('employees', S.employees); if (S.activity && supProd()) add('supplier_product', S.sup);
   add('purpose_type', p.purpose_type || 'asset'); add('activity_id', S.activity); if (S.mixed) add('eligible_amount_jod', S.eligible);
   Object.entries(S.answers).forEach(([k, v]) => add('a_' + k, v === true ? 'yes' : v === false ? 'no' : v));
   f.submit();
