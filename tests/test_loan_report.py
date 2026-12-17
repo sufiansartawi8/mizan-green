@@ -76,6 +76,16 @@ def test_report_opens_on_both_sides_for_the_green_example(tmp_path, monkeypatch)
         user = c.get("/demo/case/green/user", follow_redirects=True)
         assert "Green loan report" in user.text
         assert "Climate hazard lookup" in c.get(f"/my/{loan.id}/report").text
+        # proof status per line, the Template 3 line, and the safeguards checklist on the bank file
+        assert "Not yet verified" in page and "Only a Green loan with every proof verified is counted" in page
+        c.get("/demo/case/green/bank", follow_redirects=True)
+        bank = c.get(f"/loan/{loan.id}").text
+        assert "Safeguards documents" in bank and "From the supplier record" in bank
+        c.post(f"/loan/{loan.id}/safeguards", data={"mss_bank-s-existing-kyc-record": "on"})
+        assert "Held by the bank" in c.get(f"/loan/{loan.id}/report").text
+        assert c.get("/demo/case/green/report", follow_redirects=True).url.path.endswith("/report")
+        sup = c.get("/suppliers").text
+        assert "Qafila Electric Trucks (example)" in sup and "Yanbou Water Fixtures (example)" in sup
         red = ready_case("red")[0]                 # individual: safeguards not asked
         c.get("/demo/case/red/user", follow_redirects=True)
         assert "Individuals and households are not asked" in c.get(f"/my/{red.id}/report").text
@@ -100,3 +110,23 @@ def test_wizard_submit_keeps_employees_and_supplier(tmp_path, monkeypatch):
                                     "supplier_product": "masar-bev-new"}, follow_redirects=False)
         loan = db.get(int(r.headers["location"].rsplit("/", 1)[1]))[0]
         assert "employees" not in loan.answers and "supplier_product" not in loan.answers
+
+
+def test_location_feeds_the_tools_and_questions_follow_the_steps(tmp_path, monkeypatch):
+    monkeypatch.setenv("MIZAN_DB", str(tmp_path / "t.db"))
+    from app.main import app, _start_page
+    import json, re
+    with TestClient(app) as c:
+        j = c.get("/api/dnsh-tools", params={"governorate": "Zarqa Governorate"}).json()
+        assert j["hazard"]["flagged"] and j["areas"]["here"] == ["Dahek Nature Reserve"]
+        assert "climate_risk_screen" in j["hazard_fields"] and "sensitive_area" in j["area_fields"]
+        assert c.get("/api/dnsh-tools").json()["hazard"] is None
+        page = c.get("/start").text
+        data = json.loads(re.search(r'<script id="data" type="application/json">(.*?)</script>', page, re.S).group(1))
+        order = {"dnsh": 3, "mss": 4, None: 5}
+        for a in data["activities"].values():
+            if a["tier"] != "guided":
+                continue
+            stages = [order.get(q.get("kind"), 2) for q in a["inputs"]]
+            assert stages == sorted(stages), a["name"]
+        assert set(data["suppliers"]) >= {"energy.solar_pv", "transport.road_freight", "construction.new_buildings"}

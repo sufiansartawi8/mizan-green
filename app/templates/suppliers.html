@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ t("Registered suppliers") }} · {{ t(BRAND) }}{% endblock %}
+{% block body %}
+<div class="pagehead"><div><p class="kicker">{{ t("Example suppliers for this demo.") }}</p><h1>{{ t("Registered suppliers") }}</h1>
+<p class="mute">{{ t("A supplier records a product once. When a borrower picks it, the product questions are filled in and the bank checks the supplier's documents. A product record is evidence, not an automatic pass.") }}</p></div>
+<div class="acts"><a class="btn" href="/apply">{{ t("Check a project") }}</a></div></div>
+{% for s in suppliers %}<section class="card">
+<h2>{{ (s.name_ar if lang == 'ar' else none) or s.name }}</h2>
+{% for p in s.products %}<div class="issue" style="display:block">
+<p><b>{{ (p.name_ar if lang == 'ar' else none) or p.name }}</b><br><small>{{ aname(p.activity) }}</small></p>
+<p class="help" style="margin:6px 0 2px">{{ t("Questions this record answers") }} (<bdi class="num">{{ p.questions|length }}</bdi>)</p>
+<ul>{% for q in p.questions %}<li><small class="en-source">{{ q }}</small></li>{% endfor %}</ul>
+<p class="help" style="margin:6px 0 2px">{{ t("Documents the supplier provides") }}</p>
+<ul>{% for d in p.documents %}<li><small>{{ t(d) }}</small></li>{% endfor %}</ul>
+</div>{% endfor %}
+</section>{% endfor %}
+<p class="help">{{ t("Fictional suppliers and products. Real suppliers are added only with their agreement.") }}</p>
+{% endblock %}
