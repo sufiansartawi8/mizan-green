@@ -210,7 +210,7 @@ function stSector() {
 // What the free tools return for the governorate (hazard levels, listed reserves). Shown on the questions they inform.
 function loadTools() {
   S.tools = null; if (!S.gov) return;
-  fetch('/api/dnsh-tools?governorate=' + encodeURIComponent(S.gov)).then(r => r.ok ? r.json() : null).then(j => { S.tools = j; if (j && document.getElementById('toolslot')) render(); }).catch(() => {});
+  fetch('/api/dnsh-tools?governorate=' + encodeURIComponent(S.gov) + '&activity=' + encodeURIComponent(S.activity || '')).then(r => r.ok ? r.json() : null).then(j => { S.tools = j; if (j && document.getElementById('toolslot')) render(); }).catch(() => {});
 }
 function toolBox(key) {
   const t = S.tools; if (!t) return '<div id="toolslot"></div>';
@@ -223,6 +223,10 @@ function toolBox(key) {
     const a = t.areas;
     return `<div class="banner tool"><b>${tr('Looked up for you')} · ${esc(tr(a.governorate))}</b><p>${a.here.length ? tr('Listed in this governorate:') + ' <b>' + esc(a.here.join(', ')) + '</b>' : tr('The list places no reserve in this governorate.')}</p>
       <p class="help">${tr('Reserves the list gives no governorate for:')} ${esc(a.unplaced.join(', '))}. ${tr('A list of names, not a map check.')}<br><small class="ref">RSCN · ${tr('retrieved')} ${esc(a.retrieved)}</small></p></div>`;
+  }
+  if (t.eia && t.eia_fields.includes(key)) {
+    return `<div class="banner tool"><b>${tr('Environmental impact assessment')} · ${esc(tr(t.eia.headline))}</b><p>${esc(tr(t.eia.detail))}</p>
+      <p class="help"><small class="ref">${esc(t.eia.ref)}</small></p></div>`;
   }
   return '';
 }
@@ -324,8 +328,8 @@ function stReview() {
     ${a && supProd() ? `<tr><td>${tr('Supplier')}</td><td>${esc((AR && supProd().supplier_ar) || supProd().supplier)}<br><small>${esc((AR && supProd().name_ar) || supProd().name)} · ${supKeys().length} ${tr('answers filled')}</small></td></tr>` : ''}
     ${a ? autos().map(x => `<tr><td>${tr('Not asked')}</td><td>${esc((AR && x.because_ar) || x.because)}</td></tr>`).join('') : ''}
     ${pending ? `<tr><td colspan="2"><span class="pill insufficient_information">${pending} ${B ? tr('answers still open, your bank can settle them') : tr('answers pending')}</span></td></tr>` : ''}
-    </table><button type="button" class="next go">${B ? tr('See my green score') : tr('Screen this loan')}</button></div>`);
-  n.querySelector('.next').onclick = submit;
+    </table>${B && a ? `<label class="check" style="margin:14px 0"><span style="flex:1"><b>${tr('Confirm your answers')}</b><br><small>${tr('I declare that these answers are true to the best of my knowledge, and that I will give the bank supporting documents if it asks.')}</small></span><input type="checkbox" id="decl" ${S.declare ? 'checked' : ''}></label>` : ''}<button type="button" class="next go">${B ? tr('See my green score') : tr('Screen this loan')}</button></div>`);
+  n.querySelector('.next').onclick = () => { const d = n.querySelector('#decl'); S.declare = !!(d && d.checked); submit(); };
   return n;
 }
 function submit() {
@@ -334,6 +338,7 @@ function submit() {
   add('borrower_type', S.btype); add('borrower_name', S.bname); add('cbj_section', S.section);
   add('governorate', S.gov); add('amount_jod', S.amount); add('granted_on', S.date); add('asset_id', S.asset); add('purpose', S.plabel || p.label);
   if (B) { add('borrower', '1'); add('bank', S.bank); if (QF.files[0]) { f.enctype = 'multipart/form-data'; QF.hidden = true; f.appendChild(QF); } }
+  if (S.declare) add('declare', '1');
   if (S.btype !== 'individual') add('employees', S.employees); if (S.activity && supProd()) add('supplier_product', S.sup);
   add('purpose_type', p.purpose_type || 'asset'); add('activity_id', S.activity); if (S.mixed) add('eligible_amount_jod', S.eligible);
   Object.entries(S.answers).forEach(([k, v]) => add('a_' + k, v === true ? 'yes' : v === false ? 'no' : v));

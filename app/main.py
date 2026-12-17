@@ -23,7 +23,8 @@ from . import applications as apps
 from . import breakdown
 from . import duplicates
 from . import features
-from . import dnsh_tools, loan_report, safeguards, suppliers
+from . import dnsh_tools, eia, loan_report, safeguards, suppliers
+from . import evidence_sources as es
 from .scorecard import sme_card
 from .models import BorrowerType, LoanLine, LoanRequest, ScreeningResult
 from .template3 import VERDICT_LABEL, OtherGreen, aligned_amount, build_xlsx, compute, eligible_share, half_year, parts
@@ -180,10 +181,11 @@ def _stage(q: dict) -> int:
 
 
 @app.get("/api/dnsh-tools")
-def api_dnsh_tools(governorate: str = ""):
+def api_dnsh_tools(governorate: str = "", activity: str = ""):
     """What the free tools return for a governorate: hazard levels and the listed reserves."""
     return {"hazard": dnsh_tools.hazard_screen(governorate), "areas": dnsh_tools.protected_areas(governorate),
-            "hazard_fields": sorted(dnsh_tools.HAZARD_FIELDS), "area_fields": sorted(dnsh_tools.AREA_FIELDS)}
+            "hazard_fields": sorted(dnsh_tools.HAZARD_FIELDS), "area_fields": sorted(dnsh_tools.AREA_FIELDS),
+            "eia": eia.lookup(activity), "eia_fields": sorted(eia.FIELDS)}
 
 
 @app.get("/suppliers", response_class=HTMLResponse)
@@ -273,6 +275,10 @@ async def submit(request: Request):
         prod = suppliers.product(form.get("supplier_product"))
         if prod and prod["activity_id"] == act.id:
             answers[suppliers.ANSWER_KEY] = prod["id"]
+        if form.get("declare") == "1":      # the borrower's named, dated declaration for the lines no document proves
+            decl = es.make_declaration(act, answers, form.get("borrower_name") or "")
+            if decl:
+                answers[es.DECLARATION_KEY] = decl
     sec = form.get("cbj_section") or ""
     cbj_sector, _, cbj_section = sec.partition(" | ")
     bank = _bank(form["bank"]) if form.get("bank") else None
@@ -520,6 +526,8 @@ def my_dashboard(request: Request, aid: int):
         "more": [o for o in matching_offers(res.activity_id) if o["bank"]["slug"] not in have] if ok else [],
         "questions": qs, "docs": docs, "need": request.query_params.get("need"),
         "err": request.query_params.get("err"), "impact": impact(loan), "BANK_SIDE": BANK_SIDE_FIELDS,
+        "undeclared": [f for f in (act.inputs if act else []) if f.key in es.undeclared(act, loan.answers)] if res.verdict.value != "red" else [],
+        "declaration": (loan.answers or {}).get(es.DECLARATION_KEY), "declaration_text": es.DECLARATION_TEXT,
     })
 
 
@@ -556,6 +564,20 @@ async def my_answers(request: Request, aid: int):
     if changes:
         apps.answer(aid, changes)
     return RedirectResponse(f"/my/{aid}#todo", status_code=303)
+
+
+@app.post("/my/{aid}/declare")
+async def my_declare(request: Request, aid: int):
+    """The borrower confirms, by name, the answers that rest on their own word. Kept with every bank copy."""
+    rows = _my(request, aid)
+    if rows is None:
+        raise HTTPException(404)
+    loan, res, _ = rows[0]
+    form = await request.form()
+    decl = es.make_declaration(activity_of(res), loan.answers or {}, form.get("name") or "") if form.get("declare") == "1" else None
+    if decl:
+        apps.answer(aid, {es.DECLARATION_KEY: decl})
+    return RedirectResponse(f"/my/{aid}#declare", status_code=303)
 
 
 @app.post("/my/{aid}/docs")
@@ -815,6 +837,7 @@ def loan_view(request: Request, loan_id: int):
         "sign_err": request.query_params.get("sign_err"), "line_choices": line_choices(),
         "depth": safeguards.depth(res.borrower_type or loan.borrower_type.value, loan.answers), "doc_key": doc_key,
         "sup": suppliers.filled(loan.answers, res.activity_id)[0], "sup_docs": loan_report.supplier_doc_keys(loan, res),
+        "outstanding": es.outstanding(loan, res, st, db.uploads_for(loan_id)), "undeclared": es.undeclared(act, loan.answers),
     }, lock=meta.get("bank"))
 
 
@@ -860,7 +883,7 @@ def _report_page(request: Request, loan, res, meta, back: str, staff: bool):
     act = activity_of(res)
     ctx = {"loan": loan, "res": res, "act": act, "meta": meta, "state": _state(loan.id, res, meta),
            "today": date.today().isoformat(), "back": back}
-    ctx["rep"] = loan_report.build(loan, res, act, ctx["state"], aligned_amount(loan, res), meta.get("mss_held", []))
+    ctx["rep"] = loan_report.build(loan, res, act, ctx["state"], aligned_amount(loan, res), meta.get("mss_held", []), db.uploads_for(loan.id))
     return _staff(request, "loan_report.html", ctx, lock=meta.get("bank")) if staff \
         else templates.TemplateResponse(request, "loan_report.html", ctx)
 

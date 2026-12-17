@@ -78,6 +78,10 @@ def seed_ready_cases() -> None:
         loan = LoanRequest(bank_ref=ref, borrower_name=name, borrower_type=btype, activity_id=act, amount_jod=amt,
                            cbj_sector=sector, cbj_section=section, governorate="Capital Governorate",
                            granted_on=today, answers=answers)
+        from . import evidence_sources as es
+        decl = es.make_declaration(load_activities().get(act), answers, name.split(" (")[0])
+        if decl:
+            loan.answers = {**answers, es.DECLARATION_KEY: decl}
         res = screen(loan)
         meta = {"bank": "demo-bank", "channel": "borrower_link", "sme_token": f"case-{key}", "case": key}
         sent = res.verdict.value != "red"            # a Red result has nothing to send: the borrower sees why, and stops
