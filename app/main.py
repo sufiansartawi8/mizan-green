@@ -17,13 +17,13 @@ from fastapi.templating import Jinja2Templates
 from . import db
 from . import workspace as ws
 from .engine import SCOPE, activity_of, asked, three, load_activities, scoped, screen, visible_activities
-from .evidence import BANK_SIDE_FIELDS, file_state, signoff_record
+from .evidence import BANK_SIDE_FIELDS, doc_key, file_state, signoff_record
 from .suggest import suggestions
 from . import applications as apps
 from . import breakdown
 from . import duplicates
 from . import features
-from . import loan_report, safeguards, suppliers
+from . import dnsh_tools, loan_report, safeguards, suppliers
 from .scorecard import sme_card
 from .models import BorrowerType, LoanLine, LoanRequest, ScreeningResult
 from .template3 import VERDICT_LABEL, OtherGreen, aligned_amount, build_xlsx, compute, eligible_share, half_year, parts
@@ -90,7 +90,7 @@ def explain(activity_id: str, key: str, lang: str = "en") -> dict:
 def rule_ref(act, key: str) -> dict:
     """Where the rule behind a question is printed: first criterion that reads this answer."""
     c = next((c for c in act.criteria if c.field == key), None) if act else None
-    return {"ref": c.source_ref, "basis": c.basis} if c else {}
+    return {"ref": c.source_ref, "basis": c.basis, "kind": c.kind} if c else {}
 
 
 templates.env.globals["explain"] = explain
@@ -172,6 +172,31 @@ PDF_TABLE_IDS = {"cat.agriculture.a4", "cat.manufacturing.a2", "cat.manufacturin
                  "cat.manufacturing.a4", "cat.manufacturing.a10"}
 
 
+def _stage(q: dict) -> int:
+    """Order of the questions on screen: is it green (step 3), does it harm anything else (step 4),
+    safeguards (step 5), then figures that decide nothing. The order within a step is the rule file's."""
+    k = q.get("kind")
+    return 3 if k == "dnsh" else 4 if k == "mss" else 5 if k is None else 2
+
+
+@app.get("/api/dnsh-tools")
+def api_dnsh_tools(governorate: str = ""):
+    """What the free tools return for a governorate: hazard levels and the listed reserves."""
+    return {"hazard": dnsh_tools.hazard_screen(governorate), "areas": dnsh_tools.protected_areas(governorate),
+            "hazard_fields": sorted(dnsh_tools.HAZARD_FIELDS), "area_fields": sorted(dnsh_tools.AREA_FIELDS)}
+
+
+@app.get("/suppliers", response_class=HTMLResponse)
+def suppliers_page(request: Request):
+    """The supplier register as borrowers and banks see it. Example suppliers only."""
+    acts = load_activities()
+    rows = [{**s, "products": [{**p, "activity": acts.get(p["activity_id"]),
+                                "questions": [next((f.label for f in acts[p["activity_id"]].inputs if f.key == k), k)
+                                              for k in p["answers"]]} for p in s["products"] if p["activity_id"] in acts]}
+            for s in suppliers.DATA["suppliers"]]
+    return templates.TemplateResponse(request, "suppliers.html", {"suppliers": rows})
+
+
 @app.get("/start", response_class=HTMLResponse)
 def start(request: Request):
     return _start_page(request, None)
@@ -204,8 +229,8 @@ def _start_page(request: Request, bank: dict | None, borrower: bool = False):
             "description": acts[i].description, "criteria_text": acts[i].criteria_text,
             "source_ref": acts[i].source_ref, "needs_pdf_table": i in PDF_TABLE_IDS,
             "bank_side": [f.key for f in acts[i].inputs if borrower and f.key in BANK_SIDE_FIELDS],
-            "inputs": [f.model_dump() | rule_ref(acts[i], f.key) for f in asked(acts[i])
-                       if not (borrower and f.key in BANK_SIDE_FIELDS)]} for i in order},
+            "inputs": sorted([f.model_dump() | rule_ref(acts[i], f.key) for f in asked(acts[i])
+                              if not (borrower and f.key in BANK_SIDE_FIELDS)], key=_stage)} for i in order},
         "suppliers": {i: [p for p in suppliers.products(i)
                           if set(p["answers"]) <= {f.key for f in acts[i].inputs}] for i in order if suppliers.products(i)},
         "explain": EXPLAIN["questions"], "auto": auto, "cards": EXPLAIN["cards"],
@@ -402,7 +427,7 @@ def demo_case(key: str, side: str):
     """Open a ready demo case as the borrower sees it, or as the bank sees it. Example data only."""
     from .demo import ready_case
     got = ready_case(key)
-    if not got or side not in ("user", "bank"):
+    if not got or side not in ("user", "bank", "report"):
         raise HTTPException(404)
     loan, _res, meta = got
     if side == "user":
@@ -412,7 +437,7 @@ def demo_case(key: str, side: str):
     target = loan.id
     if not meta.get("sent_at"):      # Red is never sent from the borrower side: show the same request made at the branch
         target = next((l.id for l, _, _ in db.all_files() if l.bank_ref == "DEMO-05"), loan.id)
-    r = RedirectResponse(f"/loan/{target}", status_code=303)
+    r = RedirectResponse(f"/loan/{target}" + ("/report" if side == "report" else ""), status_code=303)
     r.set_cookie("staff_bank", "demo-bank", max_age=3600 * 24 * 30)
     r.delete_cookie("staff_user")
     return r
@@ -788,7 +813,27 @@ def loan_view(request: Request, loan_id: int):
         "ticket": ticket_of(meta), "log": ws.audit(loan_id=loan_id, limit=30),
         "parts": parts(loan, res), "green_jod": aligned_amount(loan, res), "line_err": request.query_params.get("line_err"),
         "sign_err": request.query_params.get("sign_err"), "line_choices": line_choices(),
+        "depth": safeguards.depth(res.borrower_type or loan.borrower_type.value, loan.answers), "doc_key": doc_key,
+        "sup": suppliers.filled(loan.answers, res.activity_id)[0], "sup_docs": loan_report.supplier_doc_keys(loan, res),
     }, lock=meta.get("bank"))
+
+
+@app.post("/loan/{loan_id}/safeguards")
+async def loan_safeguards(request: Request, loan_id: int):
+    """Officer ticks the safeguards documents held. A record for the file; the result itself still
+    comes from the safeguards question."""
+    if not db.get(loan_id):
+        raise HTTPException(404)
+    meta = db.get_meta(loan_id)
+    sb = staff_bank(request, meta.get("bank"))
+    user = staff_user(request, sb)
+    if not can(user, "work_ticket"):
+        return _deny(request, "Only loan officers and admins can verify documents.")
+    form = await request.form()
+    held = sorted({k[4:] for k in form if k.startswith("mss_")})
+    db.update_meta(loan_id, mss_held=held)
+    ws.log(sb["slug"], loan_id, user["name"], user["role"], "Safeguards documents recorded", f"{len(held)} held")
+    return RedirectResponse(f"/loan/{loan_id}#safeguards", status_code=303)
 
 
 @app.get("/loan/{loan_id}/memo", response_class=HTMLResponse)
@@ -814,7 +859,8 @@ def _report_page(request: Request, loan, res, meta, back: str, staff: bool):
     """The report for one loan: green result, DNSH with the tool lookups, minimum safeguards."""
     act = activity_of(res)
     ctx = {"loan": loan, "res": res, "act": act, "meta": meta, "state": _state(loan.id, res, meta),
-           "rep": loan_report.build(loan, res, act), "today": date.today().isoformat(), "back": back}
+           "today": date.today().isoformat(), "back": back}
+    ctx["rep"] = loan_report.build(loan, res, act, ctx["state"], aligned_amount(loan, res), meta.get("mss_held", []))
     return _staff(request, "loan_report.html", ctx, lock=meta.get("bank")) if staff \
         else templates.TemplateResponse(request, "loan_report.html", ctx)
 

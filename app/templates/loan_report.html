@@ -5,11 +5,12 @@
 {% set hv = "lapsed" if state.status == "lapsed" else (state.potential if state.potential else v) %}
 {% macro table(rows) %}
 <table class="memotable">
-<thead><tr><th>{{ t("Result") }}</th><th>{{ t("Question and answer") }}</th><th>{{ t("Answer from") }}</th><th>{{ t("Source") }}</th></tr></thead>
+<thead><tr><th>{{ t("Result") }}</th><th>{{ t("Question and answer") }}</th><th>{{ t("Answer from") }}</th><th>{{ t("Proof") }}</th><th>{{ t("Source") }}</th></tr></thead>
 {% for r in rows %}<tr>
 <td><span class="pill plain {{ 'green' if r.passed else ('' if r.passed is none else 'red') }}">{{ t('Met') if r.passed else (t('Open') if r.passed is none else t('Not met')) }}</span></td>
 <td><span class="en-source">{{ r.question }}</span><br><b>{{ t(r.answer) }}</b>{% if r.message %}<small class="bad">{{ t(r.message) }}</small>{% endif %}</td>
 <td><small>{{ t(r.who) }}</small></td>
+<td><small>{{ t(r.proof.label) }}</small>{% if r.proof.status %}<br><small class="{{ 'ok' if r.proof.status == 'Verified' else 'bad' }}">{{ t(r.proof.status) }}</small>{% endif %}</td>
 <td><small class="ref">{{ r.source }}</small>{% if r.basis == 'faq' %}<br><small>{{ t("CBJ FAQ") }}</small>{% endif %}<br><small>{{ t(r.status) }}</small></td></tr>{% endfor %}
 </table>
 {% endmacro %}
@@ -23,6 +24,8 @@
 <table class="review">
 <tr><td>{{ t("Result") }}</td><td><span class="pill {{ hv }}">{% if state.headline %}{{ t(state.headline) }}{% elif v == 'red' and res.eligibility in ('green', 'amber') %}{{ t('Not aligned') }}{% else %}{{ t(VERDICT_LABEL[v]) }}{% endif %}</span></td></tr>
 {% for x in rep.three %}<tr><td>{{ loop.index }} · {{ t(x.title) }}<br><small>{{ t(x.scope) }}</small></td><td><span class="pill {{ x.css }}">{{ t(x.value) }}</span>{% if x.total %} <small><bdi class="num">{{ x.met }} / {{ x.total }}</bdi> {{ t("checks met") }}</small>{% endif %}</td></tr>{% endfor %}
+<tr><td>{{ t("Proofs verified by the bank") }}</td><td><bdi class="num">{{ rep.proofs[0] }} / {{ rep.proofs[1] }}</bdi></td></tr>
+<tr><td>{{ t("Counts in Template 3") }}</td><td>{% if rep.counts %}{{ jd(rep.green_jod) }} · {{ t("Green loan, every proof verified") }}{% else %}{{ jd(0) }} · {{ t("Only a Green loan with every proof verified is counted") }}{% endif %}<br><small class="ref">JNGT FAQs 2.5, p.5; 3.8, p.9</small></td></tr>
 <tr><td>{{ t("Taxonomy activity") }}</td><td>{% if act %}{{ aname(act) }}<br><small class="ref">{{ act.source_ref }}</small>{% else %}{{ t(res.activity_name) }}{% endif %}</td></tr>
 <tr><td>{{ t("Borrower type") }}</td><td>{{ t(loan.borrower_type.value) }}{% if rep.depth.employees is not none %} · <bdi class="num">{{ rep.depth.employees }}</bdi> {{ t("employees") }}{% endif %}</td></tr>
 <tr><td>{{ t("Loan amount") }}</td><td>{{ jd(loan.amount_jod) }}</td></tr>
@@ -55,8 +58,8 @@
 {% if not rep.depth.applies %}<p><span class="pill out_of_scope">{{ t("Not applicable") }}</span> {{ t("Individuals and households are not asked for minimum safeguards.") }}<br><small class="ref">{{ rep.depth.source }}</small></p>
 {% else %}{% if rep.mss %}{{ table(rep.mss) }}{% endif %}
 <h3>{{ t("Evidence the bank should hold") }} · {{ t(rep.depth.label) }}</h3>
-<table class="memotable"><thead><tr><th>{{ t("Document") }}</th><th>{{ t("Source") }}</th></tr></thead>
-{% for i in rep.depth["items"] %}<tr><td>{{ t(i.text) }}</td><td><small class="ref">{{ i.source }}</small></td></tr>{% endfor %}</table>
+<table class="memotable"><thead><tr><th>{{ t("Document") }}</th><th>{{ t("Status") }}</th><th>{{ t("Source") }}</th></tr></thead>
+{% for i in rep.depth["items"] %}<tr><td>{{ t(i.text) }}</td><td><small class="{{ 'ok' if i.held else 'bad' }}">{{ t("Held by the bank") if i.held else t("Not yet recorded") }}</small></td><td><small class="ref">{{ i.source }}</small></td></tr>{% endfor %}</table>
 <p class="help">{{ t("The employee bands are our method, in draft. The taxonomy sets no headcount.") }}</p>{% endif %}
 
 <p class="help">{{ t("Screened against the Jordan National Green Taxonomy (January 2026). Demo build. A screening record, not a credit decision.") }}</p>

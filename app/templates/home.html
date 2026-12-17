@@ -62,9 +62,9 @@
 <p class="mute">{{ t("One application for each result. Open it as the borrower sees it, or as the bank sees it.") }}</p>
 <div class="cases">{% for key, cls, label, title in cases %}<div class="case">
 <div><span class="pill {{ cls }}">{{ t(label) }}</span><b>{{ t(title) }}</b></div>
-<div class="cta"><a class="btn alt" href="/demo/case/{{ key }}/user">{{ t("User side") }}</a><a class="btn alt" href="/demo/case/{{ key }}/bank">{{ t("Bank side") }}</a></div>
+<div class="cta"><a class="btn alt" href="/demo/case/{{ key }}/user">{{ t("User side") }}</a><a class="btn alt" href="/demo/case/{{ key }}/bank">{{ t("Bank side") }}</a><a class="btn alt" href="/demo/case/{{ key }}/report">{{ t("Report") }}</a></div>
 </div>{% endfor %}</div>
-<p class="help" style="margin-top:12px">{{ t("A Red result is not sent to a bank. Its bank side shows the same request made at the branch.") }}</p>
+<p class="help" style="margin-top:12px">{{ t("A Red result is not sent to a bank. Its bank side shows the same request made at the branch.") }} <a href="/suppliers">{{ t("See the example suppliers") }}</a></p>
 </section>{% endif %}
 <p class="help">{{ t("Every bank shown is fictional and all data is example data.") }}</p>
 {% endblock %}

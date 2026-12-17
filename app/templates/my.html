@@ -46,6 +46,7 @@
 {% endif %}
 
 {% include "_scorecard.html" %}
+<a class="btn noprint" style="margin-top:12px" href="/my/{{ aid }}/report">{{ t("See the full green loan report") }}</a>
 
 {% set offers_block %}{% if more and not (mvp and with_bank) %}
 <form class="card" id="offers" method="post" action="/my/{{ aid }}/send">

@@ -92,6 +92,60 @@
      ]
     }
    ]
+  },
+  {
+   "id": "sup-qafila",
+   "name": "Qafila Electric Trucks (example)",
+   "name_ar": "قافلة للشاحنات الكهربائية (مثال)",
+   "listing_url": null,
+   "products": [
+    {
+     "id": "qafila-truck-bev",
+     "name": "New battery electric truck",
+     "name_ar": "شاحنة كهربائية جديدة",
+     "activity_id": "transport.road_freight",
+     "answers": {
+      "powertrain": "Zero tailpipe CO2: battery electric, hydrogen or equivalent",
+      "type_approved": true
+     },
+     "documents": [
+      "Dealer quotation or pro-forma invoice: model, powertrain, new",
+      "Vehicle registration or type approval"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sup-yanbou",
+   "name": "Yanbou Water Fixtures (example)",
+   "name_ar": "ينبوع للأدوات الصحية (مثال)",
+   "listing_url": null,
+   "products": [
+    {
+     "id": "yanbou-fixtures-retrofit",
+     "name": "Water-saving taps, showers and toilets to the Jordanian standard",
+     "name_ar": "حنفيات ومراحيض موفرة للمياه وفق المواصفة الأردنية",
+     "activity_id": "construction.building_retrofit",
+     "answers": {
+      "water_fixtures": "Yes"
+     },
+     "documents": [
+      "Contractor statement: fixtures, hazardous materials, waste"
+     ]
+    },
+    {
+     "id": "yanbou-fixtures-new",
+     "name": "Water-saving taps, showers and toilets to the Jordanian standard",
+     "name_ar": "حنفيات ومراحيض موفرة للمياه وفق المواصفة الأردنية",
+     "activity_id": "construction.new_buildings",
+     "answers": {
+      "water_fixtures": "Yes"
+     },
+     "documents": [
+      "Contractor statement: fixtures, hazardous materials, waste"
+     ]
+    }
+   ]
   }
  ]
 }
