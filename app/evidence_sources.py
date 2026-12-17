@@ -39,6 +39,20 @@ GROUPS = ["Verified by the bank", "On file from supplier", "Declared by borrower
           "Stated, not yet declared", "Due", "Not answered"]
 
 
+# What a reader sees: three statuses only (Suf, 17 Dec 2026). The longer wording stays as the detail.
+SIMPLE = {"Verified by the bank": "Confirmed", "On file from supplier": "Ready", "Declared by borrower": "Ready",
+          "Received, bank to verify": "Ready"}
+SIMPLE_ORDER = ["Ready", "Waiting", "Confirmed"]
+
+
+def simple(text: str) -> str:
+    """Ready = evidence is on file. Waiting = something named is still owed. Confirmed = the bank has checked it."""
+    for k, v in SIMPLE.items():
+        if (text or "").startswith(k) or (text or "").startswith("Declared by"):
+            return v if (text or "").startswith(k) else "Ready"
+    return "Waiting"
+
+
 def source_of(key: str | None) -> str:
     if key and key.startswith("proceeds_to_"):
         return DOC
