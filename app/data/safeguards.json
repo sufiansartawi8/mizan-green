@@ -1,0 +1,47 @@
+{
+ "_note": "Draft. Evidence asked for under minimum safeguards, by borrower type and number of employees. Our method, built on JNGT Box 4-1 (printed p.17) and FAQ 3.7 (p.8). JNGT sets no headcount: the band edges come from the Labour Law and still need checking against the Arabic text. Individuals: skipped on Sufyan's decision of 17 Dec 2026 (JNGT applies safeguards 'at enterprise level' and is silent on individuals).",
+ "bands": [
+  {
+   "id": "sme_small",
+   "min": 0,
+   "label": "SME, fewer than 10 workers",
+   "evidence": [
+    "Declaration of compliance with labour and occupational safety law and of no severe violations",
+    "Bank's existing KYC record"
+   ],
+   "source": "JNGT Box 4-1, printed p.17; FAQ 3.7, p.8"
+  },
+  {
+   "id": "sme_10",
+   "min": 10,
+   "label": "SME, 10 or more workers",
+   "evidence": [
+    "Internal work regulation required at this size"
+   ],
+   "source": "Labour Law No. 8 of 1996, Art.55 (to verify against the Arabic text)"
+  },
+  {
+   "id": "sme_25",
+   "min": 25,
+   "label": "SME, 25 or more workers",
+   "evidence": [
+    "Record of the periodic employer and worker meetings"
+   ],
+   "source": "Labour Law No. 8 of 1996, Art.44(b) (to verify against the Arabic text)"
+  }
+ ],
+ "corporate": {
+  "label": "Large company",
+  "evidence": [
+   "Documented labour and human-rights policies",
+   "Grievance mechanism",
+   "Stakeholder engagement",
+   "Social impact assessment where relevant"
+  ],
+  "source": "JNGT Box 4-1, printed p.17; FAQ 3.7, p.8. Headcount that makes a company large: Not found"
+ },
+ "not_found": [
+  "Safety committee or supervisor threshold: Not found (Labour Law Art.85 leaves it to regulations)",
+  "Official SME definition: Not found in JNGT, the FAQs or the CBJ documents on file. The bank's own customer segment is used"
+ ]
+}

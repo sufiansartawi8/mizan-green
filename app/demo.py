@@ -59,7 +59,8 @@ CASES = [
 # Fictional people and businesses. (key, reference, borrower, type, activity, amount JD, sector, section, answers)
 READY = [
     ("green", "CASE-GREEN", "Hadeel Carpentry (rooftop solar)", "sme", "energy.solar_pv", 38000,
-     "Industrial sector", None, {**SOLAR_OK, "capacity_kwp": 55, "annual_generation_kwh": 90000}),
+     "Industrial sector", None, {**SOLAR_OK, "capacity_kwp": 55, "annual_generation_kwh": 90000,
+                                 "employees": 14, "supplier_product": "shams-pv-grid"}),
     ("amber", "CASE-AMBER", "Al-Shifa Clinic (building retrofit)", "sme", "construction.building_retrofit", 52000,
      "Services and Public Facilities", "Educational, Healthcare, and Cultural Institutions", RETRO_AMBER),
     ("red", "CASE-RED", "Sami T. (hybrid car)", "individual", "transport.passenger_vehicles", 22000,

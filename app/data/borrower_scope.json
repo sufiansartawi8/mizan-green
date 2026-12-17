@@ -1,6 +1,10 @@
 {
- "_note": "Withdrawn 15 Dec 2026 on Sufyan's instruction to follow the JNGT and CBJ text strictly: every borrower is asked the same questions. Minimum social safeguards, climate-risk screening and environmental compliance are criteria of each activity in the rule files (JNGT Boxes 4-1 and 4-3 to 4-7, printed pp.17-20).",
- "individual": {},
+ "_note": "Withdrawn 15 Dec 2026 on Sufyan's instruction to follow the JNGT and CBJ text strictly: every borrower is asked the same questions. Minimum social safeguards, climate-risk screening and environmental compliance are criteria of each activity in the rule files (JNGT Boxes 4-1 and 4-3 to 4-7, printed pp.17-20). 17 Dec 2026: individuals and households skip minimum social safeguards on Sufyan's decision (JNGT Box 4-1, printed p.17, applies them 'at enterprise level' and is silent on individuals). All other questions stay the same for every borrower.",
+ "individual": {
+  "skip_kinds": [
+   "mss"
+  ]
+ },
  "corporate": {
   "extra": []
  }

@@ -1,0 +1,223 @@
+{
+ "_note": "Classified hazard levels from ThinkHazard! (GFDRR, World Bank), licensed CC BY (thinkhazard.org/en/disclaimer). Snapshot used when the live lookup does not answer. A screening only: it does not replace a detailed risk analysis (same page).",
+ "retrieved": "2026-12-17",
+ "hazards": {
+  "FL": "River flood",
+  "UF": "Urban flood",
+  "CF": "Coastal flood",
+  "EQ": "Earthquake",
+  "LS": "Landslide",
+  "TS": "Tsunami",
+  "VA": "Volcano",
+  "CY": "Cyclone",
+  "DG": "Water scarcity",
+  "EH": "Extreme heat",
+  "WF": "Wildfire"
+ },
+ "governorates": {
+  "Ajloun Governorate": {
+   "code": "1701",
+   "url": "https://thinkhazard.org/en/report/1701-jordan-ajloon",
+   "levels": {
+    "FL": "VLO",
+    "UF": "VLO",
+    "CF": "no-data",
+    "EQ": "MED",
+    "LS": "HIG",
+    "TS": "no-data",
+    "VA": "VLO",
+    "CY": "no-data",
+    "DG": "HIG",
+    "EH": "HIG",
+    "WF": "HIG"
+   }
+  },
+  "Balqa' Governorate": {
+   "code": "1702",
+   "url": "https://thinkhazard.org/en/report/1702-jordan-balqa",
+   "levels": {
+    "FL": "HIG",
+    "UF": "LOW",
+    "CF": "no-data",
+    "EQ": "LOW",
+    "LS": "HIG",
+    "TS": "no-data",
+    "VA": "VLO",
+    "CY": "no-data",
+    "DG": "HIG",
+    "EH": "HIG",
+    "WF": "HIG"
+   }
+  },
+  "Aqaba Governorate": {
+   "code": "1703",
+   "url": "https://thinkhazard.org/en/report/1703-jordan-aqaba",
+   "levels": {
+    "FL": "LOW",
+    "UF": "LOW",
+    "CF": "no-data",
+    "EQ": "MED",
+    "LS": "HIG",
+    "TS": "no-data",
+    "VA": "no-data",
+    "CY": "no-data",
+    "DG": "HIG",
+    "EH": "HIG",
+    "WF": "VLO"
+   }
+  },
+  "Karak Governorate": {
+   "code": "1704",
+   "url": "https://thinkhazard.org/en/report/1704-jordan-karak",
+   "levels": {
+    "FL": "LOW",
+    "UF": "LOW",
+    "CF": "no-data",
+    "EQ": "LOW",
+    "LS": "HIG",
+    "TS": "no-data",
+    "VA": "no-data",
+    "CY": "no-data",
+    "DG": "HIG",
+    "EH": "HIG",
+    "WF": "HIG"
+   }
+  },
+  "Capital Governorate": {
+   "code": "1705",
+   "url": "https://thinkhazard.org/en/report/1705-jordan-amman",
+   "levels": {
+    "FL": "LOW",
+    "UF": "VLO",
+    "CF": "no-data",
+    "EQ": "LOW",
+    "LS": "HIG",
+    "TS": "no-data",
+    "VA": "VLO",
+    "CY": "no-data",
+    "DG": "HIG",
+    "EH": "HIG",
+    "WF": "HIG"
+   }
+  },
+  "Tafilah Governorate": {
+   "code": "1706",
+   "url": "https://thinkhazard.org/en/report/1706-jordan-tafiela",
+   "levels": {
+    "FL": "LOW",
+    "UF": "LOW",
+    "CF": "no-data",
+    "EQ": "LOW",
+    "LS": "HIG",
+    "TS": "no-data",
+    "VA": "no-data",
+    "CY": "no-data",
+    "DG": "HIG",
+    "EH": "HIG",
+    "WF": "VLO"
+   }
+  },
+  "Irbid Governorate": {
+   "code": "1707",
+   "url": "https://thinkhazard.org/en/report/1707-jordan-irbid",
+   "levels": {
+    "FL": "HIG",
+    "UF": "LOW",
+    "CF": "no-data",
+    "EQ": "MED",
+    "LS": "HIG",
+    "TS": "no-data",
+    "VA": "MED",
+    "CY": "no-data",
+    "DG": "HIG",
+    "EH": "HIG",
+    "WF": "HIG"
+   }
+  },
+  "Jerash Governorate": {
+   "code": "1708",
+   "url": "https://thinkhazard.org/en/report/1708-jordan-jarash",
+   "levels": {
+    "FL": "LOW",
+    "UF": "VLO",
+    "CF": "no-data",
+    "EQ": "LOW",
+    "LS": "MED",
+    "TS": "no-data",
+    "VA": "MED",
+    "CY": "no-data",
+    "DG": "HIG",
+    "EH": "MED",
+    "WF": "HIG"
+   }
+  },
+  "Ma'an Governorate": {
+   "code": "1709",
+   "url": "https://thinkhazard.org/en/report/1709-jordan-ma-an",
+   "levels": {
+    "FL": "LOW",
+    "UF": "LOW",
+    "CF": "no-data",
+    "EQ": "MED",
+    "LS": "HIG",
+    "TS": "no-data",
+    "VA": "VLO",
+    "CY": "no-data",
+    "DG": "HIG",
+    "EH": "HIG",
+    "WF": "VLO"
+   }
+  },
+  "Madaba Governorate": {
+   "code": "1710",
+   "url": "https://thinkhazard.org/en/report/1710-jordan-madaba",
+   "levels": {
+    "FL": "LOW",
+    "UF": "VLO",
+    "CF": "no-data",
+    "EQ": "LOW",
+    "LS": "HIG",
+    "TS": "no-data",
+    "VA": "no-data",
+    "CY": "no-data",
+    "DG": "HIG",
+    "EH": "HIG",
+    "WF": "HIG"
+   }
+  },
+  "Mafraq Governorate": {
+   "code": "1711",
+   "url": "https://thinkhazard.org/en/report/1711-jordan-mafraq",
+   "levels": {
+    "FL": "LOW",
+    "UF": "LOW",
+    "CF": "no-data",
+    "EQ": "LOW",
+    "LS": "LOW",
+    "TS": "no-data",
+    "VA": "MED",
+    "CY": "no-data",
+    "DG": "HIG",
+    "EH": "MED",
+    "WF": "HIG"
+   }
+  },
+  "Zarqa Governorate": {
+   "code": "1712",
+   "url": "https://thinkhazard.org/en/report/1712-jordan-zarqa",
+   "levels": {
+    "FL": "MED",
+    "UF": "LOW",
+    "CF": "no-data",
+    "EQ": "LOW",
+    "LS": "LOW",
+    "TS": "no-data",
+    "VA": "MED",
+    "CY": "no-data",
+    "DG": "HIG",
+    "EH": "MED",
+    "WF": "HIG"
+   }
+  }
+ }
+}

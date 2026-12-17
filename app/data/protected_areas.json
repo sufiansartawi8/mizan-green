@@ -1,0 +1,47 @@
+{
+ "_note": "Names as listed by the Royal Society for the Conservation of Nature at rscn.org.jo/reserve/list (read 17 Dec 2026). Governorate only where that page states it. Draft: not a boundary check. UNESCO World Heritage Sites, Key Biodiversity Areas and marine and coastal conservation areas (JNGT Box 4-7, printed p.20) are not in this list yet.",
+ "source": "https://www.rscn.org.jo/reserve/list?lang=en",
+ "retrieved": "2026-12-17",
+ "areas": [
+  {
+   "name": "Dana Biosphere Reserve",
+   "governorate": null
+  },
+  {
+   "name": "Ajloun Forest Biosphere Reserve",
+   "governorate": "Ajloun Governorate"
+  },
+  {
+   "name": "Shaumari Wildlife Reserve",
+   "governorate": null
+  },
+  {
+   "name": "Azraq Wetland Reserve",
+   "governorate": null
+  },
+  {
+   "name": "Burqu Nature Reserve",
+   "governorate": "Mafraq Governorate"
+  },
+  {
+   "name": "Dibeen Forest Reserve",
+   "governorate": null
+  },
+  {
+   "name": "Fifa Nature Reserve",
+   "governorate": null
+  },
+  {
+   "name": "Mujib Biosphere Reserve",
+   "governorate": null
+  },
+  {
+   "name": "Yarmouk Forest Reserve",
+   "governorate": null
+  },
+  {
+   "name": "Dahek Nature Reserve",
+   "governorate": "Zarqa Governorate"
+  }
+ ]
+}

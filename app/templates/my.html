@@ -131,6 +131,7 @@
 {% if loan.governorate %}<tr><td>{{ t("Where") }}</td><td>{{ t(loan.governorate) }}</td></tr>{% endif %}
 {% if impact.tco2e is defined %}<tr><td>{{ t("CO₂ avoided") }}</td><td><bdi class="num">{{ impact.tco2e }}</bdi> {{ t("tonnes a year (estimate)") }}</td></tr>{% endif %}
 </table>
+<a class="btn noprint" style="width:100%;margin-top:12px" href="/my/{{ aid }}/report">{{ t("Green loan report") }}</a>
 <button type="button" class="btn alt noprint" style="width:100%;margin-top:12px" onclick="window.print()">{{ t("Print or save as PDF") }}</button>
 </section>
 </aside>

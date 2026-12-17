@@ -131,6 +131,7 @@
 {% if log %}<section class="card"><h2>{{ t("Activity log") }}</h2><table class="log">
 {% for e in log %}<tr><td><small class="mute">{{ e.at[:16]|nice }}</small><br><b>{{ t(e.actor) }}</b> · {{ t(e.action) }}{% if e.detail %}<br><small>{{ t(e.detail) }}</small>{% endif %}</td></tr>{% endfor %}
 </table></section>{% endif %}
+<a class="btn" style="width:100%;margin-bottom:8px" href="/loan/{{ loan.id }}/report">{{ t("Green loan report") }}</a>
 <a class="btn alt" style="width:100%;margin-bottom:16px" href="/loan/{{ loan.id }}/memo">{{ t("Screening memo for the credit file") }}</a>
 {% if mvp %}<section class="card later"><details><summary>{{ t("Coming soon") }} <span class="pill plain">{{ COMING_SOON|length }}</span></summary>
 {% for a, b in COMING_SOON %}<p class="soon"><b>{{ t(a) }}</b><br><small>{{ t(b) }}</small></p>{% endfor %}</details></section>

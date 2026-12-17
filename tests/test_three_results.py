@@ -37,12 +37,16 @@ def test_amber_is_an_eligibility_result_only():
 
 
 def test_every_borrower_is_asked_the_same_questions():
-    """Strict text (15 Dec 2026): no borrower-type scope. Safeguards and the generic DNSH checks are
-    criteria of each activity for individuals, SMEs and large companies alike."""
+    """Strict text (15 Dec 2026): the green and DNSH questions are the same for individuals, SMEs and
+    large companies. 17 Dec 2026: individuals skip minimum social safeguards (Sufyan's decision;
+    JNGT Box 4-1, printed p.17 applies them at enterprise level)."""
     keys = lambda b: [f.key for f in scoped("transport.passenger_vehicles", b).inputs]
-    assert keys("individual") == keys("sme") == keys("corporate")
-    assert {"mss_ok", "climate_risk_screen", "env_compliance"} <= set(keys("individual"))
+    assert keys("sme") == keys("corporate")
+    assert [k for k in keys("sme") if k != "mss_ok"] == keys("individual")
+    assert {"climate_risk_screen", "env_compliance"} <= set(keys("individual"))
     r = screen(mk("individual", **{**EV, "mss_ok": None}))
+    assert r.safeguards == "na" and r.verdict.value == "green"
+    r = screen(mk("sme", **{**EV, "mss_ok": None}))
     assert r.safeguards == "open" and r.verdict.value == "insufficient_information"
     r = screen(mk("corporate", **{**EV, "env_compliance": False}))
     assert (r.eligibility, r.dnsh) == ("green", "no")
