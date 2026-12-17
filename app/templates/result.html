@@ -67,6 +67,14 @@
 <div class="cta" style="margin-top:14px"><button name="action" value="save">{{ t("Save checks") }}</button>
 {% if not mvp %}<button class="btn alt" name="action" value="to_credit">{% if meta.to_credit_at %}{{ t("Sent to credit risk") }} <span class="ref">{{ meta.to_credit_at }}</span>{% else %}{{ t("Save and send to credit risk") }}{% endif %}</button>{% endif %}</div>
 </form>
+{% if outstanding %}<section class="card" id="due">
+<h2>{{ t("Documents: on file and still due") }} <span class="pill plain">{{ outstanding|selectattr("status", "equalto", "Due")|list|length }} {{ t("due") }}</span></h2>
+<p class="help">{{ t("What the bank has not yet verified, who owes it and when. The timing is our method, in draft.") }}</p>
+<div class="table"><table class="rows"><thead><tr><th>{{ t("Document") }}</th><th>{{ t("From") }}</th><th>{{ t("When") }}</th><th>{{ t("Status") }}</th></tr></thead>
+{% for o in outstanding %}<tr><td>{{ t(o.label) }}</td><td data-l="{{ t('From') }}">{{ t(o.who) }}</td><td data-l="{{ t('When') }}">{{ t(o.when) }}</td><td data-l="{{ t('Status') }}"><small>{{ t(o.status) }}</small></td></tr>{% endfor %}
+</table></div>
+{% if undeclared %}<p class="help">{{ t("The borrower has not yet signed the declaration for {n} answers.").replace("{n}", undeclared|length|string) }}</p>{% endif %}
+</section>{% endif %}
 {% if depth.applies and act %}<form class="card" id="safeguards" method="post" action="/loan/{{ loan.id }}/safeguards">
 <h2>{{ t("Safeguards documents") }}</h2>
 <p class="help">{{ t(depth.label) }}{% if depth.employees is not none %} · <bdi class="num">{{ depth.employees }}</bdi> {{ t("employees") }}{% endif %}. {{ t("Tick what the bank holds. The employee bands are our method, in draft. The taxonomy sets no headcount.") }}</p>

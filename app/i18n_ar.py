@@ -1466,3 +1466,31 @@ AR.update({
     "Extra details": "تفاصيل إضافية",
     "Safeguards documents recorded": "تم تسجيل مستندات الضمانات",
 })
+
+# Report as a compilation: evidence source, declarations, documents due, EIA lookup (draft Arabic, needs a native read)
+AR.update({
+    "Evidence source": "مصدر الإثبات", "Where it stands": "الحالة", "Where the evidence comes from": "من أين يأتي الإثبات",
+    "Lines": "البنود", "answers in favour": "إجابات مؤيدة", "In favour": "مؤيد", "Against": "غير مؤيد", "Open": "مفتوح",
+    "Verified by the bank": "تحقق منه البنك", "On file from supplier": "محفوظ من المورّد", "Declared by borrower": "إقرار من المقترض",
+    "For the bank to confirm": "بانتظار تأكيد البنك", "Received, bank to verify": "مستلم، بانتظار تحقق البنك",
+    "Stated, not yet declared": "مذكور، لم يُقرّ به بعد", "Due": "مطلوب", "due": "مطلوب", "Not answered": "لم يُجب عنه",
+    "This report assembles the evidence. The bank verifies it. A supplier record or a declaration is evidence on file, not a verification.":
+        "هذا التقرير يجمع الإثباتات والبنك هو من يتحقق منها. سجل المورّد أو الإقرار إثبات محفوظ وليس تحققاً.",
+    "Borrower's declaration": "إقرار المقترض", "Documents: on file and still due": "المستندات: المحفوظ والمطلوب",
+    "From": "من", "When": "متى", "The timing is our method, in draft.": "التوقيت من منهجيتنا، مسودة.",
+    "What the bank has not yet verified, who owes it and when. The timing is our method, in draft.":
+        "ما لم يتحقق منه البنك بعد، ومن عليه تقديمه ومتى. التوقيت من منهجيتنا، مسودة.",
+    "before disbursement": "قبل الصرف", "on completion": "عند الإنجاز", "before approval": "قبل الموافقة",
+    "already given": "مقدَّم", "in the application": "في الطلب",
+    "Confirm your answers": "أكّد إجاباتك", "Your full name": "اسمك الكامل", "Confirm": "تأكيد", "Declaration signed": "تم توقيع الإقرار",
+    "No document proves these answers, so the bank relies on your word. Confirm them once, with your name.":
+        "لا يوجد مستند يثبت هذه الإجابات، لذلك يعتمد البنك على إقرارك. أكّدها مرة واحدة باسمك.",
+    "I declare that these answers are true to the best of my knowledge, and that I will give the bank supporting documents if it asks.":
+        "أقرّ بأن هذه الإجابات صحيحة حسب علمي، وبأنني سأقدّم للبنك المستندات المؤيدة إذا طلبها.",
+    "Environmental impact assessment": "تقييم الأثر البيئي", "Annex": "ملحق",
+    "On the answers given. It becomes final when the bank has verified the outstanding documents below.":
+        "بناءً على الإجابات المقدمة. يصبح نهائياً عندما يتحقق البنك من المستندات المطلوبة أدناه.",
+    "Counted only when the result is Green and the bank has verified every document": "يُحتسب فقط عندما تكون النتيجة خضراء وقد تحقق البنك من كل مستند",
+    "Green loan, every document verified by the bank": "قرض أخضر، تحقق البنك من كل مستند",
+    "Whole loan, as stated by the borrower": "كامل القرض، حسب ما ذكره المقترض",
+})

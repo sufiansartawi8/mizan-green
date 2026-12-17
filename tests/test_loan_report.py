@@ -67,17 +67,18 @@ def test_report_opens_on_both_sides_for_the_green_example(tmp_path, monkeypatch)
         loan, res, _ = ready_case("green")
         rep = build(loan, res, load_activities()[res.activity_id])
         assert rep["product"]["id"] == "shams-pv-grid" and len(rep["from_supplier"]) == 5
-        assert rep["hazard"] and rep["areas"] and rep["tool_count"] == 2 and rep["depth"]["employees"] == 14
+        assert rep["hazard"] and rep["areas"] and rep["declaration"]["name"] and rep["eia"]["status"] == "not_decided" and rep["depth"]["employees"] == 14
         c.get("/demo/case/green/bank", follow_redirects=True)
         page = c.get(f"/loan/{loan.id}/report").text
-        for s in ("Green loan report", "Supplier product record", "Climate hazard lookup", "Extreme heat",
+        for s in ("Green loan report", "On file from supplier", "Declared by borrower", "Environmental impact assessment",
+                  "Documents: on file and still due", "before disbursement", "on completion", "Climate hazard lookup", "Extreme heat",
                   "Protected areas to check", "SME, 10 or more workers", "Art.55"):
             assert s in page, s
         user = c.get("/demo/case/green/user", follow_redirects=True)
         assert "Green loan report" in user.text
         assert "Climate hazard lookup" in c.get(f"/my/{loan.id}/report").text
         # proof status per line, the Template 3 line, and the safeguards checklist on the bank file
-        assert "Not yet verified" in page and "Only a Green loan with every proof verified is counted" in page
+        assert "The bank verifies it" in page and "Counted only when the result is Green and the bank has verified every document" in page
         c.get("/demo/case/green/bank", follow_redirects=True)
         bank = c.get(f"/loan/{loan.id}").text
         assert "Safeguards documents" in bank and "From the supplier record" in bank
@@ -130,3 +131,37 @@ def test_location_feeds_the_tools_and_questions_follow_the_steps(tmp_path, monke
             stages = [order.get(q.get("kind"), 2) for q in a["inputs"]]
             assert stages == sorted(stages), a["name"]
         assert set(data["suppliers"]) >= {"energy.solar_pv", "transport.road_freight", "construction.new_buildings"}
+
+
+def test_declaration_outstanding_and_eia(tmp_path, monkeypatch):
+    monkeypatch.setenv("MIZAN_DB", str(tmp_path / "t.db"))
+    from app import applications as apps, eia, evidence_sources as es
+    from app.main import app
+    assert eia.lookup("energy.solar_pv")["status"] == "not_decided"       # Annex 2 item 2 sets no size
+    assert eia.lookup("construction.new_buildings")["status"] == "check"
+    assert eia.lookup("transport.passenger_vehicles")["status"] == "not_listed" and eia.lookup("nope") is None
+    with TestClient(app) as c:
+        assert c.get("/api/dnsh-tools?governorate=Irbid%20Governorate&activity=energy.solar_pv").json()["eia"]["ref"]
+        data = {"borrower": "1", "borrower_type": "sme", "borrower_name": "Decl Co", "amount_jod": "9000",
+                "activity_id": "energy.solar_pv", "purpose_type": "asset", "employees": "12", "a_technology": "Solar PV",
+                "a_climate_risk_screen": "yes", "a_sensitive_area": "No", "a_battery_waste_plan": "No battery financed", "governorate": "Irbid Governorate",
+                "a_grid_permit": "yes", "a_safety_good_practice": "yes", "a_durable_components": "yes", "a_pv_end_of_life": "yes",
+                "a_env_compliance": "yes", "a_mss_ok": "yes"}
+        lid = int(c.post("/submit", data=data, follow_redirects=False).headers["location"].rsplit("/", 1)[1])
+        loan = apps.files(lid)[0][0]
+        act = load_activities()["energy.solar_pv"]
+        assert es.DECLARATION_KEY not in loan.answers and es.undeclared(act, loan.answers)
+        page = c.get(f"/my/{lid}").text
+        assert "Confirm your answers" in page
+        c.post(f"/my/{lid}/declare", data={"name": "Sami Owner", "declare": "1"})
+        loan = apps.files(lid)[0][0]
+        assert loan.answers[es.DECLARATION_KEY]["name"] == "Sami Owner" and not es.undeclared(act, loan.answers)
+        assert "Declaration signed" in c.get(f"/my/{lid}").text
+        rep = c.get(f"/my/{lid}/report").text
+        assert "Declared by borrower" in rep and "Sami Owner" in rep
+        assert "Whole loan, as stated by the borrower" in rep and "Not answered" not in rep
+        # a declaration covers only the answer that was declared: change it and the line is open again
+        loan.answers["climate_risk_screen"] = not loan.answers["climate_risk_screen"]
+        assert "climate_risk_screen" in es.undeclared(act, loan.answers)
+        lid2 = int(c.post("/submit", data={**data, "declare": "1"}, follow_redirects=False).headers["location"].rsplit("/", 1)[1])
+        assert apps.files(lid2)[0][0].answers[es.DECLARATION_KEY]["name"] == "Decl Co"

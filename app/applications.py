@@ -79,7 +79,7 @@ def answer(aid: int, changes: dict) -> None:
         db.update_loan(loan.id, loan, screen(loan))
         if meta.get("sent_at"):
             ws.log(meta["bank"], loan.id, "SME (no account)", "borrower", "Answered open questions",
-                   ", ".join(changes)[:200])
+                   "Declaration signed" if list(changes) == ["declaration"] else ", ".join(changes)[:200])
 
 
 def upload(aid: int, doc_key: str, filename: str, ctype: str, data: bytes) -> None:

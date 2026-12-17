@@ -23,7 +23,8 @@
       "Module and inverter datasheets with certifications and warranties",
       "Installer qualification or completion certificate",
       "Supplier take-back or recycling commitment"
-     ]
+     ],
+     "on_file": "2026-12-17"
     },
     {
      "id": "shams-pv-battery",
@@ -41,7 +42,8 @@
       "Module and inverter datasheets with certifications and warranties",
       "Installer qualification or completion certificate",
       "Supplier take-back or recycling commitment"
-     ]
+     ],
+     "on_file": "2026-12-17"
     }
    ]
   },
@@ -63,7 +65,8 @@
      },
      "documents": [
       "Supplier quotation: model and efficiency label or benchmark"
-     ]
+     ],
+     "on_file": "2026-12-17"
     }
    ]
   },
@@ -89,7 +92,8 @@
       "Dealer quotation or pro-forma invoice: model, powertrain, new",
       "Vehicle registration or type approval",
       "Dealer or manufacturer battery take-back statement"
-     ]
+     ],
+     "on_file": "2026-12-17"
     }
    ]
   },
@@ -111,7 +115,8 @@
      "documents": [
       "Dealer quotation or pro-forma invoice: model, powertrain, new",
       "Vehicle registration or type approval"
-     ]
+     ],
+     "on_file": "2026-12-17"
     }
    ]
   },
@@ -131,7 +136,8 @@
      },
      "documents": [
       "Contractor statement: fixtures, hazardous materials, waste"
-     ]
+     ],
+     "on_file": "2026-12-17"
     },
     {
      "id": "yanbou-fixtures-new",
@@ -143,7 +149,8 @@
      },
      "documents": [
       "Contractor statement: fixtures, hazardous materials, waste"
-     ]
+     ],
+     "on_file": "2026-12-17"
     }
    ]
   }

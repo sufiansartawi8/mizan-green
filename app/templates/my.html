@@ -47,6 +47,14 @@
 
 {% include "_scorecard.html" %}
 <a class="btn noprint" style="margin-top:12px" href="/my/{{ aid }}/report">{{ t("See the full green loan report") }}</a>
+{% if undeclared %}<form class="card" id="declare" method="post" action="/my/{{ aid }}/declare" style="margin-top:16px">
+<h2>{{ t("Confirm your answers") }}</h2>
+<p class="mute">{{ t("No document proves these answers, so the bank relies on your word. Confirm them once, with your name.") }}</p>
+<ul>{% for f in undeclared %}<li>{{ explain(act.id, f.key, lang).q or t(f.label) }}: <b>{{ t({True: "Yes", False: "No"}.get(loan.answers[f.key], loan.answers[f.key])) }}</b></li>{% endfor %}</ul>
+<label for="dname">{{ t("Your full name") }}</label><input id="dname" name="name" required value="{{ loan.borrower_name }}">
+<label class="check" style="margin-top:10px"><span style="flex:1">{{ t(declaration_text) }}</span><input type="checkbox" name="declare" value="1" required></label>
+<button class="next" style="margin-top:12px">{{ t("Confirm") }}</button>
+</form>{% elif declaration %}<p class="help" id="declare" style="margin-top:12px"><span class="ok">{{ t("Declaration signed") }}</span> · {{ declaration.name }} · {{ declaration.at|nice }}</p>{% endif %}
 
 {% set offers_block %}{% if more and not (mvp and with_bank) %}
 <form class="card" id="offers" method="post" action="/my/{{ aid }}/send">
