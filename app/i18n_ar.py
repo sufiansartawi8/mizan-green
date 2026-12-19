@@ -1494,3 +1494,19 @@ AR.update({
     "Green loan, every document verified by the bank": "قرض أخضر، تحقق البنك من كل مستند",
     "Whole loan, as stated by the borrower": "كامل القرض، حسب ما ذكره المقترض",
 })
+
+# Report page 1 with three statuses (draft Arabic, needs a native read)
+AR.update({
+    "Ready": "جاهز", "Waiting": "بانتظار", "Confirmed": "مؤكَّد", "Subject": "موضوع التقرير", "Loan": "القرض", "Location": "الموقع",
+    "product record of": "سجل المنتج بتاريخ", "items waiting": "بنود بالانتظار", "from the borrower": "من المقترض",
+    "Ready for the bank to confirm": "جاهز لتأكيد البنك", "Confirmed by the bank": "أكّده البنك",
+    "Evidence on {n} criteria": "الإثبات على {n} معياراً", "What supports the result": "ما يدعم النتيجة", "What is waiting": "ما هو بالانتظار",
+    "Nothing is waiting.": "لا شيء بالانتظار.", "Still needed from the borrower": "ما زال مطلوباً من المقترض",
+    "Location screen": "فحص الموقع", "No location screen was run for this loan.": "لم يُجرَ فحص موقع لهذا القرض.",
+    "Governorate level, a first screen only. Details in Annex 2.": "على مستوى المحافظة، فحص أولي فقط. التفاصيل في الملحق 2.",
+    "Regulatory reporting": "التقارير الرقابية", "Rule status": "حالة القواعد",
+    "Draft rules, not yet signed off against the taxonomy PDF": "قواعد مسودة، لم تُعتمد بعد مقابل نص التصنيف",
+    "Verified against the taxonomy PDF": "تم التحقق منها مقابل نص التصنيف",
+    "Ready: evidence is on file. Waiting: a named document is still owed. Confirmed: the bank has checked it.":
+        "جاهز: الإثبات محفوظ. بانتظار: مستند محدد ما زال مطلوباً. مؤكَّد: تحقق منه البنك.",
+})
