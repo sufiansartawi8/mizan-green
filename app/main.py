@@ -23,7 +23,7 @@ from . import applications as apps
 from . import breakdown
 from . import duplicates
 from . import features
-from . import dnsh_tools, eia, loan_report, safeguards, suppliers
+from . import dnsh_tools, eia, loan_report, location_screen, safeguards, suppliers
 from . import evidence_sources as es
 from .scorecard import sme_card
 from .models import BorrowerType, LoanLine, LoanRequest, ScreeningResult
@@ -186,6 +186,12 @@ def api_dnsh_tools(governorate: str = "", activity: str = ""):
     return {"hazard": dnsh_tools.hazard_screen(governorate), "areas": dnsh_tools.protected_areas(governorate),
             "hazard_fields": sorted(dnsh_tools.HAZARD_FIELDS), "area_fields": sorted(dnsh_tools.AREA_FIELDS),
             "eia": eia.lookup(activity), "eia_fields": sorted(eia.FIELDS)}
+
+
+@app.get("/api/location-screen")
+def api_location_screen(lat: float, lon: float):
+    """What the mapped layers show at a map pin. Findings only, never a result."""
+    return location_screen.screen(lat, lon)
 
 
 @app.get("/suppliers", response_class=HTMLResponse)
