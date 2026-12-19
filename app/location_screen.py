@@ -45,6 +45,22 @@ def _load(folder: str, name: str) -> dict | None:
         return None
 
 
+LAYERS = ("kba.json", "gw_basins.json", "gw_vulnerability.json")
+
+
+def store(name: str, raw: bytes) -> dict:
+    """Save one layer file sent by the operator into the layers folder. Checked to be a layer first."""
+    if name not in LAYERS:
+        raise ValueError("unknown layer")
+    data = json.loads(raw.decode("utf-8"))
+    if not isinstance(data, dict) or not ("features" in data or "rows" in data):
+        raise ValueError("not a layer file")
+    _dir().mkdir(parents=True, exist_ok=True)
+    (_dir() / name).write_bytes(raw)
+    _load.cache_clear()
+    return {"saved": name, "bytes": len(raw), "loaded": [n for n in LAYERS if _layer(n)]}
+
+
 def _layer(name: str) -> dict | None:
     return _load(str(_dir()), name)
 

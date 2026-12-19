@@ -1,6 +1,7 @@
 """Ishara web app (FastAPI + Jinja, phone-first)."""
 from __future__ import annotations
 
+import hmac
 import json
 import os
 from datetime import date, timedelta
@@ -192,6 +193,22 @@ def api_dnsh_tools(governorate: str = "", activity: str = ""):
 def api_location_screen(lat: float, lon: float):
     """What the mapped layers show at a map pin. Findings only, never a result."""
     return location_screen.screen(lat, lon)
+
+
+@app.put("/api/admin/layers/{name}")
+async def api_store_layer(name: str, request: Request):
+    """Operator only: load a map layer onto this site without putting it in the repository.
+    Off (404) unless ISHARA_ADMIN_TOKEN is set; the caller must send the same value."""
+    token = os.environ.get("ISHARA_ADMIN_TOKEN", "")
+    if not token or not hmac.compare_digest(request.headers.get("x-admin-token", ""), token):
+        raise HTTPException(status_code=404)
+    raw = await request.body()
+    if len(raw) > 3_000_000:
+        raise HTTPException(status_code=413)
+    try:
+        return location_screen.store(name, raw)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
 
 
 @app.get("/suppliers", response_class=HTMLResponse)

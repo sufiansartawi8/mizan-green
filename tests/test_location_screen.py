@@ -65,3 +65,21 @@ def test_layer_from_private_variables_in_parts(tmp_path, monkeypatch):
     L._load.cache_clear()
     assert L.screen(31.05, 36.05)["biodiversity"]["inside"][0]["name"] == "Var area"
     L._load.cache_clear()
+
+
+def test_layer_upload_needs_the_token_and_a_real_layer(tmp_path, monkeypatch):
+    from app.main import app
+    c = TestClient(app)
+    monkeypatch.setenv("ISHARA_LAYERS_DIR", str(tmp_path))
+    body = json.dumps({"title": "t", "features": [{"properties": {"name": "Sent area"}, "polygons": [[SQUARE]]}]})
+    assert c.put("/api/admin/layers/kba.json", content=body).status_code == 404            # switched off
+    monkeypatch.setenv("ISHARA_ADMIN_TOKEN", "secret")
+    assert c.put("/api/admin/layers/kba.json", content=body).status_code == 404            # no token
+    assert c.put("/api/admin/layers/kba.json", content=body, headers={"x-admin-token": "wrong"}).status_code == 404
+    ok = {"x-admin-token": "secret"}
+    assert c.put("/api/admin/layers/other.json", content=body, headers=ok).status_code == 400
+    assert c.put("/api/admin/layers/kba.json", content="[1]", headers=ok).status_code == 400
+    r = c.put("/api/admin/layers/kba.json", content=body, headers=ok)
+    assert r.status_code == 200 and r.json()["loaded"] == ["kba.json"]
+    assert L.screen(31.05, 36.05)["biodiversity"]["inside"][0]["name"] == "Sent area"
+    L._load.cache_clear()
