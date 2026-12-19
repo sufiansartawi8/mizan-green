@@ -4,6 +4,8 @@ It reports findings for the generic DNSH boxes of the JNGT (January 2026, Boxes 
 pp.18-20). It informs an answer and the bank's review; it never gives a pass or a fail.
 Layers are files in a folder (env ISHARA_LAYERS_DIR, default app/data/layers). They are not in this
 repository because their licences are not cleared. A missing layer is reported as "not loaded".
+Where no file exists, a layer can be supplied privately as text: gzip then base64 of the file in the
+variable ISHARA_LAYER_<NAME> (KBA, GW_BASINS, GW_VULNERABILITY), continued in <NAME>_2, _3 and so on.
   kba.json               Key Biodiversity Areas (Box 4-7 names KBAs)
   gw_basins.json         groundwater basins (context for Box 4-4)
   gw_vulnerability.json  groundwater vulnerability class on a grid (context for Boxes 4-4 and 4-5)
@@ -11,6 +13,8 @@ repository because their licences are not cleared. A missing layer is reported a
 """
 from __future__ import annotations
 
+import base64
+import gzip
 import json
 import math
 import os
@@ -29,7 +33,16 @@ def _dir() -> Path:
 @lru_cache(maxsize=8)
 def _load(folder: str, name: str) -> dict | None:
     p = Path(folder) / name
-    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else None
+    if p.exists():
+        return json.loads(p.read_text(encoding="utf-8"))
+    key = "ISHARA_LAYER_" + name.removesuffix(".json").upper()
+    text, n = os.environ.get(key, ""), 2
+    while text and os.environ.get(f"{key}_{n}"):
+        text, n = text + os.environ[f"{key}_{n}"], n + 1
+    try:
+        return json.loads(gzip.decompress(base64.b64decode(text)).decode("utf-8")) if text else None
+    except Exception:
+        return None
 
 
 def _layer(name: str) -> dict | None:
@@ -93,7 +106,8 @@ def _src(layer: dict) -> dict:
 
 def screen(lat: float, lon: float) -> dict:
     """Findings for one point. Every block says which layer it came from, or that the layer is not loaded."""
-    out: dict = {"lat": lat, "lon": lon, "near_km": NEAR_KM, "findings": []}
+    out: dict = {"lat": lat, "lon": lon, "near_km": NEAR_KM, "findings": [],
+                 "status": "Demo data. Layer licences are not cleared; findings are for review, not a result."}
     kba, basins, vul = _layer("kba.json"), _layer("gw_basins.json"), _layer("gw_vulnerability.json")
 
     if basins:

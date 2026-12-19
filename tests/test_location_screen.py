@@ -54,3 +54,14 @@ def test_endpoint(layers):
     from app.main import app
     r = TestClient(app).get("/api/location-screen", params={"lat": 31.05, "lon": 36.05})
     assert r.status_code == 200 and r.json()["findings"][0]["code"] == "kba_inside"
+
+
+def test_layer_from_private_variables_in_parts(tmp_path, monkeypatch):
+    import base64, gzip
+    text = base64.b64encode(gzip.compress(json.dumps({"title": "t", "features": [{"properties": {"name": "Var area"}, "polygons": [[SQUARE]]}]}).encode())).decode()
+    monkeypatch.setenv("ISHARA_LAYERS_DIR", str(tmp_path / "none"))
+    monkeypatch.setenv("ISHARA_LAYER_KBA", text[:40])
+    monkeypatch.setenv("ISHARA_LAYER_KBA_2", text[40:])
+    L._load.cache_clear()
+    assert L.screen(31.05, 36.05)["biodiversity"]["inside"][0]["name"] == "Var area"
+    L._load.cache_clear()
