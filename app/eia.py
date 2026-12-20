@@ -22,6 +22,7 @@ NOT_A_SITE = ("not_listed", "No site project",
               "The regulation classifies facilities and projects on a site. A vehicle purchase is not one. "
               "No category line was found for it.")
 FIELDS = {"env_compliance"}
+RULE = "Solar PV: below 1 MW Category 4; 1 to 5 MW Category 3; 5 to 20 MW Category 2; above 20 MW Category 1."
 
 
 def _solar(kwp) -> tuple[str, str, str]:
@@ -59,4 +60,9 @@ def lookup(activity_id: str | None, answers: dict | None = None, governorate: st
         hit = ("aqaba", "Aqaba zone: outside this regulation",
                "Art.3 leaves the Aqaba Special Economic Zone outside Regulation 69. The zone authority's own rules apply. "
                "Which of its rules covers solar: Not found.")
-    return {"status": hit[0], "headline": hit[1], "detail": hit[2], "ref": REF}
+    out = {"status": hit[0], "headline": hit[1], "detail": hit[2], "ref": REF}
+    if activity_id == "energy.solar_pv":
+        out["rule"] = RULE
+        kwp = (answers or {}).get("capacity_kwp")
+        out["size"] = f"{float(kwp):g} kWp" if hit[0] not in ("size_needed",) and kwp not in (None, "") else None
+    return out

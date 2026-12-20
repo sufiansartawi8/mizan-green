@@ -59,11 +59,11 @@
 
 {% set offers_block %}{% if more and not (mvp and with_bank) %}
 <form class="card" id="offers" method="post" action="/my/{{ aid }}/send">
-<h2>{% if mvp %}{{ t("Send to your bank") }}{% elif with_bank %}{{ t("Add another bank") }}{% else %}{{ t("Compare offers and choose your banks") }}{% endif %}</h2>
-<p class="mute">{% if mvp %}{{ t("Choose the bank you want to apply to. It receives your answers, your result and your documents.") }} <span class="pill plain">{{ t("Coming soon") }}</span> {{ t("Comparing offers from several banks.") }}{% else %}{{ t("Tick one bank or several. Each bank you tick receives its own copy of your application, and you follow them all here.") }}{% endif %}</p>
+<h2>{% if mvp %}{{ t("Compare green loan offers and send") }}{% elif with_bank %}{{ t("Add another bank") }}{% else %}{{ t("Compare offers and choose your banks") }}{% endif %}</h2>
+<p class="mute">{% if mvp %}{{ t("These banks have a green loan for this project. Pick one: it receives your answers, your result and your documents.") }} {{ t("Fictional banks and example rates. The bank you pick confirms the final terms.") }}{% else %}{{ t("Tick one bank or several. Each bank you tick receives its own copy of your application, and you follow them all here.") }}{% endif %}</p>
 <div class="choices">{% for o in more %}
 <label class="choice"><span class="bankpick">{{ logo(o.bank, 40) }}<span><b>{{ bname(o.bank) }}</b>
-<small>{{ t(o.offer.name) }}</small>{% if not mvp %}<span class="terms"><span>{{ t("Up to {n} years").replace("{n}", (o.offer.max_tenor_months // 12)|string) }}</span><span>{{ t(o.offer.rate) }}</span></span>{% endif %}</span></span>
+<small>{{ t(o.offer.name) }}</small>{% if true %}<span class="terms"><span>{{ t("Up to {n} years").replace("{n}", (o.offer.max_tenor_months // 12)|string) }}</span><span>{{ t(o.offer.rate) }}</span></span>{% endif %}</span></span>
 <input type="{{ 'radio' if mvp else 'checkbox' }}" name="bank" value="{{ o.bank.slug }}" {{ 'checked' if loop.first and not with_bank }} aria-label="{{ bname(o.bank) }}"></label>{% endfor %}</div>
 {% if need %}<p class="err">{{ t("Tick at least one bank and enter your mobile or email.") }}</p>{% endif %}
 {% if not meta.sme_contact %}

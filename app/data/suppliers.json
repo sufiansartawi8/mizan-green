@@ -45,7 +45,19 @@
      ],
      "on_file": "2026-12-17"
     }
-   ]
+   ],
+   "brief": "Rooftop solar for homes and small businesses in Amman and Zarqa: design, supply, installation and the grid connection file.",
+   "services": [
+    "Rooftop solar PV, grid-tied",
+    "Solar PV with battery storage",
+    "Net-metering application with the distribution company",
+    "Maintenance visits"
+   ],
+   "contact": {
+    "city": "Amman",
+    "phone": "06 500 0101 (example)",
+    "email": "sales@shams.example"
+   }
   },
   {
    "id": "sup-naseem",
@@ -68,7 +80,18 @@
      ],
      "on_file": "2026-12-17"
     }
-   ]
+   ],
+   "brief": "Efficient air-conditioning and heat pumps for homes, shops and clinics, with energy-label documents on file.",
+   "services": [
+    "Inverter air-conditioners (energy label)",
+    "Heat pumps",
+    "Removal of old units"
+   ],
+   "contact": {
+    "city": "Amman",
+    "phone": "06 500 0303 (example)",
+    "email": "hello@naseem.example"
+   }
   },
   {
    "id": "sup-masar",
@@ -95,7 +118,18 @@
      ],
      "on_file": "2026-12-17"
     }
-   ]
+   ],
+   "brief": "Electric car dealer with new battery-electric models, type-approval papers and battery take-back.",
+   "services": [
+    "New battery-electric cars",
+    "Battery warranty and take-back",
+    "Home charger advice"
+   ],
+   "contact": {
+    "city": "Amman",
+    "phone": "06 500 0404 (example)",
+    "email": "cars@masar.example"
+   }
   },
   {
    "id": "sup-qafila",
@@ -118,7 +152,16 @@
      ],
      "on_file": "2026-12-17"
     }
-   ]
+   ],
+   "brief": "Electric light trucks and vans for delivery fleets.",
+   "services": [
+    "Electric vans and light trucks"
+   ],
+   "contact": {
+    "city": "Amman",
+    "phone": "06 500 0606 (example)",
+    "email": "fleet@qafila.example"
+   }
   },
   {
    "id": "sup-yanbou",
@@ -152,7 +195,16 @@
      ],
      "on_file": "2026-12-17"
     }
-   ]
+   ],
+   "brief": "Water-saving taps, showers and toilets for buildings.",
+   "services": [
+    "Water-efficient fixtures"
+   ],
+   "contact": {
+    "city": "Amman",
+    "phone": "06 500 0707 (example)",
+    "email": "sales@yanbou.example"
+   }
   },
   {
    "id": "sup-tariq",
@@ -179,7 +231,18 @@
      ],
      "on_file": "2026-12-17"
     }
-   ]
+   ],
+   "brief": "Showroom for new electric cars, with financing paperwork prepared for the buyer's bank.",
+   "services": [
+    "New battery-electric cars",
+    "Quotation for the bank",
+    "After-sales service"
+   ],
+   "contact": {
+    "city": "Zarqa",
+    "phone": "05 300 0505 (example)",
+    "email": "showroom@tariq.example"
+   }
   },
   {
    "id": "sup-noor",
@@ -206,7 +269,18 @@
      ],
      "on_file": "2026-12-17"
     }
-   ]
+   ],
+   "brief": "Solar installer serving the north: homes, farms and workshops, with its own engineers for site visits.",
+   "services": [
+    "Rooftop and ground-mounted solar PV",
+    "Grid connection file",
+    "Panel cleaning and checks"
+   ],
+   "contact": {
+    "city": "Irbid",
+    "phone": "02 700 0202 (example)",
+    "email": "info@noor.example"
+   }
   }
  ]
 }

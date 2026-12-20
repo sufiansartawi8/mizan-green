@@ -640,7 +640,7 @@ main:has(.wiz.wide){max-width:980px}
 .soonitem b{font-weight:600;font-size:15px}.soonitem .pill{flex:none}
 .tile.soon{opacity:.62;cursor:not-allowed;border-style:dashed;background:transparent}.tile.soon:hover{background:transparent;border-color:var(--line)}
 .memo,.card{overflow-wrap:anywhere}
-@media(max-width:700px){
+@media screen and (max-width:700px){
   .memohead{flex-direction:column;gap:6px}.memoref{text-align:start}.memohead h1{font-size:21px}
   .memotable,.memotable tbody,.memotable tr,.memotable td{display:block;width:auto}
   .memotable thead{display:none}
@@ -672,3 +672,48 @@ main:has(.wiz.wide){max-width:980px}
 .line.draft{border-style:dashed}
 @media(min-width:821px){.lane .flow:has(> li:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}
 .lane>h2{margin-bottom:26px}
+
+/* 21 Dec: CBJ report, two ways to fill */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.mode{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff}
+.mode small{display:block;color:var(--mute);margin-top:4px}
+.mode.on{border:2px solid var(--ink,#14183a)}.mode.soon{opacity:.6;background:var(--n-bg,#f2f4f6)}
+table.t3 input{max-width:160px;text-align:end}
+@media(max-width:700px){.modes{grid-template-columns:1fr}table.t3 input{max-width:120px}}
+.pinrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0 8px}
+/* 21 Dec: supplier directory */
+.supgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.supcard{display:flex;flex-direction:column;gap:2px;margin:0}.supcard h2{margin:6px 0 2px}.supcard p{margin:4px 0}
+.suptags{display:flex;gap:6px;flex-wrap:wrap}
+.svc{margin:2px 0 8px;padding-inline-start:18px}.svc li{font-size:14px}
+.supcontact{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;padding:8px 0;border-top:1px solid var(--line-2);margin-top:auto}
+.supcontact span{color:var(--mute)}
+.sells{display:flex;flex-wrap:wrap;gap:8px 16px}.joinform .choices.two{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:6px}
+.joinform label.check{display:inline-flex;gap:8px;align-items:center;font-weight:500;margin:0}
+.banner.ok{background:#d9f2e3;color:#0d6b3c;border-color:#a7dcbc}
+/* 21 Dec: home, official-site style: hero with a result preview, loan types, how it works, trust */
+.heropanel.home2{background:linear-gradient(135deg,#14183a 0%,#1d2a5c 60%,#0d6b3c 140%)}
+@media(min-width:900px){.heropanel.home2{grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);align-items:center}}
+.herofine{font-size:13.5px!important;margin-top:12px!important;opacity:.8}
+.heromock{display:flex;justify-content:center}
+.phone{width:250px;background:#fff;color:#14183a;border-radius:30px;padding:16px 16px 18px;box-shadow:0 24px 60px rgba(0,0,0,.35);border:6px solid #0b0e24}
+.pbar{height:6px;border-radius:3px;background:#eceef5;margin:4px 0 14px}.pbar span{display:block;height:100%;width:100%;border-radius:3px;background:#2fa36b}
+.pk{font-size:12px!important;color:#5b6078!important;margin:0 0 6px!important;text-transform:uppercase;letter-spacing:.06em}
+.presult{display:flex;gap:10px;align-items:center;background:#d9f2e3;border-radius:16px;padding:12px}.presult img{width:40px;height:40px}
+.presult b{display:block;font-size:22px;color:#0d6b3c}.presult small{color:#0d6b3c}
+.pchecks{list-style:none;padding:0;margin:12px 0;font-size:13.5px}.pchecks li{display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eceef5}
+.pchecks i.ok{width:16px;height:16px;border-radius:50%;background:#2fa36b;flex:none;position:relative}
+.pchecks i.ok::after{content:"";position:absolute;left:5px;top:2px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.pbtn{background:#14183a;color:#fff;text-align:center;border-radius:999px;padding:10px;font-weight:600;font-size:14px}
+@media(max-width:899px){.heromock{display:none}}
+.homelines{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 26px}
+.hline{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 10px;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
+.hline:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,24,58,.08)}
+.hline img{width:52px;height:52px}.hline b{font-size:15px}.hline small{color:var(--mute);font-size:12.5px}
+.homehow h2{margin:0 0 12px}.homehow ol{list-style:none;padding:0;margin:0 0 26px;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;counter-reset:s}
+.homehow li{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px;counter-increment:s}
+.homehow li img{width:40px;height:40px}.homehow li b::before{content:counter(s) ". "}.homehow li span,.hometrust span{color:var(--mute);font-size:14.5px}
+.hometrust{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;padding:22px;background:var(--n-bg,#f2f4f6);border-radius:24px;margin:0 0 16px}
+.hometrust div{display:flex;flex-direction:column;gap:4px}.hometrust img{width:34px;height:34px}
+@media(max-width:700px){.homelines{gap:8px}.hline{padding:14px 6px}.hline img{width:40px;height:40px}.hline b{font-size:13.5px}
+  .homehow ol,.hometrust{grid-template-columns:1fr}}

@@ -47,14 +47,16 @@
 </tr>{% endfor %}</table></div>{% else %}<p class="mute">{{ t("Nothing waiting.") if mode == 'api' else t("No open tickets.") }}</p>{% endif %}</section>
 
 <div class="split even">
-<section class="card"><h2>{{ t("Confirmed lending by sector") }}</h2>
-<div class="table"><table><thead><tr><th>{{ t("Sector") }}</th><th class="n">{{ t("Green (JD)") }}</th><th class="n">{{ t("Amber (JD)") }}</th></tr></thead>
-{% for sec in bd.sectors if sec.total.n %}<tr><td>{{ t(sec.name) }}</td><td class="n">{{ "{:,.0f}".format(sec.total.green_stock) }}</td><td class="n">{{ "{:,.0f}".format(sec.total.amber_stock) }}</td></tr>
-{% else %}<tr><td colspan="3" class="mute">{{ t("No confirmed loans yet.") }}</td></tr>{% endfor %}</table></div></section>
-<section class="card"><h2>{{ t("Confirmed lending by governorate") }}</h2>
-<div class="table"><table><thead><tr><th>{{ t("Governorate") }}</th><th class="n">{{ t("Loans") }}</th><th class="n">{{ t("Green (JD)") }}</th><th class="n">{{ t("Amber (JD)") }}</th></tr></thead>
-{% for name, g in bd.governorates %}<tr><td>{{ t(name) }}</td><td class="n">{{ g.n }}</td><td class="n">{{ "{:,.0f}".format(g.green_stock) }}</td><td class="n">{{ "{:,.0f}".format(g.amber_stock) }}</td></tr>
-{% else %}<tr><td colspan="4" class="mute">{{ t("No confirmed loans yet.") }}</td></tr>{% endfor %}</table></div></section>
+<section class="card"><h2>{{ t("Confirmed lending by CBJ sector") }}</h2>
+<div class="table"><table><thead><tr><th>{{ t("Sector") }}</th><th class="n">{{ t("Loans") }}</th><th class="n">{{ t("Green (JD)") }}</th><th class="n">{{ t("Amber (JD)") }}</th></tr></thead>
+{% for name, g in bd.cbj_sectors %}<tr><td>{{ t(name) }}</td><td class="n">{{ g.n }}</td><td class="n">{{ "{:,.0f}".format(g.green_stock) }}</td><td class="n">{{ "{:,.0f}".format(g.amber_stock) }}</td></tr>
+{% else %}<tr><td colspan="4" class="mute">{{ t("No confirmed loans yet.") }}</td></tr>{% endfor %}</table></div>
+<p class="help">{{ t("The 13 sectors of the CBJ's Annex 2 (Templates 1 and 2). A business picks its sector when it applies; an individual's loan is placed by what it pays for (car loans under Cars Financing, the rest under Personal Loans, our draft placement).") }}</p></section>
+<section class="card"><h2>{{ t("Confirmed lending by sub-district") }}</h2>
+<div class="table"><table><thead><tr><th>{{ t("Governorate") }}</th><th>{{ t("District or sub-district") }}</th><th class="n">{{ t("Loans") }}</th><th class="n">{{ t("Green (JD)") }}</th><th class="n">{{ t("Amber (JD)") }}</th></tr></thead>
+{% for key, g in bd.districts %}<tr><td>{{ t(key[0]) }}</td><td>{{ t(key[1]) }}</td><td class="n">{{ g.n }}</td><td class="n">{{ "{:,.0f}".format(g.green_stock) }}</td><td class="n">{{ "{:,.0f}".format(g.amber_stock) }}</td></tr>
+{% else %}<tr><td colspan="5" class="mute">{{ t("No confirmed loans yet.") }}</td></tr>{% endfor %}</table></div>
+<p class="help">{{ t("The 51 districts and sub-districts of the CBJ's Annex 2, Template 2 (rows 8 to 58). Loans received before this question was added show Not recorded.") }}</p></section>
 </div>
 {% if not mvp %}<p class="help">{{ t("Monitoring compares the borrower's meter readings with the estimate at 6 and 12 months. CO₂ uses a draft grid factor until an official one is confirmed.") }}</p>{% endif %}
 {% endblock %}

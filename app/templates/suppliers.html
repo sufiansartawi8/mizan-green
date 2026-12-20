@@ -1,19 +1,39 @@
 {% extends "base.html" %}
 {% block title %}{{ t("Registered suppliers") }} · {{ t(BRAND) }}{% endblock %}
 {% block body %}
-<div class="pagehead"><div><p class="kicker">{{ t("Example suppliers for this demo.") }}</p><h1>{{ t("Registered suppliers") }}</h1>
-<p class="mute">{{ t("Registered suppliers give us their product documents once. When a borrower picks their product, the technical questions are answered from these documents. Suppliers submit nothing on the tool: anything needed per loan, such as the quotation or the grid approval, they hand to the borrower, who uploads it.") }}</p>
-<p class="mute">{{ t("Registered means the documents are on file. It is not a certificate. The bank verifies every document and decides.") }}</p></div>
-<div class="acts"><a class="btn" href="/apply">{{ t("Check a project") }}</a></div></div>
-{% for s in suppliers %}<section class="card">
+{% set LT = {"transport.passenger_vehicles": "Electric cars", "energy.solar_pv": "Solar PV", "construction.ee_equipment": "Energy-saving equipment"} %}
+<div class="pagehead"><div><h1>{{ t("Registered suppliers") }}</h1>
+<p class="mute">{{ t("Buy from a registered supplier and the technical questions are answered for you: their product documents are already on file. Call them, get a quotation, and upload it when you start a project.") }}</p></div>
+<div class="acts"><a class="btn go" href="/apply">{{ t("Start a project") }}</a><a class="btn alt" href="#join">{{ t("Onboard your supplier") }}</a></div></div>
+<div class="supgrid">
+{% for s in suppliers %}<section class="card supcard">
+<div class="suptags">{% for tag in s.products|map(attribute="activity_id")|unique %}<span class="pill plain">{{ t(LT.get(tag, tag)) }}</span>{% endfor %}</div>
 <h2>{{ (s.name_ar if lang == 'ar' else none) or s.name }}</h2>
-{% for p in s.products %}<div class="issue" id="{{ p.id }}" style="display:block">
-<p><b>{{ (p.name_ar if lang == 'ar' else none) or p.name }}</b><br><small>{{ aname(p.activity) }}</small></p>
-<details><summary><small>{{ t("Questions this record answers") }} (<bdi class="num">{{ p.questions|length }}</bdi>)</small></summary>
-<ul>{% for q in p.questions %}<li><small class="en-source">{{ q }}</small></li>{% endfor %}</ul></details>
-<p class="help" style="margin:6px 0 2px">{{ t("Documents on file") }}</p>
+<p>{{ t(s.brief) }}</p>
+{% if s.services %}<p class="help" style="margin:8px 0 2px">{{ t("Services") }}</p><ul class="svc">{% for v in s.services %}<li>{{ t(v) }}</li>{% endfor %}</ul>{% endif %}
+{% if s.contact %}<div class="supcontact"><span>{{ t(s.contact.city) }}</span><a href="tel:{{ s.contact.phone.split(' (')[0]|replace(' ', '') }}" dir="ltr">{{ s.contact.phone }}</a><a href="mailto:{{ s.contact.email }}" dir="ltr">{{ s.contact.email }}</a></div>{% endif %}
+<details><summary><small>{{ t("Documents on file") }} (<bdi class="num">{{ s.products|map(attribute="documents")|map("length")|sum }}</bdi>)</small></summary>
+{% for p in s.products %}<div id="{{ p.id }}"><p style="margin:8px 0 2px"><b>{{ (p.name_ar if lang == 'ar' else none) or p.name }}</b></p>
 <ul>{% for d in p.documents %}<li><small>{{ t(d) }}</small></li>{% endfor %}</ul>
-</div>{% endfor %}
+<small class="help">{{ t("Answers {n} questions for you").replace("{n}", p.questions|length|string) }}</small></div>{% endfor %}</details>
 </section>{% endfor %}
-<p class="help">{{ t("Fictional suppliers and products. Real suppliers are added only with their agreement.") }}</p>
+</div>
+<p class="help">{{ t("Registered means the documents are on file. It is not a certificate. The bank verifies every document and decides.") }} {{ t("Suppliers submit nothing on the tool: anything needed per loan, such as the quotation or the grid approval, they hand to the borrower, who uploads it.") }} {{ t("Fictional suppliers and contacts for this demo. Real suppliers are added only with their agreement.") }}</p>
+
+<section class="card" id="join"><h2>{{ t("Onboard your supplier") }}</h2>
+{% if joined %}<div class="banner ok">{{ t("Thank you. We will contact the supplier within two working days.") }}</div>
+{% else %}<p class="mute">{{ t("Are you a supplier, or do you want your own supplier listed? Fill in this short form and we contact them. Nothing is listed until the supplier has given us its documents and agreed.") }}</p>
+{% if join_err %}<p class="err">{{ t("Give the company name and a phone number or email.") }}</p>{% endif %}
+<form method="post" action="/suppliers/join" class="joinform">
+<div class="choices two"><label class="check"><input type="radio" name="by" value="supplier" checked> {{ t("I am the supplier") }}</label><label class="check"><input type="radio" name="by" value="customer"> {{ t("I am a customer suggesting my supplier") }}</label></div>
+<label for="jc">{{ t("Company name") }}</label><input id="jc" name="company" maxlength="120" required>
+<label for="jp">{{ t("Contact person") }}</label><input id="jp" name="person" maxlength="120">
+<label for="jt">{{ t("Phone") }}</label><input id="jt" name="phone" type="tel" inputmode="tel" maxlength="40" dir="ltr">
+<label for="je">{{ t("Email") }}</label><input id="je" name="email" type="email" maxlength="120" dir="ltr">
+<label for="jy">{{ t("City") }}</label><input id="jy" name="city" maxlength="60">
+<p class="help" style="margin:14px 0 4px">{{ t("What do they sell?") }}</p>
+<div class="sells">{% for x in ["Electric cars", "Solar PV", "Energy-saving equipment", "Something else"] %}<label class="check"><input type="checkbox" name="sells" value="{{ x }}"> {{ t(x) }}</label>{% endfor %}</div>
+<label for="jn">{{ t("Anything else") }} <small>{{ t("optional") }}</small></label><input id="jn" name="note" maxlength="120">
+<button class="next go" style="margin-top:16px">{{ t("Send") }}</button>
+</form>{% endif %}</section>
 {% endblock %}

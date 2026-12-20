@@ -8,6 +8,7 @@ import os
 from datetime import date
 
 from . import db
+from . import cbj
 from . import workspace as ws
 from .engine import load_activities, screen, activity_of
 from .evidence import documents, signoff_record
@@ -95,7 +96,8 @@ def seed_ready_cases() -> None:
         if decl:
             loan.answers = {**answers, es.DECLARATION_KEY: decl}
         res = screen(loan)
-        meta = {"bank": "demo-bank", "channel": "borrower_link", "sme_token": f"case-{key}", "case": key}
+        meta = {"bank": "demo-bank", "channel": "borrower_link", "sme_token": f"case-{key}", "case": key,
+                "district": cbj.example_district(loan.governorate, 0)}
         if key == "wait":
             meta |= {"pin": {"lat": 31.9539, "lon": 35.9106}}
         sent = res.verdict.value != "red"            # a Red result has nothing to send: the borrower sees why, and stops
@@ -158,7 +160,8 @@ def seed_if_empty() -> int:
         slug = next(banks)
         status, who = next(tickets)
         # demo tracking code 123456 (no SMS is sent in the demo)
-        meta = {"bank": slug, "channel": "borrower_link", "sme_token": f"demo-{loan.bank_ref}"}
+        meta = {"bank": slug, "channel": "borrower_link", "sme_token": f"demo-{loan.bank_ref}",
+                "district": cbj.example_district(loan.governorate, len(loan.bank_ref))}
         if sent:
             meta |= {"sent_at": sent, "ticket": status, "sme_contact": "07X XXX XXXX (demo)", "sme_code": "123456"}
         lid = db.save(loan, screen(loan), meta)
@@ -192,7 +195,8 @@ def _save_checked(loan: LoanRequest) -> int:
     checked = {d.key: True for d in documents(act, res, {})}
     meta = {"checked": checked, "channel": "officer", "bank": "demo-bank", "verified_by": "Omar (loan officer)",
             "signoff": signoff_record(res, checked, "Sami (credit risk)", "credit", date.today().isoformat()),
-            "ticket": {"green": "approved", "amber": "approved", "red": "rejected"}.get(res.verdict.value, "in_review")}
+            "ticket": {"green": "approved", "amber": "approved", "red": "rejected"}.get(res.verdict.value, "in_review"),
+            "district": cbj.example_district(loan.governorate, len(loan.bank_ref))}
     readings = {"DEMO-01": 96500, "DEMO-02": 5900, "DEMO-06": 7400, "DEMO-07": 7100}  # 6-month kWh (demo)
     if loan.bank_ref in readings:   # monitored after disbursement
         meta |= {"approved_at": "2026-06-10", "disbursed_at": "2026-06-15", "reading_6m": readings[loan.bank_ref]}

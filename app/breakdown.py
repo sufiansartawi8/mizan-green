@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from datetime import date
 
+from . import cbj
 from .engine import load_activities
 from .template3 import half_year, parts
 
@@ -46,7 +47,7 @@ def compute(files, state_of, period_end: date) -> dict:
             sec["rows"].append(row)
             index[a.id] = (sec, row)
         sectors.append(sec)
-    total, govs = _zero(), {}
+    total, govs, cbj_secs, dists = _zero(), {}, {}, {}
     for loan, res, meta in files:
         if loan.granted_on > end or state_of(loan, res, meta).status != "confirmed":
             continue
@@ -60,9 +61,15 @@ def compute(files, state_of, period_end: date) -> dict:
             stock = share * out
             new = part.amount_jod if start <= loan.granted_on <= end else 0.0
             gov = govs.setdefault(loan.governorate or "Not recorded", _zero())
-            for bucket in (hit[1], hit[0]["total"], total, gov):
+            # CBJ's own categories (Annex 2): the sector the loan reports under, and its sub-district
+            placed = loan.cbj_sector or cbj.sector_for(loan.borrower_type.value, loan.activity_id, None)
+            csec = cbj_secs.setdefault(placed or "Not recorded", _zero())
+            dist = dists.setdefault((loan.governorate or "Not recorded", (meta or {}).get("district") or "Not recorded"), _zero())
+            for bucket in (hit[1], hit[0]["total"], total, gov, csec, dist):
                 bucket[f"{v}_stock"] += stock
                 bucket[f"{v}_new"] += new
                 bucket["n"] += 1
     return {"sectors": sectors, "total": total, "period_start": start, "period_end": end,
-            "governorates": sorted(govs.items(), key=lambda kv: -(kv[1]["green_stock"] + kv[1]["amber_stock"]))}
+            "governorates": sorted(govs.items(), key=lambda kv: -(kv[1]["green_stock"] + kv[1]["amber_stock"])),
+            "cbj_sectors": sorted(cbj_secs.items(), key=lambda kv: -(kv[1]["green_stock"] + kv[1]["amber_stock"])),
+            "districts": sorted(dists.items(), key=lambda kv: -(kv[1]["green_stock"] + kv[1]["amber_stock"]))}
