@@ -5,10 +5,11 @@ pp.18-20). It informs an answer and the bank's review; it never gives a pass or 
 Layers are files in a folder (env ISHARA_LAYERS_DIR, default app/data/layers). They are not in this
 repository because their licences are not cleared. A missing layer is reported as "not loaded".
 Where no file exists, a layer can be supplied privately as text: gzip then base64 of the file in the
-variable ISHARA_LAYER_<NAME> (KBA, GW_BASINS, GW_VULNERABILITY), continued in <NAME>_2, _3 and so on.
+variable ISHARA_LAYER_<NAME> (KBA, GW_BASINS, GW_VULNERABILITY, WHC), continued in <NAME>_2, _3 and so on.
   kba.json               Key Biodiversity Areas (Box 4-7 names KBAs)
   gw_basins.json         groundwater basins (context for Box 4-4)
   gw_vulnerability.json  groundwater vulnerability class on a grid (context for Boxes 4-4 and 4-5)
+  whc.json               UNESCO World Heritage properties, one point each with a radius (Box 4-7 names them)
 "Near" is not defined in Box 4-7. NEAR_KM is our draft method until ECO Consult sets it.
 """
 from __future__ import annotations
@@ -23,7 +24,7 @@ from pathlib import Path
 
 NEAR_KM = 5.0   # draft: distance that counts as "near" a mapped area
 GRID_KM = 5.0   # draft: the grid picture is 1 to 6 km off, so the worst class this close is also reported
-REF = {"kba": "JNGT Box 4-7, printed p.20", "water": "JNGT Box 4-4, printed p.19", "pollution": "JNGT Box 4-5, printed pp.19-20"}
+REF = {"kba": "JNGT Box 4-7, printed p.20", "whc": "JNGT Box 4-7, printed p.20", "water": "JNGT Box 4-4, printed p.19", "pollution": "JNGT Box 4-5, printed pp.19-20"}
 
 
 def _dir() -> Path:
@@ -45,7 +46,7 @@ def _load(folder: str, name: str) -> dict | None:
         return None
 
 
-LAYERS = ("kba.json", "gw_basins.json", "gw_vulnerability.json")
+LAYERS = ("kba.json", "gw_basins.json", "gw_vulnerability.json", "whc.json")
 
 
 def store(name: str, raw: bytes) -> dict:
@@ -116,6 +117,23 @@ def _grid(layer: dict, lon: float, lat: float, radius_km: float) -> dict:
     return {"here": rows[j][i], "worst_nearby": max(near)}
 
 
+def _km(lon: float, lat: float, point: list) -> float:
+    kx, ky = 111.32 * math.cos(math.radians(lat)), 110.57
+    return math.hypot((point[0] - lon) * kx, (point[1] - lat) * ky)
+
+
+def _points(layer: dict, lon: float, lat: float, near_km: float) -> tuple[list, list]:
+    """Sites given as a point and a radius (no boundary held): 'within' the radius, or 'near' within radius + near_km."""
+    within, near = [], []
+    for f in layer["features"]:
+        km, r = _km(lon, lat, f["point"]), f["properties"].get("radius_km", 0)
+        if km <= r:
+            within.append({**f["properties"], "km": round(km, 1)})
+        elif km <= r + near_km:
+            near.append({**f["properties"], "km": round(km, 1)})
+    return sorted(within, key=lambda x: x["km"]), sorted(near, key=lambda x: x["km"])
+
+
 def _src(layer: dict) -> dict:
     return {k: layer.get(k) for k in ("title", "source_file", "licence", "method") if layer.get(k)}
 
@@ -124,7 +142,7 @@ def screen(lat: float, lon: float) -> dict:
     """Findings for one point. Every block says which layer it came from, or that the layer is not loaded."""
     out: dict = {"lat": lat, "lon": lon, "near_km": NEAR_KM, "findings": [],
                  "status": "Demo data. Layer licences are not cleared; findings are for review, not a result."}
-    kba, basins, vul = _layer("kba.json"), _layer("gw_basins.json"), _layer("gw_vulnerability.json")
+    kba, basins, vul, whc = _layer("kba.json"), _layer("gw_basins.json"), _layer("gw_vulnerability.json"), _layer("whc.json")
 
     if basins:
         inside, _ = _areas(basins, lon, lat, 0)
@@ -142,6 +160,17 @@ def screen(lat: float, lon: float) -> dict:
             out["findings"].append({"box": "4-7", "code": "kba_near", "text": f"Within {NEAR_KM:g} km of a Key Biodiversity Area: " + ", ".join(f"{a['name']} ({a['km']} km)" for a in near)})
     else:
         out["biodiversity"] = {"loaded": False}
+
+    if whc:
+        within, near = _points(whc, lon, lat, NEAR_KM)
+        out["heritage"] = {"within": within, "near": near, "ref": REF["whc"], "source": _src(whc),
+                           "note": "Distances are to the site's listed point; boundaries are not held."}
+        if within:
+            out["findings"].append({"box": "4-7", "code": "whc_within", "text": "Within the area of a World Heritage site: " + ", ".join(f"{a['name']} ({a['km']} km from its point)" for a in within)})
+        elif near:
+            out["findings"].append({"box": "4-7", "code": "whc_near", "text": f"Within {NEAR_KM:g} km of a World Heritage site: " + ", ".join(f"{a['name']} ({a['km']} km from its point)" for a in near)})
+    else:
+        out["heritage"] = {"loaded": False}
 
     if vul and out.get("in_mapped_area", True):
         g, names = _grid(vul, lon, lat, GRID_KM), vul["classes"]
