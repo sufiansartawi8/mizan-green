@@ -64,6 +64,9 @@ templates.env.globals["ASSET_V"] = str(int((BASE / "static" / "app.css").stat().
 def _seed():
     from .demo import seed_if_empty
     fresh = seed_if_empty()
+    if not fresh and os.environ.get("DEMO_SEED", "1") != "0":
+        from .demo import seed_ready_cases
+        seed_ready_cases()                             # adds ready cases introduced after this database was first seeded
     ws.seed_users(BANKS)
     if fresh and os.environ.get("DEMO_BOOK", "1") != "0":
         from .demo_book import seed_book
@@ -261,6 +264,8 @@ def _start_page(request: Request, bank: dict | None, borrower: bool = False):
         "explain": EXPLAIN["questions"], "auto": auto, "cards": EXPLAIN["cards"],
         "guided": [i for i in EXPLAIN["cards"] if i in acts] + [a.id for a in guided if a.id not in EXPLAIN["cards"]],
         "borrower": borrower, "mvp": features.MVP,
+        "live": [i for i in LIVE_ACTIVITIES if i in acts] if features.MVP else None,
+        "start": request.query_params.get("activity") if request.query_params.get("activity") in LIVE_ACTIVITIES else None,
         "bank": {"slug": bank["slug"], "name": bank["name"]} if bank else None,
         "banks": [{"slug": k, "name": v["name"], "name_ar": v.get("name_ar"), "tagline": v["tagline"],
                    "logo": templates.env.from_string('{% from "_logo.html" import logo %}{{ logo(b, 40) }}').render(b=v)}
@@ -437,8 +442,29 @@ def healthz():
     return {"ok": True, "activities": len(load_activities())}
 
 
-# Ready demo cases on the home page: (key, pill class, result label, title)
+# The two activities that are live in the demo. Every other activity is shown as "Coming soon".
+LIVE_ACTIVITIES = ["transport.passenger_vehicles", "energy.solar_pv"]
+
+# Home page: one block per live activity. Each shows the same five plain steps, and every step opens
+# the screen where it happens, on one ready example followed from the borrower to the bank.
+# cases: (key, pill class, result label, title). The first case is the one the steps follow.
+HOME_ACTIVITIES = [
+    {"id": "transport.passenger_vehicles", "icon": "car", "title": "Electric car loan", "product": "masar-bev-new",
+     "blurb": "A new battery electric car for a household or a business.",
+     "pick": "An electric car, picked from a short list. No taxonomy wording to read.",
+     "supplier": "The dealer's product record answers the vehicle questions: category, powertrain, new, type approval and battery take-back.",
+     "cases": [("ev", "green", "Green", "New electric car"),
+               ("red", "red", "Red", "Hybrid car"),
+               ("evidence", "insufficient_information", "Requiring further evidence", "Used electric car")]},
+    {"id": "energy.solar_pv", "icon": "sun", "title": "Solar PV loan", "product": "shams-pv-grid",
+     "blurb": "Rooftop solar panels for a workshop, a shop or a home.",
+     "pick": "Solar panels, picked from a short list. No taxonomy wording to read.",
+     "supplier": "The installer's product record answers the technical questions about the panels and the system.",
+     "cases": [("green", "green", "Green", "Rooftop solar for a workshop")]},
+]
+# Kept for the tests and the walkthrough script: every ready case, including ones not shown on the home page.
 DEMO_CASES = [("green", "green", "Green", "Rooftop solar for a workshop"),
+              ("ev", "green", "Green", "New electric car"),
               ("amber", "amber", "Amber", "Clinic building retrofit"),
               ("red", "red", "Red", "Hybrid car"),
               ("evidence", "insufficient_information", "Requiring further evidence", "Used electric car")]
@@ -446,9 +472,17 @@ DEMO_CASES = [("green", "green", "Green", "Rooftop solar for a workshop"),
 
 @app.get("/", response_class=HTMLResponse)
 def home(request: Request):
+    """Home is for borrowers only: the two live activities, each with its whole workflow. Banks use the top tab."""
     from .demo import ready_case
-    cases = [c for c in DEMO_CASES if ready_case(c[0])]
-    return templates.TemplateResponse(request, "home.html", {"cases": cases})
+    acts, soon = load_activities(), []
+    guided, catalogue = visible_activities()
+    n_all = len(guided) + sum(len(v) for v in catalogue.values())      # same count as the wizard's list
+    blocks = [{**h, "cases": [c for c in h["cases"] if ready_case(c[0])]} for h in HOME_ACTIVITIES if h["id"] in acts]
+    for i, c in EXPLAIN["cards"].items():
+        if i in acts and i not in LIVE_ACTIVITIES:
+            soon.append(c)
+    return templates.TemplateResponse(request, "home.html", {
+        "blocks": blocks, "soon": soon, "n_other": n_all - len(LIVE_ACTIVITIES) - len(soon), "mine": my_apps(request)})
 
 
 @app.get("/demo/case/{key}/{side}")
@@ -456,11 +490,11 @@ def demo_case(key: str, side: str):
     """Open a ready demo case as the borrower sees it, or as the bank sees it. Example data only."""
     from .demo import ready_case
     got = ready_case(key)
-    if not got or side not in ("user", "bank", "report"):
+    if not got or side not in ("user", "bank", "report", "myreport"):
         raise HTTPException(404)
     loan, _res, meta = got
-    if side == "user":
-        r = RedirectResponse(f"/my/{loan.id}", status_code=303)
+    if side in ("user", "myreport"):
+        r = RedirectResponse(f"/my/{loan.id}" + ("/report" if side == "myreport" else ""), status_code=303)
         r.set_cookie(f"sme_{loan.id}", meta["sme_token"], max_age=3600 * 24 * 90, httponly=True, samesite="lax")
         return r
     target = loan.id
@@ -484,8 +518,8 @@ def my_apps(request: Request) -> list[dict]:
 
 @app.get("/users", response_class=HTMLResponse)
 def users_home(request: Request):
-    """Users tab: start an application or track one, and the whole process in plain words."""
-    return templates.TemplateResponse(request, "users.html", {"mine": my_apps(request)})
+    """The home page is the users page."""
+    return RedirectResponse("/", status_code=303)
 
 
 @app.get("/banks")

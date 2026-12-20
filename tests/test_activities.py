@@ -427,8 +427,7 @@ def test_tabs_tickets_and_example_book(tmp_path, monkeypatch):
     with TestClient(app) as c:
         c.cookies.set("lang", "en")
         home = c.get("/").text
-        assert 'href="/users"' in home and "How it works for banks" in home
-        assert "Start a new application" in c.get("/users").text
+        assert 'href="/dashboard"' in home and "Start this check" in home
         c.post("/workflow/new", data={"side": "sme"})
         lid = int(c.cookies.get("wf_loan"))
         for step in ("send", "upload", "verify", "approve"):
