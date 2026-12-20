@@ -655,3 +655,6 @@ main:has(.wiz.wide){max-width:980px}
   .sidecta{flex:1 1 100%;justify-content:center;margin:0}
   .demobar>div{gap:6px 10px}.demobar .who{flex:1 1 100%}.demobar .who select{flex:1;min-width:0}
 }
+.supnote{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:14px 0 10px;background:var(--tint)}
+.supnote p{margin:4px 0 0;font-size:14.5px}.supnote ul{margin:8px 0 10px;padding-inline-start:20px;font-size:14.5px}
+.supnote.own{background:transparent;border-style:dashed;margin-top:18px}.supnote .choices{margin:0}

@@ -153,6 +153,60 @@
      "on_file": "2026-12-17"
     }
    ]
+  },
+  {
+   "id": "sup-tariq",
+   "name": "Tariq EV Showroom (example)",
+   "name_ar": "معرض طارق للسيارات الكهربائية (مثال)",
+   "listing_url": null,
+   "products": [
+    {
+     "id": "tariq-bev-new",
+     "name": "New battery electric passenger car",
+     "name_ar": "سيارة ركاب كهربائية جديدة",
+     "activity_id": "transport.passenger_vehicles",
+     "answers": {
+      "vehicle_category": "M1 passenger car",
+      "powertrain": "Battery electric (BEV)",
+      "condition": "New",
+      "type_approved": true,
+      "battery_eol": true
+     },
+     "documents": [
+      "Dealer quotation or pro-forma invoice: model, powertrain, new",
+      "Vehicle registration or type approval",
+      "Dealer or manufacturer battery take-back statement"
+     ],
+     "on_file": "2026-12-17"
+    }
+   ]
+  },
+  {
+   "id": "sup-noor",
+   "name": "Noor Solar Installers (example)",
+   "name_ar": "نور لتركيب الطاقة الشمسية (مثال)",
+   "listing_url": null,
+   "products": [
+    {
+     "id": "noor-pv-grid",
+     "name": "Rooftop solar PV system, grid-tied, no battery",
+     "name_ar": "نظام خلايا شمسية للأسطح مربوط بالشبكة، بدون بطارية",
+     "activity_id": "energy.solar_pv",
+     "answers": {
+      "technology": "Solar PV",
+      "safety_good_practice": true,
+      "durable_components": true,
+      "pv_end_of_life": true,
+      "battery_waste_plan": "No battery financed"
+     },
+     "documents": [
+      "Module and inverter datasheets with certifications and warranties",
+      "Installer qualification or completion certificate",
+      "Supplier take-back or recycling commitment"
+     ],
+     "on_file": "2026-12-17"
+    }
+   ]
   }
  ]
 }
