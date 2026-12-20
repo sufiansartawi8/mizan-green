@@ -19,6 +19,8 @@ const T = D.t, AR = D.lang === 'ar';
 const tr = s => T[s] || s;
 const A = D.activities;                      // id -> activity
 const S = { answers: {}, bank: D.bank ? D.bank.slug : null };   // wizard state
+if (D.start) { const p0 = D.purposes.find(x => (x.suggest || [])[0] === D.start); S.activity = D.start; S.purpose = p0 ? p0.id : 'other';
+  S.plabel = D.cards[D.start] ? ((D.lang === 'ar' && D.cards[D.start].title_ar) || D.cards[D.start].title) : null; }   // opened from an activity on the home page: it is pre-selected
 const el = (h) => { const d = document.createElement('div'); d.innerHTML = h; return d.firstElementChild; };
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const nm = a => AR ? (a.name_ar || tr(a.name)) : a.name;
@@ -261,6 +263,17 @@ function stSelect() {
   const group = (title, ids, open, note) => { if (!ids.length) return;
     const d = el(`<details class="cat" ${open ? 'open' : ''}><summary><b>${esc(title)}</b> <span class="pill plain">${ids.length}</span>${note ? `<small>${esc(note)}</small>` : ''}</summary><div class="tiles"></div></details>`);
     ids.forEach(id => d.querySelector('.tiles').appendChild(tile(id))); cats.appendChild(d); };
+  const soonTile = (title, blurb) => el(`<div class="tile soon" aria-disabled="true"><b>${esc(title)}</b>${blurb ? `<small>${esc(blurb)}</small>` : ''}<span class="tag">${tr('Coming soon')}</span></div>`);
+  // Demo: two activities are live. The rest of the taxonomy is listed as coming soon and cannot be picked.
+  const fillLive = () => { cats.innerHTML = ''; q.hidden = true;
+    const d = el(`<div class="cat"><p><b>${tr('Available now')}</b></p><div class="tiles"></div></div>`);
+    D.live.forEach(id => d.querySelector('.tiles').appendChild(tile(id))); cats.appendChild(d);
+    const o = el(`<div class="cat other"><p><b>${tr('Coming soon')}</b></p><div class="tiles"></div></div>`);
+    const rest = D.guided.filter(id => !D.live.includes(id));
+    rest.forEach(id => o.querySelector('.tiles').appendChild(soonTile(card(id).title, card(id).blurb)));
+    const n = D.order.length - D.live.length - rest.length;
+    if (n > 0) o.querySelector('.tiles').appendChild(soonTile(n + ' ' + tr('other activities in the taxonomy'), ''));
+    cats.appendChild(o); };
   const fill = () => { cats.innerHTML = ''; const w = q.value.trim().toLowerCase();
     const hit = id => !w || (A[id].name + ' ' + nm(A[id]) + ' ' + A[id].sector + ' ' + card(id).title + ' ' + card(id).blurb + ' ' + (A[id].description || '')).toLowerCase().includes(w);
     group(tr('Most common'), D.guided.filter(hit), true, tr('Short guided questions in plain words'));
@@ -271,6 +284,7 @@ function stSelect() {
     D.purposes.filter(p => p.purpose_type).forEach(p => { const b = el(`<button type="button" class="tile ${S.purpose === p.id ? 'sel' : ''}"><b>${esc((AR && p.label_ar) || p.label)}</b></button>`);
       b.onclick = () => { S.purpose = p.id; S.plabel = null; S.activity = null; S.answers = {}; delete S.sup; go(1); }; o.querySelector('.tiles').appendChild(b); });
     cats.appendChild(o); };
+  if (D.live) { fillLive(); return n; }
   q.oninput = fill; fill();
   return n;
 }
