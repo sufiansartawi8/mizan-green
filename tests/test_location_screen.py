@@ -83,3 +83,18 @@ def test_layer_upload_needs_the_token_and_a_real_layer(tmp_path, monkeypatch):
     assert r.status_code == 200 and r.json()["loaded"] == ["kba.json"]
     assert L.screen(31.05, 36.05)["biodiversity"]["inside"][0]["name"] == "Sent area"
     L._load.cache_clear()
+
+
+def test_world_heritage_point_layer(tmp_path, monkeypatch):
+    import json
+    from app import location_screen as ls
+    monkeypatch.setenv("ISHARA_LAYERS_DIR", str(tmp_path))
+    (tmp_path / "whc.json").write_text(json.dumps({"title": "t", "features": [
+        {"properties": {"name": "Site A", "radius_km": 2.0}, "point": [35.0, 31.0]}]}))
+    ls._load.cache_clear()
+    assert ls.screen(31.0, 35.01)["findings"][0]["code"] == "whc_within"
+    assert ls.screen(31.0, 35.06)["findings"][0]["code"] == "whc_near"
+    r = ls.screen(31.0, 35.2)
+    assert not [f for f in r["findings"] if f["code"].startswith("whc")]
+    assert r["heritage"]["within"] == [] and r["heritage"]["near"] == []
+    ls._load.cache_clear()
