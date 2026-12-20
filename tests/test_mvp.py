@@ -11,7 +11,8 @@ def test_mvp_hides_extras_and_keeps_the_main_path(tmp_path, monkeypatch):
     from app.main import app
     with TestClient(app) as c:
         home = c.get("/").text
-        assert "Electric car loan" in home and "Solar PV loan" in home and "Coming soon" in home
+        assert "A car, van or motorbike" in home and "Solar panels or solar water heater" in home and "Coming soon" in home
+        assert "Energy-saving equipment" in home and "Draft, not yet offered" in home
         assert "How it works for banks" not in home and 'href="/dashboard"' in home      # home is for users; banks use the top tab
         files = {l.bank_ref: l.id for l, _, _ in db.all_files()}
         page = c.get(f"/loan/{files['DEMO-01']}").text
@@ -90,7 +91,7 @@ def test_ready_cases_open_on_both_sides_with_the_four_results(tmp_path, monkeypa
     from app.main import app
     with TestClient(app) as c:
         c.post("/demo/reset")
-        assert "Ready examples" in c.get("/").text
+        assert "Try a ready example" in c.get("/").text
         want = {"green": "green", "ev": "green", "amber": "amber", "red": "red", "evidence": "insufficient_information"}
         for key, verdict in want.items():
             assert ready_case(key)[1].verdict.value == verdict
@@ -104,25 +105,44 @@ def test_ready_cases_open_on_both_sides_with_the_four_results(tmp_path, monkeypa
         assert not any(l.borrower_type.value == "corporate" for l, _, _ in db.all_files())
 
 
-def test_two_live_activities_each_with_its_workflow(tmp_path, monkeypatch):
-    """Home lists only the EV loan and solar PV as live, each with the five steps and links to every side."""
+def test_three_lines_one_button_and_the_supplier_flow(tmp_path, monkeypatch):
+    """One button shows EV, solar (live) and efficient equipment (draft). A supplier opens a request; the borrower
+    confirms once; solar grid approval is Waiting until the supplier uploads it; a draft line is never sent."""
     from fastapi.testclient import TestClient
-    from app import features
+    from app import features, db
     monkeypatch.setenv("MIZAN_DB", str(tmp_path / "t.db"))
     monkeypatch.setattr(features, "MVP", True)
-    from app.main import app, LIVE_ACTIVITIES
+    from app.main import app, LINES
     with TestClient(app) as c:
         c.post("/demo/reset")
         home = c.get("/").text
-        for key in ("ev", "green"):
-            for side in ("user", "myreport", "bank"):
-                assert f'href="/demo/case/{key}/{side}"' in home
-                assert c.get(f"/demo/case/{key}/{side}").status_code == 200
-        assert home.count("The bank receives the file") == 2 and "Clinic building retrofit" not in home
-        assert "Renovating an existing building" in home          # listed, as coming soon
-        for a in LIVE_ACTIVITIES:
+        assert 'id="showlines"' in home
+        for a in LINES:
             assert f'href="/apply?activity={a}"' in home
-        page = c.get("/apply?activity=energy.solar_pv").text
-        assert '"live": ["transport.passenger_vehicles", "energy.solar_pv"]' in page and '"start": "energy.solar_pv"' in page
+        for key in ("ev", "green", "wait"):
+            assert c.get(f"/demo/case/{key}/user").status_code == 200 and c.get(f"/demo/case/{key}/bank").status_code == 200
+        assert '"start": "construction.ee_equipment"' in c.get("/apply?activity=construction.ee_equipment").text
         assert '"start": null' in c.get("/apply?activity=construction.new_buildings").text
-        assert c.get("/users", follow_redirects=False).headers["location"] == "/"
+        # supplier opens a solar request with a quotation
+        page = c.get("/supplier?as=sup-shams").text
+        assert "New customer request" in page
+        r = c.post("/supplier/new", data={"product": "shams-pv-grid", "customer": "Test Bakery", "mobile": "0791234567",
+                                          "borrower_type": "sme", "amount_jod": "15000", "capacity_kwp": "10",
+                                          "mounting": "On or adjacent to a building (rooftop, carport, façade)", "only_product": "1"},
+                   files={"quote": ("q.pdf", b"%PDF-1.4 q", "application/pdf")}, follow_redirects=False)
+        lid = int(r.headers["location"].split("made=")[1])
+        assert "Waiting for the customer to confirm" in c.get("/supplier").text
+        c.get(f"/supplier/{lid}/customer")
+        my = c.get(f"/my/{lid}").text
+        assert "One confirmation" in my and "Waiting" in my
+        c.post(f"/my/{lid}/confirm", data={"governorate": "Capital Governorate", "name": "Test Bakery", "declare": "1",
+                                           "lat": "31.95", "lon": "35.91"})
+        loan, res = db.get(lid)
+        assert loan.answers.get("declaration") and db.get_meta(lid)["pin"] == {"lat": 31.95, "lon": 35.91}
+        c.post(f"/my/{lid}/send", data={"bank": "demo-bank"})
+        assert db.get_meta(lid).get("sent_at")
+        c.cookies.set("staff_bank", "demo-bank")
+        bank = c.get(f"/loan/{lid}").text
+        assert "Stage 1 of 2" in bank and "Location findings" in bank
+        c.post(f"/supplier/{lid}/doc", data={"kind": "grid"}, files={"file": ("grid.pdf", b"%PDF-1.4 g", "application/pdf")})
+        assert db.get(lid)[0].answers["grid_permit"] is True and "Stage 1 of 2" not in c.get(f"/loan/{lid}").text

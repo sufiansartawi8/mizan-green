@@ -12,6 +12,7 @@
   <aside id="live" class="live" hidden></aside></div>
 </div>
 <form id="submit" method="post" action="/submit" hidden></form>
+<link rel="stylesheet" href="/static/leaflet/leaflet.css"><script src="/static/leaflet/leaflet.js"></script>
 <script id="data" type="application/json">{{ payload|tojson }}</script>
 <script>
 const D = JSON.parse(document.getElementById('data').textContent);
@@ -241,9 +242,18 @@ function toolBox(key) {
 // 4. governorate
 function stGovernorate() {
   const g = Object.keys(D.governorates);
-  return fields(tr('Where is the project?'), S.activity ? tr('Pick the governorate. We use it to look up climate hazards and nearby protected areas for you, so you do not have to.') : tr('Governorate (CBJ Annex 2, Template 2). Optional.'),
-    `<select id="gov"><option value="">${tr('Select…')}</option>${g.map(x => `<option value="${esc(x)}" ${S.gov === x ? 'selected' : ''}>${esc(tr(x))}</option>`).join('')}</select>`,
+  const n = fields(tr('Where is the project?'), S.activity ? tr('Pick the governorate. We use it to look up climate hazards and nearby protected areas for you, so you do not have to.') : tr('Governorate (CBJ Annex 2, Template 2). Optional.'),
+    `<select id="gov"><option value="">${tr('Select…')}</option>${g.map(x => `<option value="${esc(x)}" ${S.gov === x ? 'selected' : ''}>${esc(tr(x))}</option>`).join('')}</select>
+     ${S.activity && window.L ? `<div class="pinmap" id="pinmap"></div><p class="help">${tr('Tap the map to drop a pin on the site. Optional: without a pin, the checks use the governorate only.')}</p>` : ''}`,
     n => { S.gov = n.querySelector('#gov').value; if (S.activity && !S.gov) return err(n, tr('Please pick the governorate.')); loadTools(); });
+  const box = n.querySelector('#pinmap');
+  if (box) setTimeout(() => {           // the map needs its box in the page before it can size itself
+    const has = !!S.lat, map = L.map(box, {scrollWheelZoom: false}).setView(has ? [+S.lat, +S.lon] : [31.25, 36.3], has ? 13 : 7);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '&copy; OpenStreetMap contributors'}).addTo(map);
+    let mk = has ? L.marker([+S.lat, +S.lon]).addTo(map) : null;
+    map.on('click', e => { if (mk) mk.setLatLng(e.latlng); else mk = L.marker(e.latlng).addTo(map); S.lat = e.latlng.lat.toFixed(5); S.lon = e.latlng.lng.toFixed(5); });
+  }, 0);
+  return n;
 }
 // 5. amount
 function stAmount() {
@@ -264,7 +274,7 @@ function stSelect() {
   const pickAct = id => { if (S.activity !== id) { S.answers = {}; S.auto = {}; delete S.sup; } S.activity = id;
     const p = D.purposes.find(x => (x.suggest || [])[0] === id); S.purpose = p ? p.id : 'other'; S.plabel = card(id).title; go(1); };
   const tile = id => { const a = A[id], c = card(id), g = a.tier === 'guided';
-    const b = el(`<button type="button" class="tile ${S.activity === id ? 'sel' : ''}"><b>${esc(c.title)}</b><small>${esc(c.blurb || (AR ? '' : (a.description || '').replace(/\s+/g, ' ').slice(0, 110) + '…'))}</small><span class="tag ${g ? 'g' : ''}">${g ? tr('Guided questions') : tr('Taxonomy wording check')}</span></button>`);
+    const b = el(`<button type="button" class="tile ${S.activity === id ? 'sel' : ''}"><b>${esc(c.title)}</b><small>${esc(c.blurb || (AR ? '' : (a.description || '').replace(/\s+/g, ' ').slice(0, 110) + '…'))}</small><span class="tag ${g ? 'g' : ''}">${(D.draft || []).includes(id) ? tr('Draft, not yet offered') : g ? tr('Guided questions') : tr('Taxonomy wording check')}</span></button>`);
     b.onclick = () => pickAct(id); return b; };
   const group = (title, ids, open, note) => { if (!ids.length) return;
     const d = el(`<details class="cat" ${open ? 'open' : ''}><summary><b>${esc(title)}</b> <span class="pill plain">${ids.length}</span>${note ? `<small>${esc(note)}</small>` : ''}</summary><div class="tiles"></div></details>`);
@@ -307,7 +317,8 @@ function stQuestion(f, i) {
   const na = x.na ? `<p class="na"><b>${tr('Does not apply to you?')}</b> ${esc(x.na).replace('{o}', `<q>${esc(tr(optName || x.opt || ''))}</q>`)}</p>` : '';
   const rule = `<details class="rule"><summary>${tr('Rule wording and source')}</summary><p class="quote">${esc(lbl(f))}</p>${f.help ? `<p class="quote">${esc(f.help)}</p>` : ''}${f.ref ? `<p><small class="ref">${f.basis === 'faq' ? tr('CBJ FAQ') + ' · ' : ''}${esc(f.ref)}</small></p>` : ''}</details>`;
   const stageName = f.kind === 'dnsh' ? tr('Does it harm anything else?') : f.kind === 'mss' ? tr('Is it a fair employer?') : f.kind ? tr('Is it green?') : tr('Extra details');
-  const head = warn + `<p class="kicker"><span class="pill plain">${esc(stageName)}</span> ${esc(card(S.activity).title)} · ${tr('Question')} <bdi>${i + 1}</bdi> ${tr('of')} <bdi>${total}</bdi></p><h1>${esc(x.q || lbl(f))}${unit}</h1>${x.why ? `<p class="why">${esc(x.why)}</p>` : ''}${toolBox(key)}${na}${rule}${ctBox}`;
+  const dr = (D.draft || []).includes(S.activity) && i === 0 ? `<div class="banner">${tr('Draft, not yet offered. This loan type is shown for review. Its rule text has open points, so no bank receives it yet.')}</div>` : '';
+  const head = dr + warn + `<p class="kicker"><span class="pill plain">${esc(stageName)}</span> ${esc(card(S.activity).title)} · ${tr('Question')} <bdi>${i + 1}</bdi> ${tr('of')} <bdi>${total}</bdi></p><h1>${esc(x.q || lbl(f))}${unit}</h1>${x.why ? `<p class="why">${esc(x.why)}</p>` : ''}${toolBox(key)}${na}${rule}${ctBox}`;
   if (f.type === 'boolean' || f.type === 'select') {
     const opts = f.type === 'boolean' ? [{v: true, l: tr('Yes')}, {v: false, l: tr('No')}] : f.options.map(o => ({v: o, l: tr(o), na: o === optName}));
     const n = el(`<div>${head}<div class="choices"></div></div>`); const c = n.querySelector('.choices');
@@ -356,7 +367,7 @@ function submit() {
   const f = document.getElementById('submit'), p = D.purposes.find(x => x.id === S.purpose);
   const add = (k, v) => { if (v === undefined || v === null || v === '') return; const i = document.createElement('input'); i.name = k; i.value = v; f.appendChild(i); };
   add('borrower_type', S.btype); add('borrower_name', S.bname); add('cbj_section', S.section);
-  add('governorate', S.gov); add('amount_jod', S.amount); add('granted_on', S.date); add('asset_id', S.asset); add('purpose', S.plabel || p.label);
+  add('governorate', S.gov); add('lat', S.lat); add('lon', S.lon); add('amount_jod', S.amount); add('granted_on', S.date); add('asset_id', S.asset); add('purpose', S.plabel || p.label);
   if (B) { add('borrower', '1'); add('bank', S.bank); if (QF.files[0]) { f.enctype = 'multipart/form-data'; QF.hidden = true; f.appendChild(QF); } }
   if (S.declare) add('declare', '1');
   if (S.btype !== 'individual') add('employees', S.employees); if (S.activity && supProd()) add('supplier_product', S.sup);

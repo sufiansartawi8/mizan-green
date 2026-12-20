@@ -8,7 +8,7 @@
 {% for r in stops[:3] %}<div class="issue"><span class="mk"></span><div><b>{{ t(r.message) }}</b><br><small class="ref">{{ r.source_ref }}</small></div></div>{% endfor %}{% endif %}
 {% if card.undecided %}<h3 class="sech">{{ t("What needs evidence") }}</h3>
 {% for r in card.undecided[:3] %}<div class="issue"><span class="mk"></span><div><b>{{ t(r.message) }}</b><br><small class="ref">{{ r.source_ref }}</small></div></div>{% endfor %}{% endif %}
-{% set mine = card.improve|rejectattr("key", "in", BANK_SIDE)|list %}
+{% set mine = card.improve|rejectattr("key", "in", BANK_SIDE)|rejectattr("key", "in", hide_q or [])|list %}
 {% if mine %}<h3 class="sech">{{ t("Still to answer") }}</h3>
 <div class="rowsx">{% for i in mine %}<div><span>{{ explain(act.id, i.key, lang).q or t(i.text) }}</span></div>{% endfor %}</div>{% endif %}
 {% if tips %}<h3 class="sech">{{ t("Worth knowing") }}</h3>

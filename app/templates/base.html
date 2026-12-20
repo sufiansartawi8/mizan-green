@@ -19,7 +19,7 @@
 {% else %}
 <a class="brand" href="/"><svg class="mark" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M13 4v18M8 22h10M4 8h18"/><path d="M4 8l-2.5 7h5zM22 8l-2.5 7h5z" stroke-linejoin="round"/></svg><span class="pn">{{ t(BRAND) }}</span></a>
 {% set on_users = path.startswith('/users') or path.startswith('/apply') or path.startswith('/track') or path.startswith('/my') or path == '/workflow/sme' %}
-<nav><a href="/" class="{{ 'on' if on_users or path == '/' or path.startswith('/suppliers') }}">{{ t("Users") }}</a><a href="/dashboard" class="{{ 'on' if staff_bank or path == '/workflow/bank' }}">{{ t("Banks") }}</a>
+<nav><a href="/" class="{{ 'on' if on_users or path == '/' }}">{{ t("Users") }}</a><a href="/supplier" class="{{ 'on' if path.startswith('/supplier') }}">{{ t("Suppliers") }}</a><a href="/dashboard" class="{{ 'on' if staff_bank or path == '/workflow/bank' }}">{{ t("Banks") }}</a>
 <a class="lang" href="/lang/{{ 'en' if lang=='ar' else 'ar' }}" lang="{{ 'en' if lang=='ar' else 'ar' }}">{{ "English" if lang=='ar' else "العربية" }}</a></nav>
 {% endif %}
 </div></header>

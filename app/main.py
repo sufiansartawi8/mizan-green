@@ -185,11 +185,11 @@ def _stage(q: dict) -> int:
 
 
 @app.get("/api/dnsh-tools")
-def api_dnsh_tools(governorate: str = "", activity: str = ""):
+def api_dnsh_tools(governorate: str = "", activity: str = "", capacity_kwp: str = ""):
     """What the free tools return for a governorate: hazard levels and the listed reserves."""
     return {"hazard": dnsh_tools.hazard_screen(governorate), "areas": dnsh_tools.protected_areas(governorate),
             "hazard_fields": sorted(dnsh_tools.HAZARD_FIELDS), "area_fields": sorted(dnsh_tools.AREA_FIELDS),
-            "eia": eia.lookup(activity), "eia_fields": sorted(eia.FIELDS)}
+            "eia": eia.lookup(activity, {"capacity_kwp": capacity_kwp or None}, governorate), "eia_fields": sorted(eia.FIELDS)}
 
 
 @app.get("/api/location-screen")
@@ -264,8 +264,8 @@ def _start_page(request: Request, bank: dict | None, borrower: bool = False):
         "explain": EXPLAIN["questions"], "auto": auto, "cards": EXPLAIN["cards"],
         "guided": [i for i in EXPLAIN["cards"] if i in acts] + [a.id for a in guided if a.id not in EXPLAIN["cards"]],
         "borrower": borrower, "mvp": features.MVP,
-        "live": [i for i in LIVE_ACTIVITIES if i in acts] if features.MVP else None,
-        "start": request.query_params.get("activity") if request.query_params.get("activity") in LIVE_ACTIVITIES else None,
+        "live": [i for i in LINES if i in acts] if features.MVP else None, "draft": DRAFT_ACTIVITIES,
+        "start": request.query_params.get("activity") if request.query_params.get("activity") in LINES else None,
         "bank": {"slug": bank["slug"], "name": bank["name"]} if bank else None,
         "banks": [{"slug": k, "name": v["name"], "name_ar": v.get("name_ar"), "tagline": v["tagline"],
                    "logo": templates.env.from_string('{% from "_logo.html" import logo %}{{ logo(b, 40) }}').render(b=v)}
@@ -337,6 +337,9 @@ async def submit(request: Request):
                 db.add_upload(loan_id, quote_key(act, res), Path(quote.filename).name[:120], ctype, data)
         if market:
             db.update_meta(loan_id, app=loan_id)
+        pin = _pin(form.get("lat"), form.get("lon"))
+        if pin:
+            db.update_meta(loan_id, pin=pin)
         r = RedirectResponse(f"/b/{bank['slug']}/loan/{loan_id}" if bank else f"/my/{loan_id}", status_code=303)
         r.set_cookie(f"sme_{loan_id}", token, max_age=3600 * 24 * 90, httponly=True, samesite="lax")
         return r
@@ -402,7 +405,7 @@ def view_mode(sb: dict) -> str:
 
 
 # Where a file came from: the borrower link, the branch, or the bank's own loan system.
-SOURCE = {"borrower_link": "Borrower link", "officer": "Walk-in", "api": "Loan system"}
+SOURCE = {"borrower_link": "Borrower link", "officer": "Walk-in", "api": "Loan system", "supplier": "Supplier request"}
 
 
 def _deny(request: Request, what: str):
@@ -444,6 +447,9 @@ def healthz():
 
 # The two activities that are live in the demo. Every other activity is shown as "Coming soon".
 LIVE_ACTIVITIES = ["transport.passenger_vehicles", "energy.solar_pv"]
+# Shown and clickable, marked "Draft, not yet offered": rule text open points listed in guide v5, section 3.
+DRAFT_ACTIVITIES = ["construction.ee_equipment"]
+LINES = LIVE_ACTIVITIES + DRAFT_ACTIVITIES
 
 # Home page: one block per live activity. Each shows the same five plain steps, and every step opens
 # the screen where it happens, on one ready example followed from the borrower to the bank.
@@ -460,11 +466,13 @@ HOME_ACTIVITIES = [
      "blurb": "Rooftop solar panels for a workshop, a shop or a home.",
      "pick": "Solar panels, picked from a short list. No taxonomy wording to read.",
      "supplier": "The installer's product record answers the technical questions about the panels and the system.",
-     "cases": [("green", "green", "Green", "Rooftop solar for a workshop")]},
+     "cases": [("green", "green", "Green", "Rooftop solar for a workshop"),
+               ("wait", "amber plain", "Waiting for the grid approval", "Rooftop solar opened by the installer")]},
 ]
 # Kept for the tests and the walkthrough script: every ready case, including ones not shown on the home page.
 DEMO_CASES = [("green", "green", "Green", "Rooftop solar for a workshop"),
               ("ev", "green", "Green", "New electric car"),
+              ("wait", "amber plain", "Waiting for the grid approval", "Rooftop solar opened by the installer"),
               ("amber", "amber", "Amber", "Clinic building retrofit"),
               ("red", "red", "Red", "Hybrid car"),
               ("evidence", "insufficient_information", "Requiring further evidence", "Used electric car")]
@@ -481,8 +489,15 @@ def home(request: Request):
     for i, c in EXPLAIN["cards"].items():
         if i in acts and i not in LIVE_ACTIVITIES:
             soon.append(c)
+    lines = [{"id": i, "card": EXPLAIN["cards"].get(i, {}), "draft": i in DRAFT_ACTIVITIES,
+              "icon": {"transport.passenger_vehicles": "automobile", "energy.solar_pv": "sun"}.get(i, "light_bulb"),
+              "need": {"transport.passenger_vehicles": "A quotation from the dealer. The dealer's documents are on file.",
+                       "energy.solar_pv": "A quotation from the installer. The installer also obtains the grid approval.",
+                       "construction.ee_equipment": "A quotation with model numbers. Not offered yet: the rule text has open points."}[i]}
+             for i in LINES if i in acts]
+    soon = [c for c in soon if c not in [EXPLAIN["cards"].get(i) for i in DRAFT_ACTIVITIES]]
     return templates.TemplateResponse(request, "home.html", {
-        "blocks": blocks, "soon": soon, "n_other": n_all - len(LIVE_ACTIVITIES) - len(soon), "mine": my_apps(request)})
+        "lines": lines, "blocks": blocks, "soon": soon, "n_other": n_all - len(LINES) - len(soon), "mine": my_apps(request)})
 
 
 @app.get("/demo/case/{key}/{side}")
@@ -575,16 +590,23 @@ def my_dashboard(request: Request, aid: int):
     docs = [{"d": d, "ups": ups.get(d.key, []), "checked": checked_any.get(d.key, False)}
             for d in st.docs if d.source != "bank"]
     ok = st.potential in ("green", "amber") or st.status == "unknown"   # the bank settles "requiring further evidence"
-    qs = [f for f in open_questions(act, res) if not (features.MVP and f.key in BANK_SIDE_FIELDS)]   # MVP: the bank confirms these
+    supplier_led = bool(suppliers.filled(loan.answers, res.activity_id)[0])
+    # MVP: the bank confirms bank-side lines; with a registered installer, the installer obtains the grid approval (guide v5)
+    qs = [f for f in open_questions(act, res) if not (features.MVP and f.key in BANK_SIDE_FIELDS)
+          and not (supplier_led and f.key == "grid_permit")]
     todo = len(qs) + sum(1 for x in docs if not x["ups"] and not x["checked"]) + (0 if with_bank or not ok or features.MVP else 1)
     return templates.TemplateResponse(request, "my.html", {
-        "aid": aid, "loan": loan, "res": res, "act": act, "state": st, "meta": meta, "card": sme_card(act, res, st),
+        "aid": aid, "loan": loan, "res": res, "act": act, "state": st, "meta": meta, "card": sme_card(act, res, st), "hide_q": {"grid_permit"} if supplier_led else set(),
         "tips": suggestions(loan, res), "with_bank": with_bank, "ok": ok, "todo": todo,
-        "more": [o for o in matching_offers(res.activity_id) if o["bank"]["slug"] not in have] if ok else [],
+        "more": [o for o in matching_offers(res.activity_id) if o["bank"]["slug"] not in have] if ok and res.activity_id not in DRAFT_ACTIVITIES else [],
+        "draft": res.activity_id in DRAFT_ACTIVITIES,
         "questions": qs, "docs": docs, "need": request.query_params.get("need"),
         "err": request.query_params.get("err"), "impact": impact(loan), "BANK_SIDE": BANK_SIDE_FIELDS,
         "undeclared": [f for f in (act.inputs if act else []) if f.key in es.undeclared(act, loan.answers)] if res.verdict.value != "red" else [],
         "declaration": (loan.answers or {}).get(es.DECLARATION_KEY), "declaration_text": es.DECLARATION_TEXT,
+        "needs_confirm": meta.get("channel") == "supplier" and not (loan.answers or {}).get(es.DECLARATION_KEY) and res.verdict.value != "red",
+        "governorates": list(GOVERNORATES), "ups": ups,
+        "sup": suppliers.filled(loan.answers, res.activity_id)[0],
     })
 
 
@@ -596,6 +618,8 @@ async def my_send(request: Request, aid: int):
         raise HTTPException(404)
     form = await request.form()
     slugs = [s for s in form.getlist("bank") if s in BANKS]
+    if rows[0][1].activity_id in DRAFT_ACTIVITIES:          # draft loan type: shown for review, never sent
+        return RedirectResponse(f"/my/{aid}", status_code=303)
     contact = (form.get("contact") or "").strip()[:80] or rows[0][2].get("sme_contact") or ""
     if not slugs or not contact:
         return RedirectResponse(f"/my/{aid}?need=1#offers", status_code=303)
@@ -652,6 +676,210 @@ async def my_docs(request: Request, aid: int):
         return RedirectResponse(f"/my/{aid}?err=file#docs", status_code=303)
     apps.upload(aid, key, Path(f.filename).name[:120], ctype, data)
     return RedirectResponse(f"/my/{aid}#docs", status_code=303)
+
+
+# ---------------------------------------------------------------------------------------------------------
+# Three statuses for every document, the same words on the borrower page, the supplier page and the bank file
+# (guide v5): Ready = in the package; Waiting = expected later; Confirmed = the bank has checked it.
+def _pin(lat, lon) -> dict | None:
+    """A map pin inside Jordan's bounding box, or None."""
+    try:
+        la, lo = round(float(lat), 5), round(float(lon), 5)
+    except (TypeError, ValueError):
+        return None
+    return {"lat": la, "lon": lo} if 29.0 <= la <= 33.5 and 34.8 <= lo <= 39.4 else None
+
+
+def doc_status(loan, res, d, ups: dict) -> str:
+    if d.checked:
+        return "Confirmed"
+    if d.source == "bank":                       # the bank's own file (KYC, safeguards): nothing to wait for
+        return "Bank's own file"
+    if es.DECLARATION_KEY in (loan.answers or {}) and "declaration" in d.label.lower():
+        return "Ready"
+    if ups.get(d.key) or d.key in loan_report.supplier_doc_keys(loan, res):
+        return "Ready"
+    return "Waiting"
+
+
+templates.env.globals["doc_status"] = doc_status
+templates.env.globals["STATUS_CSS"] = {"Ready": "green plain", "Waiting": "amber plain", "Confirmed": "green", "Bank's own file": "plain"}
+
+
+def pin_findings(meta: dict) -> dict | None:
+    """What the map layers show at the pin. Information for the bank, never a pass or a fail."""
+    pin = (meta or {}).get("pin")
+    if not pin:
+        return None
+    try:
+        got = location_screen.screen(pin["lat"], pin["lon"])
+    except Exception:
+        return {"pin": pin, "findings": [], "loaded": False}
+    loaded = got.get("biodiversity", {}).get("loaded", True) is not False
+    return {"pin": pin, "findings": got.get("findings", []), "loaded": loaded}
+
+
+templates.env.globals["pin_findings"] = pin_findings
+
+
+# ---- Supplier side: the third workflow. A registered supplier opens the request for its customer.
+def _live_suppliers() -> list[dict]:
+    out = []
+    for s in suppliers.DATA["suppliers"]:
+        ps = [p for p in s["products"] if p["activity_id"] in LIVE_ACTIVITIES]
+        if ps:
+            out.append({**s, "products": ps})
+    return out
+
+
+def _supplier(request: Request) -> dict:
+    rows = _live_suppliers()
+    want = request.query_params.get("as") or request.cookies.get("supplier")
+    return next((s for s in rows if s["id"] == want), rows[0])
+
+
+def _grid_doc_key() -> str:
+    from .evidence import DOCS
+    return doc_key(DOCS["grid_permit"][0])
+
+
+@app.get("/supplier", response_class=HTMLResponse)
+def supplier_home(request: Request):
+    """A registered supplier's page: open a request for a customer, upload the quotation, follow what is Waiting."""
+    sup, acts = _supplier(request), load_activities()
+    rows = []
+    for loan, res, meta in db.all_files():
+        if meta.get("supplier") != sup["id"] or meta.get("app") != loan.id:
+            continue
+        st, ups = _state(loan.id, res, meta), db.uploads_for(loan.id)
+        solar = res.activity_id == "energy.solar_pv"
+        rows.append({"loan": loan, "meta": meta, "act": acts.get(res.activity_id), "state": st,
+                     "confirmed": bool((loan.answers or {}).get(es.DECLARATION_KEY)), "sent": bool(meta.get("sent_at")),
+                     "quote": bool(ups.get(quote_key(acts.get(res.activity_id), res))),
+                     "grid": None if not solar else ("Ready" if (loan.answers or {}).get("grid_permit") is True else "Waiting")})
+    r = templates.TemplateResponse(request, "supplier.html", {
+        "sup": sup, "all_sups": _live_suppliers(), "rows": sorted(rows, key=lambda x: -x["loan"].id), "acts": acts,
+        "made": request.query_params.get("made"), "err": request.query_params.get("err"),
+        "governorates": list(GOVERNORATES), "today": date.today().isoformat()})
+    r.set_cookie("supplier", sup["id"], max_age=3600 * 24 * 30)
+    return r
+
+
+@app.post("/supplier/new")
+async def supplier_new(request: Request):
+    """The supplier opens the request: product, customer, amount, quotation. The product record gives the technical
+    answers. The customer then confirms once with a code. Nothing here decides a result: the bank verifies."""
+    sup = _supplier(request)
+    form = await request.form()
+    prod = next((p for p in sup["products"] if p["id"] == form.get("product")), None)
+    name, mobile = (form.get("customer") or "").strip()[:80], (form.get("mobile") or "").strip()[:30]
+    try:
+        amount = float(form.get("amount_jod") or 0)
+    except ValueError:
+        amount = 0
+    if not prod or not name or not _phone(mobile) or amount <= 0:
+        return RedirectResponse("/supplier?err=1#new", status_code=303)
+    act = load_activities()[prod["activity_id"]]
+    btype = "sme" if form.get("borrower_type") == "sme" else "individual"
+    answers = {f.key: None for f in act.inputs} | dict(prod["answers"]) | {suppliers.ANSWER_KEY: prod["id"]}
+    if form.get("only_product") == "1":                  # the quotation covers this product only (FAQ 3.2, p.7)
+        answers |= {k: True for k in answers if k.startswith("proceeds_to_")}
+    if act.id == "energy.solar_pv":
+        cap = form.get("capacity_kwp")
+        answers |= {"capacity_kwp": float(cap) if cap else None,
+                    "mounting": form.get("mounting") if form.get("mounting") in next(f.options for f in act.inputs if f.key == "mounting") else None}
+    loan = LoanRequest(bank_ref=apps.new_ref("MG"), borrower_name=name, borrower_type=btype, activity_id=act.id,
+                       amount_jod=amount, governorate=form.get("governorate") if form.get("governorate") in GOVERNORATES else None,
+                       granted_on=date.today(), purpose=EXPLAIN["cards"].get(act.id, {}).get("title"), answers=answers)
+    res = screen(loan)
+    lid = db.save(loan, res, {"channel": "supplier", "supplier": sup["id"], "sme_token": ws.new_token(),
+                              "sme_contact": mobile, "sme_code": ws.new_code()})
+    db.update_meta(lid, app=lid)
+    quote = form.get("quote")
+    if quote is not None and getattr(quote, "filename", ""):
+        data, ctype = await quote.read(), (quote.content_type or "").lower()
+        if ctype in ALLOWED_UPLOADS and len(data) <= MAX_UPLOAD:
+            db.add_upload(lid, quote_key(act, res), Path(quote.filename).name[:120], ctype, data)
+    return RedirectResponse(f"/supplier?made={lid}", status_code=303)
+
+
+@app.post("/supplier/{loan_id}/doc")
+async def supplier_doc(request: Request, loan_id: int):
+    """The supplier adds the quotation, or the grid approval once the distribution company issues it.
+    The grid line moves from Waiting to Ready on every bank copy; only the bank can set Confirmed."""
+    sup = _supplier(request)
+    got, meta = db.get(loan_id), db.get_meta(loan_id)
+    if not got or meta.get("supplier") != sup["id"]:
+        raise HTTPException(404)
+    loan, res = got
+    form = await request.form()
+    f, kind = form.get("file"), form.get("kind")
+    if not f or not getattr(f, "filename", "") or kind not in ("quote", "grid"):
+        return RedirectResponse("/supplier?err=file", status_code=303)
+    data, ctype = await f.read(), (f.content_type or "").lower()
+    if ctype not in ALLOWED_UPLOADS or len(data) > MAX_UPLOAD:
+        return RedirectResponse("/supplier?err=file", status_code=303)
+    key = _grid_doc_key() if kind == "grid" else quote_key(activity_of(res), res)
+    apps.upload(loan_id, key, Path(f.filename).name[:120], ctype, data)
+    if kind == "grid" and res.activity_id == "energy.solar_pv":
+        apps.answer(loan_id, {"grid_permit": True})
+    for l, _, m in apps.files(loan_id):
+        if m.get("sent_at"):
+            ws.log(m["bank"], l.id, sup["name"], "supplier", "Supplier uploaded document",
+                   "Grid approval" if kind == "grid" else "Quotation")
+    return RedirectResponse("/supplier", status_code=303)
+
+
+@app.get("/supplier/{loan_id}/customer")
+def supplier_as_customer(request: Request, loan_id: int):
+    """Demo shortcut: open the request as the customer would after entering the code sent to their mobile."""
+    meta = db.get_meta(loan_id)
+    if not db.get(loan_id) or meta.get("channel") != "supplier":
+        raise HTTPException(404)
+    r = RedirectResponse(f"/my/{loan_id}", status_code=303)
+    r.set_cookie(f"sme_{loan_id}", meta["sme_token"], max_age=3600 * 24 * 90, httponly=True, samesite="lax")
+    return r
+
+
+@app.post("/my/{aid}/confirm")
+async def my_confirm(request: Request, aid: int):
+    """The borrower's one confirmation (guide v5, step 3): location, and one declaration by name.
+    The declaration covers the lines no document proves: climate risks considered, and environmental, water
+    and waste law respected. The tool words it; the borrower confirms it. Draft method, not JNGT text."""
+    rows = _my(request, aid)
+    if rows is None:
+        raise HTTPException(404)
+    loan, res, meta = rows[0]
+    act = activity_of(res)
+    form = await request.form()
+    name = (form.get("name") or "").strip()
+    gov = form.get("governorate") if form.get("governorate") in GOVERNORATES else loan.governorate
+    if form.get("declare") != "1" or not name or not gov or not act:
+        return RedirectResponse(f"/my/{aid}?need=confirm#confirm", status_code=303)
+    pin = _pin(form.get("lat"), form.get("lon"))
+    answers = dict(loan.answers or {})
+    for f in act.inputs:
+        if answers.get(f.key) not in (None, "") or es.source_of(f.key) not in es.DECLARED:
+            continue
+        if f.type == "boolean":
+            answers[f.key] = True
+        elif f.key == "sensitive_area":
+            # Signed ruling of 20 Dec: on a rooftop a biodiversity-area finding is shown and no assessment is asked.
+            # Ground-mounted with a finding stays open, so an assessment is asked for (Box 4-7, p.20).
+            flagged = bool(pin and (pin_findings({"pin": pin}) or {}).get("findings"))
+            rooftop = str(answers.get("mounting") or "").startswith("On or adjacent")
+            answers[f.key] = "No" if rooftop or not flagged else None
+    if form.get("employees") and loan.borrower_type.value != "individual":
+        answers[safeguards.ANSWER_KEY] = form.get("employees")
+    decl = es.make_declaration(act, answers, name)
+    if decl:
+        answers[es.DECLARATION_KEY] = decl
+    for l, _, m in rows:
+        l.answers, l.governorate = answers, gov
+        db.update_loan(l.id, l, screen(l))
+        if pin:
+            db.update_meta(l.id, pin=pin)
+    return RedirectResponse(f"/my/{aid}#offers", status_code=303)
 
 
 WF_SIDES = ("sme", "bank")
@@ -1583,7 +1811,8 @@ async def track_login(request: Request):
         r = RedirectResponse(f"/my/{aid}" if aid else f"/b/{meta['bank']}/loan/{loan.id}", status_code=303)
         r.set_cookie(f"sme_{aid or loan.id}", meta["sme_token"], max_age=3600 * 24 * 90, httponly=True,
                      samesite="lax")
-        ws.log(meta["bank"], loan.id, "SME (no account)", "borrower", "Opened status with one-time code")
+        if meta.get("bank"):
+            ws.log(meta["bank"], loan.id, "SME (no account)", "borrower", "Opened status with one-time code")
         return r
     if form.get("who") and found:
         return templates.TemplateResponse(request, "track_login.html", {
