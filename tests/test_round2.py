@@ -45,3 +45,20 @@ def test_supplier_directory_and_onboarding(tmp_path, monkeypatch):
         apply = c.get("/apply").text
         assert "Use my location" in apply and "biz_sectors" in apply and "System size on the quotation" in apply
         assert "Confirmed lending by CBJ sector" in c.get("/dashboard").text
+
+
+def test_equipment_only_job_skips_rubble_and_timber():
+    """Ruling of 20 Dec 2026 (our reading of JNGT p.127): no building works, so no C&D waste or timber line."""
+    import json
+    from datetime import date
+    from app.engine import screen
+    from app.models import LoanRequest
+    na = "Not applicable: equipment only, no building works"
+    auto = [a for a in json.load(open("app/data/explain.json"))["auto"] if a["activity"] == "construction.ee_equipment"]
+    assert {a["field"] for a in auto} >= {"cd_waste", "timber_70"} and all(a["set"] == na for a in auto if a["field"] in ("cd_waste", "timber_70"))
+    loan = LoanRequest(bank_ref="T-1", borrower_name="x", borrower_type="sme", activity_id="construction.ee_equipment",
+                       amount_jod=5000, granted_on=date.today(),
+                       answers={"equipment_type": "Air-conditioner / heat pump / HVAC", "cd_waste": na, "timber_70": na})
+    res = screen(loan)
+    got = {r.field: r.passed for r in res.results}
+    assert got["cd_waste"] is True and got["timber_70"] is True
