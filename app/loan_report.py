@@ -41,7 +41,7 @@ def build(loan: LoanRequest, res: ScreeningResult, act: Activity | None, state=N
     if loan.eligible_amount_jod is not None and loan.amount_jod:
         share = loan.eligible_amount_jod / loan.amount_jod
 
-    def rows(kinds):
+    def rows(kinds, annex):
         out = []
         for r in res.results:
             if r.kind not in kinds:
@@ -54,10 +54,10 @@ def build(loan: LoanRequest, res: ScreeningResult, act: Activity | None, state=N
                 ans = _answer(answers.get(k)) if k else ""
             out.append({"question": labels.get(k, r.description), "answer": ans, "evidence": es.line(loan, res, k, docs, uploads),
                         "passed": r.passed, "message": r.message if r.passed is False else "",
-                        "source": r.source_ref, "basis": r.basis, "status": r.status.value, "field": k})
+                        "source": r.source_ref, "basis": r.basis, "status": r.status.value, "field": k, "annex": annex})
         return out
 
-    green, dnsh, mss = rows(SC_KINDS), rows(("dnsh",)), rows(("mss",))
+    green, dnsh, mss = rows(SC_KINDS, 1), rows(("dnsh",), 2), rows(("mss",), 3)
     every = green + dnsh + mss
     counts = [(g, sum(1 for x in every if x["evidence"]["group"] == g)) for g in es.GROUPS]
     for x in every:

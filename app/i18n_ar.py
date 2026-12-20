@@ -1519,7 +1519,7 @@ AR.update({
         "لا يوجد مستند يثبت هذه الإجابات، لذلك يعتمد البنك على إقرارك. أكّدها مرة واحدة باسمك.",
     "I declare that these answers are true to the best of my knowledge, and that I will give the bank supporting documents if it asks.":
         "أقرّ بأن هذه الإجابات صحيحة حسب علمي، وبأنني سأقدّم للبنك المستندات المؤيدة إذا طلبها.",
-    "Environmental impact assessment": "تقييم الأثر البيئي", "Annex": "ملحق",
+    "Environmental impact assessment": "تقييم الأثر البيئي", "Annex": "ملحق", "Full rule text": "نص القاعدة كاملاً",
     "On the answers given. It becomes final when the bank has verified the outstanding documents below.":
         "بناءً على الإجابات المقدمة. يصبح نهائياً عندما يتحقق البنك من المستندات المطلوبة أدناه.",
     "Counted only when the result is Green and the bank has verified every document": "يُحتسب فقط عندما تكون النتيجة خضراء وقد تحقق البنك من كل مستند",

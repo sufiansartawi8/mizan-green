@@ -58,7 +58,7 @@ CASES = [
 # Ready demo cases: one per result, each a borrower application the home page opens on the user side and the bank side.
 # Fictional people and businesses. (key, reference, borrower, type, activity, amount JD, sector, section, answers)
 READY = [
-    ("green", "CASE-GREEN", "Hadeel Carpentry (rooftop solar)", "sme", "energy.solar_pv", 38000,
+    ("green", "CASE-GREEN", "Hadeel Carpentry", "sme", "energy.solar_pv", 38000,
      "Industrial sector", None, {**SOLAR_OK, "capacity_kwp": 55, "annual_generation_kwh": 90000,
                                  "employees": 14, "supplier_product": "shams-pv-grid"}),
     ("ev", "CASE-EV", "Lina K. (new electric car)", "individual", "transport.passenger_vehicles", 19000,

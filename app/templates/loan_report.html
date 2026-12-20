@@ -64,7 +64,7 @@
 <div class="rbox">{% if rep.against %}<h3>{{ t("What stops it") }}</h3><table>
 {% for r in rep.against %}<tr><td>{{ t(r.message) }}</td><td><small class="ref">{{ r.source }}</small></td></tr>{% endfor %}</table>
 {% else %}<h3>{{ t("What supports the result") }}</h3><table>
-{% for r in rep.supports %}<tr><td><span class="en-source">{{ r.question }}</span> <b>{{ t(r.answer) }}</b> · <small>{{ t(r.evidence.group) }}</small></td><td><small class="ref">{{ r.source }}</small></td></tr>{% endfor %}</table>{% endif %}</div>
+{% for r in rep.supports %}<tr><td><span class="en-source" title="{{ r.question }}">{{ r.question|truncate(60, False, "…", 5) }}</span> <b>{{ t(r.answer) }}</b> · <small>{{ t(r.evidence.group) }}</small></td><td><small class="ref">{{ r.source }}</small> <a class="ref" href="#annex-{{ r.annex }}"><small>{{ t("Full rule text") }}</small></a></td></tr>{% endfor %}</table>{% endif %}</div>
 <div class="rbox"><h3>{{ t("What is waiting") }}</h3>
 {% if rep.waiting %}<table><tr><th>{{ t("Document") }}</th><th>{{ t("From") }}</th><th>{{ t("When") }}</th></tr>
 {% for o in rep.waiting %}<tr><td>{{ t(o.label) }}</td><td>{{ t(o.who) }}</td><td style="min-width:6.5em">{{ t(o.when) }}</td></tr>{% endfor %}</table>
@@ -88,11 +88,11 @@
 </div>
 <p class="help" style="margin-top:12px">{{ t("This report assembles the evidence. The bank verifies it. A supplier record or a declaration is evidence on file, not a verification.") }} {{ t("Ready: evidence is on file. Waiting: a named document is still owed. Confirmed: the bank has checked it.") }}</p>
 
-<h2 style="break-before:page">{{ t("Annex") }} 1 · {{ t("Green eligibility") }}</h2>
+<h2 id="annex-1" style="break-before:page">{{ t("Annex") }} 1 · {{ t("Green eligibility") }}</h2>
 {% if lang == 'ar' %}<p class="help">{{ t("Criteria are quoted in English, the language of the taxonomy text they were checked against.") }}</p>{% endif %}
 {{ table(rep.green) }}
 
-<h2>{{ t("Annex") }} 2 · {{ t("Do no significant harm") }}</h2>
+<h2 id="annex-2">{{ t("Annex") }} 2 · {{ t("Do no significant harm") }}</h2>
 {% if rep.dnsh %}{{ table(rep.dnsh) }}
 {% if rep.hazard %}<h3>{{ t("Climate hazard lookup") }} · {{ t(rep.hazard.governorate) }}</h3>
 <table class="memotable"><thead><tr><th>{{ t("Hazard") }}</th><th>{{ t("Level") }}</th></tr></thead>
@@ -109,7 +109,7 @@
 <p>{{ t(rep.eia.detail) }}</p><p class="help"><small class="ref">{{ rep.eia.ref }} · JNGT Box 4-7, printed p.20</small></p>{% endif %}
 {% else %}<p>{{ t("Not applicable") }}</p>{% endif %}
 
-<h2>{{ t("Annex") }} 3 · {{ t("Minimum social safeguards") }}</h2>
+<h2 id="annex-3">{{ t("Annex") }} 3 · {{ t("Minimum social safeguards") }}</h2>
 {% if not rep.depth.applies %}<p><span class="pill out_of_scope">{{ t("Not applicable") }}</span> {{ t("Individuals and households are not asked for minimum safeguards.") }}<br><small class="ref">{{ rep.depth.source }}</small></p>
 {% else %}{% if rep.mss %}{{ table(rep.mss) }}{% endif %}
 <h3>{{ t("Evidence the bank should hold") }} · {{ t(rep.depth.label) }}</h3>
