@@ -71,8 +71,8 @@ def test_report_opens_on_both_sides_for_the_green_example(tmp_path, monkeypatch)
         c.get("/demo/case/green/bank", follow_redirects=True)
         page = c.get(f"/loan/{loan.id}/report").text
         for s in ("Green loan report", "On file from supplier", "Declared by borrower", "Environmental impact assessment",
-                  "Documents: on file and still due", "before disbursement", "on completion", "Climate hazard lookup", "Extreme heat",
-                  "Protected areas to check", "SME, 10 or more workers", "Art.55"):
+                  "Documents: on file and still due", "before disbursement", "on completion", "What is waiting", "What supports the result", "Ready", "Waiting", "Climate hazard lookup", "Extreme heat",
+                  "Protected areas to check", "SME, 10 or more workers", "Art.55", "Full rule text", "id=\"annex-1\""):
             assert s in page, s
         user = c.get("/demo/case/green/user", follow_redirects=True)
         assert "Green loan report" in user.text

@@ -41,7 +41,7 @@ def build(loan: LoanRequest, res: ScreeningResult, act: Activity | None, state=N
     if loan.eligible_amount_jod is not None and loan.amount_jod:
         share = loan.eligible_amount_jod / loan.amount_jod
 
-    def rows(kinds):
+    def rows(kinds, annex):
         out = []
         for r in res.results:
             if r.kind not in kinds:
@@ -54,12 +54,22 @@ def build(loan: LoanRequest, res: ScreeningResult, act: Activity | None, state=N
                 ans = _answer(answers.get(k)) if k else ""
             out.append({"question": labels.get(k, r.description), "answer": ans, "evidence": es.line(loan, res, k, docs, uploads),
                         "passed": r.passed, "message": r.message if r.passed is False else "",
-                        "source": r.source_ref, "basis": r.basis, "status": r.status.value, "field": k})
+                        "source": r.source_ref, "basis": r.basis, "status": r.status.value, "field": k, "annex": annex})
         return out
 
-    green, dnsh, mss = rows(SC_KINDS), rows(("dnsh",)), rows(("mss",))
+    green, dnsh, mss = rows(SC_KINDS, 1), rows(("dnsh",), 2), rows(("mss",), 3)
     every = green + dnsh + mss
     counts = [(g, sum(1 for x in every if x["evidence"]["group"] == g)) for g in es.GROUPS]
+    for x in every:
+        x["evidence"]["simple"] = es.simple(x["evidence"]["group"])
+    simple = {s: sum(1 for x in every if x["evidence"]["simple"] == s) for s in es.SIMPLE_ORDER}
+    out_all = es.outstanding(loan, res, state, uploads)
+    for o in out_all:
+        o["simple"] = es.simple(o["status"])
+    waiting = [o for o in out_all if o["simple"] == "Waiting"]
+
+    def part(xs):
+        return {s: sum(1 for x in xs if x["evidence"]["simple"] == s) for s in es.SIMPLE_ORDER}
     depth = safeguards.depth(btype, answers)
     for i in depth["items"]:
         i["held"] = doc_key(i["text"]) in set(mss_held)
@@ -67,7 +77,10 @@ def build(loan: LoanRequest, res: ScreeningResult, act: Activity | None, state=N
     fields = {x["field"] for x in dnsh}
     return {
         "three": three(res), "green": green, "dnsh": dnsh, "mss": mss, "counts": [c for c in counts if c[1]], "lines": len(every),
-        "outstanding": es.outstanding(loan, res, state, uploads),
+        "outstanding": out_all, "waiting": waiting, "simple": simple,
+        "borrower_owes": sum(1 for o in waiting if o["who"] == "Borrower"),
+        "parts": [part(green), part(dnsh), part(mss)],
+        "supports": [x for x in every if x["passed"] and x["evidence"]["simple"] != "Waiting"][:5],
         "against": [x for x in every if x["passed"] is False],
         "product": product, "from_supplier": sorted(from_supplier),
         "declaration": answers.get(es.DECLARATION_KEY), "declaration_text": es.DECLARATION_TEXT,
