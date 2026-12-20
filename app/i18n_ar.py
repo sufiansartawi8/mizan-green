@@ -54,6 +54,15 @@ AR = {
     "You answer the technical questions yourself and ask your supplier for these documents:": "تجيب عن الأسئلة الفنية بنفسك وتطلب من مورّدك هذه الوثائق:",
     "The bank checks the documents on both routes.": "البنك يتحقق من الوثائق في الحالتين.",
     "I will use my own supplier": "سأستخدم مورّدي الخاص",
+    # ---- suppliers submit nothing on the tool (20 Dec 2026)
+    'Registered suppliers give us their product documents once. When a borrower picks their product, the technical questions are answered from these documents. Suppliers submit nothing on the tool: anything needed per loan, such as the quotation or the grid approval, they hand to the borrower, who uploads it.': 'يزوّدنا المورّدون المسجَّلون بوثائق منتجاتهم مرة واحدة. عندما يختار المقترض منتجًا لهم، تُجاب الأسئلة الفنية من هذه الوثائق. لا يقدّم المورّدون أي شيء عبر الأداة: ما يلزم لكل قرض، كعرض السعر أو موافقة الربط على الشبكة، يسلّمونه للمقترض، وهو من يرفعه.',
+    'Registered means the documents are on file. It is not a certificate. The bank verifies every document and decides.': '«مسجَّل» يعني أن الوثائق محفوظة لدينا، وليس شهادة اعتماد. البنك يتحقق من كل وثيقة ويتخذ القرار.',
+    'Pick a registered supplier and ask them for a quotation. You upload it.': 'اختر مورّدًا مسجَّلًا واطلب منه عرض سعر، ثم ارفعه أنت.',
+    'You give the amount and location and confirm one declaration. No technical questions.': 'تُدخل المبلغ والموقع وتؤكّد إقرارًا واحدًا، دون أي سؤال فني.',
+    'Upload the quotation': 'ارفع عرض السعر',
+    'Ask your supplier for the quotation and upload it here. A phone photo or PDF, under 5 MB. You can also add it later.': 'اطلب عرض السعر من المورّد وارفعه هنا: صورة من الهاتف أو ملف PDF بحجم أقل من 5 ميغابايت. يمكنك أيضًا إضافته لاحقًا.',
+    'A quotation from the installer. The installer gives you the grid approval to upload.': 'عرض سعر من شركة التركيب، وتسلّمك الشركة موافقة الربط على الشبكة لترفعها.',
+    'Rooftop solar, grid approval to come': 'طاقة شمسية على السطح، موافقة الربط على الشبكة قيد الانتظار',
     # ---- supplier flow, one confirmation, three statuses, three loan types (20 Dec 2026)
     'A finding is information. It never gives a pass or a fail.': 'النتيجة الظاهرة هنا للعلم فقط، ولا تعني قبولًا أو رفضًا.',
     'A photo or PDF under 5 MB. If you skip it, you or the customer can add it later.': 'صورة أو ملف PDF بحجم أقل من 5 ميغابايت. إن لم ترفعه الآن، يمكنك أنت أو العميل إضافته لاحقًا.',

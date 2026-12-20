@@ -86,7 +86,7 @@ def test_report_opens_on_both_sides_for_the_green_example(tmp_path, monkeypatch)
         assert "Held by the bank" in c.get(f"/loan/{loan.id}/report").text
         assert c.get("/demo/case/green/report", follow_redirects=True).url.path.endswith("/report")
         sup = c.get("/suppliers").text
-        assert "Qafila Electric Trucks (example)" in sup and "Yanbou Water Fixtures (example)" in sup
+        assert "Naseem Cooling Supplies (example)" in sup and "Qafila Electric Trucks (example)" not in sup   # MVP: suppliers of the three loan types only
         red = ready_case("red")[0]                 # individual: safeguards not asked
         c.get("/demo/case/red/user", follow_redirects=True)
         assert "Individuals and households are not asked" in c.get(f"/my/{red.id}/report").text

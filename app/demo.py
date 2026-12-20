@@ -63,8 +63,8 @@ READY = [
                                  "employees": 14, "supplier_product": "shams-pv-grid"}),
     ("ev", "CASE-EV", "Lina K. (new electric car)", "individual", "transport.passenger_vehicles", 19000,
      "Cars Financing", None, {**EV_OK, "supplier_product": "masar-bev-new"}),
-    # Supplier-led: the installer opened the request. Grid approval is still Waiting, so Green is provisional.
-    ("wait", "CASE-WAIT", "Zaytoon Bakery (rooftop solar, supplier-led)", "sme", "energy.solar_pv", 21000,
+    # Registered installer, quotation uploaded by the borrower. Grid approval is still Waiting, so Green is provisional.
+    ("wait", "CASE-WAIT", "Zaytoon Bakery (rooftop solar)", "sme", "energy.solar_pv", 21000,
      "Industrial sector", None, {**SOLAR_OK, "capacity_kwp": 30, "annual_generation_kwh": 49000, "grid_permit": None,
                                  "employees": 8, "supplier_product": "shams-pv-grid"}),
     ("amber", "CASE-AMBER", "Al-Shifa Clinic (building retrofit)", "sme", "construction.building_retrofit", 52000,
@@ -97,7 +97,7 @@ def seed_ready_cases() -> None:
         res = screen(loan)
         meta = {"bank": "demo-bank", "channel": "borrower_link", "sme_token": f"case-{key}", "case": key}
         if key == "wait":
-            meta |= {"channel": "supplier", "supplier": "sup-shams", "pin": {"lat": 31.9539, "lon": 35.9106}}
+            meta |= {"pin": {"lat": 31.9539, "lon": 35.9106}}
         sent = res.verdict.value != "red"            # a Red result has nothing to send: the borrower sees why, and stops
         if sent:
             meta |= {"sent_at": f"{today.isoformat()}T08:00:00+00:00", "ticket": "new",

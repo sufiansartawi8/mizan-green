@@ -28,9 +28,9 @@
 <section class="card lane">
 <h2>{{ t("How it works") }}</h2>
 <ol class="flow">
-<li><b>{{ t("Quotation") }}</b><small>{{ t("Ask a registered supplier for a quotation. The supplier or you upload it.") }}</small></li>
+<li><b>{{ t("Quotation") }}</b><small>{{ t("Pick a registered supplier and ask them for a quotation. You upload it.") }}</small></li>
 <li><b>{{ t("Package") }}</b><small>{{ t("The supplier's documents are already on file. The loan is checked against Jordan's green taxonomy.") }}</small></li>
-<li><b>{{ t("One confirmation") }}</b><small>{{ t("You check the amount and location and confirm one declaration.") }}</small></li>
+<li><b>{{ t("One confirmation") }}</b><small>{{ t("You give the amount and location and confirm one declaration. No technical questions.") }}</small></li>
 <li><b>{{ t("Bank") }}</b><small>{{ t("Your bank receives the package, verifies each document and decides.") }}</small></li>
 </ol>
 <p class="help" style="margin-top:14px">{{ t("Ishara puts the package together. The bank verifies it. Ishara certifies no one.") }}</p>
@@ -43,7 +43,7 @@
 </div>{% endfor %}{% endfor %}</div>
 <p class="help" style="margin-top:12px">{{ t("A Red result is not sent to a bank. Its bank side shows the same request made at the branch.") }}</p>
 </details>{% endif %}
-<p class="help">{{ t("Every bank, supplier and borrower shown is fictional and all data is example data.") }} {{ t("Suppliers and bank staff: use the tabs at the top.") }}</p>
+<p class="help">{{ t("Every bank, supplier and borrower shown is fictional and all data is example data.") }} {{ t("Bank staff: use the Banks tab at the top.") }}</p>
 <script>
 (function () { var b = document.getElementById('showlines'), s = document.getElementById('lines');
   b.onclick = function () { s.hidden = !s.hidden; b.setAttribute('aria-expanded', String(!s.hidden)); if (!s.hidden) s.scrollIntoView({behavior: 'smooth', block: 'start'}); };

@@ -2,7 +2,7 @@
 {% block title %}{{ t("My application") }} · {{ loan.bank_ref }}{% endblock %}
 {% block mainclass %}wide{% endblock %}
 {% block body %}
-{% from "_logo.html" import logo %}{% from "_map.html" import pinmap with context %}
+{% from "_logo.html" import logo %}
 {% set v = res.verdict.value %}
 {% set bad = card.band == 'Not eligible' %}
 <section class="heropanel dash">
@@ -46,23 +46,9 @@
 </section>
 {% endif %}
 
-{% if needs_confirm %}<form class="card" id="confirm" method="post" action="/my/{{ aid }}/confirm">
-<p class="kicker">{{ t("One confirmation") }}</p><h2>{{ t("Check and confirm your request") }}</h2>
-<p class="mute">{% if sup %}{{ t("{s} opened this request for you and its product documents are on file. You confirm three things once.").replace("{s}", (sup.supplier_ar if lang == 'ar' else none) or sup.supplier) }}{% endif %}</p>
-{% if need == 'confirm' %}<p class="err">{{ t("Pick the governorate, enter your name and tick the declaration.") }}</p>{% endif %}
-<table class="review"><tr><td>1 · {{ t("Amount") }}</td><td>{{ jd(loan.amount_jod) }}<br><small>{{ t("From the quotation. Tell your supplier if it is wrong.") }}</small></td></tr></table>
-<label for="cgov">2 · {{ t("Where is the project?") }}</label>
-<select id="cgov" name="governorate" required><option value="">{{ t("Select…") }}</option>{% for g in governorates %}<option value="{{ g }}" {{ 'selected' if g == loan.governorate }}>{{ t(g) }}</option>{% endfor %}</select>
-{{ pinmap(meta.pin) }}
-{% if loan.borrower_type.value != 'individual' %}<label for="cemp">{{ t("How many people work in your business?") }} <small>{{ t("optional") }}</small></label><input id="cemp" name="employees" type="number" min="0" step="1" inputmode="numeric">{% endif %}
-<label for="cname">3 · {{ t("Your full name") }}</label><input id="cname" name="name" required value="{{ loan.borrower_name }}">
-<label class="check" style="margin-top:10px"><span style="flex:1">{{ t("I confirm that climate risks to this project were considered, that environmental, water and waste law is respected, and that these details are true to the best of my knowledge. I will give the bank supporting documents if it asks.") }}</span><input type="checkbox" name="declare" value="1" required></label>
-<button class="next go" style="margin-top:12px">{{ t("Confirm") }}</button>
-<p class="help" style="margin-top:8px">{{ t("You answer no technical questions and collect no technical documents.") }}</p>
-</form>{% endif %}
 {% include "_scorecard.html" %}
 <a class="btn noprint" style="margin-top:12px" href="/my/{{ aid }}/report">{{ t("See the full green loan report") }}</a>
-{% if undeclared and not needs_confirm %}<form class="card" id="declare" method="post" action="/my/{{ aid }}/declare" style="margin-top:16px">
+{% if undeclared %}<form class="card" id="declare" method="post" action="/my/{{ aid }}/declare" style="margin-top:16px">
 <h2>{{ t("Confirm your answers") }}</h2>
 <p class="mute">{{ t("No document proves these answers, so the bank relies on your word. Confirm them once, with your name.") }}</p>
 <ul>{% for f in undeclared %}<li>{{ explain(act.id, f.key, lang).q or t(f.label) }}: <b>{{ t({True: "Yes", False: "No"}.get(loan.answers[f.key], loan.answers[f.key])) }}</b></li>{% endfor %}</ul>
@@ -91,7 +77,7 @@
 <p class="mute">{% if v == 'insufficient_information' %}{{ t("Answer the open questions above first. Offers appear once the project can qualify.") }}{% else %}{{ t("This project does not qualify for a green loan as described. The tips above show what would change that.") }}{% endif %}</p></section>
 {% endif %}
 {% endset %}
-{% if mvp and not needs_confirm %}{{ offers_block }}{% endif %}
+{% if mvp %}{{ offers_block }}{% endif %}
 
 <section class="card" id="todo"{% if mvp and ((not questions and not docs) or v == 'red') %} hidden{% endif %}>
 <h2>{{ t("Your to-do list") }} {% if todo %}<span class="pill plain dnsh">{{ todo }}</span>{% else %}<span class="pill green plain">{{ t("All done") }}</span>{% endif %}</h2>

@@ -106,8 +106,9 @@ def test_ready_cases_open_on_both_sides_with_the_four_results(tmp_path, monkeypa
 
 
 def test_three_lines_one_button_and_the_supplier_flow(tmp_path, monkeypatch):
-    """One button shows EV, solar (live) and efficient equipment (draft). A supplier opens a request; the borrower
-    confirms once; solar grid approval is Waiting until the supplier uploads it; a draft line is never sent."""
+    """One button shows EV, solar (live) and efficient equipment (draft). With a registered supplier the borrower
+    answers no technical question, uploads the quotation and confirms one declaration; solar grid approval is
+    Waiting until the borrower uploads it. Suppliers submit nothing on the tool."""
     from fastapi.testclient import TestClient
     from app import features, db
     monkeypatch.setenv("MIZAN_DB", str(tmp_path / "t.db"))
@@ -123,26 +124,26 @@ def test_three_lines_one_button_and_the_supplier_flow(tmp_path, monkeypatch):
             assert c.get(f"/demo/case/{key}/user").status_code == 200 and c.get(f"/demo/case/{key}/bank").status_code == 200
         assert '"start": "construction.ee_equipment"' in c.get("/apply?activity=construction.ee_equipment").text
         assert '"start": null' in c.get("/apply?activity=construction.new_buildings").text
-        # supplier opens a solar request with a quotation
-        page = c.get("/supplier?as=sup-shams").text
-        assert "New customer request" in page
-        r = c.post("/supplier/new", data={"product": "shams-pv-grid", "customer": "Test Bakery", "mobile": "0791234567",
-                                          "borrower_type": "sme", "amount_jod": "15000", "capacity_kwp": "10",
-                                          "mounting": "On or adjacent to a building (rooftop, carport, façade)", "only_product": "1"},
-                   files={"quote": ("q.pdf", b"%PDF-1.4 q", "application/pdf")}, follow_redirects=False)
-        lid = int(r.headers["location"].split("made=")[1])
-        assert "Waiting for the customer to confirm" in c.get("/supplier").text
-        c.get(f"/supplier/{lid}/customer")
-        my = c.get(f"/my/{lid}").text
-        assert "One confirmation" in my and "Waiting" in my
-        c.post(f"/my/{lid}/confirm", data={"governorate": "Capital Governorate", "name": "Test Bakery", "declare": "1",
-                                           "lat": "31.95", "lon": "35.91"})
+        # borrower picks a registered installer, uploads the quotation, confirms one declaration
+        sup = c.get("/suppliers").text
+        assert "Suppliers submit nothing on the tool" in sup and "Masar" in sup and "Qafila" not in sup
+        data = {"borrower": "1", "borrower_type": "sme", "borrower_name": "Test Bakery", "amount_jod": "15000",
+                "purpose_type": "asset", "activity_id": "energy.solar_pv", "supplier_product": "shams-pv-grid",
+                "governorate": "Capital Governorate", "lat": "31.95", "lon": "35.91", "declare": "1", "one_declaration": "1",
+                "a_capacity_kwp": "10", "a_mounting": "On or adjacent to a building (rooftop, carport, façade)", "a_proceeds_to_solar": "yes",
+                "a_technology": "Solar PV", "a_safety_good_practice": "yes", "a_durable_components": "yes", "a_pv_end_of_life": "yes"}
+        r = c.post("/submit", data=data, files={"quote": ("q.pdf", b"%PDF-1.4 q", "application/pdf")}, follow_redirects=False)
+        lid = int(r.headers["location"].rsplit("/", 1)[1])
         loan, res = db.get(lid)
-        assert loan.answers.get("declaration") and db.get_meta(lid)["pin"] == {"lat": 31.95, "lon": 35.91}
-        c.post(f"/my/{lid}/send", data={"bank": "demo-bank"})
+        a = loan.answers
+        assert a["climate_risk_screen"] is True and a["env_compliance"] is True and a["sensitive_area"] == "No"
+        assert a.get("declaration") and a.get("grid_permit") is None and db.get_meta(lid)["pin"] == {"lat": 31.95, "lon": 35.91}
+        assert "Waiting" in c.get(f"/my/{lid}").text
+        c.post(f"/my/{lid}/send", data={"bank": "demo-bank", "contact": "0791234567"})
         assert db.get_meta(lid).get("sent_at")
         c.cookies.set("staff_bank", "demo-bank")
         bank = c.get(f"/loan/{lid}").text
         assert "Stage 1 of 2" in bank and "Location findings" in bank
-        c.post(f"/supplier/{lid}/doc", data={"kind": "grid"}, files={"file": ("grid.pdf", b"%PDF-1.4 g", "application/pdf")})
+        from app.main import _grid_doc_key
+        c.post(f"/my/{lid}/docs", data={"doc_key": _grid_doc_key()}, files={"file": ("grid.pdf", b"%PDF-1.4 g", "application/pdf")})
         assert db.get(lid)[0].answers["grid_permit"] is True and "Stage 1 of 2" not in c.get(f"/loan/{lid}").text
