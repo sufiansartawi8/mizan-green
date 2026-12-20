@@ -94,7 +94,8 @@
    "type": "select",
    "options": [
     "At least 40% by weight reused or recycled",
-    "Less than 40% reused or recycled"
+    "Less than 40% reused or recycled",
+    "Not applicable: equipment only, no building works"
    ]
   },
   {
@@ -127,7 +128,8 @@
    "type": "select",
    "options": [
     "At least 70% recycled/reused or FSC/PEFC certified",
-    "Less than 70%"
+    "Less than 70%",
+    "Not applicable: equipment only, no building works"
    ]
   },
   {
@@ -275,10 +277,11 @@
     "status": "verified",
     "verified_by": "Sufyan Sartawi",
     "verified_on": "2026-12-15",
-    "note": "The 'negligible waste' pass for equipment swaps was an ECO reading and is removed (sign-off sheet row 16). No answer means requiring further evidence. Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns."
+    "note": "The 'negligible waste' pass for equipment swaps was an ECO reading and is removed (sign-off sheet row 16). No answer means requiring further evidence. Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns. 20 Dec 2026: Suf ruled that an equipment-only job (no building works) is not applicable here. This is Ishara's reading of the p.127 cross-reference to New Buildings, not JNGT text, and is shown as such."
    },
    "value": [
-    "At least 40% by weight reused or recycled"
+    "At least 40% by weight reused or recycled",
+    "Not applicable: equipment only, no building works"
    ]
   },
   {
@@ -337,7 +340,8 @@
    "field": "timber_70",
    "operator": "in",
    "value": [
-    "At least 70% recycled/reused or FSC/PEFC certified"
+    "At least 70% recycled/reused or FSC/PEFC certified",
+    "Not applicable: equipment only, no building works"
    ],
    "kind": "dnsh",
    "basis": "jngt",
@@ -349,7 +353,7 @@
     "status": "verified",
     "verified_by": "Sufyan Sartawi",
     "verified_on": "2026-12-15",
-    "note": "JNGT p.127 applies the New Buildings biodiversity criteria to this activity; the tool did not ask them (sign-off sheet row 2). Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns. The 'No significant timber used' answer was removed on 15 Dec 2026 (not in JNGT p.121); no answer means requiring further evidence."
+    "note": "JNGT p.127 applies the New Buildings biodiversity criteria to this activity; the tool did not ask them (sign-off sheet row 2). Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns. The 'No significant timber used' answer was removed on 15 Dec 2026 (not in JNGT p.121); no answer means requiring further evidence. 20 Dec 2026: Suf ruled that an equipment-only job (no building works) is not applicable here. This is Ishara's reading of the p.127 cross-reference to New Buildings, not JNGT text, and is shown as such."
    }
   },
   {

@@ -73,10 +73,12 @@
      "answers": {
       "equipment_type": "Air-conditioner / heat pump / HVAC",
       "label_class": "JSMO label: one of the two highest populated classes",
-      "water_fixtures": "No water appliances"
+      "water_fixtures": "No water appliances",
+      "hazardous_ok": true
      },
      "documents": [
-      "Supplier quotation: model and efficiency label or benchmark"
+      "Supplier quotation: model and efficiency label or benchmark",
+      "Refrigerant recovery and disposal statement (licensed handler)"
      ],
      "on_file": "2026-12-17"
     }

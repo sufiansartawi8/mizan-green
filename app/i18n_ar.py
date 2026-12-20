@@ -1865,3 +1865,5 @@ AR.update({
 "Nothing": "لا شيء",
 "Other": "أخرى",
 })
+AR.update({"Refrigerant recovery and disposal statement (licensed handler)": "إفادة استرجاع غاز التبريد والتخلص منه (جهة مرخّصة)"})
+AR.update({"Not applicable: equipment only, no building works": "لا ينطبق: تركيب معدات فقط دون أعمال بناء"})

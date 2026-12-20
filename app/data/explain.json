@@ -215,10 +215,10 @@
    "na_opt": "No water appliances"
   },
   "hazardous_ok": {
-   "q": "Will the works avoid asbestos and handle hazardous waste as the law requires?",
-   "why": "Building works must not release harmful materials. Old refrigerant gas, asbestos and similar waste have to go to licensed handlers.",
-   "q_ar": "هل ستتجنب الأعمال الأسبستوس وتتعامل مع النفايات الخطرة كما يشترط القانون؟",
-   "why_ar": "أعمال البناء يجب ألا تطلق مواد ضارة. غاز التبريد القديم والأسبستوس وما شابه يُسلَّم لجهات مرخّصة."
+   "q": "Will the old unit's refrigerant gas be recovered, and any hazardous waste go to a licensed handler?",
+   "why": "Refrigerant gas from old air-conditioners and heat pumps harms the ozone layer and the climate, so it has to be recovered and handed to a licensed handler. The same rule bars asbestos and covers other hazardous waste from the works.",
+   "q_ar": "هل سيُسترجع غاز التبريد من الوحدة القديمة، وتذهب أي نفايات خطرة إلى جهة مرخّصة؟",
+   "why_ar": "غاز التبريد من المكيفات والمضخات الحرارية القديمة يضر بطبقة الأوزون والمناخ، لذا يجب استرجاعه وتسليمه لجهة مرخّصة. والقاعدة نفسها تمنع الأسبستوس وتشمل النفايات الخطرة الأخرى من الأعمال."
   },
   "cd_waste": {
    "q": "How much of the rubble and waste from the works will be reused or recycled?",
@@ -383,6 +383,36 @@
    "set": "Not applicable: control/monitoring equipment, eligible by function (no label exists)",
    "because": "Not applicable because controls and monitoring equipment have no efficiency label: they qualify by what they do.",
    "because_ar": "لا ينطبق لأن أجهزة التحكم والمراقبة لا ملصق كفاءة لها: تتأهل بوظيفتها."
+  },
+  {
+   "activity": "construction.ee_equipment",
+   "field": "cd_waste",
+   "when": {
+    "equipment_type": [
+     "Air-conditioner / heat pump / HVAC",
+     "LED or other efficient lighting",
+     "Controls and monitoring: occupancy/daylight sensors, building automation, zoned thermostats, smart or heat meters",
+     "Other equipment reducing electricity, gas or water use"
+    ]
+   },
+   "set": "Not applicable: equipment only, no building works",
+   "because": "Not applicable because only equipment is fitted, with no building works. This is Ishara's reading of JNGT p.127, not the taxonomy's own words (ruling of 20 Dec 2026).",
+   "because_ar": "لا ينطبق لأن العمل تركيب معدات فقط دون أعمال بناء. هذه قراءة إشارة للصفحة 127 من التصنيف، وليست نصه (قرار 20 كانون الأول 2026)."
+  },
+  {
+   "activity": "construction.ee_equipment",
+   "field": "timber_70",
+   "when": {
+    "equipment_type": [
+     "Air-conditioner / heat pump / HVAC",
+     "LED or other efficient lighting",
+     "Controls and monitoring: occupancy/daylight sensors, building automation, zoned thermostats, smart or heat meters",
+     "Other equipment reducing electricity, gas or water use"
+    ]
+   },
+   "set": "Not applicable: equipment only, no building works",
+   "because": "Not applicable because only equipment is fitted, with no building works. This is Ishara's reading of JNGT p.127, not the taxonomy's own words (ruling of 20 Dec 2026).",
+   "because_ar": "لا ينطبق لأن العمل تركيب معدات فقط دون أعمال بناء. هذه قراءة إشارة للصفحة 127 من التصنيف، وليست نصه (قرار 20 كانون الأول 2026)."
   }
  ],
  "cards": {
