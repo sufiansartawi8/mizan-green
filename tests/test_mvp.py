@@ -11,7 +11,8 @@ def test_mvp_hides_extras_and_keeps_the_main_path(tmp_path, monkeypatch):
     from app.main import app
     with TestClient(app) as c:
         home = c.get("/").text
-        assert "Select what you finance" in home and "Export CBJ Template 3" in home and "Coming soon" in home
+        assert "Electric car loan" in home and "Solar PV loan" in home and "Coming soon" in home
+        assert "How it works for banks" not in home and 'href="/dashboard"' in home      # home is for users; banks use the top tab
         files = {l.bank_ref: l.id for l, _, _ in db.all_files()}
         page = c.get(f"/loan/{files['DEMO-01']}").text
         assert "Green eligibility" in page and "Do no significant harm" in page and "Documents" in page
@@ -90,7 +91,7 @@ def test_ready_cases_open_on_both_sides_with_the_four_results(tmp_path, monkeypa
     with TestClient(app) as c:
         c.post("/demo/reset")
         assert "Ready examples" in c.get("/").text
-        want = {"green": "green", "amber": "amber", "red": "red", "evidence": "insufficient_information"}
+        want = {"green": "green", "ev": "green", "amber": "amber", "red": "red", "evidence": "insufficient_information"}
         for key, verdict in want.items():
             assert ready_case(key)[1].verdict.value == verdict
             user = c.get(f"/demo/case/{key}/user", follow_redirects=True)
@@ -101,3 +102,27 @@ def test_ready_cases_open_on_both_sides_with_the_four_results(tmp_path, monkeypa
         page = c.get("/demo/case/evidence/bank", follow_redirects=True).text
         assert "Requiring further evidence" in page and "Provisional Green" not in page
         assert not any(l.borrower_type.value == "corporate" for l, _, _ in db.all_files())
+
+
+def test_two_live_activities_each_with_its_workflow(tmp_path, monkeypatch):
+    """Home lists only the EV loan and solar PV as live, each with the five steps and links to every side."""
+    from fastapi.testclient import TestClient
+    from app import features
+    monkeypatch.setenv("MIZAN_DB", str(tmp_path / "t.db"))
+    monkeypatch.setattr(features, "MVP", True)
+    from app.main import app, LIVE_ACTIVITIES
+    with TestClient(app) as c:
+        c.post("/demo/reset")
+        home = c.get("/").text
+        for key in ("ev", "green"):
+            for side in ("user", "myreport", "bank"):
+                assert f'href="/demo/case/{key}/{side}"' in home
+                assert c.get(f"/demo/case/{key}/{side}").status_code == 200
+        assert home.count("The bank receives the file") == 2 and "Clinic building retrofit" not in home
+        assert "Renovating an existing building" in home          # listed, as coming soon
+        for a in LIVE_ACTIVITIES:
+            assert f'href="/apply?activity={a}"' in home
+        page = c.get("/apply?activity=energy.solar_pv").text
+        assert '"live": ["transport.passenger_vehicles", "energy.solar_pv"]' in page and '"start": "energy.solar_pv"' in page
+        assert '"start": null' in c.get("/apply?activity=construction.new_buildings").text
+        assert c.get("/users", follow_redirects=False).headers["location"] == "/"

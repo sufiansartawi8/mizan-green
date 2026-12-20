@@ -61,6 +61,8 @@ READY = [
     ("green", "CASE-GREEN", "Hadeel Carpentry (rooftop solar)", "sme", "energy.solar_pv", 38000,
      "Industrial sector", None, {**SOLAR_OK, "capacity_kwp": 55, "annual_generation_kwh": 90000,
                                  "employees": 14, "supplier_product": "shams-pv-grid"}),
+    ("ev", "CASE-EV", "Lina K. (new electric car)", "individual", "transport.passenger_vehicles", 19000,
+     "Cars Financing", None, {**EV_OK, "supplier_product": "masar-bev-new"}),
     ("amber", "CASE-AMBER", "Al-Shifa Clinic (building retrofit)", "sme", "construction.building_retrofit", 52000,
      "Services and Public Facilities", "Educational, Healthcare, and Cultural Institutions", RETRO_AMBER),
     ("red", "CASE-RED", "Sami T. (hybrid car)", "individual", "transport.passenger_vehicles", 22000,
@@ -75,6 +77,8 @@ def seed_ready_cases() -> None:
     Tracking code 123456 (no SMS is sent in the demo)."""
     today = date.today()
     for key, ref, name, btype, act, amt, sector, section, answers in READY:
+        if ready_case(key):                          # already there: startup tops up cases added after the first seed
+            continue
         loan = LoanRequest(bank_ref=ref, borrower_name=name, borrower_type=btype, activity_id=act, amount_jod=amt,
                            cbj_sector=sector, cbj_section=section, governorate="Capital Governorate",
                            granted_on=today, answers=answers)
