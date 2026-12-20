@@ -1,52 +1,12 @@
 {% extends "base.html" %}
-{% block mainclass %}wide{% endblock %}
 {% block body %}
-<section class="heropanel slim">
+<section class="heropanel slim simplehome">
 <div class="herotext">
 <p class="eyebrow">{{ t("Green loans in Jordan") }}</p>
 <h1>{{ t("Does your project qualify for a green loan?") }}</h1>
 <p>{{ t("Get a quotation from your supplier, confirm once, and your bank receives a ready screening package. No account needed.") }}</p>
-<div class="herocta"><button type="button" class="btn light go" id="showlines" aria-expanded="false" aria-controls="lines">{{ t("See the three loan types") }}</button><a class="btn outline" href="/track">{{ t("Track an application") }}</a></div>
+<div class="herocta"><a class="btn light go" href="/apply">{{ t("Start a project") }}</a><a class="btn outline" href="/track">{{ t("Track a project") }}</a></div>
 </div>
-<div class="heroicons" aria-hidden="true"><img src="/static/icons/automobile.png" alt=""><img src="/static/icons/sun.png" alt=""><img src="/static/icons/light_bulb.png" alt=""></div>
 </section>
-
-<section class="card" id="lines" hidden>
-<h2>{{ t("Choose what the loan is for") }}</h2>
-<div class="lines">{% for l in lines %}<a class="line {{ 'draft' if l.draft }}" href="/apply?activity={{ l.id }}">
-<img src="/static/icons/{{ l.icon }}.png" alt="">
-<span><span class="pill {{ 'amber plain' if l.draft else 'green plain' }}">{{ t("Draft, not yet offered") if l.draft else t("Live") }}</span>
-<b>{{ (l.card.title_ar if lang == 'ar' else none) or l.card.title }}</b><small>{{ t(l.need) }}</small></span></a>{% endfor %}</div>
-<details class="more"><summary>{{ t("Coming soon") }} <span class="pill plain">{{ soon|length + (1 if n_other > 0 else 0) }}</span></summary>
-{% for c in soon %}<p class="soon"><b>{{ (c.title_ar if lang == 'ar' else none) or c.title }}</b></p>{% endfor %}
-{% if n_other > 0 %}<p class="soon"><b><bdi class="num">{{ n_other }}</bdi> {{ t("other activities in the taxonomy") }}</b></p>{% endif %}</details>
-</section>
-
-{% if mine %}<section class="card"><h2>{{ t("Your applications on this device") }}</h2>
-{% for m in mine %}<p><a class="btn alt go" href="/my/{{ m.loan.id }}"><span class="ref">{{ m.loan.bank_ref }}</span> · {{ t(m.loan.purpose) if m.loan.purpose else (aname(m.act) if m.act else "") }}</a></p>{% endfor %}</section>{% endif %}
-
-<section class="card lane">
-<h2>{{ t("How it works") }}</h2>
-<ol class="flow">
-<li><b>{{ t("Quotation") }}</b><small>{{ t("Pick a registered supplier and ask them for a quotation. You upload it.") }}</small></li>
-<li><b>{{ t("Package") }}</b><small>{{ t("The supplier's documents are already on file. The loan is checked against Jordan's green taxonomy.") }}</small></li>
-<li><b>{{ t("One confirmation") }}</b><small>{{ t("You give the amount and location and confirm one declaration. No technical questions.") }}</small></li>
-<li><b>{{ t("Bank") }}</b><small>{{ t("Your bank receives the package, verifies each document and decides.") }}</small></li>
-</ol>
-<p class="help" style="margin-top:14px">{{ t("Ishara puts the package together. The bank verifies it. Ishara certifies no one.") }}</p>
-</section>
-
-{% if blocks %}<details class="card more" id="cases"><summary>{{ t("Try a ready example") }}</summary>
-<div class="cases">{% for b in blocks %}{% for key, cls, label, title in b.cases %}<div class="case">
-<div><span class="pill {{ cls }}">{{ t(label) }}</span><b>{{ t(title) }}</b></div>
-<div class="cta"><a class="btn alt" href="/demo/case/{{ key }}/user">{{ t("User side") }}</a><a class="btn alt" href="/demo/case/{{ key }}/bank">{{ t("Bank side") }}</a></div>
-</div>{% endfor %}{% endfor %}</div>
-<p class="help" style="margin-top:12px">{{ t("A Red result is not sent to a bank. Its bank side shows the same request made at the branch.") }}</p>
-</details>{% endif %}
-<p class="help">{{ t("Every bank, supplier and borrower shown is fictional and all data is example data.") }} {{ t("Bank staff: use the Banks tab at the top.") }}</p>
-<script>
-(function () { var b = document.getElementById('showlines'), s = document.getElementById('lines');
-  b.onclick = function () { s.hidden = !s.hidden; b.setAttribute('aria-expanded', String(!s.hidden)); if (!s.hidden) s.scrollIntoView({behavior: 'smooth', block: 'start'}); };
-  if (location.hash === '#lines' || location.hash === '#activities') { s.hidden = false; b.setAttribute('aria-expanded', 'true'); } })();
-</script>
+<p class="help">{{ t("Every bank, supplier and borrower shown is fictional and all data is example data.") }}</p>
 {% endblock %}

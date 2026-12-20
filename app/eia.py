@@ -8,17 +8,16 @@ JNGT Box 4-7 (printed p.20) and Box 4-4 (p.19) turn on whether an assessment is 
 Art.4 sets four categories: 1 full EIA, 2 preliminary EIA, 3 environmental approval (Art.10(a), Art.12),
 4 conditions only, with no application (Art.9). Art.3 leaves the Aqaba Special Economic Zone outside the
 regulation. Art.24(b) lets the Minister amend the tables.
-Solar PV in the 2024 tables: above 20 MW, Table 1 (Category 1); 5 to 20 MW, Table 2 item 8 (Category 2);
-below 5 MW, Table 3 item 39 (Category 3). The 2024 tables hold no Category 4 line for PV and no rooftop
-exemption. Whether the Ministry asks a small rooftop for an approval in practice: Not found.
+Size rules applied (Sufyan's decision of 20 Dec 2026): above 20 MW Category 1 (Table 1); 5 to 20 MW Category 2
+(Table 2 item 8); 1 to 5 MW Category 3 (2020 Table 3 item 28); below 1 MW Category 4 (2020 Table 4 item 19).
+Caveat: the 2024 consolidated tables put all PV below 5 MW in Category 3 (Table 3 item 39) and hold no Category 4
+line for PV. Which version the Ministry applies to a small rooftop in practice: Not found.
 DRAFT: our reading, to be checked by someone who files these applications.
 """
 from __future__ import annotations
 
-REF = "Regulation No. 69 of 2020, Art.3, Art.4, Art.25(a); tables as amended 29 Sep 2024 (Arabic text; draft reading)"
+REF = "Regulation No. 69 of 2020, Art.3, Art.4, Art.9, Art.25(a); Tables 1-4 (2020 text and 2024 consolidation; Arabic; draft reading)"
 AQABA = "Aqaba Governorate"
-_PRACTICE = (" The tables give no rooftop exemption. Whether the Ministry asks a small rooftop for this in practice is "
-             "not stated: ask the installer or the Ministry of Environment.")
 NOT_A_SITE = ("not_listed", "No site project",
               "The regulation classifies facilities and projects on a site. A vehicle purchase is not one. "
               "No category line was found for it.")
@@ -30,17 +29,23 @@ def _solar(kwp) -> tuple[str, str, str]:
         mw = float(kwp) / 1000
     except (TypeError, ValueError):
         return ("size_needed", "Depends on the system size",
-                "Solar PV below 5 MW is Category 3 (environmental approval), 5 to 20 MW is Category 2 (preliminary "
-                "assessment), above 20 MW is Category 1 (full assessment). Enter the capacity to place this system.")
+                "Solar PV below 1 MW is Category 4 (conditions only), 1 to 5 MW Category 3 (environmental approval), "
+                "5 to 20 MW Category 2 (preliminary assessment), above 20 MW Category 1 (full assessment). "
+                "The capacity on the quotation places this system.")
     if mw > 20:
         return ("cat1", "Category 1: full environmental impact assessment",
                 "Solar PV above 20 MW is in Table 1. A full assessment is needed before the licence.")
     if mw >= 5:
         return ("cat2", "Category 2: preliminary environmental impact assessment",
                 "Solar PV of 5 to 20 MW is in Table 2, item 8. A preliminary assessment is needed.")
-    return ("cat3", "Category 3: environmental approval",
-            "Solar PV below 5 MW is in Table 3, item 39. It needs the Ministry's environmental approval "
-            "(Art.10(a), Art.12), not an impact assessment." + _PRACTICE)
+    if mw >= 1:
+        return ("cat3", "Category 3: environmental approval",
+                "Solar PV of 1 to 5 MW is Category 3. It needs the Ministry's environmental approval "
+                "(Art.10(a), Art.12), not an impact assessment.")
+    return ("cat4", "Category 4: conditions only, no application",
+            "Solar PV below 1 MW is Category 4 in the 2020 tables (Table 4, item 19): the general environmental conditions "
+            "apply and no application is made (Art.9). The 2024 tables list no Category 4 line for PV; if they apply, it is "
+            "Category 3 (environmental approval). Ask the installer or the Ministry of Environment which one it applies.")
 
 
 def lookup(activity_id: str | None, answers: dict | None = None, governorate: str | None = None) -> dict | None:

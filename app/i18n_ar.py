@@ -55,6 +55,8 @@ AR = {
     "The bank checks the documents on both routes.": "البنك يتحقق من الوثائق في الحالتين.",
     "I will use my own supplier": "سأستخدم مورّدي الخاص",
     # ---- suppliers submit nothing on the tool (20 Dec 2026)
+    'Start a project': 'ابدأ مشروعًا',
+    'Track a project': 'تتبّع مشروعًا',
     'Registered suppliers give us their product documents once. When a borrower picks their product, the technical questions are answered from these documents. Suppliers submit nothing on the tool: anything needed per loan, such as the quotation or the grid approval, they hand to the borrower, who uploads it.': 'يزوّدنا المورّدون المسجَّلون بوثائق منتجاتهم مرة واحدة. عندما يختار المقترض منتجًا لهم، تُجاب الأسئلة الفنية من هذه الوثائق. لا يقدّم المورّدون أي شيء عبر الأداة: ما يلزم لكل قرض، كعرض السعر أو موافقة الربط على الشبكة، يسلّمونه للمقترض، وهو من يرفعه.',
     'Registered means the documents are on file. It is not a certificate. The bank verifies every document and decides.': '«مسجَّل» يعني أن الوثائق محفوظة لدينا، وليس شهادة اعتماد. البنك يتحقق من كل وثيقة ويتخذ القرار.',
     'Pick a registered supplier and ask them for a quotation. You upload it.': 'اختر مورّدًا مسجَّلًا واطلب منه عرض سعر، ثم ارفعه أنت.',

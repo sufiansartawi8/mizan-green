@@ -11,8 +11,7 @@ def test_mvp_hides_extras_and_keeps_the_main_path(tmp_path, monkeypatch):
     from app.main import app
     with TestClient(app) as c:
         home = c.get("/").text
-        assert "A car, van or motorbike" in home and "Solar panels or solar water heater" in home and "Coming soon" in home
-        assert "Energy-saving equipment" in home and "Draft, not yet offered" in home
+        assert 'href="/apply"' in home and 'href="/track"' in home and "Start a project" in home and "Track a project" in home
         assert "How it works for banks" not in home and 'href="/dashboard"' in home      # home is for users; banks use the top tab
         files = {l.bank_ref: l.id for l, _, _ in db.all_files()}
         page = c.get(f"/loan/{files['DEMO-01']}").text
@@ -91,7 +90,6 @@ def test_ready_cases_open_on_both_sides_with_the_four_results(tmp_path, monkeypa
     from app.main import app
     with TestClient(app) as c:
         c.post("/demo/reset")
-        assert "Try a ready example" in c.get("/").text
         want = {"green": "green", "ev": "green", "amber": "amber", "red": "red", "evidence": "insufficient_information"}
         for key, verdict in want.items():
             assert ready_case(key)[1].verdict.value == verdict
@@ -117,9 +115,8 @@ def test_three_lines_one_button_and_the_supplier_flow(tmp_path, monkeypatch):
     with TestClient(app) as c:
         c.post("/demo/reset")
         home = c.get("/").text
-        assert 'id="showlines"' in home
-        for a in LINES:
-            assert f'href="/apply?activity={a}"' in home
+        page = c.get("/apply").text
+        assert '"live": ["transport.passenger_vehicles", "energy.solar_pv", "construction.ee_equipment"]' in page
         for key in ("ev", "green", "wait"):
             assert c.get(f"/demo/case/{key}/user").status_code == 200 and c.get(f"/demo/case/{key}/bank").status_code == 200
         assert '"start": "construction.ee_equipment"' in c.get("/apply?activity=construction.ee_equipment").text
