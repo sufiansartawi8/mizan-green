@@ -67,7 +67,7 @@ def test_report_opens_on_both_sides_for_the_green_example(tmp_path, monkeypatch)
         loan, res, _ = ready_case("green")
         rep = build(loan, res, load_activities()[res.activity_id])
         assert rep["product"]["id"] == "shams-pv-grid" and len(rep["from_supplier"]) == 5
-        assert rep["hazard"] and rep["areas"] and rep["declaration"]["name"] and rep["eia"]["status"] == "not_decided" and rep["depth"]["employees"] == 14
+        assert rep["hazard"] and rep["areas"] and rep["declaration"]["name"] and rep["eia"]["status"] == "cat4" and rep["depth"]["employees"] == 14
         c.get("/demo/case/green/bank", follow_redirects=True)
         page = c.get(f"/loan/{loan.id}/report").text
         for s in ("Green loan report", "On file from supplier", "Declared by borrower", "Environmental impact assessment",
@@ -86,7 +86,7 @@ def test_report_opens_on_both_sides_for_the_green_example(tmp_path, monkeypatch)
         assert "Held by the bank" in c.get(f"/loan/{loan.id}/report").text
         assert c.get("/demo/case/green/report", follow_redirects=True).url.path.endswith("/report")
         sup = c.get("/suppliers").text
-        assert "Qafila Electric Trucks (example)" in sup and "Yanbou Water Fixtures (example)" in sup
+        assert "Naseem Cooling Supplies (example)" in sup and "Qafila Electric Trucks (example)" not in sup   # MVP: suppliers of the three loan types only
         red = ready_case("red")[0]                 # individual: safeguards not asked
         c.get("/demo/case/red/user", follow_redirects=True)
         assert "Individuals and households are not asked" in c.get(f"/my/{red.id}/report").text
@@ -137,8 +137,14 @@ def test_declaration_outstanding_and_eia(tmp_path, monkeypatch):
     monkeypatch.setenv("MIZAN_DB", str(tmp_path / "t.db"))
     from app import applications as apps, eia, evidence_sources as es
     from app.main import app
-    assert eia.lookup("energy.solar_pv")["status"] == "not_decided"       # Annex 2 item 2 sets no size
-    assert eia.lookup("construction.new_buildings")["status"] == "check"
+    # Regulation 69 of 2020 (2024 tables): PV <5 MW Cat.3, 5-20 MW Cat.2, >20 MW Cat.1; Aqaba outside (Art.3)
+    assert eia.lookup("energy.solar_pv")["status"] == "size_needed"
+    assert eia.lookup("energy.solar_pv", {"capacity_kwp": 10})["status"] == "cat4"
+    assert eia.lookup("energy.solar_pv", {"capacity_kwp": 1000})["status"] == "cat3"
+    assert eia.lookup("energy.solar_pv", {"capacity_kwp": 5000})["status"] == "cat2"
+    assert eia.lookup("energy.solar_pv", {"capacity_kwp": 20001})["status"] == "cat1"
+    assert eia.lookup("energy.solar_pv", {"capacity_kwp": 10}, "Aqaba Governorate")["status"] == "aqaba"
+    assert "2005" not in eia.REF and "Art.25(a)" in eia.REF
     assert eia.lookup("transport.passenger_vehicles")["status"] == "not_listed" and eia.lookup("nope") is None
     with TestClient(app) as c:
         assert c.get("/api/dnsh-tools?governorate=Irbid%20Governorate&activity=energy.solar_pv").json()["eia"]["ref"]

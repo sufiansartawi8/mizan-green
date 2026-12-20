@@ -658,3 +658,17 @@ main:has(.wiz.wide){max-width:980px}
 .supnote{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:14px 0 10px;background:var(--tint)}
 .supnote p{margin:4px 0 0;font-size:14.5px}.supnote ul{margin:8px 0 10px;padding-inline-start:20px;font-size:14.5px}
 .supnote.own{background:transparent;border-style:dashed;margin-top:18px}.supnote .choices{margin:0}
+/* v13: supplier page, map pin, three statuses */
+.pinmap{height:260px;border:1px solid var(--line);border-radius:14px;margin:10px 0 6px;z-index:0}
+.suprow{border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;display:grid;gap:12px}
+.suphead{display:flex;gap:10px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}
+.supdocs .docrow{padding:10px 0;border-top:1px solid var(--line-2)}
+.okcard{border:2px solid var(--g)}
+.pill.amber.plain{white-space:normal}
+.lines{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:12px 0 16px}
+.line{display:flex;gap:14px;align-items:flex-start;border:1px solid var(--line);border-radius:16px;padding:16px;color:inherit;text-decoration:none;background:#fff}
+.line:hover{border-color:var(--navy);background:var(--tint)}.line img{width:44px;height:44px;flex:none}
+.line b{display:block;font-size:17px;margin:6px 0 4px}.line small{display:block;color:var(--mute);font-size:13.5px;line-height:1.4}
+.line.draft{border-style:dashed}
+@media(min-width:821px){.lane .flow:has(> li:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}
+.lane>h2{margin-bottom:26px}

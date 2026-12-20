@@ -63,6 +63,10 @@ READY = [
                                  "employees": 14, "supplier_product": "shams-pv-grid"}),
     ("ev", "CASE-EV", "Lina K. (new electric car)", "individual", "transport.passenger_vehicles", 19000,
      "Cars Financing", None, {**EV_OK, "supplier_product": "masar-bev-new"}),
+    # Registered installer, quotation uploaded by the borrower. Grid approval is still Waiting, so Green is provisional.
+    ("wait", "CASE-WAIT", "Zaytoon Bakery (rooftop solar)", "sme", "energy.solar_pv", 21000,
+     "Industrial sector", None, {**SOLAR_OK, "capacity_kwp": 30, "annual_generation_kwh": 49000, "grid_permit": None,
+                                 "employees": 8, "supplier_product": "shams-pv-grid"}),
     ("amber", "CASE-AMBER", "Al-Shifa Clinic (building retrofit)", "sme", "construction.building_retrofit", 52000,
      "Services and Public Facilities", "Educational, Healthcare, and Cultural Institutions", RETRO_AMBER),
     ("red", "CASE-RED", "Sami T. (hybrid car)", "individual", "transport.passenger_vehicles", 22000,
@@ -70,6 +74,9 @@ READY = [
     ("evidence", "CASE-EVIDENCE", "Rana S. (used electric car)", "individual", "transport.passenger_vehicles", 14000,
      "Cars Financing", None, {**EV_OK, "condition": "Used"}),
 ]
+
+
+_CARDS = __import__("json").loads((__import__("pathlib").Path(__file__).parent / "data" / "explain.json").read_text(encoding="utf-8"))["cards"]
 
 
 def seed_ready_cases() -> None:
@@ -81,13 +88,16 @@ def seed_ready_cases() -> None:
             continue
         loan = LoanRequest(bank_ref=ref, borrower_name=name, borrower_type=btype, activity_id=act, amount_jod=amt,
                            cbj_sector=sector, cbj_section=section, governorate="Capital Governorate",
-                           granted_on=today, answers=answers)
+                           granted_on=today, answers=answers,
+                           purpose=_CARDS.get(act, {}).get("title"))
         from . import evidence_sources as es
         decl = es.make_declaration(load_activities().get(act), answers, name.split(" (")[0])
         if decl:
             loan.answers = {**answers, es.DECLARATION_KEY: decl}
         res = screen(loan)
         meta = {"bank": "demo-bank", "channel": "borrower_link", "sme_token": f"case-{key}", "case": key}
+        if key == "wait":
+            meta |= {"pin": {"lat": 31.9539, "lon": 35.9106}}
         sent = res.verdict.value != "red"            # a Red result has nothing to send: the borrower sees why, and stops
         if sent:
             meta |= {"sent_at": f"{today.isoformat()}T08:00:00+00:00", "ticket": "new",

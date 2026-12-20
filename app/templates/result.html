@@ -50,12 +50,19 @@
 <button class="next">{{ t("Add line") }}</button></form></details>{% endif %}
 </section>
 
+{% set pf = pin_findings(meta) %}{% if pf %}<section class="card" id="location"><h2>{{ t("Location findings") }}</h2>
+<p class="help">{{ t("Map pin") }}: <bdi class="num">{{ pf.pin.lat }}, {{ pf.pin.lon }}</bdi>. {{ t("A finding is information. It never gives a pass or a fail.") }}</p>
+{% if pf.findings %}<ul>{% for f in pf.findings %}<li>{{ f.text }} <small class="ref">JNGT Box {{ f.box }}</small></li>{% endfor %}</ul>{% else %}<p class="mute">{{ t("No mapped finding at this pin.") if pf.loaded else t("Map layers are not loaded on this site.") }}</p>{% endif %}
+</section>{% endif %}
 {% if state.docs %}
 <form class="card" id="docs" method="post" action="/loan/{{ loan.id }}/checks">
 <h2>{{ t("Documents") }}</h2>
 {% if sup %}<p class="help"><b>{{ t("Supplier") }}:</b> {{ (sup.supplier_ar if lang == 'ar' else none) or sup.supplier }} · {{ (sup.name_ar if lang == 'ar' else none) or sup.name }}. {{ t("The product answers were filled from the supplier's record. Check the marked documents against it.") }}</p>{% endif %}
-<p class="help">{{ t("Tick a document once you have checked it: right supplier, right model, right site, dated. A = third-party document checked · B = borrower or bank document checked · C = declaration only · D = missing.") }}</p>
-{% for d in state.docs %}{% set up = uploads.get(d.key, []) %}<label class="check"><span class="grade {{ d.grade }}">{{ d.grade }}</span><span style="flex:1">{{ t(d.label) }}{% if d.key in sup_docs %} <span class="pill plain green">{{ t("From the supplier record") }}</span>{% endif %}<br><small>{{ t({"third_party": "Third party", "borrower": "Borrower", "bank": "Bank's own file"}[d.source]) }} · {% if d.checked %}<span class="ok">{{ t("Verified") }}</span>{% elif up %}<span class="wait">{{ t("Received, to verify") }}</span>{% else %}<span class="bad">{{ t("Missing") }}</span>{% endif %}</small>
+{% if mvp %}<p class="help">{{ t("Ready = in the package. Waiting = expected later; the package updates when it arrives. Confirmed = you have checked it. Tick a document once you have checked it: right supplier, right model, right site, dated.") }}</p>
+{% set nwait = namespace(n=0) %}{% for d in state.docs %}{% if doc_status(loan, res, d, uploads) == 'Waiting' %}{% set nwait.n = nwait.n + 1 %}{% endif %}{% endfor %}
+{% if nwait.n %}<div class="banner">{{ t("Stage 1 of 2. This package arrived with documents still Waiting:") }} <b><bdi class="num">{{ nwait.n }}</bdi></b>. {{ t("You can review it now. It counts as Green only when every document is Confirmed.") }}</div>{% endif %}
+{% else %}<p class="help">{{ t("Tick a document once you have checked it: right supplier, right model, right site, dated. A = third-party document checked · B = borrower or bank document checked · C = declaration only · D = missing.") }}</p>{% endif %}
+{% for d in state.docs %}{% set up = uploads.get(d.key, []) %}<label class="check">{% if not mvp %}<span class="grade {{ d.grade }}">{{ d.grade }}</span>{% endif %}<span style="flex:1">{% set ds = doc_status(loan, res, d, uploads) %}<span class="pill {{ STATUS_CSS[ds] }}">{{ t(ds) }}</span> {{ t(d.label) }}{% if d.key in sup_docs %} <span class="pill plain green">{{ t("From the supplier record") }}</span>{% endif %}<br><small>{{ t({"third_party": "Third party", "borrower": "Borrower", "bank": "Bank's own file"}[d.source]) }} · {% if d.checked %}<span class="ok">{{ t("Verified") }}</span>{% elif up %}<span class="wait">{{ t("Received, to verify") }}</span>{% else %}<span class="bad">{{ t("Missing") }}</span>{% endif %}</small>
 {% for u in up %}<br><a class="file" href="/upload/{{ u.id }}" target="_blank" rel="noopener"><bdi>{{ u.filename }}</bdi></a>{% endfor %}</span><input type="checkbox" name="doc_{{ d.key }}" {{ 'checked' if d.checked }}></label>
 {% if doc_qs.get(d.key) and can('work_ticket') %}<div class="docq"><small><b>{{ t("Still open. Record what this document shows, and tick it:") }}</b></small>
 {% for f in doc_qs[d.key] %}<label for="q_{{ f.key }}">{{ f.label_ar if lang=='ar' and f.label_ar else t(f.label) }}</label>
@@ -67,7 +74,7 @@
 <div class="cta" style="margin-top:14px"><button name="action" value="save">{{ t("Save checks") }}</button>
 {% if not mvp %}<button class="btn alt" name="action" value="to_credit">{% if meta.to_credit_at %}{{ t("Sent to credit risk") }} <span class="ref">{{ meta.to_credit_at }}</span>{% else %}{{ t("Save and send to credit risk") }}{% endif %}</button>{% endif %}</div>
 </form>
-{% if outstanding %}<section class="card" id="due">
+{% if outstanding and not mvp %}<section class="card" id="due">
 <h2>{{ t("Documents: on file and still due") }} <span class="pill plain">{{ outstanding|selectattr("status", "equalto", "Due")|list|length }} {{ t("due") }}</span></h2>
 <p class="help">{{ t("What the bank has not yet verified, who owes it and when. The timing is our method, in draft.") }}</p>
 <div class="table"><table class="rows"><thead><tr><th>{{ t("Document") }}</th><th>{{ t("From") }}</th><th>{{ t("When") }}</th><th>{{ t("Status") }}</th></tr></thead>
@@ -84,7 +91,7 @@
 {% elif act and act.required_documents %}<section class="card"><h2>{{ t("Documents to collect") }}</h2>
 {% for d in act.required_documents %}<div class="issue"><span>{{ t(d) }}</span></div>{% endfor %}</section>{% endif %}
 
-{% if tips %}<section class="card"><h2>{{ t("Green options to offer") }}</h2>
+{% if tips and not mvp %}<section class="card"><h2>{{ t("Green options to offer") }}</h2>
 {% for tip in tips %}<div class="tip"><span class="mk tipm"></span><div>{{ t(tip.text) }}<br><small class="ref">{{ tip.source }}</small></div></div>{% endfor %}</section>{% endif %}
 
 <section class="card"><details><summary>{{ t("All criteria checked") }} ({{ res.results|length }})</summary>
@@ -127,7 +134,7 @@
 {% else %}<p class="help">{{ t("Waiting for credit risk. Use \"View as\" to switch to a credit risk user.") }}</p>{% endif %}
 {% else %}<p class="help">{{ t("Opens once every document is verified. Credit risk then signs off the green result; the officer who verified cannot sign their own file.") }}</p>{% endif %}
 </section>{% endif %}
-<section class="card">
+<section class="card"{% if mvp %} hidden{% endif %}>
 <h2>{{ t("Green credit score") }}</h2>
 <div class="scorehead"><span class="scorenum" style="font-size:40px">{{ res.loan_score if res.loan_score is not none else "–" }}<small> / 100</small></span></div>
 {{ score(res.loan_score or 0, v == 'red' and not res.lines, False) }}
@@ -143,9 +150,9 @@
 {% if can('work_ticket') %}<input name="asset_id" maxlength="60" value="{{ loan.asset_id or '' }}" dir="ltr" aria-label="{{ t('Asset identifier') }}">
 <button class="btn alt" style="margin-top:10px">{{ t("Save") }}</button>{% else %}<p><bdi class="ref">{{ loan.asset_id or "–" }}</bdi></p>{% endif %}
 </form>{% endif %}
-{% if log %}<section class="card"><h2>{{ t("Activity log") }}</h2><table class="log">
+{% if log %}<section class="card"><details {{ "" if mvp else "open" }}><summary><b>{{ t("Activity log") }}</b></summary><table class="log">
 {% for e in log %}<tr><td><small class="mute">{{ e.at[:16]|nice }}</small><br><b>{{ t(e.actor) }}</b> · {{ t(e.action) }}{% if e.detail %}<br><small>{{ t(e.detail) }}</small>{% endif %}</td></tr>{% endfor %}
-</table></section>{% endif %}
+</table></details></section>{% endif %}
 <a class="btn" style="width:100%;margin-bottom:8px" href="/loan/{{ loan.id }}/report">{{ t("Green loan report") }}</a>
 <a class="btn alt" style="width:100%;margin-bottom:16px" href="/loan/{{ loan.id }}/memo">{{ t("Screening memo for the credit file") }}</a>
 {% if mvp %}<section class="card later"><details><summary>{{ t("Coming soon") }} <span class="pill plain">{{ COMING_SOON|length }}</span></summary>

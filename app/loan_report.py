@@ -86,7 +86,7 @@ def build(loan: LoanRequest, res: ScreeningResult, act: Activity | None, state=N
         "declaration": answers.get(es.DECLARATION_KEY), "declaration_text": es.DECLARATION_TEXT,
         "hazard": hazard if fields & dnsh_tools.HAZARD_FIELDS else None,
         "areas": areas if fields & dnsh_tools.AREA_FIELDS else None,
-        "eia": eia.lookup(res.activity_id) if fields & eia.FIELDS else None,
+        "eia": eia.lookup(res.activity_id, answers, loan.governorate) if fields & eia.FIELDS else None,
         "depth": depth, "btype": btype, "draft": res.uses_draft_rules,
         "confirmed": confirmed, "green_jod": green_jod,
     }

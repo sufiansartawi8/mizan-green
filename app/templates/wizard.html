@@ -12,6 +12,7 @@
   <aside id="live" class="live" hidden></aside></div>
 </div>
 <form id="submit" method="post" action="/submit" hidden></form>
+<link rel="stylesheet" href="/static/leaflet/leaflet.css"><script src="/static/leaflet/leaflet.js"></script>
 <script id="data" type="application/json">{{ payload|tojson }}</script>
 <script>
 const D = JSON.parse(document.getElementById('data').textContent);
@@ -52,8 +53,11 @@ function pickSup(id) {
   supKeys().forEach(k => delete S.answers[k]);
   S.sup = id; const p = supProd(); if (p) Object.assign(S.answers, p.answers);
 }
+// With a registered supplier, the borrower answers no technical question: the lines no document proves are covered
+// by the one declaration on the review screen, and the grid approval is uploaded later (it shows as Waiting).
+const oneDecl = () => B && !!supProd();
 function inputsFor(a) {
-  const skip = autos().map(x => x.field).concat(supKeys());
+  const skip = autos().map(x => x.field).concat(supKeys()).concat(oneDecl() ? D.declared.concat(['grid_permit']) : []);
   return a.inputs.filter(f => !skip.includes(f.key));
 }
 // ---------- step definitions ----------
@@ -61,7 +65,7 @@ function steps() {
   // EIB-style order: 1 select what is financed, 2 answer its questions, 3 the result. One screen per question.
   const st = B ? [stIntro, stBorrowerType] : [stBorrowerType];
   if (S.btype && S.btype !== 'individual') st.push(stEmployees);
-  st.push(stSelect);
+  if (!(D.start && S.activity === D.start)) st.push(stSelect);   // opened from a loan type on the home page: already chosen
   const p = D.purposes.find(x => x.id === S.purpose);
   // Same order as the path map: 1 who is borrowing, 2 what the loan pays for, where it is, the supplier,
   // then 3 is it green, 4 does it harm anything else, 5 safeguards. Name and review come last.
@@ -89,7 +93,7 @@ function render() {
   document.getElementById('back').style.visibility = idx ? 'visible' : 'hidden';
   const first = box.querySelector('input,select'); if (first) first.focus({preventScroll: true});
   window.scrollTo(0, 0);
-  preview(!one && !!S.activity);
+  preview(!one && !!S.activity && !oneDecl());   // registered supplier: nothing to answer, so no running result panel
 }
 // Result so far, updated after every answer (nothing is saved until the end).
 let pv = 0;
@@ -158,7 +162,7 @@ function stBank() {
 }
 // supplier quote, collected once (optional)
 function stQuote() {
-  const n = el(`<div><h1>${tr('Add a photo of the supplier quote')}</h1><p class="mute">${tr('Optional, but it speeds up the bank. A phone photo or PDF, under 5 MB.')}</p><div id="qf"></div><button type="button" class="next go">${tr('Continue')}</button></div>`);
+  const n = el(`<div><h1>${tr('Upload the quotation')}</h1><p class="mute">${supProd() ? tr('Ask your supplier for the quotation and upload it here. A phone photo or PDF, under 5 MB. You can also add it later.') : tr('Optional, but it speeds up the bank. A phone photo or PDF, under 5 MB.')}</p><div id="qf"></div><button type="button" class="next go">${tr('Continue')}</button></div>`);
   n.querySelector('#qf').appendChild(QF);
   n.querySelector('.next').onclick = () => { if (QF.files[0] && QF.files[0].size > 5242880) return err(n, tr('Please choose a photo (JPG, PNG) or PDF under 5 MB.')); go(1); };
   return n;
@@ -241,9 +245,18 @@ function toolBox(key) {
 // 4. governorate
 function stGovernorate() {
   const g = Object.keys(D.governorates);
-  return fields(tr('Where is the project?'), S.activity ? tr('Pick the governorate. We use it to look up climate hazards and nearby protected areas for you, so you do not have to.') : tr('Governorate (CBJ Annex 2, Template 2). Optional.'),
-    `<select id="gov"><option value="">${tr('Select…')}</option>${g.map(x => `<option value="${esc(x)}" ${S.gov === x ? 'selected' : ''}>${esc(tr(x))}</option>`).join('')}</select>`,
+  const n = fields(tr('Where is the project?'), S.activity ? tr('Pick the governorate. We use it to look up climate hazards and nearby protected areas for you, so you do not have to.') : tr('Governorate (CBJ Annex 2, Template 2). Optional.'),
+    `<select id="gov"><option value="">${tr('Select…')}</option>${g.map(x => `<option value="${esc(x)}" ${S.gov === x ? 'selected' : ''}>${esc(tr(x))}</option>`).join('')}</select>
+     ${S.activity && window.L ? `<div class="pinmap" id="pinmap"></div><p class="help">${tr('Tap the map to drop a pin on the site. Optional: without a pin, the checks use the governorate only.')}</p>` : ''}`,
     n => { S.gov = n.querySelector('#gov').value; if (S.activity && !S.gov) return err(n, tr('Please pick the governorate.')); loadTools(); });
+  const box = n.querySelector('#pinmap');
+  if (box) setTimeout(() => {           // the map needs its box in the page before it can size itself
+    const has = !!S.lat, map = L.map(box, {scrollWheelZoom: false}).setView(has ? [+S.lat, +S.lon] : [31.25, 36.3], has ? 13 : 7);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '&copy; OpenStreetMap contributors'}).addTo(map);
+    let mk = has ? L.marker([+S.lat, +S.lon]).addTo(map) : null;
+    map.on('click', e => { if (mk) mk.setLatLng(e.latlng); else mk = L.marker(e.latlng).addTo(map); S.lat = e.latlng.lat.toFixed(5); S.lon = e.latlng.lng.toFixed(5); });
+  }, 0);
+  return n;
 }
 // 5. amount
 function stAmount() {
@@ -264,7 +277,7 @@ function stSelect() {
   const pickAct = id => { if (S.activity !== id) { S.answers = {}; S.auto = {}; delete S.sup; } S.activity = id;
     const p = D.purposes.find(x => (x.suggest || [])[0] === id); S.purpose = p ? p.id : 'other'; S.plabel = card(id).title; go(1); };
   const tile = id => { const a = A[id], c = card(id), g = a.tier === 'guided';
-    const b = el(`<button type="button" class="tile ${S.activity === id ? 'sel' : ''}"><b>${esc(c.title)}</b><small>${esc(c.blurb || (AR ? '' : (a.description || '').replace(/\s+/g, ' ').slice(0, 110) + '…'))}</small><span class="tag ${g ? 'g' : ''}">${g ? tr('Guided questions') : tr('Taxonomy wording check')}</span></button>`);
+    const b = el(`<button type="button" class="tile ${S.activity === id ? 'sel' : ''}"><b>${esc(c.title)}</b><small>${esc(c.blurb || (AR ? '' : (a.description || '').replace(/\s+/g, ' ').slice(0, 110) + '…'))}</small><span class="tag ${g ? 'g' : ''}">${(D.draft || []).includes(id) ? tr('Draft, not yet offered') : g ? tr('Guided questions') : tr('Taxonomy wording check')}</span></button>`);
     b.onclick = () => pickAct(id); return b; };
   const group = (title, ids, open, note) => { if (!ids.length) return;
     const d = el(`<details class="cat" ${open ? 'open' : ''}><summary><b>${esc(title)}</b> <span class="pill plain">${ids.length}</span>${note ? `<small>${esc(note)}</small>` : ''}</summary><div class="tiles"></div></details>`);
@@ -307,7 +320,8 @@ function stQuestion(f, i) {
   const na = x.na ? `<p class="na"><b>${tr('Does not apply to you?')}</b> ${esc(x.na).replace('{o}', `<q>${esc(tr(optName || x.opt || ''))}</q>`)}</p>` : '';
   const rule = `<details class="rule"><summary>${tr('Rule wording and source')}</summary><p class="quote">${esc(lbl(f))}</p>${f.help ? `<p class="quote">${esc(f.help)}</p>` : ''}${f.ref ? `<p><small class="ref">${f.basis === 'faq' ? tr('CBJ FAQ') + ' · ' : ''}${esc(f.ref)}</small></p>` : ''}</details>`;
   const stageName = f.kind === 'dnsh' ? tr('Does it harm anything else?') : f.kind === 'mss' ? tr('Is it a fair employer?') : f.kind ? tr('Is it green?') : tr('Extra details');
-  const head = warn + `<p class="kicker"><span class="pill plain">${esc(stageName)}</span> ${esc(card(S.activity).title)} · ${tr('Question')} <bdi>${i + 1}</bdi> ${tr('of')} <bdi>${total}</bdi></p><h1>${esc(x.q || lbl(f))}${unit}</h1>${x.why ? `<p class="why">${esc(x.why)}</p>` : ''}${toolBox(key)}${na}${rule}${ctBox}`;
+  const dr = (D.draft || []).includes(S.activity) && i === 0 ? `<div class="banner">${tr('Draft, not yet offered. This loan type is shown for review. Its rule text has open points, so no bank receives it yet.')}</div>` : '';
+  const head = dr + warn + `<p class="kicker"><span class="pill plain">${esc(stageName)}</span> ${esc(card(S.activity).title)} · ${tr('Question')} <bdi>${i + 1}</bdi> ${tr('of')} <bdi>${total}</bdi></p><h1>${esc(x.q || lbl(f))}${unit}</h1>${x.why ? `<p class="why">${esc(x.why)}</p>` : ''}${toolBox(key)}${na}${rule}${ctBox}`;
   if (f.type === 'boolean' || f.type === 'select') {
     const opts = f.type === 'boolean' ? [{v: true, l: tr('Yes')}, {v: false, l: tr('No')}] : f.options.map(o => ({v: o, l: tr(o), na: o === optName}));
     const n = el(`<div>${head}<div class="choices"></div></div>`); const c = n.querySelector('.choices');
@@ -348,7 +362,7 @@ function stReview() {
     ${a && supProd() ? `<tr><td>${tr('Supplier')}</td><td>${esc((AR && supProd().supplier_ar) || supProd().supplier)}<br><small>${esc((AR && supProd().name_ar) || supProd().name)} · ${supKeys().length} ${tr('answers filled')}</small></td></tr>` : ''}
     ${a ? autos().map(x => `<tr><td>${tr('Not asked')}</td><td>${esc((AR && x.because_ar) || x.because)}</td></tr>`).join('') : ''}
     ${pending ? `<tr><td colspan="2"><span class="pill insufficient_information">${pending} ${B ? tr('answers still open, your bank can settle them') : tr('answers pending')}</span></td></tr>` : ''}
-    </table>${B && a ? `<label class="check" style="margin:14px 0"><span style="flex:1"><b>${tr('Confirm your answers')}</b><br><small>${tr('I declare that these answers are true to the best of my knowledge, and that I will give the bank supporting documents if it asks.')}</small></span><input type="checkbox" id="decl" ${S.declare ? 'checked' : ''}></label>` : ''}<button type="button" class="next go">${B ? tr('See my green score') : tr('Screen this loan')}</button></div>`);
+    </table>${B && a ? `<label class="check" style="margin:14px 0"><span style="flex:1"><b>${tr('Confirm your answers')}</b><br><small>${oneDecl() ? tr('I confirm that climate risks to this project were considered, that environmental, water and waste law is respected, and that these details are true to the best of my knowledge. I will give the bank supporting documents if it asks.') : tr('I declare that these answers are true to the best of my knowledge, and that I will give the bank supporting documents if it asks.')}</small></span><input type="checkbox" id="decl" ${S.declare ? 'checked' : ''}></label>` : ''}<button type="button" class="next go">${B ? tr('See my green score') : tr('Screen this loan')}</button></div>`);
   n.querySelector('.next').onclick = () => { const d = n.querySelector('#decl'); S.declare = !!(d && d.checked); submit(); };
   return n;
 }
@@ -356,9 +370,9 @@ function submit() {
   const f = document.getElementById('submit'), p = D.purposes.find(x => x.id === S.purpose);
   const add = (k, v) => { if (v === undefined || v === null || v === '') return; const i = document.createElement('input'); i.name = k; i.value = v; f.appendChild(i); };
   add('borrower_type', S.btype); add('borrower_name', S.bname); add('cbj_section', S.section);
-  add('governorate', S.gov); add('amount_jod', S.amount); add('granted_on', S.date); add('asset_id', S.asset); add('purpose', S.plabel || p.label);
+  add('governorate', S.gov); add('lat', S.lat); add('lon', S.lon); add('amount_jod', S.amount); add('granted_on', S.date); add('asset_id', S.asset); add('purpose', S.plabel || p.label);
   if (B) { add('borrower', '1'); add('bank', S.bank); if (QF.files[0]) { f.enctype = 'multipart/form-data'; QF.hidden = true; f.appendChild(QF); } }
-  if (S.declare) add('declare', '1');
+  if (S.declare) add('declare', '1'); if (oneDecl()) add('one_declaration', '1');
   if (S.btype !== 'individual') add('employees', S.employees); if (S.activity && supProd()) add('supplier_product', S.sup);
   add('purpose_type', p.purpose_type || 'asset'); add('activity_id', S.activity); if (S.mixed) add('eligible_amount_jod', S.eligible);
   Object.entries(S.answers).forEach(([k, v]) => add('a_' + k, v === true ? 'yes' : v === false ? 'no' : v));

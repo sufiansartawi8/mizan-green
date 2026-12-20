@@ -25,6 +25,7 @@
 </div>
 </section>
 
+{% if draft %}<div class="banner">{{ t("Draft, not yet offered. This loan type is shown for review. Its rule text has open points, so no bank receives it yet.") }}</div>{% endif %}
 <div class="cols">
 <div>
 {% if with_bank %}
@@ -71,7 +72,7 @@
 <p class="help" style="margin-top:6px">{{ t("No account needed. We send you a code so you can come back to this dashboard.") }} {{ t("Your bank verifies your identity when you apply with them, so no ID is needed here.") }}</p>{% endif %}
 <button class="next go">{{ t("Send to this bank") if mvp else t("Send to the banks I ticked") }}</button>
 </form>
-{% elif not ok %}
+{% elif not ok and not draft %}
 <section class="card"><h2>{{ t("Why there are no bank offers yet") }}</h2>
 <p class="mute">{% if v == 'insufficient_information' %}{{ t("Answer the open questions above first. Offers appear once the project can qualify.") }}{% else %}{{ t("This project does not qualify for a green loan as described. The tips above show what would change that.") }}{% endif %}</p></section>
 {% endif %}
@@ -109,8 +110,8 @@
 {% for x in docs %}
 <form class="docrow" method="post" action="/my/{{ aid }}/docs" enctype="multipart/form-data">
 <div><b>{{ t(x.d.label) }}</b><br>
-<small>{% if x.checked %}<span class="ok">{{ t("Checked by a bank") }}</span>{% elif x.ups %}<span class="wait">{{ t("Received, waiting for the bank to check it") }}</span>{% else %}{{ t("Still needed") }}{% endif %}{% for u in x.ups %} · <bdi class="file">{{ u.filename }}</bdi>{% endfor %}</small></div>
-{% if not x.checked %}<div class="up"><input type="hidden" name="doc_key" value="{{ x.d.key }}">
+{% set ds = doc_status(loan, res, x.d, ups) %}<span class="pill {{ STATUS_CSS[ds] }}">{{ t(ds) }}</span> <small>{% if ds == 'Confirmed' %}{{ t("Checked by a bank") }}{% elif x.ups %}{{ t("Received, waiting for the bank to check it") }}{% elif ds == 'Ready' %}{{ t("On file from your supplier") }}{% else %}{{ t("Expected later. You or your supplier can upload it.") }}{% endif %}{% for u in x.ups %} · <bdi class="file">{{ u.filename }}</bdi>{% endfor %}</small></div>
+{% if ds == 'Waiting' %}<div class="up"><input type="hidden" name="doc_key" value="{{ x.d.key }}">
 <input type="file" name="file" accept="image/*,application/pdf" required aria-label="{{ t(x.d.label) }}">
 <button class="btn alt">{{ t("Upload") }}</button></div>{% endif %}
 </form>{% endfor %}
@@ -138,6 +139,7 @@
 {% if act %}<tr><td>{{ t("Type") }}</td><td>{{ aname(act) }}</td></tr>{% endif %}
 <tr><td>{{ t("Amount") }}</td><td>{{ jd(loan.amount_jod) }}</td></tr>
 {% if loan.governorate %}<tr><td>{{ t("Where") }}</td><td>{{ t(loan.governorate) }}</td></tr>{% endif %}
+{% set pf = pin_findings(meta) %}{% if pf %}<tr><td>{{ t("Map pin") }}</td><td><bdi class="num">{{ pf.pin.lat }}, {{ pf.pin.lon }}</bdi>{% for f in pf.findings %}<br><small>{{ f.text }}</small>{% endfor %}{% if not pf.findings %}<br><small>{{ t("No mapped finding at this pin.") if pf.loaded else t("Map layers are not loaded on this site.") }}</small>{% endif %}</td></tr>{% endif %}
 {% if impact.tco2e is defined %}<tr><td>{{ t("CO₂ avoided") }}</td><td><bdi class="num">{{ impact.tco2e }}</bdi> {{ t("tonnes a year (estimate)") }}</td></tr>{% endif %}
 </table>
 <a class="btn noprint" style="width:100%;margin-top:12px" href="/my/{{ aid }}/report">{{ t("Green loan report") }}</a>
