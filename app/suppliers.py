@@ -19,7 +19,7 @@ ANSWER_KEY = "supplier_product"      # kept with the loan's answers: which produ
 SUPPLIER_KEYS = {
     "energy.solar_pv": {"technology", "safety_good_practice", "durable_components", "pv_end_of_life",
                         "battery_waste_plan", "capacity_kwp", "annual_generation_kwh"},
-    "construction.ee_equipment": {"equipment_type", "label_class", "water_fixtures", "annual_saving_kwh"},
+    "construction.ee_equipment": {"equipment_type", "label_class", "water_fixtures", "annual_saving_kwh", "hazardous_ok"},
     "transport.passenger_vehicles": {"vehicle_category", "powertrain", "condition", "type_approved", "battery_eol"},
     "transport.road_freight": {"powertrain", "type_approved"},
     "construction.building_retrofit": {"water_fixtures"},

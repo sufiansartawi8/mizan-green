@@ -215,10 +215,10 @@
    "na_opt": "No water appliances"
   },
   "hazardous_ok": {
-   "q": "Will the works avoid asbestos and handle hazardous waste as the law requires?",
-   "why": "Building works must not release harmful materials. Old refrigerant gas, asbestos and similar waste have to go to licensed handlers.",
-   "q_ar": "هل ستتجنب الأعمال الأسبستوس وتتعامل مع النفايات الخطرة كما يشترط القانون؟",
-   "why_ar": "أعمال البناء يجب ألا تطلق مواد ضارة. غاز التبريد القديم والأسبستوس وما شابه يُسلَّم لجهات مرخّصة."
+   "q": "Will the old unit's refrigerant gas be recovered, and any hazardous waste go to a licensed handler?",
+   "why": "Refrigerant gas from old air-conditioners and heat pumps harms the ozone layer and the climate, so it has to be recovered and handed to a licensed handler. The same rule bars asbestos and covers other hazardous waste from the works.",
+   "q_ar": "هل سيُسترجع غاز التبريد من الوحدة القديمة، وتذهب أي نفايات خطرة إلى جهة مرخّصة؟",
+   "why_ar": "غاز التبريد من المكيفات والمضخات الحرارية القديمة يضر بطبقة الأوزون والمناخ، لذا يجب استرجاعه وتسليمه لجهة مرخّصة. والقاعدة نفسها تمنع الأسبستوس وتشمل النفايات الخطرة الأخرى من الأعمال."
   },
   "cd_waste": {
    "q": "How much of the rubble and waste from the works will be reused or recycled?",

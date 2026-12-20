@@ -1865,3 +1865,4 @@ AR.update({
 "Nothing": "لا شيء",
 "Other": "أخرى",
 })
+AR.update({"Refrigerant recovery and disposal statement (licensed handler)": "إفادة استرجاع غاز التبريد والتخلص منه (جهة مرخّصة)"})
