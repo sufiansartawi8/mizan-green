@@ -180,14 +180,20 @@ function stEmployees() {
 }
 // 1c. supplier product record: pre-fills the product questions
 function stSupplier() {
-  const n = el(`<div><p class="kicker">${esc(card(S.activity).title)}</p><h1>${B ? tr('Are you buying from a registered supplier?') : tr('Is it bought from a registered supplier?')}</h1>
-    <p class="mute">${tr('Pick the product and its technical answers are filled in for you. The bank still checks the supplier documents.')}</p><div class="choices"></div>
-    <p class="help" style="margin-top:14px">${tr('Example suppliers for this demo.')} <a href="/suppliers" target="_blank" rel="noopener">${tr('See all suppliers')}</a></p></div>`);
-  const c = n.querySelector('.choices');
-  D.suppliers[S.activity].map(p => ({v: p.id, l: (AR && p.name_ar) || p.name, d: ((AR && p.supplier_ar) || p.supplier) + ' · ' + Object.keys(p.answers).length + ' ' + tr('answers filled')}))
-    .concat([{v: null, l: tr('No, or my supplier is not listed'), d: tr('You answer the product questions yourself.')}]).forEach(o => {
-      const b = el(`<button type="button" class="choice ${o.v === null ? 'pend' : ''} ${S.sup === o.v && 'sup' in S ? 'sel' : ''}"><span><b>${esc(o.l)}</b><small>${esc(o.d)}</small></span></button>`);
-      b.onclick = () => { pickSup(o.v); go(1); }; c.appendChild(b); });
+  // Registered suppliers first: one call, one quotation, one upload. The other route is the borrower's own
+  // supplier, with the list of documents he then has to collect himself (the same documents a product record holds).
+  const prods = D.suppliers[S.activity], docs = [...new Set(prods.flatMap(p => p.documents || []))];
+  const n = el(`<div><p class="kicker">${esc(card(S.activity).title)}</p><h1>${B ? tr('Who are you buying from?') : tr('Who is it bought from?')}</h1>
+    <div class="supnote"><b>${tr('The quicker route: a registered supplier')}</b><p>${tr('Call one of these suppliers, get a quotation and upload it. The supplier has already filed the technical documents, so those questions are answered for you.')}</p></div>
+    <div class="choices"></div>
+    <div class="supnote own"><b>${tr('Or use your own supplier')}</b><p>${tr('You answer the technical questions yourself and ask your supplier for these documents:')}</p>
+    <ul>${docs.map(d => `<li>${esc(tr(d))}</li>`).join('')}</ul><div class="choices"></div></div>
+    <p class="help" style="margin-top:14px">${tr('Example suppliers for this demo.')} ${tr('The bank checks the documents on both routes.')} <a href="/suppliers" target="_blank" rel="noopener">${tr('See all suppliers')}</a></p></div>`);
+  const [c, c2] = n.querySelectorAll('.choices');
+  const add = (box, o) => { const b = el(`<button type="button" class="choice ${o.v === null ? 'pend' : ''} ${S.sup === o.v && 'sup' in S ? 'sel' : ''}"><span><b>${esc(o.l)}</b><small>${esc(o.d)}</small></span></button>`);
+    b.onclick = () => { pickSup(o.v); go(1); }; box.appendChild(b); };
+  prods.forEach(p => add(c, {v: p.id, l: (AR && p.supplier_ar) || p.supplier, d: ((AR && p.name_ar) || p.name) + ' · ' + Object.keys(p.answers).length + ' ' + tr('answers filled')}));
+  add(c2, {v: null, l: tr('I will use my own supplier'), d: tr('You answer the product questions yourself.')});
   return n;
 }
 // 2. basics
