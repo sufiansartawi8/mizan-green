@@ -28,6 +28,7 @@
 @media(max-width:760px){.rp.c2,.rp.c3{grid-template-columns:1fr}}
 .rbox{border:1px solid var(--line,#d5d8e4);border-radius:12px;padding:12px 14px}.rbox h3{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute,#5b6078)}
 .rbox table{width:100%}.rbox td,.rbox th{padding:5px 6px;font-size:14px;text-align:start;vertical-align:top;border-bottom:1px solid #eceef5}.rbox th{font-size:12px;color:var(--mute,#5b6078);font-weight:400}
+.rbox td{overflow-wrap:normal;word-break:normal;hyphens:none}.rbox .en-source{display:inline}.rres small{opacity:.85;color:#fff}
 .rbox .kv td:first-child{color:var(--mute,#5b6078);width:36%}
 .rres{border-radius:12px;padding:14px 16px;color:#fff;background:#5b6078}.rres.green{background:#0d6b3c}.rres.amber{background:#a86400}.rres.red{background:#9c2b1b}
 .rres .big{font-size:32px;font-weight:700;line-height:1.1}
@@ -63,10 +64,10 @@
 <div class="rbox">{% if rep.against %}<h3>{{ t("What stops it") }}</h3><table>
 {% for r in rep.against %}<tr><td>{{ t(r.message) }}</td><td><small class="ref">{{ r.source }}</small></td></tr>{% endfor %}</table>
 {% else %}<h3>{{ t("What supports the result") }}</h3><table>
-{% for r in rep.supports %}<tr><td><span class="en-source">{{ r.question }}</span>: <b>{{ t(r.answer) }}</b><br><small>{{ t(r.evidence.group) }}{% if r.evidence.detail %} · {{ t(r.evidence.detail) }}{% endif %}</small></td><td><small class="ref">{{ r.source }}</small></td></tr>{% endfor %}</table>{% endif %}</div>
+{% for r in rep.supports %}<tr><td><span class="en-source">{{ r.question }}</span> <b>{{ t(r.answer) }}</b> · <small>{{ t(r.evidence.group) }}</small></td><td><small class="ref">{{ r.source }}</small></td></tr>{% endfor %}</table>{% endif %}</div>
 <div class="rbox"><h3>{{ t("What is waiting") }}</h3>
 {% if rep.waiting %}<table><tr><th>{{ t("Document") }}</th><th>{{ t("From") }}</th><th>{{ t("When") }}</th></tr>
-{% for o in rep.waiting %}<tr><td>{{ t(o.label) }}</td><td>{{ t(o.who) }}</td><td>{{ t(o.when) }}</td></tr>{% endfor %}</table>
+{% for o in rep.waiting %}<tr><td>{{ t(o.label) }}</td><td>{{ t(o.who) }}</td><td style="min-width:6.5em">{{ t(o.when) }}</td></tr>{% endfor %}</table>
 {% else %}<p>{{ t("Nothing is waiting.") }}</p>{% endif %}
 <p style="margin:8px 0 0">{{ t("Still needed from the borrower") }}: <b><bdi class="num">{{ rep.borrower_owes }}</bdi></b></p>
 <p class="help">{{ t("The timing is our method, in draft.") }}</p></div>
