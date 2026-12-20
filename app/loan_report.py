@@ -6,7 +6,7 @@ its question, answer, evidence source, status and printed page. Nothing is decid
 """
 from __future__ import annotations
 
-from . import dnsh_tools, eia, safeguards, suppliers
+from . import dnsh_tools, eia, location_screen, mitigation, safeguards, suppliers
 from . import evidence_sources as es
 from .engine import SC_KINDS, three
 from .evidence import doc_key
@@ -28,7 +28,7 @@ def supplier_doc_keys(loan: LoanRequest, res: ScreeningResult) -> set[str]:
 
 
 def build(loan: LoanRequest, res: ScreeningResult, act: Activity | None, state=None, green_jod: float = 0.0,
-          mss_held=(), uploads: dict | None = None) -> dict:
+          mss_held=(), uploads: dict | None = None, meta: dict | None = None) -> dict:
     btype = res.borrower_type or getattr(loan.borrower_type, "value", loan.borrower_type)
     answers = loan.answers or {}
     product, from_supplier = suppliers.filled(answers, res.activity_id)
@@ -75,6 +75,26 @@ def build(loan: LoanRequest, res: ScreeningResult, act: Activity | None, state=N
         i["held"] = doc_key(i["text"]) in set(mss_held)
     confirmed = bool(state and state.status == "confirmed" and green_jod > 0)
     fields = {x["field"] for x in dnsh}
+    meta = meta or {}
+    pin = meta.get("pin")
+    site = None
+    if pin and dnsh:
+        try:
+            site = location_screen.screen(pin["lat"], pin["lon"])
+        except Exception:
+            site = None
+    hz = hazard if fields & dnsh_tools.HAZARD_FIELDS else None
+    eia_res = eia.lookup(res.activity_id, answers, loan.governorate) if fields & eia.FIELDS else None
+    # Supplier documents become annexes: one per document the product record holds, then the borrower's uploads.
+    annex_docs = []
+    if product:
+        for i, d in enumerate(product["documents"], 1):
+            annex_docs.append({"no": i, "title": d, "from": product["supplier"], "product": product["name"],
+                               "on_file": product["on_file"], "kind": "supplier"})
+    for key, files in uploads.items():
+        for f in files:
+            annex_docs.append({"no": len(annex_docs) + 1, "title": docs[key].label if key in docs else key, "from": "Borrower upload",
+                               "file": f, "kind": "upload"})
     return {
         "three": three(res), "green": green, "dnsh": dnsh, "mss": mss, "counts": [c for c in counts if c[1]], "lines": len(every),
         "outstanding": out_all, "waiting": waiting, "simple": simple,
@@ -84,9 +104,13 @@ def build(loan: LoanRequest, res: ScreeningResult, act: Activity | None, state=N
         "against": [x for x in every if x["passed"] is False],
         "product": product, "from_supplier": sorted(from_supplier),
         "declaration": answers.get(es.DECLARATION_KEY), "declaration_text": es.DECLARATION_TEXT,
-        "hazard": hazard if fields & dnsh_tools.HAZARD_FIELDS else None,
+        "hazard": hz, "hazard_nodata": [h["name"] for h in (hz or {}).get("rows", []) if h["level"] == "no-data"],
         "areas": areas if fields & dnsh_tools.AREA_FIELDS else None,
-        "eia": eia.lookup(res.activity_id, answers, loan.governorate) if fields & eia.FIELDS else None,
+        "eia": eia_res, "pin": pin, "site": site,
+        "site_loaded": bool(site) and any((site.get(k) or {}).get("loaded", True) is not False
+                                          for k in ("biodiversity", "heritage", "groundwater_vulnerability")), "district": meta.get("district"),
+        "measures": mitigation.measures(res.activity_id, answers, hz, site, eia_res) if dnsh else None,
+        "measures_status": mitigation.STATUS, "annex_docs": annex_docs,
         "depth": depth, "btype": btype, "draft": res.uses_draft_rules,
         "confirmed": confirmed, "green_jod": green_jod,
     }

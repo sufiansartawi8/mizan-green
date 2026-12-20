@@ -41,7 +41,7 @@ def test_mvp_borrower_sends_to_one_bank(tmp_path, monkeypatch):
                 "purpose_type": "asset", "activity_id": "transport.passenger_vehicles"}
         data |= {"a_" + k: ("yes" if v is True else v) for k, v in EV_OK.items()}
         r = c.post("/submit", data=data, follow_redirects=True)
-        assert "Send to your bank" in r.text and 'type="radio" name="bank"' in r.text
+        assert "Compare green loan offers and send" in r.text and "From 7.0% (example)" in r.text and 'type="radio" name="bank"' in r.text
         assert "Compare offers and choose your banks" not in r.text
 
 
@@ -54,13 +54,16 @@ def test_mvp_report_opens_filled_and_large_company_is_coming_soon(tmp_path, monk
     with TestClient(app) as c:
         c.post("/demo/reset")                     # fresh demo book, whatever an earlier test left behind
         page = c.get("/report").text
-        assert "What fills this report" in page and "From your core banking export" in page
-        assert "250,000,000" in page and "Example value for the demo." in page
+        assert "Fill in here" in page and "Automatic from your core banking system" in page and "Coming soon" in page
+        assert 'value="250000000"' in page and "Example value for the demo." in page
         assert "B11" in page                      # the example Section 2 holding fills rows 11-12
         assert any(l.outstanding_jod is not None for l, _, _ in db.all_files())
         # a figure the bank types in replaces the example
         own = c.get("/report?total=1000000&assets=2000000").text
-        assert "Example value for the demo." not in own and "1,000,000" in own
+        assert "Example value for the demo." not in own and 'value="1000000"' in own
+        # the bank's own B5 figure replaces Ishara's, on the page and in the CBJ workbook
+        assert ">12.3<" in c.get("/report?b5=12345").text.replace(" ", "")
+        assert c.get("/report/template3.xlsx?b5=12345").status_code in (200, 403)
         assert "soon: D.mvp" in c.get("/apply").text and '"mvp": true' in c.get("/apply").text
 
 

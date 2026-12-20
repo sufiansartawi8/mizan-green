@@ -216,7 +216,8 @@ T3_SHEET = "Green Finance Report "   # trailing space as in the CBJ file
 
 def build_xlsx(pairs, period_end: date, total_facilities_jod: float | None = None,
                bank_name: str | None = None, confirmed: set[int] | None = None,
-               other: OtherGreen | None = None, brand: str = "Ishara") -> bytes:
+               other: OtherGreen | None = None, brand: str = "Ishara",
+               stock_jod: float | None = None, flow_jod: float | None = None) -> bytes:
     """Fill the official CBJ Annex 2 workbook, sheet 'Green Finance Report ' (Template 3).
 
     Cells (Annex 2 xlsx, Template 3 sheet):
@@ -228,6 +229,10 @@ def build_xlsx(pairs, period_end: date, total_facilities_jod: float | None = Non
     Introduction sheet: C15 bank name, C20 report date.
     """
     f = compute(pairs, period_end, total_facilities_jod, confirmed, other)
+    if stock_jod is not None:      # the bank typed its own figure (manual fill)
+        f.stock_jod = stock_jod
+    if flow_jod is not None:
+        f.flow_jod = flow_jod
     wb = load_workbook(ANNEX2_PATH)
     ws = wb[T3_SHEET]
     ws["B5"] = f.stock_kjod

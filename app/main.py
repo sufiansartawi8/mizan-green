@@ -4,7 +4,7 @@ from __future__ import annotations
 import hmac
 import json
 import os
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 from jinja2 import pass_context
 from pathlib import Path
@@ -22,6 +22,7 @@ from .evidence import BANK_SIDE_FIELDS, doc_key, file_state, signoff_record
 from .suggest import suggestions
 from . import applications as apps
 from . import breakdown
+from . import cbj
 from . import duplicates
 from . import features
 from . import dnsh_tools, eia, loan_report, location_screen, safeguards, suppliers
@@ -225,7 +226,27 @@ def suppliers_page(request: Request):
     if features.MVP:                       # only the suppliers of the three loan types shown
         rows = [{**s, "products": [p for p in s["products"] if p["activity_id"] in LINES]} for s in rows]
         rows = [s for s in rows if s["products"]]
-    return templates.TemplateResponse(request, "suppliers.html", {"suppliers": rows})
+    return templates.TemplateResponse(request, "suppliers.html", {"suppliers": rows, "lines": LINES,
+                                      "joined": request.query_params.get("joined") == "1",
+                                      "join_err": request.query_params.get("join_err") == "1"})
+
+
+JOIN_TYPES = ["Electric cars", "Solar PV", "Energy-saving equipment", "Something else"]
+
+
+@app.post("/suppliers/join")
+async def suppliers_join(request: Request):
+    """'Onboard your supplier': a short form. We store it and contact the supplier; nothing is listed until
+    the supplier has given us its documents and agreed to be listed."""
+    form = await request.form()
+    lead = {k: (form.get(k) or "").strip()[:120] for k in ("company", "person", "phone", "email", "city", "note")}
+    lead["sells"] = [x for x in form.getlist("sells") if x in JOIN_TYPES]
+    lead["by"] = "supplier" if form.get("by") == "supplier" else "customer"
+    if not lead["company"] or not (lead["phone"] or lead["email"]):
+        return RedirectResponse("/suppliers?join_err=1#join", status_code=303)
+    lead["at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    ws.set_setting("supplier_leads", (ws.get_setting("supplier_leads") or []) + [lead])
+    return RedirectResponse("/suppliers?joined=1#join", status_code=303)
 
 
 @app.get("/start", response_class=HTMLResponse)
@@ -253,7 +274,7 @@ def _start_page(request: Request, bank: dict | None, borrower: bool = False):
         auto.append({**x, "when": when})
     payload = {
         "lang": lang, "t": AR if lang == "ar" else {}, "today": date.today().isoformat(),
-        "sections": CBJ_SECTIONS, "governorates": GOVERNORATES, "order": order,
+        "sections": CBJ_SECTIONS, "governorates": GOVERNORATES, "order": order, "biz_sectors": cbj.BUSINESS,
         "purposes": [p for p in PURPOSES if all(i in acts for i in p.get("suggest", []))] ,
         "activities": {i: {
             "name": acts[i].name, "name_ar": acts[i].name_ar, "sector": acts[i].sector, "tier": acts[i].tier,
@@ -315,6 +336,8 @@ async def submit(request: Request):
                 answers[es.DECLARATION_KEY] = decl
     sec = form.get("cbj_section") or ""
     cbj_sector, _, cbj_section = sec.partition(" | ")
+    if form.get("borrower") == "1" and not cbj_sector:      # borrower link: placed in the CBJ's sector list
+        cbj_sector = cbj.sector_for(form.get("borrower_type") or "", act.id if act else None, form.get("cbj2_sector")) or ""
     bank = _bank(form["bank"]) if form.get("bank") else None
     market = not bank and form.get("borrower") == "1"
     # The reference is always generated, never typed: the bank's prefix, or MG for the open link.
@@ -346,6 +369,9 @@ async def submit(request: Request):
         pin = _pin(form.get("lat"), form.get("lon"))
         if pin:
             db.update_meta(loan_id, pin=pin)
+        district = form.get("district") or ""
+        if district in GOVERNORATES.get(form.get("governorate") or "", []):
+            db.update_meta(loan_id, district=district)
         r = RedirectResponse(f"/b/{bank['slug']}/loan/{loan_id}" if bank else f"/my/{loan_id}", status_code=303)
         r.set_cookie(f"sme_{loan_id}", token, max_age=3600 * 24 * 90, httponly=True, samesite="lax")
         return r
@@ -1038,7 +1064,7 @@ def _report_page(request: Request, loan, res, meta, back: str, staff: bool):
     act = activity_of(res)
     ctx = {"loan": loan, "res": res, "act": act, "meta": meta, "state": _state(loan.id, res, meta),
            "today": date.today().isoformat(), "back": back}
-    ctx["rep"] = loan_report.build(loan, res, act, ctx["state"], aligned_amount(loan, res), meta.get("mss_held", []), db.uploads_for(loan.id))
+    ctx["rep"] = loan_report.build(loan, res, act, ctx["state"], aligned_amount(loan, res), meta.get("mss_held", []), db.uploads_for(loan.id), meta)
     return _staff(request, "loan_report.html", ctx, lock=meta.get("bank")) if staff \
         else templates.TemplateResponse(request, "loan_report.html", ctx)
 
@@ -1808,6 +1834,22 @@ def report_defaults(total: float | None, assets: float | None) -> tuple[float | 
     return total, assets, False
 
 
+def _manual(other, assets, other_stock, other_flow):
+    """MVP report: other green instruments typed in the form replace the stored Section 2 entries."""
+    if other_stock is None and other_flow is None:
+        return other
+    if not (other_stock or other_flow):
+        return None
+    return OtherGreen(other_stock or 0.0, other_flow or 0.0, assets, 1)
+
+
+def _num(v: str | None) -> float | None:
+    try:
+        return float(v) if v not in (None, "") else None
+    except ValueError:
+        return None
+
+
 @app.get("/report", response_class=HTMLResponse)
 def report(request: Request, period_end: str | None = None, total: float | None = None,
            bank_name: str | None = None, assets: float | None = None):
@@ -1840,8 +1882,15 @@ def report(request: Request, period_end: str | None = None, total: float | None 
         else:
             excluded.append((loan, EXCLUDE_REASON.get(res.verdict.value, res.verdict.value)))
     other, items = other_green(sb["slug"], pe, assets)
+    q = request.query_params
+    other = _manual(other, assets, _num(q.get("other_stock")), _num(q.get("other_flow")))
+    f = compute(pairs, pe, total, conf, other)
+    if _num(q.get("b5")) is not None:       # typed by the bank: replaces the Ishara figure
+        f.stock_jod = _num(q.get("b5"))
+    if _num(q.get("b6")) is not None:
+        f.flow_jod = _num(q.get("b6"))
     return _staff(request, "report.html", {
-        "f": compute(pairs, pe, total, conf, other), "pairs": pairs, "period_end": pe.isoformat(),
+        "f": f, "pairs": pairs, "period_end": pe.isoformat(),
         "total": total, "assets": assets, "bank_name": bank, "counted": counted, "excluded": excluded,
         "export": ws.get_setting(f"export:{sb['slug']}"), "export_err": request.query_params.get("export_err"),
         "n_with_balance": sum(1 for c in counted if c["loan"].outstanding_jod is not None),
@@ -1949,8 +1998,10 @@ def report_xlsx(request: Request, period_end: str | None = None, total: float | 
     total, assets, _ = report_defaults(total, assets)
     bank = bank_name or sb["name"]
     files = [f for f in db.all_files() if f[2].get("bank") == sb["slug"]]
-    data = build_xlsx([(l, r) for l, r, _ in files], pe, total, bank, confirmed_ids(files),
-                      other_green(sb["slug"], pe, assets)[0], BRAND)
+    q = request.query_params
+    other = _manual(other_green(sb["slug"], pe, assets)[0], assets, _num(q.get("other_stock")), _num(q.get("other_flow")))
+    data = build_xlsx([(l, r) for l, r, _ in files], pe, total, bank, confirmed_ids(files), other, BRAND,
+                      stock_jod=_num(q.get("b5")), flow_jod=_num(q.get("b6")))
     return Response(data, media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                     headers={"Content-Disposition": f'attachment; filename="template3_{pe}.xlsx"'})
 

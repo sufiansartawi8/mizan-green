@@ -5,33 +5,42 @@
 <p class="kicker">{{ bname(staff_bank) }} · {{ t("Reporting and compliance") }}</p>
 <h1>{{ t("CBJ Template 3: Green Finance Report") }}</h1>
 <p class="mute">{{ t("Twice a year, within two months of 30 June and 31 December (CBJ Regulations 1/2026, Art.12).") }}</p>
-{% if mvp %}<p class="mute">{{ t("The report fills itself from your confirmed green loans. Check the sources below, then download the CBJ workbook.") }}</p>
-<div class="reporthead noprint">
-<form method="get"><label for="pe">{{ t("Reporting period") }}</label><select id="pe" name="period_end" onchange="this.form.submit()">{% for a, b in periods %}<option value="{{ b }}" {{ 'selected' if b == period[1] }}>{{ a|nice }} – {{ b|nice }}</option>{% endfor %}</select></form>
-<a class="btn go" href="/report/template3.xlsx?{{ q }}&bank={{ staff_bank.slug }}">{{ t("Download CBJ Annex 2") }}</a>
+{% if mvp %}
+<div class="modes">
+<div class="mode on"><b>{{ t("Fill in here") }}</b><small>{{ t("Ishara adds up your confirmed green loans. You type the bank totals the CBJ asks for, check, and download the filled CBJ workbook.") }}</small></div>
+<div class="mode soon"><b>{{ t("Automatic from your core banking system") }}</b> <span class="pill plain">{{ t("Coming soon") }}</span><small>{{ t("An API link fills the bank totals and loan balances for you each half-year.") }}</small></div>
 </div>
-<div class="tiles">
-<div class="tile"><small>B5 · {{ t("Stock") }}</small><div class="big">{{ f.stock_kjod }}</div><small>{{ t("Thousand JD") }}{% if total %} · C5 {{ f.share(f.stock_jod) }}%{% endif %}</small></div>
-<div class="tile"><small>B6 · {{ t("Half-year flow") }}</small><div class="big">{{ f.flow_kjod }}</div><small>{{ t("Thousand JD") }}{% if total %} · C6 {{ f.share(f.flow_jod) }}%{% endif %}</small></div>
-{% if other %}<div class="tile"><small>B11 · {{ t("Total green finance, stock") }}</small><div class="big">{{ "{:,.1f}".format(f.gf_stock_jod / 1000) }}</div><small>{{ t("Thousand JD") }}{% if assets %} · C11 {{ f.asset_share(f.gf_stock_jod) }}%{% endif %}</small></div>
-<div class="tile"><small>B12 · {{ t("Total green finance, flow") }}</small><div class="big">{{ "{:,.1f}".format(f.gf_flow_jod / 1000) }}</div><small>{{ t("Thousand JD") }}{% if assets %} · C12 {{ f.asset_share(f.gf_flow_jod) }}%{% endif %}</small></div>{% endif %}
-</div>
-{% if f.n_pending %}<div class="banner">{{ f.n_pending }} {{ t("Green loans") }} ({{ jd(f.pending_jod) }}) {{ t("still wait for documents and are not counted until then (JNGT FAQs Q3.8, p.9).") if mvp else t("still wait for documents or the second sign-off and are not counted until then (JNGT FAQs Q3.8, p.9).") }} <a href="/officer">{{ t("Open tickets") }}</a></div>{% endif %}
-<section class="card"><h2>{{ t("What fills this report") }}</h2>
-<div class="table"><table class="sources">
-<tr><th>{{ t("Figure") }} · {{ t("Where it comes from") }}</th><th class="n">{{ t("Value") }}</th></tr>
-<tr><td><b>{{ t("Green loans counted") }}</b> <span class="pill green">{{ t("Automatic") }}</span><br><small>{{ t("Every loan with a Confirmed green result. Listed below.") }}</small></td><td class="n">{{ counted|length }}</td></tr>
-<tr><td><b>{{ t("Outstanding balances") }}</b> <span class="pill plain">{{ t("From your core banking export") }}</span><br><small>{{ t("Example balances are loaded for the demo. A loan without one counts at the amount granted.") }}</small></td><td class="n">{{ n_with_balance }} / {{ counted|length }}</td></tr>
-<tr><td><b>{{ t("Total credit facilities") }}</b> <span class="pill plain">{{ t("From your core banking export") }}</span>{% if example_totals %}<br><small>{{ t("Example value for the demo.") }}</small>{% endif %}</td><td class="n">{% if total %}{{ jd(total) }}{% else %}–{% endif %}</td></tr>
-<tr><td><b>{{ t("Total assets") }}</b> <span class="pill plain">{{ t("From your core banking export") }}</span>{% if example_totals %}<br><small>{{ t("Example value for the demo.") }}</small>{% endif %}</td><td class="n">{% if assets %}{{ jd(assets) }}{% else %}–{% endif %}</td></tr>
-<tr><td><b>{{ t("Green bonds, sukuk and shares") }}</b> <span class="pill plain">{{ t("From your treasury") }}</span><br><small><a href="#section2">{{ t("Section 2 below") }}</a></small></td><td class="n">{% if other %}{{ jd(f.other_stock_jod) }}{% else %}–{% endif %}</td></tr>
+<form class="card" method="get" id="t3form">
+<div class="lanehead" style="margin-bottom:6px"><h2 style="margin:0">{{ t("What the CBJ asks") }}</h2>
+<select name="period_end" aria-label="{{ t("Reporting period") }}" onchange="this.form.submit()">{% for a, b in periods %}<option value="{{ b }}" {{ 'selected' if b == period[1] }}>{{ a|nice }} – {{ b|nice }}</option>{% endfor %}</select></div>
+<p class="help">{{ t("Template 3 of Annex 2, sheet \"Green Finance Report\". Amounts in JD; the workbook shows thousand JD. Twice a year, within two months of 30 June and 31 December (CBJ Regulations 1/2026, Art.12).") }}</p>
+<div class="table"><table class="t3">
+<tr><th>{{ t("Cell") }}</th><th>{{ t("What the CBJ asks") }}</th><th class="n">{{ t("Value (JD)") }}</th></tr>
+<tr><td class="ref">B5</td><td>{{ t("Green credit facilities aligned with the taxonomy, held at period end") }}<br><small><span class="pill green">{{ t("From Ishara") }}</span> {{ t("{n} confirmed green loans. Change it if your own figure differs.").replace("{n}", counted|length|string) }}</small></td><td class="n"><input name="b5" type="number" inputmode="decimal" step="any" min="0" value="{{ '%.0f'|format(f.stock_jod) }}"></td></tr>
+<tr><td class="ref">B6</td><td>{{ t("The same, granted in this half-year (flow)") }}<br><small><span class="pill green">{{ t("From Ishara") }}</span></small></td><td class="n"><input name="b6" type="number" inputmode="decimal" step="any" min="0" value="{{ '%.0f'|format(f.flow_jod) }}"></td></tr>
+<tr><td class="ref">C5, C6</td><td>{{ t("Total credit facilities of the bank, to work out the shares") }}<br><small><span class="pill amber">{{ t("You type it") }}</span>{% if example_totals %} {{ t("Example value for the demo.") }}{% endif %}</small></td><td class="n"><input name="total" type="number" inputmode="decimal" step="any" min="0" value="{{ '%.0f'|format(total) if total else '' }}"></td></tr>
+<tr><td class="ref">B11, B12</td><td>{{ t("Other green finance held: green bonds, sukuk and shares (stock, then flow)") }}<br><small><span class="pill plain">{{ t("Optional") }}</span> {{ t("Leave empty if the bank holds none.") }}</small></td><td class="n"><input name="other_stock" type="number" inputmode="decimal" step="any" min="0" value="{{ '%.0f'|format(f.other_stock_jod) if f.other_stock_jod else '' }}" placeholder="{{ t('stock') }}"><input name="other_flow" type="number" inputmode="decimal" step="any" value="{{ '%.0f'|format(f.other_flow_jod) if f.other_flow_jod else '' }}" placeholder="{{ t('flow') }}" style="margin-top:6px"></td></tr>
+<tr><td class="ref">C11, C12</td><td>{{ t("Total assets of the bank, to work out the shares") }}<br><small><span class="pill amber">{{ t("You type it") }}</span>{% if example_totals %} {{ t("Example value for the demo.") }}{% endif %}</small></td><td class="n"><input name="assets" type="number" inputmode="decimal" step="any" min="0" value="{{ '%.0f'|format(assets) if assets else '' }}"></td></tr>
 </table></div>
-<details><summary>{{ t("Change the bank totals") }}</summary>
-<form method="get"><input type="hidden" name="period_end" value="{{ period_end }}">
-<label for="tot" style="margin-top:0">{{ t("Total credit facilities (JD)") }}</label><input id="tot" type="number" inputmode="decimal" step="any" name="total" value="{{ total|int if total else '' }}">
-<label for="ta">{{ t("Total assets (JD)") }}</label><input id="ta" type="number" inputmode="decimal" step="any" name="assets" value="{{ assets|int if assets else '' }}">
-<button class="next">{{ t("Update") }}</button></form></details>
-</section>
+<div class="tiles" style="margin-top:12px">
+<div class="tile"><small>B5 · C5</small><div class="big">{{ f.stock_kjod }}</div><small>{{ t("Thousand JD") }}{% if total %} · {{ f.share(f.stock_jod) }}%{% endif %}</small></div>
+<div class="tile"><small>B6 · C6</small><div class="big">{{ f.flow_kjod }}</div><small>{{ t("Thousand JD") }}{% if total %} · {{ f.share(f.flow_jod) }}%{% endif %}</small></div>
+{% if other %}<div class="tile"><small>B11 · C11</small><div class="big">{{ "{:,.1f}".format(f.gf_stock_jod / 1000) }}</div><small>{{ t("Thousand JD") }}{% if assets %} · {{ f.asset_share(f.gf_stock_jod) }}%{% endif %}</small></div>
+<div class="tile"><small>B12 · C12</small><div class="big">{{ "{:,.1f}".format(f.gf_flow_jod / 1000) }}</div><small>{{ t("Thousand JD") }}{% if assets %} · {{ f.asset_share(f.gf_flow_jod) }}%{% endif %}</small></div>{% endif %}
+</div>
+<div class="cta" style="margin-top:14px"><button class="alt">{{ t("Update") }}</button>
+<button class="go" formaction="/report/template3.xlsx">{{ t("Download CBJ Annex 2") }}</button></div>
+<input type="hidden" name="bank" value="{{ staff_bank.slug }}">
+</form>
+{% if f.n_pending %}<div class="banner">{{ f.n_pending }} {{ t("Green loans") }} ({{ jd(f.pending_jod) }}) {{ t("still wait for documents and are not counted until then (JNGT FAQs Q3.8, p.9).") }} <a href="/officer">{{ t("Open tickets") }}</a></div>{% endif %}
+<section class="card"><details><summary>{{ t("Loans counted") }} ({{ counted|length }})</summary><div class="table"><table>
+<tr><th>{{ t("Loan") }}</th><th class="n">{{ t("Stock") }}</th><th class="n">{{ t("Flow") }}</th></tr>
+{% for c in counted %}<tr><td><a class="ref" href="/loan/{{ c.loan.id }}">{{ c.loan.bank_ref }}</a> {{ t(c.loan.borrower_name) }}</td><td class="n">{{ "{:,.0f}".format(c.stock) }}</td><td class="n">{{ "{:,.0f}".format(c.flow) }}</td></tr>{% endfor %}
+</table></div></details>
+<details><summary>{{ t("Loans not counted, and why") }} ({{ excluded|length }})</summary><div class="table"><table>
+{% for loan, why in excluded %}<tr><td><a class="ref" href="/loan/{{ loan.id }}">{{ loan.bank_ref }}</a> {{ t(loan.borrower_name) }}<br><small>{{ t(why) }}</small></td></tr>{% endfor %}
+</table></div></details>
+<p class="help">{{ t("Only Confirmed green loans count: a green result with every document checked by the bank (JNGT FAQs 2.5, p.5; 3.8, p.9). Stock uses the amount granted until balances come from your core banking system. Whether the CBJ's flow means new lending or the change in stock: Not found.") }}</p></section>
 {% else %}<p class="mute">{{ t("Enter your bank's total credit facilities, check the figures, then download the filled CBJ workbook.") }}</p>
 <section class="card"><details><summary>{{ t("How the numbers get here") }}</summary>
 <div class="issue"><span class="ic">1</span><div><b>{{ t("Every loan is screened") }}</b><br><small>{{ t("Borrower link or officer entry: Green, Amber, Red, Out of scope") }}</small></div></div>
@@ -64,7 +73,7 @@
 <div class="cta" style="margin-top:20px"><button>{{ t("Update") }}</button>
 <a class="btn alt" href="/report/template3.xlsx?{{ q }}&bank={{ staff_bank.slug }}">{{ t("Download CBJ Annex 2") }}</a></div>
 </form>
-{% endif %}<section class="card" id="section2">{% if mvp %}<details><summary>{{ t("Section 2: other green instruments") }} <span class="pill plain">{{ t("optional") }}</span></summary>{% else %}<h2>{{ t("Section 2: other green instruments") }}</h2>{% endif %}
+<section class="card" id="section2">{% if mvp %}<details><summary>{{ t("Section 2: other green instruments") }} <span class="pill plain">{{ t("optional") }}</span></summary>{% else %}<h2>{{ t("Section 2: other green instruments") }}</h2>{% endif %}
 <p class="help">{{ t("Rows 11 and 12 ask for total green finance: the green loans above plus green bonds, sukuk and shares the bank holds (Annex 2, Template 3, note under the table). Treasury enters those here by hand. They are the bank's own declaration; the tool does not screen them.") }}</p>
 {% if items %}<div class="table"><table>
 <tr><th>{{ t("Instrument") }}</th><th>{{ t("Taxonomy basis") }}</th><th class="n">{{ t("Stock") }}</th><th class="n">{{ t("Flow") }}</th><th></th></tr>
@@ -106,21 +115,5 @@
 <section class="card"><details><summary>{{ t("Loans not counted, and why") }} ({{ excluded|length }})</summary><div class="table"><table>
 {% for loan, why in excluded %}<tr><td><a class="ref" href="/loan/{{ loan.id }}">{{ loan.bank_ref }}</a> {{ t(loan.borrower_name) }}<br><small>{{ t(why) }}</small></td></tr>{% endfor %}
 </table></div></details></section>
-{% if mvp %}<section class="card"><details><summary>{{ t("How the numbers get here") }}</summary>
-<div class="issue"><span class="ic">1</span><div><b>{{ t("Every loan is screened") }}</b><br><small>{{ t("Borrower link or officer entry: Green, Amber, Red, Out of scope") }}</small></div></div>
-<div class="issue"><span class="ic">2</span><div><b>{{ t("The officer verifies documents") }}</b><br><small>{{ t("Every document must reach grade A or B") }}</small></div></div>
-<div class="issue"><span class="ic">3</span><div><b>{{ t("The result is confirmed") if mvp else t("Credit risk signs off") }}</b><br><small>{{ t("Once every document is verified the green result is Confirmed. A second sign-off by credit risk is coming soon") if mvp else t("A second person confirms the green result. Only then is it Confirmed") }}</small></div></div>
-<div class="issue"><span class="ic">4</span><div><b>{{ t("Confirmed Green lines are added up") }}</b><br><small>{{ t("Green lines × balance, period") }} <span class="ref">{{ f.period_start }} – {{ f.period_end }}</span></small></div></div>
-<div class="issue"><span class="ic">5</span><div><b>{{ t("The bank adds its totals and files") }}</b><br><small>{{ t("Download fills the official Annex 2 workbook; the reporting officer signs off") }}</small></div></div>
-</details></section>
-<section class="card"><details><summary>{{ t("Where each cell comes from") }}</summary><div class="table"><table>
-<tr><th>{{ t("Cell") }}</th><th>{{ t("What it is") }}</th><th>{{ t("Source") }}</th></tr>
-<tr><td><span class="ref">B5</span></td><td>{{ t("Stock of taxonomy-aligned green credit facilities at period end, thousand JD") }}</td><td><span class="pill green">{{ t("Automatic") }}</span><br><small>{{ t("Σ Green lines × outstanding balance of Confirmed loans. Balance = loan amount until the bank's loan export is uploaded.") }}</small></td></tr>
-<tr><td><span class="ref">C5</span></td><td>{{ t("B5 as % of total credit facilities") }}</td><td><span class="pill amber">{{ t("Bank provides") }}</span><br><small>{{ t("Total credit facilities, from finance (form below)") }}</small></td></tr>
-<tr><td><span class="ref">B6</span></td><td>{{ t("Semi-annual flow of aligned green facilities, thousand JD") }}</td><td><span class="pill green">{{ t("Automatic") }}</span><br><small>{{ t("Confirmed Green loans granted in the half-year. Whether CBJ means new lending or change in stock: Not found.") }}</small></td></tr>
-<tr><td><span class="ref">C6</span></td><td>{{ t("B6 as % of total credit facilities") }}</td><td><span class="pill amber">{{ t("Bank provides") }}</span></td></tr>
-<tr><td><span class="ref">B11–B12</span></td><td>{{ t("Total green finance: green loans plus green bonds, sukuk and shares (stock, flow)") }}</td><td><span class="pill amber">{{ t("Bank provides") }}</span><br><small>{{ t("B5 and B6 plus the instruments treasury enters in Section 2 below. Blank until at least one is entered.") }}</small></td></tr>
-<tr><td><span class="ref">C11–C12</span></td><td>{{ t("B11–B12 as % of total assets") }}</td><td><span class="pill amber">{{ t("Bank provides") }}</span><br><small>{{ t("Total assets, from finance (form below)") }}</small></td></tr>
-</table></div><p class="help">{{ t("Cells from the official CBJ Annex 2 workbook, sheet \"Green Finance Report\". Introduction sheet C15 = bank name, C20 = report date.") }}</p></details></section>
 {% endif %}
 {% endblock %}

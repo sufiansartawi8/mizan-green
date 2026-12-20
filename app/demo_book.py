@@ -9,6 +9,7 @@ import random
 from datetime import date, timedelta
 
 from . import db
+from . import cbj
 from . import workspace as ws
 from .demo import EE_OK, EV_OK, RETRO_AMBER, SOLAR_OK
 from .engine import load_activities, screen
@@ -141,6 +142,7 @@ def seed_book(banks: dict, today: date | None = None) -> int:
         if stage == "live":        # second key turned; files only "approved" still wait for it
             meta["signoff"] = signoff_record(res, meta["checked"], credit, "credit",
                                              (sent + timedelta(days=8)).isoformat())
+        meta.setdefault("district", cbj.example_district(loan.governorate, len(loan.borrower_name)))
         lid = db.save(loan, res, meta)
         if not walk_in:
             db.update_meta(lid, app=lid)

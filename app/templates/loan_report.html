@@ -25,7 +25,10 @@
 
 <style>
 .rp{display:grid;gap:12px;margin-top:12px}.rp.c2{grid-template-columns:1.15fr 1fr}.rp.c3{grid-template-columns:repeat(3,1fr)}
-@media(max-width:760px){.rp.c2,.rp.c3{grid-template-columns:1fr}}
+@media screen and (max-width:760px){.rp.c2,.rp.c3{grid-template-columns:1fr}}
+.mtab td,.mtab th{font-size:13px}.mtab .card-id{font-family:var(--mono,monospace);font-size:11px;color:var(--mute,#5b6078)}
+.annexdoc{border:1px solid var(--line,#d5d8e4);border-radius:12px;padding:12px 14px;margin:10px 0;break-inside:avoid}.annexdoc .ph{margin-top:8px;border:1px dashed #b9bdd0;border-radius:8px;padding:18px;text-align:center;color:var(--mute,#5b6078);font-size:13px}
+.finding{margin:4px 0}.finding b{font-weight:600}
 .rbox{border:1px solid var(--line,#d5d8e4);border-radius:12px;padding:12px 14px}.rbox h3{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute,#5b6078)}
 .rbox table{width:100%}.rbox td,.rbox th{padding:5px 6px;font-size:14px;text-align:start;vertical-align:top;border-bottom:1px solid #eceef5}.rbox th{font-size:12px;color:var(--mute,#5b6078);font-weight:400}
 .rbox td{overflow-wrap:normal;word-break:normal;hyphens:none}.rbox .en-source{display:inline}.rres small{opacity:.85;color:#fff}
@@ -42,7 +45,7 @@
 <div class="rbox"><h3>{{ t("Subject") }}</h3><table class="kv">
 <tr><td>{{ t("Borrower") }}</td><td><b>{{ t(loan.borrower_name) }}</b> · {{ t(WHO.get(loan.borrower_type.value, loan.borrower_type.value)) }}{% if rep.depth.employees is not none %} · <bdi class="num">{{ rep.depth.employees }}</bdi> {{ t("employees") }}{% endif %}</td></tr>
 <tr><td>{{ t("Loan") }}</td><td>{{ jd(loan.amount_jod) }}</td></tr>
-<tr><td>{{ t("Location") }}</td><td>{{ t(loan.governorate) if loan.governorate else t("Not given") }}</td></tr>
+<tr><td>{{ t("Location") }}</td><td>{{ t(loan.governorate) if loan.governorate else t("Not given") }}{% if rep.district %} · {{ t(rep.district) }}{% endif %}{% if rep.pin %}<br><small>{{ t("Map pin") }} <span class="ref" dir="ltr">{{ "%.4f"|format(rep.pin.lat) }}, {{ "%.4f"|format(rep.pin.lon) }}</span></small>{% endif %}</td></tr>
 {% if rep.product %}<tr><td>{{ t("Supplier") }}</td><td>{{ (rep.product.supplier_ar if lang == 'ar' else none) or rep.product.supplier }}<br><small>{{ (rep.product.name_ar if lang == 'ar' else none) or rep.product.name }} · {{ t("product record of") }} <span class="ref">{{ rep.product.on_file }}</span></small></td></tr>{% endif %}
 <tr><td>{{ t("Taxonomy activity") }}</td><td>{% if act %}{{ aname(act) }}<br><small class="ref">{{ act.source_ref }}</small>{% else %}{{ t(res.activity_name) }}{% endif %}</td></tr>
 </table></div>
@@ -57,35 +60,60 @@
 <div class="rp c3">
 {% for x in rep.three %}{% set p = rep.parts[loop.index0] %}<div class="rbox"><h3>{{ loop.index }} · {{ t(x.title) }}</h3>
 <div class="rbig"><span class="pill {{ x.css }}">{{ t(x.value) }}</span></div>
-<small>{% if x.total %}<bdi class="num">{{ x.met }} / {{ x.total }}</bdi> {{ t("answers in favour") }}<br>{% for s in ("Ready", "Waiting", "Confirmed") %}{% if p[s] %}<bdi class="num">{{ p[s] }}</bdi> {{ t(s) }} {% endif %}{% endfor %}{% else %}{{ t(x.scope) }}{% endif %}</small></div>{% endfor %}
+<small>{% if x.total %}<bdi class="num">{{ x.met }} / {{ x.total }}</bdi> {{ t("answers in favour") }}<br>{% for s in ("Ready", "Waiting", "Confirmed") %}{% if p[s] %}<bdi class="num">{{ p[s] }}</bdi> {{ t(s) }} {% endif %}{% endfor %}{% elif rep.btype == 'individual' and loop.index == 3 %}{{ t("Not asked of individuals") }}{% else %}{{ t(x.scope) }}{% endif %}</small></div>{% endfor %}
 </div>
 
 <div class="rp c2">
 <div class="rbox">{% if rep.against %}<h3>{{ t("What stops it") }}</h3><table>
 {% for r in rep.against %}<tr><td>{{ t(r.message) }}</td><td><small class="ref">{{ r.source }}</small></td></tr>{% endfor %}</table>
 {% else %}<h3>{{ t("What supports the result") }}</h3><table>
-{% for r in rep.supports %}<tr><td><span class="en-source" title="{{ r.question }}">{{ r.question|truncate(60, False, "…", 5) }}</span> <b>{{ t(r.answer) }}</b> · <small>{{ t(r.evidence.group) }}</small></td><td><small class="ref">{{ r.source }}</small> <a class="ref" href="#annex-{{ r.annex }}"><small>{{ t("Full rule text") }}</small></a></td></tr>{% endfor %}</table>{% endif %}</div>
+{% for r in rep.supports %}<tr><td><span class="en-source" title="{{ r.question }}">{{ r.question|truncate(60, False, "…", 5) }}</span> <b>{{ t(r.answer) }}</b><br><small>{{ t(r.evidence.group) }} · <a class="ref" href="#annex-{{ r.annex }}">{{ t("Full rule text") }}</a></small></td></tr>{% endfor %}</table>
+<p class="help"><small>{{ t("Page references for every line are in Annex 1 and 2.") }}</small></p>{% endif %}</div>
 <div class="rbox"><h3>{{ t("What is waiting") }}</h3>
-{% if rep.waiting %}<table><tr><th>{{ t("Document") }}</th><th>{{ t("From") }}</th><th>{{ t("When") }}</th></tr>
-{% for o in rep.waiting %}<tr><td>{{ t(o.label) }}</td><td>{{ t(o.who) }}</td><td style="min-width:6.5em">{{ t(o.when) }}</td></tr>{% endfor %}</table>
+{% if rep.waiting %}<table>
+{% for o in rep.waiting %}<tr><td>{{ t(o.label) }}<br><small>{{ t("From") }}: {{ t(o.who) }} · {{ t(o.when) }}</small></td></tr>{% endfor %}</table>
 {% else %}<p>{{ t("Nothing is waiting.") }}</p>{% endif %}
 <p style="margin:8px 0 0">{{ t("Still needed from the borrower") }}: <b><bdi class="num">{{ rep.borrower_owes }}</bdi></b></p>
 <p class="help">{{ t("The timing is our method, in draft.") }}</p></div>
 </div>
 
+{% if rep.dnsh %}<h2 style="margin-top:22px">{{ t("Site and environment") }}</h2>
 <div class="rp c2">
-<div class="rbox"><h3>{{ t("Location screen") }}{% if loan.governorate %} · {{ t(loan.governorate) }}{% endif %}</h3>
-{% if rep.hazard %}{% for h in rep.hazard.rows if h.level in ('HIG', 'MED', 'LOW') %}<span class="pill plain {{ 'red' if h.level == 'HIG' else ('amber' if h.level == 'MED' else '') }}">{{ t(h.name) }}: {{ t(h.title) }}</span> {% endfor %}
-<p class="help"><small class="ref">{{ rep.hazard.source }} · {{ t("retrieved") }} {{ rep.hazard.retrieved }}{% if not rep.hazard.live %} ({{ t("stored copy") }}){% endif %}</small></p>
-{% else %}<p>{{ t("No location screen was run for this loan.") }}</p>{% endif %}
-{% if rep.areas %}<p>{% if rep.areas.here %}{{ t("Listed in this governorate:") }} <b>{{ rep.areas.here|join(", ") }}</b>{% else %}{{ t("The list places no reserve in this governorate.") }}{% endif %}</p>{% endif %}
-<p class="help">{{ t("Governorate level, a first screen only. Details in Annex 2.") }}</p></div>
-<div class="rbox"><h3>{{ t("Regulatory reporting") }}</h3><table class="kv">
+<div class="rbox"><h3>{{ t("Map check at the pin") }}</h3>
+{% if rep.site and not rep.site_loaded %}<p>{{ t("The map layers are not loaded on this server, so the pin was not checked.") }}</p>
+{% elif rep.site %}{% set sf = rep.site.findings %}
+{% if sf %}{% for f in sf %}<p class="finding"><span class="pill plain amber">{{ t("Finding") }}</span> {{ t(f.text) }} <small class="ref">· Box {{ f.box }}</small></p>{% endfor %}
+{% else %}<p><span class="pill plain green">{{ t("No finding") }}</span> {{ t("The pin is not in or near a Key Biodiversity Area or a World Heritage site, and groundwater is not mapped as highly vulnerable there.") }}</p>{% endif %}
+<table class="kv" style="margin-top:6px">
+<tr><td>{{ t("Key Biodiversity Areas") }}</td><td>{% if rep.site.biodiversity.loaded is sameas false %}{{ t("Layer not loaded") }}{% elif rep.site.biodiversity.inside %}{{ t("Inside") }}: {{ rep.site.biodiversity.inside|map(attribute="name")|join(", ") }}{% elif rep.site.biodiversity.near %}{{ t("Near") }}: {% for a in rep.site.biodiversity.near %}{{ a.name }} ({{ a.km }} km){{ ", " if not loop.last }}{% endfor %}{% else %}{{ t("None within {n} km").replace("{n}", rep.site.near_km|int|string) }}{% endif %}</td></tr>
+<tr><td>{{ t("World Heritage sites") }}</td><td>{% if rep.site.heritage.loaded is sameas false %}{{ t("Layer not loaded") }}{% elif rep.site.heritage.within %}{{ t("Within") }}: {{ rep.site.heritage.within|map(attribute="name")|join(", ") }}{% elif rep.site.heritage.near %}{{ t("Near") }}: {% for a in rep.site.heritage.near %}{{ a.name }} ({{ a.km }} km){{ ", " if not loop.last }}{% endfor %}{% else %}{{ t("None within {n} km").replace("{n}", rep.site.near_km|int|string) }}{% endif %}</td></tr>
+<tr><td>{{ t("Groundwater") }}</td><td>{% if rep.site.groundwater_vulnerability.loaded is sameas false %}{{ t("Layer not loaded") }}{% else %}{{ t("Vulnerability") }}: {{ t(rep.site.groundwater_vulnerability.here) }}{% if rep.site.groundwater_basin and rep.site.groundwater_basin.name %} · {{ t("basin") }}: {{ rep.site.groundwater_basin.name }}{% endif %}{% endif %}</td></tr>
+</table>
+<p class="help"><small>{{ t("Demonstration map layers (Key Biodiversity Areas, UNESCO World Heritage, groundwater vulnerability by MWI and BGR, 2018). Reserve, antiquities and marine boundaries are not held yet. Information for the bank, not a pass or a fail.") }} JNGT Box 4-4, 4-5, 4-7, printed pp.19-20</small></p>
+{% else %}<p>{{ t("No map pin was dropped, so the nature, heritage and groundwater maps were not checked. Only the governorate was used.") }}</p>
+{% if rep.areas %}<p class="help">{% if rep.areas.here %}{{ t("Reserves listed in this governorate:") }} {{ rep.areas.here|join(", ") }}.{% else %}{{ t("The reserve list places none in this governorate.") }}{% endif %} <small class="ref">RSCN · {{ rep.areas.ref }}</small></p>{% endif %}{% endif %}
+</div>
+<div class="rbox"><h3>{{ t("Climate hazards") }}{% if loan.governorate %} · {{ t(loan.governorate) }}{% endif %}</h3>
+{% if rep.hazard %}{% for h in rep.hazard.rows if h.level in ('HIG', 'MED') %}<span class="pill plain {{ 'red' if h.level == 'HIG' else 'amber' }}">{{ t(h.name) }}: {{ t(h.title) }}</span> {% else %}<p>{{ t("No hazard is rated High or Medium.") }}</p>{% endfor %}
+<p class="help" style="margin-top:8px">{{ t("Low or very low") }}: {% for h in rep.hazard.rows if h.level in ("LOW", "VLO") %}{{ t(h.name) }}{{ ", " if not loop.last }}{% endfor %}.{% if rep.hazard_nodata %} {{ t("Not rated for Jordan by ThinkHazard") }}: {% for h in rep.hazard_nodata %}{{ t(h) }}{{ ", " if not loop.last }}{% endfor %}.{% endif %}<br>
+<small class="ref">{{ rep.hazard.source }} · {{ t("retrieved") }} {{ rep.hazard.retrieved }} · {{ t("governorate level, not the site") }} · JNGT Box 4-3, printed pp.18-19</small></p>
+{% else %}<p>{{ t("No governorate was given, so the climate hazard lookup was not run.") }}</p>{% endif %}
+</div></div>
+{% if rep.eia %}<div class="rbox" style="margin-top:12px"><h3>{{ t("Environmental approval") }}</h3>
+<p style="margin:0"><b>{{ t(rep.eia.headline) }}</b>{% if rep.eia.size %} · {{ t("from the quotation") }}: <bdi class="num">{{ rep.eia.size }}</bdi>{% endif %}</p>
+<p class="help" style="margin:4px 0 0">{{ t(rep.eia.detail) }}{% if rep.eia.rule %}<br>{{ t("Rule") }}: {{ t(rep.eia.rule) }}{% endif %}<br><small class="ref">{{ rep.eia.ref }}</small></p></div>{% endif %}
+{% if rep.measures %}<div class="rbox" style="margin-top:12px"><h3>{{ t("Measures where needed") }}</h3>
+{% if rep.measures.rows %}<table class="mtab"><tr><th>{{ t("Finding") }}</th><th>{{ t("What to do") }}</th><th>{{ t("Who") }}</th><th>{{ t("The bank receives") }}</th></tr>
+{% for m in rep.measures.rows %}<tr><td>{{ t(m.finding) }}<br><span class="card-id">{{ m.card }}</span></td><td>{{ t(m.measure) }}</td><td>{{ t(m.who) }}</td><td>{{ t(m.receives) }}</td></tr>{% endfor %}</table>
+{% if rep.measures.info %}<p class="help" style="margin-top:6px">{{ t("Also rated High or Medium, nothing asked for a rooftop") }}: {% for x in rep.measures.info %}{{ t(x) }}{{ ", " if not loop.last }}{% endfor %}.</p>{% endif %}
+<p class="help"><small>{{ t(rep.measures_status) }}</small></p>
+{% else %}<p>{{ t(rep.measures.note) if rep.measures.note else t("No finding needs a measure.") }}</p>{% endif %}</div>{% endif %}
+{% endif %}
+<div class="rbox" style="margin-top:12px"><h3>{{ t("Regulatory reporting") }}</h3><table class="kv">
 <tr><td>{{ t("Counts in Template 3") }}</td><td>{% if rep.confirmed %}<b>{{ jd(rep.green_jod) }}</b> · {{ t("Green loan, every document verified by the bank") }}{% else %}<b>{{ jd(0) }}</b> · {{ t("Counted only when the result is Green and the bank has verified every document") }}{% endif %}<br><small class="ref">JNGT FAQs 2.5, p.5; 3.8, p.9</small></td></tr>
-<tr><td>{{ t("Rule status") }}</td><td>{{ t("Draft rules, not yet signed off against the taxonomy PDF") if rep.draft else t("Verified against the taxonomy PDF") }}</td></tr>
+{% if loan.cbj_sector %}<tr><td>{{ t("CBJ sector") }}</td><td>{{ t(loan.cbj_sector) }}</td></tr>{% endif %}
 {% if rep.declaration %}<tr><td>{{ t("Borrower's declaration") }}</td><td>{{ rep.declaration.name }} · <span class="ref">{{ rep.declaration.at }}</span></td></tr>{% endif %}
 </table></div>
-</div>
 <p class="help" style="margin-top:12px">{{ t("This report assembles the evidence. The bank verifies it. A supplier record or a declaration is evidence on file, not a verification.") }} {{ t("Ready: evidence is on file. Waiting: a named document is still owed. Confirmed: the bank has checked it.") }}</p>
 
 <h2 id="annex-1" style="break-before:page">{{ t("Annex") }} 1 · {{ t("Green eligibility") }}</h2>
@@ -94,19 +122,7 @@
 
 <h2 id="annex-2">{{ t("Annex") }} 2 · {{ t("Do no significant harm") }}</h2>
 {% if rep.dnsh %}{{ table(rep.dnsh) }}
-{% if rep.hazard %}<h3>{{ t("Climate hazard lookup") }} · {{ t(rep.hazard.governorate) }}</h3>
-<table class="memotable"><thead><tr><th>{{ t("Hazard") }}</th><th>{{ t("Level") }}</th></tr></thead>
-{% for h in rep.hazard.rows %}<tr><td>{{ t(h.name) }}</td><td><span class="pill plain {{ 'red' if h.level == 'HIG' else ('amber' if h.level == 'MED' else '') }}">{{ t(h.title) }}</span></td></tr>{% endfor %}</table>
-<p class="help">{{ t("Levels for the whole governorate, not the site. A first screen of exposure: the borrower still states how the High and Medium hazards are addressed. It does not replace a detailed risk analysis.") }}<br>
-<small class="ref">{{ rep.hazard.source }} · <a href="{{ rep.hazard.url }}" dir="ltr">{{ rep.hazard.url }}</a> · {{ t("retrieved") }} {{ rep.hazard.retrieved }}{% if not rep.hazard.live %} ({{ t("stored copy") }}){% endif %} · {{ rep.hazard.ref }}</small></p>
-{% elif rep.dnsh and not loan.governorate %}<p class="help">{{ t("No governorate was given, so the climate hazard lookup was not run.") }}</p>{% endif %}
-{% if rep.areas %}<h3>{{ t("Protected areas to check") }}</h3>
-<p>{% if rep.areas.here %}{{ t("Listed in this governorate:") }} <b>{{ rep.areas.here|join(", ") }}</b>.{% elif loan.governorate %}{{ t("The list places no reserve in this governorate.") }}{% endif %}
-{{ t("Reserves the list gives no governorate for:") }} {{ rep.areas.unplaced|join(", ") }}.</p>
-<p class="help">{{ t("A list of names, not a map check. UNESCO sites, Key Biodiversity Areas and marine areas are not in the list yet.") }}<br>
-<small class="ref"><a href="{{ rep.areas.source }}" dir="ltr">{{ rep.areas.source }}</a> · {{ t("retrieved") }} {{ rep.areas.retrieved }} · {{ rep.areas.ref }}</small></p>{% endif %}
-{% if rep.eia %}<h3>{{ t("Environmental impact assessment") }} · {{ t(rep.eia.headline) }}</h3>
-<p>{{ t(rep.eia.detail) }}</p><p class="help"><small class="ref">{{ rep.eia.ref }} · JNGT Box 4-7, printed p.20</small></p>{% endif %}
+{% if rep.hazard %}<p class="help">{{ t("Climate hazards, map check, environmental approval and measures: see Site and environment above.") }}</p>{% endif %}
 {% else %}<p>{{ t("Not applicable") }}</p>{% endif %}
 
 <h2 id="annex-3">{{ t("Annex") }} 3 · {{ t("Minimum social safeguards") }}</h2>
@@ -120,6 +136,15 @@
 {% if rep.outstanding %}<h2>{{ t("Annex") }} 4 · {{ t("Documents: on file and still due") }}</h2>
 <table class="memotable"><thead><tr><th>{{ t("Document") }}</th><th>{{ t("From") }}</th><th>{{ t("When") }}</th><th>{{ t("Status") }}</th></tr></thead>
 {% for o in rep.outstanding %}<tr><td>{{ t(o.label) }}</td><td>{{ t(o.who) }}</td><td>{{ t(o.when) }}</td><td><span class="s3 {{ o.simple }}">{{ t(o.simple) }}</span><br><small>{{ t(o.status) }}</small></td></tr>{% endfor %}</table>{% endif %}
+
+{% if rep.annex_docs %}<h2 id="annex-5" style="break-before:page">{{ t("Annex") }} 5 · {{ t("Supplier and borrower documents") }}</h2>
+<p class="help">{{ t("Each document on file is attached below, in the order of the list in Annex 4.") }}</p>
+{% for d in rep.annex_docs %}<div class="annexdoc"><p class="kicker" style="margin:0">{{ t("Annex") }} 5.{{ d.no }}</p><b>{{ t(d.title) }}</b><br>
+{% if d.kind == 'supplier' %}<small>{{ t("From") }} {{ d["from"] }} · {{ d.product }} · {{ t("product record of") }} <span class="ref">{{ d.on_file }}</span></small>
+<div class="ph">{{ t("Example supplier. In the live service the supplier's file, held on Ishara, is attached here.") }}</div>
+{% else %}<small>{{ t("Uploaded by the borrower") }} · <bdi class="file">{{ d.file.filename }}</bdi> · <span class="ref">{{ (d.file.uploaded_at or '')[:10] }}</span></small>
+<div class="ph"><a href="/upload/{{ d.file.id }}" target="_blank" rel="noopener">{{ t("Open the uploaded file") }}</a></div>{% endif %}
+</div>{% endfor %}{% endif %}
 
 <p class="help">{{ t("Screened against the Jordan National Green Taxonomy (January 2026). Demo build. A screening record, not a credit decision.") }}</p>
 </article>
