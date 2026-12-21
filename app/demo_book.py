@@ -92,6 +92,23 @@ def _build(kind: str, rnd: random.Random) -> tuple[str, float, dict]:
     return "construction.building_retrofit", rnd.choice([38000, 55000, 84000, 110000]), a
 
 
+# Example CBJ placement (Annex 2, Template 1 columns A and B) for the fictional loan book. Businesses rotate through a few
+# plausible sub-sectors; individuals follow cbj.sector_for (our draft). Electric cars have no CBJ sub-row (only fuel and hybrid).
+SME_PLACES = [("Industrial sector", "Food and beverage"), ("Industrial sector", "Plastic Products"),
+              ("General Trading sector", "Food Trading"), ("Tourism, Hotels and Restaurants", "Hotels, Restaurants, and Amusement Parks"),
+              ("Industrial sector", "Miscellaneous Industries"), ("Services and Public Facilities", "Educational, Healthcare, and Cultural Institutions")]
+
+
+def _cbj_place(i: int, btype: str, act_id: str, answers: dict) -> tuple[str | None, str | None]:
+    from . import cbj
+    if btype == "individual":
+        sector = cbj.sector_for(btype, act_id, None)
+        if sector == "Cars Financing":
+            return sector, ("Including: Hybrid cars" if "Hybrid" in str(answers.get("powertrain") or "") else None)
+        return sector, "Personal Loans"
+    return SME_PLACES[i % len(SME_PLACES)]
+
+
 def seed_book(banks: dict, today: date | None = None) -> int:
     rnd = random.Random(2026)
     today = today or date.today()
@@ -112,8 +129,10 @@ def seed_book(banks: dict, today: date | None = None) -> int:
         granted = sent + timedelta(days=12) if stage == "live" else today
         walk_in = i % 5 == 4
         ref = f"{banks[slug]['ref_prefix']}-{sent:%y%m%d}-{''.join(rnd.choice('23456789ABCDEFGHJKMNPQRSTUVWXYZ') for _ in range(4))}"
+        sector, section = _cbj_place(i, btype, act_id, answers)
         loan = LoanRequest(bank_ref=ref, borrower_name=name, borrower_type=btype, activity_id=act_id, amount_jod=amount,
-                           governorate=rnd.choice(GOVS), purpose=purpose, granted_on=min(granted, today), answers=answers)
+                           governorate=rnd.choice(GOVS), purpose=purpose, granted_on=min(granted, today), answers=answers,
+                           cbj_sector=sector, cbj_section=section)
         res = screen(loan)
         docs = documents(acts[act_id], res, {})
         ticket = {"live": "approved", "approved": "approved", "review": "in_review", "docs": "docs_missing",

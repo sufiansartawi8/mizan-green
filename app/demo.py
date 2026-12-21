@@ -155,14 +155,14 @@ def seed_if_empty() -> int:
     bank_files = [
         # Done-when check 1: solar with the grid approval still missing -> Provisional Green + condition
         (LoanRequest(bank_ref=f"DB-{stamp}-101", borrower_name="Zarqa Print House", borrower_type="sme",
-                     activity_id="energy.solar_pv", amount_jod=42000, governorate="Zarqa", granted_on=today,
+                     cbj_sector="Industrial sector", cbj_section="Paper and Paper Products", activity_id="energy.solar_pv", amount_jod=42000, governorate="Zarqa", granted_on=today,
                      answers={**SOLAR_OK, "capacity_kwp": 70, "annual_generation_kwh": 115000,
                               "grid_permit": None, "mss_ok": None}), "2026-12-13T09:12:00+00:00"),
-        (LoanRequest(bank_ref=f"DB-{stamp}-102", borrower_name="Lina H. (electric car)", borrower_type="individual",
+        (LoanRequest(bank_ref=f"DB-{stamp}-102", borrower_name="Lina H. (electric car)", borrower_type="individual", cbj_sector="Cars Financing",
                      activity_id="transport.passenger_vehicles", amount_jod=26000, governorate="Amman",
                      granted_on=today, answers={**EV_OK, "mss_ok": None}), "2026-12-13T10:40:00+00:00"),
         # Done-when check 2: hybrid -> Red with the electric alternative (not sent: nothing to offer)
-        (LoanRequest(bank_ref=f"DB-{stamp}-103", borrower_name="Omar K. (hybrid car)", borrower_type="individual",
+        (LoanRequest(bank_ref=f"DB-{stamp}-103", borrower_name="Omar K. (hybrid car)", borrower_type="individual", cbj_sector="Cars Financing", cbj_section="Including: Hybrid cars",
                      activity_id="transport.passenger_vehicles", amount_jod=23000, governorate="Irbid",
                      granted_on=today, answers={**EV_OK, "powertrain": "Hybrid (HEV)", "mss_ok": None}), None),
     ]
@@ -182,7 +182,7 @@ def seed_if_empty() -> int:
         if who:
             ws.log(slug, lid, who, "officer", "Ticket → In review")
     # Duplicate-asset example: a second request at the same bank for the car DEMO-04 already financed.
-    dup = LoanRequest(bank_ref=f"DB-{stamp}-104", borrower_name="Personal car loan, BEV (second request)",
+    dup = LoanRequest(bank_ref=f"DB-{stamp}-104", borrower_name="Personal car loan, BEV (second request)", cbj_sector="Cars Financing",
                       borrower_type="individual", activity_id="transport.passenger_vehicles", amount_jod=27500,
                       governorate="Capital Governorate", granted_on=today, answers=EV_OK, asset_id=DEMO_VIN.lower())
     lid = db.save(dup, screen(dup), {"bank": "demo-bank", "channel": "officer", "ticket": "in_review"})
