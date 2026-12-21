@@ -6,6 +6,8 @@ its question, answer, evidence source, status and printed page. Nothing is decid
 """
 from __future__ import annotations
 
+import re
+
 from . import dnsh_tools, eia, location_screen, mitigation, safeguards, suppliers
 from . import evidence_sources as es
 from .engine import SC_KINDS, three
@@ -25,6 +27,14 @@ def supplier_doc_keys(loan: LoanRequest, res: ScreeningResult) -> set[str]:
     """Checklist documents that the supplier's product record says the supplier provides."""
     product, _ = suppliers.filled(loan.answers, res.activity_id)
     return {doc_key(d) for d in product["documents"]} if product else set()
+
+
+def sc_ref(act: Activity | None) -> str:
+    """Short JNGT reference for the activity's technical screening criteria, e.g. 'JNGT s.4.6, Activity 1, p.74'."""
+    if not act:
+        return "JNGT"
+    m = re.search(r"(s\.[\d.]+)\s+[^,]*,\s*(Activity \d+),(?:\s*Green [A-Z],)?\s*printed (pp?\.[\d-]+)", act.source_ref or "")
+    return f"JNGT {m.group(1)}, {m.group(2)}, {m.group(3)}" if m else (act.source_ref or "JNGT").split("(PDF")[0].strip(" ,")
 
 
 def build(loan: LoanRequest, res: ScreeningResult, act: Activity | None, state=None, green_jod: float = 0.0,
@@ -96,7 +106,7 @@ def build(loan: LoanRequest, res: ScreeningResult, act: Activity | None, state=N
             annex_docs.append({"no": len(annex_docs) + 1, "title": docs[key].label if key in docs else key, "from": "Borrower upload",
                                "file": f, "kind": "upload"})
     return {
-        "three": three(res), "green": green, "dnsh": dnsh, "mss": mss, "counts": [c for c in counts if c[1]], "lines": len(every),
+        "three": three(res), "sc_ref": sc_ref(act), "green": green, "dnsh": dnsh, "mss": mss, "counts": [c for c in counts if c[1]], "lines": len(every),
         "outstanding": out_all, "waiting": waiting, "simple": simple,
         "borrower_owes": sum(1 for o in waiting if o["who"] == "Borrower"),
         "parts": [part(green), part(dnsh), part(mss)],
