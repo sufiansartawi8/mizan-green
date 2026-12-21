@@ -717,3 +717,17 @@ table.t3 input{max-width:160px;text-align:end}
 .hometrust div{display:flex;flex-direction:column;gap:4px}.hometrust img{width:34px;height:34px}
 @media(max-width:700px){.homelines{gap:8px}.hline{padding:14px 6px}.hline img{width:40px;height:40px}.hline b{font-size:13.5px}
   .homehow ol,.hometrust{grid-template-columns:1fr}}
+/* 21 Dec: desktop home uses the full width */
+@media(min-width:900px){
+  .heropanel.home2{padding:64px 64px;gap:48px;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)}
+  .heropanel.home2 .herotext{max-width:640px}
+  .heropanel.home2 h1{font-size:56px}
+  .heropanel.home2 p{font-size:18px}
+  .heropanel.home2 .herocta .btn{padding:14px 26px;font-size:16px}
+  .home2 .phone{width:290px;transform:rotate(-2deg)}
+  .homelines{gap:18px;margin-bottom:44px}.hline{flex-direction:row;text-align:start;gap:16px;padding:22px 24px}
+  .hline img{width:56px;height:56px}.hline b{font-size:17px;display:block}.hline small{display:block}
+  .homehow h2{font-size:28px;margin-bottom:18px}.homehow ol{gap:18px;margin-bottom:44px}.homehow li{padding:26px}
+  .hometrust{padding:36px 40px;gap:36px}
+}
+.hline span.ht{display:flex;flex-direction:column}

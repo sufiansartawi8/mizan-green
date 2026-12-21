@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% block mainclass %}wide{% endblock %}
 {% block body %}
 <section class="heropanel home2"><div class="herotext">
 <p class="eyebrow">{{ t("Green loans in Jordan") }}</p>
@@ -17,9 +18,9 @@
 </section>
 
 <section class="homelines" aria-label="{{ t("What you can finance") }}">
-<a href="/apply?activity=transport.passenger_vehicles" class="hline"><img src="/static/icons/automobile.png" alt=""><b>{{ t("Electric car") }}</b><small>{{ t("Available now") }}</small></a>
-<a href="/apply?activity=energy.solar_pv" class="hline"><img src="/static/icons/sun.png" alt=""><b>{{ t("Solar panels") }}</b><small>{{ t("Available now") }}</small></a>
-<a href="/apply?activity=construction.ee_equipment" class="hline"><img src="/static/icons/light_bulb.png" alt=""><b>{{ t("Energy-saving equipment") }}</b><small>{{ t("Draft, not yet offered") }}</small></a>
+<a href="/apply?activity=transport.passenger_vehicles" class="hline"><img src="/static/icons/automobile.png" alt=""><span class="ht"><b>{{ t("Electric car") }}</b><small>{{ t("Available now") }}</small></span></a>
+<a href="/apply?activity=energy.solar_pv" class="hline"><img src="/static/icons/sun.png" alt=""><span class="ht"><b>{{ t("Solar panels") }}</b><small>{{ t("Available now") }}</small></span></a>
+<a href="/apply?activity=construction.ee_equipment" class="hline"><img src="/static/icons/light_bulb.png" alt=""><span class="ht"><b>{{ t("Energy-saving equipment") }}</b><small>{{ t("Draft, not yet offered") }}</small></span></a>
 </section>
 
 <section class="homehow">
