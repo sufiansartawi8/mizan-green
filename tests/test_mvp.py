@@ -15,7 +15,7 @@ def test_mvp_hides_extras_and_keeps_the_main_path(tmp_path, monkeypatch):
         assert "How it works for banks" not in home and 'href="/dashboard"' in home      # home is for users; banks use the top tab
         files = {l.bank_ref: l.id for l, _, _ in db.all_files()}
         page = c.get(f"/loan/{files['DEMO-01']}").text
-        assert "Green eligibility" in page and "Do no significant harm" in page and "Documents" in page
+        assert "Substantial contribution" in page and "Do No Significant Harm (DNSH)" in page and "Documents" in page
         for gone in ("Second sign-off</h2>", "Split this loan into lines", 'id="asset"', "Save and send to credit risk"):
             assert gone not in page, gone
         assert "Coming soon" in page and "Second sign-off by credit risk" in page

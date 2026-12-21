@@ -94,7 +94,7 @@ def asked(act: Activity) -> list[InputField]:
 
 
 def three_results(results: list[CriterionResult], fail_modes: dict[str, str]) -> tuple[str, str, str]:
-    """Green eligibility of the asset (traffic light), DNSH of the asset (yes/no), minimum
+    """Substantial contribution of the asset (traffic light), DNSH of the asset (yes/no), minimum
     social safeguards of the company (yes/no). 'open' = an answer is still missing;
     'na' = nothing to check (safeguards for an individual or household)."""
     sc = [r for r in results if r.kind in SC_KINDS]
@@ -337,10 +337,10 @@ def three(res: ScreeningResult) -> list[dict]:
         rs = [r for r in res.results if r.kind in kinds]
         return sum(1 for r in rs if r.passed), len(rs)
     person = res.borrower_type == "individual"
-    rows = [("Green eligibility", "Is the project green?", "The asset financed", ELIG_LABEL[elig], SC_KINDS, ""),
-            ("Do no significant harm", "Does it avoid harming the environment?", "The asset financed", YES_NO[dnsh],
+    rows = [("Substantial contribution", "Is the project green?", "The asset financed", ELIG_LABEL[elig], SC_KINDS, ""),
+            ("Do No Significant Harm (DNSH)", "Does it avoid harming the environment?", "The asset financed", YES_NO[dnsh],
              ("dnsh",), ""),
-            ("Minimum social safeguards", "Does the company respect labour and safety law?", "The company",
+            ("Minimum Social Safeguards (MSS)", "Does the company respect labour and safety law?", "The company",
              YES_NO[mss], ("mss",), "")]
     out = []
     for title, plain, scope, (value, css), kinds, note in rows:

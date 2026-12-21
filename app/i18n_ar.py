@@ -1272,7 +1272,7 @@ AR = {
     "Loan origination system (LOS)": "نظام منح القروض (LOS)", "Core banking system": "النظام المصرفي الأساسي",
     "This list is a placeholder until banks tell us which systems they run. No connector to any of them is built yet.": "هذه القائمة مؤقتة إلى أن تخبرنا البنوك بالأنظمة التي تستخدمها. لم يُبنَ أي ربط مع أي منها بعد.",
     "Screening API for the bank's system": "واجهة الفحص لنظام البنك",
-    "The bank's system sends one loan request and receives the three results: green eligibility, do no significant harm, and minimum social safeguards. Nothing is saved by this call.": "يرسل نظام البنك طلب قرض واحدًا ويستلم النتائج الثلاث: الأهلية الخضراء، وعدم الإضرار الجسيم، والضمانات الاجتماعية الدنيا. لا يُحفظ شيء في هذا الاستدعاء.",
+    "The bank's system sends one loan request and receives the three results: substantial contribution, Do No Significant Harm (DNSH) and Minimum Social Safeguards (MSS). Nothing is saved by this call.": "يرسل نظام البنك طلب قرض واحدًا ويستلم النتائج الثلاث: المساهمة الجوهرية، وعدم الإضرار الجسيم (DNSH)، والحد الأدنى من الضمانات الاجتماعية (MSS). لا يُحفظ شيء في هذا الاستدعاء.",
     "Example build: open endpoint, no key. A pilot adds a key per bank and the field mapping for the bank's system.": "نسخة تجريبية: واجهة مفتوحة بلا مفتاح. في المرحلة التجريبية يُضاف مفتاح لكل بنك ومطابقة الحقول مع نظام البنك.",
     "Changed how the bank connects": "تغيير طريقة ربط البنك", "Save": "حفظ",
 }

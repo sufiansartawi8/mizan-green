@@ -1,6 +1,6 @@
 <section class="card scorecard">
 <h2>{{ t("Your result") }}</h2>
-<p style="margin:0 0 4px"><span class="pill {{ 'insufficient_information' if state.status == 'unknown' else (state.potential if ok else ('red' if v == 'red' else 'out_of_scope')) }}">{% if state.status == 'unknown' %}{{ t("Requiring further evidence: your bank decides") }}{% elif ok and state.potential == 'green' %}{{ t("Eligible for a green loan") }}{% elif ok %}{{ t("Eligible as a transition (Amber) project") }}{% elif v == 'red' %}{{ t("Not eligible as green") }}{% elif v == 'out_of_scope' %}{{ t("Not a green project") }}{% else %}{{ t("Answer the open questions to see if it qualifies") }}{% endif %}</span></p>
+<p style="margin:0 0 4px"><span class="pill {{ 'insufficient_information' if state.status == 'unknown' else (state.potential if ok else ('red' if v == 'red' else 'out_of_scope')) }}">{% if state.status == 'unknown' %}{{ t("Requiring further evidence: your bank decides") }}{% elif ok and state.potential == 'green' %}{{ t("Taxonomy-aligned (Green), subject to conditions") }}{% elif ok %}{{ t("Transition activity (Amber)") }}{% elif v == 'red' %}{{ t("Not aligned (Red)") }}{% elif v == 'out_of_scope' %}{{ t("Not covered by the JNGT") }}{% else %}{{ t("Answer the open questions to see if it qualifies") }}{% endif %}</span></p>
 {% from "_three.html" import three_results with context %}{{ three_results(res, True, mvp) }}
 {% if mvp %}
 {% set stops = res.results|selectattr("passed", "sameas", false)|list %}
