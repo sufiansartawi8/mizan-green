@@ -455,16 +455,44 @@ GRID_EF_SOURCE = os.environ.get("GRID_EF_SOURCE") or (
     f"{_EF['verification']['status'].upper()}: {_EF['source_ref']}")
 
 
+PV_YIELD = _PARAMS["pv_yield_kwh_per_kwp_year"]
+NO_IMPACT = {
+    "transport.passenger_vehicles": "Not estimated. It needs the distance driven a year and the car's electricity use per km; "
+                                    "neither is asked, and a Jordan average distance was Not found.",
+    "transport.road_freight": "Not estimated. It needs the distance and load a year; neither is asked.",
+}
+
+
 def impact(loan: LoanRequest) -> dict:
+    """Estimated energy and emissions a year. An estimate for the bank's own reporting; Template 3 asks for none."""
     a = loan.answers
+    basis = "From the quotation"
     kwh = a.get("annual_generation_kwh") or a.get("annual_saving_kwh")
     if not kwh and a.get("baseline_kwh") and a.get("energy_reduction_pct"):
         kwh = float(a["baseline_kwh"]) * float(a["energy_reduction_pct"]) / 100
+        basis = "Baseline use x the reduction on the energy assessment"
+    kwp = a.get("capacity_kwp")
+    if not kwh and kwp not in (None, ""):
+        try:
+            kwh = float(kwp) * float(PV_YIELD["value"])
+            basis = f"Estimate: {float(kwp):g} kWp x {PV_YIELD['value']:,} kWh per kWp a year (Jordan average)"
+        except (TypeError, ValueError):
+            kwh = None
     if not kwh:
         return {}
-    out = {"kwh": float(kwh)}
+    out = {"kwh": float(kwh), "basis": basis}
+    if basis.startswith("Estimate"):
+        out["yield_source"] = PV_YIELD["source_ref"]
+    try:
+        if kwp not in (None, "") and basis == "From the quotation" and a.get("annual_generation_kwh"):
+            out["per_kwp"] = round(float(kwh) / float(kwp))
+            out["yield_avg"] = PV_YIELD["value"]
+            out["yield_source"] = PV_YIELD["source_ref"]
+    except (TypeError, ValueError, ZeroDivisionError):
+        pass
     if GRID_EF:
         out["tco2e"] = round(float(kwh) * float(GRID_EF) / 1000, 1)
+        out["ef"] = float(GRID_EF)
         out["ef_source"] = GRID_EF_SOURCE
     return out
 
@@ -1077,6 +1105,8 @@ def _report_page(request: Request, loan, res, meta, back: str, staff: bool):
     act = activity_of(res)
     ctx = {"loan": loan, "res": res, "act": act, "meta": meta, "state": _state(loan.id, res, meta),
            "today": date.today().isoformat(), "back": back}
+    ctx["impact"] = impact(loan)
+    ctx["no_impact"] = NO_IMPACT.get(res.activity_id) if not ctx["impact"] else None
     ctx["rep"] = loan_report.build(loan, res, act, ctx["state"], aligned_amount(loan, res), meta.get("mss_held", []), db.uploads_for(loan.id), meta)
     return _staff(request, "loan_report.html", ctx, lock=meta.get("bank")) if staff \
         else templates.TemplateResponse(request, "loan_report.html", ctx)

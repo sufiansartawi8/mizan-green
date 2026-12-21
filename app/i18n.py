@@ -381,6 +381,7 @@ AR.update({
 # 14 Dec: hand-written Arabic (app/i18n_ar.py) overrides the machine drafts above, then one
 # glossary pass keeps the terms the same on every screen.
 from .i18n_ar import AR as _HAND, PATTERNS  # noqa: E402
+from . import i18n_ar_audit  # noqa: E402,F401  (adds to _HAND and PATTERNS)
 
 AR.update(_HAND)
 _TERMS = [("القالب", "النموذج"), ("اللون الكهرماني", "كهرماني"), ("«Demo Bank»", "البنك التجريبي"), ("Demo Bank", "البنك التجريبي"),

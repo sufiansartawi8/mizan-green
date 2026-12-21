@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ t("Registered suppliers") }} · {{ t(BRAND) }}{% endblock %}
 {% block body %}
-{% set LT = {"transport.passenger_vehicles": "Electric cars", "energy.solar_pv": "Solar PV", "construction.ee_equipment": "Energy-saving equipment"} %}
+{% set LT = {"transport.passenger_vehicles": "Electric cars", "energy.solar_pv": "Solar PV", "construction.ee_equipment": "Energy-saving equipment", "transport.road_freight": "Trucks and fleets"} %}
 <div class="pagehead"><div><h1>{{ t("Registered suppliers") }}</h1>
 <p class="mute">{{ t("Buy from a registered supplier and the technical questions are answered for you: their product documents are already on file. Call them, get a quotation, and upload it when you start a project.") }}</p></div>
 <div class="acts"><a class="btn go" href="/apply">{{ t("Start a project") }}</a><a class="btn alt" href="#join">{{ t("Onboard your supplier") }}</a></div></div>

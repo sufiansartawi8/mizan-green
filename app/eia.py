@@ -22,6 +22,9 @@ NOT_A_SITE = ("not_listed", "No site project",
               "The regulation classifies facilities and projects on a site. A vehicle purchase is not one. "
               "No category line was found for it.")
 FIELDS = {"env_compliance"}
+FOOT_2024 = ("The 2024 consolidated tables list no Category 4 line for solar PV. Read that way, a system below 1 MW "
+             "would be Category 3 (environmental approval). Ishara applies the 1 MW rule above; the Ministry of Environment "
+             "has the final word.")
 RULE = "Solar PV: below 1 MW Category 4; 1 to 5 MW Category 3; 5 to 20 MW Category 2; above 20 MW Category 1."
 
 
@@ -44,9 +47,8 @@ def _solar(kwp) -> tuple[str, str, str]:
                 "Solar PV of 1 to 5 MW is Category 3. It needs the Ministry's environmental approval "
                 "(Art.10(a), Art.12), not an impact assessment.")
     return ("cat4", "Category 4: conditions only, no application",
-            "Solar PV below 1 MW is Category 4 in the 2020 tables (Table 4, item 19): the general environmental conditions "
-            "apply and no application is made (Art.9). The 2024 tables list no Category 4 line for PV; if they apply, it is "
-            "Category 3 (environmental approval). Ask the installer or the Ministry of Environment which one it applies.")
+            "Solar PV below 1 MW is Category 4 (Table 4, item 19): the general environmental conditions apply and no "
+            "application is made (Art.9).")
 
 
 def lookup(activity_id: str | None, answers: dict | None = None, governorate: str | None = None) -> dict | None:
@@ -61,6 +63,8 @@ def lookup(activity_id: str | None, answers: dict | None = None, governorate: st
                "Art.3 leaves the Aqaba Special Economic Zone outside Regulation 69. The zone authority's own rules apply. "
                "Which of its rules covers solar: Not found.")
     out = {"status": hit[0], "headline": hit[1], "detail": hit[2], "ref": REF}
+    if hit[0] == "cat4":
+        out["footnote"] = FOOT_2024
     if activity_id == "energy.solar_pv":
         out["rule"] = RULE
         kwp = (answers or {}).get("capacity_kwp")
