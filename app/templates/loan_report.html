@@ -101,6 +101,11 @@
 </table><p class="help" style="margin:8px 0 0"><small class="ref">CBJ Regulations No.(1)/2026, Art.11(a), 12; Annex 2, Templates (1) to (3)</small></p></div>
 </div>
 
+{% if impact or no_impact %}<div class="rbox" style="margin-top:12px"><h3>{{ t("Estimated impact a year") }}</h3>
+{% if impact %}<table class="kv kv2"><tr><td>{{ t("Energy generated or saved") }}</td><td><b><bdi class="num">{{ "{:,.0f}".format(impact.kwh) }}</bdi> kWh</b><br><small>{{ t(impact.basis) }}</small>{% if impact.per_kwp %}<br><small>{{ t("Check") }}: <bdi class="num">{{ "{:,}".format(impact.per_kwp) }}</bdi> {{ t("kWh per kWp on the quotation; Jordan average") }} <bdi class="num">{{ "{:,}".format(impact.yield_avg) }}</bdi></small>{% endif %}</td></tr>
+{% if impact.tco2e is defined %}<tr><td>{{ t("Grid emissions avoided") }}</td><td><b><bdi class="num">{{ impact.tco2e }}</bdi> tCO2e</b><br><small>kWh x <bdi class="num">{{ impact.ef }}</bdi> kgCO2e/kWh</small></td></tr>{% endif %}</table>
+<p class="help" style="margin:8px 0 0"><small>{{ t("Estimate, not measured. Template (3) asks for no impact figures; this is for the bank's own and lenders' reporting.") }} {{ t("Grid factor") }}: <span class="ref">{{ impact.ef_source }}</span>{% if impact.yield_source and not impact.per_kwp %} · <span class="ref">{{ impact.yield_source }}</span>{% endif %}</small></p>
+{% else %}<p class="help" style="margin:0">{{ t(no_impact) }}</p>{% endif %}</div>{% endif %}
 <div class="rbox nextbox">{% if rep.against %}<h3>{{ t("Conditions not met") }}</h3><ul class="plain">
 {% for r in rep.against %}<li>{{ t(r.message) }} <small class="ref">{{ r.source }}</small></li>{% endfor %}</ul>
 {% else %}<h3>{{ t("Outstanding documents") }}</h3>
@@ -133,7 +138,7 @@
 </div></div>
 {% if rep.eia %}<div class="rbox" style="margin-top:12px"><h3>{{ t("Environmental licence (Regulation 69/2020)") }}</h3>
 <p style="margin:0"><b>{{ t(rep.eia.headline) }}</b>{% if rep.eia.size %} · {{ t("from the quotation") }}: <bdi class="num">{{ rep.eia.size }}</bdi>{% endif %}</p>
-<p class="help" style="margin:4px 0 0">{{ t(rep.eia.detail) }}{% if rep.eia.rule %}<br>{{ t("Rule") }}: {{ t(rep.eia.rule) }}{% endif %}<br><small class="ref">{{ rep.eia.ref }}</small></p></div>{% endif %}
+<p class="help" style="margin:4px 0 0">{{ t(rep.eia.detail) }}{% if rep.eia.rule %}<br>{{ t("Rule") }}: {{ t(rep.eia.rule) }}{% endif %}<br><small class="ref">{{ rep.eia.ref }}</small>{% if rep.eia.footnote %}<br><small>* {{ t(rep.eia.footnote) }}</small>{% endif %}</p></div>{% endif %}
 {% if rep.measures %}<div class="rbox" style="margin-top:12px"><h3>{{ t("Mitigation required") }}</h3>
 {% if rep.measures.rows %}<table class="mtab"><tr><th>{{ t("Finding") }}</th><th>{{ t("What to do") }}</th><th>{{ t("Who") }}</th><th>{{ t("The bank receives") }}</th></tr>
 {% for m in rep.measures.rows %}<tr><td>{{ t(m.finding) }}<br><span class="card-id">{{ t("Rule") }} {{ m.card }} · {{ t("draft") }}</span></td><td>{{ t(m.measure) }}</td><td>{{ t(m.who) }}</td><td>{{ t(m.receives) }}</td></tr>{% endfor %}</table>

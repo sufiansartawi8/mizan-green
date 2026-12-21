@@ -3,6 +3,16 @@
     "value": 0.537,
     "unit": "kgCO2e/kWh",
     "source_ref": "Jordan First Biennial Transparency Report, p.13, citing 4th National Communication (2023). Factor type (operating/combined margin) and year: Not found.",
-    "verification": {"status": "draft"}
+    "verification": {
+      "status": "draft"
+    }
+  },
+  "pv_yield_kwh_per_kwp_year": {
+    "value": 1942,
+    "unit": "kWh per kWp a year",
+    "source_ref": "Jordan average practical PV potential (PVOUT) 5.32 kWh/kWp a day x 365 = 1,942. Al-Salaymeh, Ficarella et al., 'Solar energy resources in Jordan', AIMS Energy 14(3), 2026, p.530 (Global Solar Atlas data). Country average, not the site.",
+    "verification": {
+      "status": "draft"
+    }
   }
 }
