@@ -12,7 +12,7 @@
 <td><span class="pill plain {{ 'green' if r.passed else ('' if r.passed is none else 'red') }}">{{ t('Met') if r.passed else (t('Pending') if r.passed is none else t('Not met')) }}</span></td>
 <td><span class="en-source">{{ r.question }}</span><br><b>{{ t(r.answer) }}</b>{% if r.message %}<small class="bad">{{ t(r.message) }}</small>{% endif %}</td>
 <td data-l="{{ t("Evidence") }}"><span class="s3 {{ r.evidence.simple }}">{{ t(r.evidence.simple) }}</span><br><small>{{ t(r.evidence.group) }}{% if r.evidence.detail %} · {{ t(r.evidence.detail) }}{% endif %}</small></td>
-<td data-l="{{ t("Source") }}"><small class="ref">{{ r.source }}</small>{% if r.basis == 'faq' %}<br><small>{{ t("CBJ FAQ") }}</small>{% endif %}<br><small>{{ t(r.status) }}</small></td></tr>{% endfor %}
+<td data-l="{{ t("Source") }}"><small class="ref">{{ r.source }}</small>{% if r.basis == 'faq' %}<br><small>{{ t("CBJ FAQ") }}</small>{% endif %}<br><small>{{ t("Rule text") }}: {{ t(r.status) }}</small></td></tr>{% endfor %}
 </table>
 {% endmacro %}
 <div class="pagehead noprint"><div><p class="kicker"><a href="{{ back }}" class="back" style="display:inline-flex;gap:8px;align-items:center;text-decoration:none">{{ t("Back") }}</a></p></div>
@@ -26,6 +26,7 @@
 <style>
 .rp{display:grid;gap:12px;margin-top:12px}.rp.c2{grid-template-columns:1.15fr 1fr}.rp.c3{grid-template-columns:repeat(3,1fr)}
 @media screen and (max-width:760px){.rp.c2,.rp.c3{grid-template-columns:1fr}}
+@media screen and (max-width:760px){.mtab thead{display:none}.mtab,.mtab tbody,.mtab tr,.mtab td{display:block;width:auto}.mtab tr{border-top:1px solid var(--line,#d5d8e4);padding:6px 0}.mtab td{border:0;padding:2px 0}}
 .mtab td,.mtab th{font-size:13px}.mtab .card-id{font-family:var(--mono,monospace);font-size:11px;color:var(--mute,#5b6078)}
 .annexdoc{border:1px solid var(--line,#d5d8e4);border-radius:12px;padding:12px 14px;margin:10px 0;break-inside:avoid}.annexdoc .ph{margin-top:8px;border:1px dashed #b9bdd0;border-radius:8px;padding:18px;text-align:center;color:var(--mute,#5b6078);font-size:13px}
 .finding{margin:4px 0}.finding b{font-weight:600}
@@ -81,7 +82,7 @@
 {% for x in rep.three %}{% set cv = COND.get(x.value, x.value) %}<tr>
 <td><b>{{ loop.index }}. {{ t(CNAME[loop.index0]) }}</b><br><small class="cw">{{ t(CWHAT[loop.index0]) }}</small></td>
 <td><span class="cpill {{ CCSS.get(cv, '') }}">{{ t(cv) }}</span>{% if loop.index0 == 2 and not rep.depth.applies %}<br><small class="cw">{{ t("Individual borrower") }}</small>{% endif %}</td>
-<td><bdi class="num">{% if x.total %}{{ x.met }} / {{ x.total }}{% else %}–{% endif %}</bdi></td>
+<td><bdi class="num">{% if x.total %}{{ x.met }} / {{ x.total }}{% else %}–{% endif %}</bdi>{% set pw = (rep.parts[loop.index0] or {}).get('Waiting', 0) %}{% if pw and not rep.confirmed %}<br><small class="cw bad">{{ t("Based on the answers given.") }} <bdi class="num">{{ pw }}</bdi> {{ t("criteria still need evidence") }}</small>{% endif %}</td>
 <td><small class="ref">{{ CREF[loop.index0] }}</small></td></tr>{% endfor %}
 </table>
 <p class="help" style="margin:10px 0 0">{{ t("An activity is taxonomy-aligned only when all three conditions are met.") }} <small class="ref">JNGT, Glossary p.ix; JNGT FAQs 1.4, p.2</small></p></div>

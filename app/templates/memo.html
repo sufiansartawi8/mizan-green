@@ -52,7 +52,7 @@
 {% if log %}<h2>{{ t("Activity log") }}</h2>
 <table class="log">{% for e in log %}<tr><td style="white-space:nowrap" class="ref">{{ e.at[:16] }}</td><td>{{ t(e.actor) }}</td><td>{{ t(e.action) }}{% if e.detail %} · <small>{{ t(e.detail) }}</small>{% endif %}</td></tr>{% endfor %}</table>{% endif %}
 
-<div class="signoff"><div><span>{{ t(meta.verified_by) if meta.verified_by }}</span>{{ t("Documents verified by") }}</div><div><span>{{ t(meta.signoff.by) if state.status == 'confirmed' }}</span>{{ t("Green result signed off by") }}</div><div><span class="ref">{{ meta.signoff.at[:10] if state.status == 'confirmed' }}</span>{{ t("Date") }}</div></div>
+<div class="signoff"><div><span>{{ t(meta.verified_by) if meta.verified_by }}</span>{{ t("Documents verified by") }}</div><div><span>{{ t(meta.signoff.by) if state.status == 'confirmed' and meta.signoff }}</span>{{ t("Green result signed off by") }}</div><div><span class="ref">{{ meta.signoff.at[:10] if state.status == 'confirmed' and meta.signoff and meta.signoff.at }}</span>{{ t("Date") }}</div></div>
 <p class="help">{{ t("Screened against the Jordan National Green Taxonomy (January 2026). Demo build. A screening record, not a credit decision.") }}</p>
 </article>
 {% endblock %}

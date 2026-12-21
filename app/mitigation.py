@@ -17,7 +17,7 @@ HAZARD = {   # ThinkHazard code -> (card, measure, who, the bank receives, groun
            INST, "Installer note", False),
     "EH": ("D3", "Use an inverter and battery rated for the site's summer temperature. Install them shaded and ventilated.",
            "The supplier, when choosing equipment", "Datasheet showing the operating temperature range", False),
-    "WF": ("D4", "Clear vegetation around ground-mounted arrays. Fit a DC isolator that firefighters can reach.",
+    "WF": ("D4", "Fit a DC isolator that firefighters can reach. For a ground-mounted array, also clear the vegetation around it.",
            INST, "Installer note", False),
     "LS": ("D5", "Do not build arrays on unstable slopes. For a sloped site, get a short ground note.",
            "The installer or an engineer", "Installer or engineer statement", True),

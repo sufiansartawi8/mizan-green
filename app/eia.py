@@ -46,7 +46,7 @@ def _solar(kwp) -> tuple[str, str, str]:
     return ("cat4", "Category 4: conditions only, no application",
             "Solar PV below 1 MW is Category 4 in the 2020 tables (Table 4, item 19): the general environmental conditions "
             "apply and no application is made (Art.9). The 2024 tables list no Category 4 line for PV; if they apply, it is "
-            "Category 3 (environmental approval). Ask the installer or the Ministry of Environment which one it applies.")
+            "Category 3 (environmental approval). Ask the installer or the Ministry of Environment which one applies.")
 
 
 def lookup(activity_id: str | None, answers: dict | None = None, governorate: str | None = None) -> dict | None:
