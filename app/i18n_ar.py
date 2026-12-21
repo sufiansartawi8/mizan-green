@@ -2056,3 +2056,22 @@ AR.update({
     "loans": "قروض",
     "of balance": "من الرصيد",
 })
+
+# 21 Dec: factory motors and variable-speed drives under energy-saving equipment (Ishara's reading, Suf's ruling)
+AR.update({
+    "Electric motors and variable-speed drives (factory or workshop)": "محركات كهربائية ومحولات سرعة متغيرة (مصنع أو ورشة)",
+    "Motor or drive: datasheet shows one of the two highest IE classes (motors IE4 or IE5 under IEC 60034-30-1; variable-speed drives IE2 under IEC 61800-9-2)": "محرك أو محول: نشرة البيانات تبيّن إحدى أعلى فئتين من فئات IE (المحركات IE4 أو IE5 وفق IEC 60034-30-1؛ محولات السرعة المتغيرة IE2 وفق IEC 61800-9-2)",
+    "Harakeh Motors and Drives (example)": "حركة للمحركات والمحولات (مثال)",
+    "IE4 motors with variable-speed drives (IE2)": "محركات IE4 مع محولات سرعة متغيرة (IE2)",
+    "Quotation with motor and drive model numbers and rated power": "عرض سعر بأرقام طرازات المحركات والمحولات وقدرتها الاسمية",
+    "Manufacturer datasheets showing IE class (IEC 60034-30-1 motors, IEC 61800-9-2 drives)": "نشرات بيانات المصنّع تبيّن فئة IE (المحركات IEC 60034-30-1، المحولات IEC 61800-9-2)",
+    "Statement on recovery of the old motors (scrap metal dealer)": "إفادة باسترداد المحركات القديمة (تاجر خردة معادن)",
+    "Industrial motors and variable-speed drives for pumps, fans and compressors, with datasheets showing the efficiency class.": "محركات صناعية ومحولات سرعة متغيرة للمضخات والمراوح والضواغط، مع نشرات بيانات تبيّن فئة الكفاءة.",
+    "IE4 and IE5 motors": "محركات IE4 وIE5",
+    "Variable-speed drives": "محولات السرعة المتغيرة",
+    "Energy audit of motor systems": "تدقيق طاقة لأنظمة المحركات",
+    "Factory motors and variable-speed drives": "محركات المصنع ومحولات السرعة المتغيرة",
+    "Rawabi Food Industries (motors and drives)": "روابي للصناعات الغذائية (محركات ومحولات)",
+    "Rawabi Food Industries": "روابي للصناعات الغذائية",
+    "Efficient air-conditioning, heat pumps, LED lighting, insulation, windows, sensors and controls, and factory motors and variable-speed drives.": "تكييف عالي الكفاءة، مضخات حرارية، إنارة LED، عزل، نوافذ، حساسات وأجهزة تحكم، ومحركات المصانع ومحولات السرعة المتغيرة.",
+})

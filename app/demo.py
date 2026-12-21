@@ -76,6 +76,12 @@ READY = [
     ("factory", "CASE-FACTORY", "Al-Bashir Plastics (factory rooftop solar)", "sme", "energy.solar_pv", 145000,
      "Industrial sector", "Plastic Products", {**SOLAR_OK, "capacity_kwp": 250, "annual_generation_kwh": 410000,
                                                "employees": 45, "supplier_product": "shams-pv-grid"}),
+    # Factory motors and drives (energy-saving equipment line, Ishara's reading of Act.4, ruling of 21 Dec 2026)
+    ("motors", "CASE-MOTORS", "Rawabi Food Industries (motors and drives)", "sme", "construction.ee_equipment", 64000,
+     "Industrial sector", "Food and beverage", {**EE_OK, "equipment_type": "Electric motors and variable-speed drives (factory or workshop)", "label_class": "Motor or drive: datasheet shows one of the two highest IE classes (motors IE4 or IE5 under IEC 60034-30-1; variable-speed drives IE2 under IEC 61800-9-2)",
+                                                "annual_saving_kwh": 160000, "employees": 60, "supplier_product": "harakeh-ie4-vsd",
+                                                "cd_waste": "Not applicable: equipment only, no building works",
+                                                "timber_70": "Not applicable: equipment only, no building works"}),
     # Trucks and fleets (draft line, businesses only): one electric light truck for a delivery firm.
     ("fleet", "CASE-FLEET", "Nashmi Deliveries (electric light truck)", "sme", "transport.road_freight", 48000,
      "Transport services, including air transport", "Railways and Road Transport",
