@@ -1867,3 +1867,13 @@ AR.update({
 })
 AR.update({"Refrigerant recovery and disposal statement (licensed handler)": "إفادة استرجاع غاز التبريد والتخلص منه (جهة مرخّصة)"})
 AR.update({"Not applicable: equipment only, no building works": "لا ينطبق: تركيب معدات فقط دون أعمال بناء"})
+
+# 21 Dec: report page 1 and annex 1
+AR.update({
+    "Financed": "ما يُموَّل",
+    "What happens next": "الخطوة التالية",
+    "Nothing is waiting. The bank checks the documents in Annex 5 and confirms.": "لا شيء بانتظار الاستكمال. يراجع البنك الوثائق في الملحق 5 ويؤكدها.",
+    "Evidence": "الإثبات",
+    "Supplier record": "سجل المورّد",
+    "What stops it": "ما يمنع القبول",
+})

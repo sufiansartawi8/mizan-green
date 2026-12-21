@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 {% block title %}{{ t("Green loan report") }} · {{ loan.bank_ref }}{% endblock %}
+{% block mainclass %}wide{% endblock %}
 {% block body %}
 {% set v = res.verdict.value %}
 {% set hv = "lapsed" if state.status == "lapsed" else (state.potential if state.potential else v) %}
 {% set GCSS = {"Verified by the bank": "ok", "On file from supplier": "ok", "Declared by borrower": "ok", "Due": "bad", "Not answered": "bad", "Stated, not yet declared": "bad"} %}
 {% macro table(rows) %}
 <table class="memotable">
-<thead><tr><th>{{ t("Result") }}</th><th>{{ t("Question and answer") }}</th><th>{{ t("Evidence source") }}</th><th>{{ t("Where it stands") }}</th><th>{{ t("Source") }}</th></tr></thead>
+<thead><tr><th>{{ t("Result") }}</th><th>{{ t("Question and answer") }}</th><th>{{ t("Evidence") }}</th><th>{{ t("Source") }}</th></tr></thead>
 {% for r in rows %}<tr>
 <td><span class="pill plain {{ 'green' if r.passed else ('' if r.passed is none else 'red') }}">{{ t('In favour') if r.passed else (t('Open') if r.passed is none else t('Against')) }}</span></td>
 <td><span class="en-source">{{ r.question }}</span><br><b>{{ t(r.answer) }}</b>{% if r.message %}<small class="bad">{{ t(r.message) }}</small>{% endif %}</td>
-<td data-l="{{ t("Evidence source") }}"><small>{{ t(r.evidence.source) }}</small></td>
-<td data-l="{{ t("Where it stands") }}"><span class="s3 {{ r.evidence.simple }}">{{ t(r.evidence.simple) }}</span><br><small>{{ t(r.evidence.group) }}{% if r.evidence.detail %} · {{ t(r.evidence.detail) }}{% endif %}</small></td>
+<td data-l="{{ t("Evidence") }}"><span class="s3 {{ r.evidence.simple }}">{{ t(r.evidence.simple) }}</span><br><small>{{ t(r.evidence.group) }}{% if r.evidence.detail %} · {{ t(r.evidence.detail) }}{% endif %}</small></td>
 <td data-l="{{ t("Source") }}"><small class="ref">{{ r.source }}</small>{% if r.basis == 'faq' %}<br><small>{{ t("CBJ FAQ") }}</small>{% endif %}<br><small>{{ t(r.status) }}</small></td></tr>{% endfor %}
 </table>
 {% endmacro %}
@@ -38,46 +38,42 @@
 .rbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0;background:#eceef5}.rbar div{height:100%}
 .s3{display:inline-block;border-radius:10px;padding:1px 9px;font-weight:700;font-size:12px;white-space:nowrap}.s3.Ready{background:#d9f2e3;color:#0d6b3c}.s3.Waiting{background:#fdebc4;color:#7a5200}.s3.Confirmed{background:#14183a;color:#fff}
 .rbig{font-size:20px;font-weight:700}
-@media print{.rp{gap:8px;margin-top:8px}.rbox{padding:8px 10px}}
+.rp{gap:18px;margin-top:18px}.rbox{padding:16px 18px;border-radius:14px}.rbox td{padding:7px 8px;font-size:14.5px;line-height:1.45}
+.sumrow{grid-template-columns:1fr 1.2fr!important}
+.rres{padding:20px 22px;border-radius:14px}.rres .big{font-size:36px}.rsub{margin:6px 0 0;color:#fff;opacity:.9}.rsub.small{font-size:13px;margin-top:12px}
+.rthree{list-style:none;padding:0;margin:14px 0 0;border-top:1px solid rgba(255,255,255,.25)}
+.rthree li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.18);font-size:14.5px}.rthree li b{text-align:end;overflow-wrap:normal;word-break:normal;flex:0 1 auto}.rthree li span{flex:1 1 55%}
+@media print{.sumrow{grid-template-columns:1.1fr 1fr!important}.rthree li{font-size:10pt}.rres .big{font-size:26pt}}
+.nextbox{margin-top:18px}ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:9px 0;border-bottom:1px solid #eceef5;line-height:1.45}ul.plain li:last-child{border-bottom:0}
+.memo h2{margin-top:30px}.memo .help{line-height:1.5}
+@media screen and (max-width:760px){.sumrow{grid-template-columns:1fr!important}}
+@media print{.rp{gap:14px;margin-top:14px}.rbox{padding:12px 14px}.newpage{break-before:page;margin-top:0!important}.rbox,.rres,.annexdoc{break-inside:avoid}
+  .memo{font-size:10.5pt;line-height:1.5}.memotable td,.memotable th{padding:6px 8px!important}}
 </style>
 {% set WHO = {"sme": "SME", "individual": "Individual", "corporate": "Large company"} %}
-<div class="rp c2">
+<div class="rp c2 sumrow">
+<div class="rres {{ hv }}"><small>{{ t("Result") }}</small><div class="big">{% if state.headline %}{{ t(state.headline) }}{% elif v == 'red' and res.eligibility in ('green', 'amber') %}{{ t('Not aligned') }}{% else %}{{ t(VERDICT_LABEL[v]) }}{% endif %}</div>
+<p class="rsub">{% if rep.confirmed %}{{ t("Confirmed by the bank") }}{% elif rep.waiting %}<bdi class="num">{{ rep.waiting|length }}</bdi> {{ t("items waiting") }} · <bdi class="num">{{ rep.borrower_owes }}</bdi> {{ t("from the borrower") }}{% else %}{{ t("Ready for the bank to confirm") }}{% endif %}</p>
+<ul class="rthree">{% for x in rep.three %}<li><span>{{ loop.index }} · {{ t(x.title) }}</span><b>{{ t(x.value) }}</b></li>{% endfor %}</ul>
+<p class="rsub small">{{ t("Evidence on {n} criteria").replace("{n}", rep.lines|string) }}: {% for s in ("Ready", "Waiting", "Confirmed") %}{{ t(s) }} <bdi class="num">{{ rep.simple[s] }}</bdi>{{ " · " if not loop.last }}{% endfor %}</p></div>
 <div class="rbox"><h3>{{ t("Subject") }}</h3><table class="kv">
 <tr><td>{{ t("Borrower") }}</td><td><b>{{ t(loan.borrower_name) }}</b> · {{ t(WHO.get(loan.borrower_type.value, loan.borrower_type.value)) }}{% if rep.depth.employees is not none %} · <bdi class="num">{{ rep.depth.employees }}</bdi> {{ t("employees") }}{% endif %}</td></tr>
 <tr><td>{{ t("Loan") }}</td><td>{{ jd(loan.amount_jod) }}</td></tr>
-<tr><td>{{ t("Location") }}</td><td>{{ t(loan.governorate) if loan.governorate else t("Not given") }}{% if rep.district %} · {{ t(rep.district) }}{% endif %}{% if rep.pin %}<br><small>{{ t("Map pin") }} <span class="ref" dir="ltr">{{ "%.4f"|format(rep.pin.lat) }}, {{ "%.4f"|format(rep.pin.lon) }}</span></small>{% endif %}</td></tr>
-{% if rep.product %}<tr><td>{{ t("Supplier") }}</td><td>{{ (rep.product.supplier_ar if lang == 'ar' else none) or rep.product.supplier }}<br><small>{{ (rep.product.name_ar if lang == 'ar' else none) or rep.product.name }} · {{ t("product record of") }} <span class="ref">{{ rep.product.on_file }}</span></small></td></tr>{% endif %}
-<tr><td>{{ t("Taxonomy activity") }}</td><td>{% if act %}{{ aname(act) }}<br><small class="ref">{{ act.source_ref }}</small>{% else %}{{ t(res.activity_name) }}{% endif %}</td></tr>
+<tr><td>{{ t("Financed") }}</td><td>{% if act %}{{ aname(act) }}{% else %}{{ t(res.activity_name) }}{% endif %}</td></tr>
+<tr><td>{{ t("Location") }}</td><td>{{ t(loan.governorate) if loan.governorate else t("Not given") }}{% if rep.district %} · {{ t(rep.district) }}{% endif %}</td></tr>
+{% if rep.product %}<tr><td>{{ t("Supplier") }}</td><td>{{ (rep.product.supplier_ar if lang == 'ar' else none) or rep.product.supplier }}</td></tr>{% endif %}
 </table></div>
-<div>
-<div class="rres {{ hv }}"><small>{{ t("Result") }}</small><div class="big">{% if state.headline %}{{ t(state.headline) }}{% elif v == 'red' and res.eligibility in ('green', 'amber') %}{{ t('Not aligned') }}{% else %}{{ t(VERDICT_LABEL[v]) }}{% endif %}</div>
-<div>{% if rep.confirmed %}{{ t("Confirmed by the bank") }}{% elif rep.waiting %}<bdi class="num">{{ rep.waiting|length }}</bdi> {{ t("items waiting") }} · <bdi class="num">{{ rep.borrower_owes }}</bdi> {{ t("from the borrower") }}{% else %}{{ t("Ready for the bank to confirm") }}{% endif %}</div></div>
-<div class="rbox" style="margin-top:12px"><h3>{{ t("Evidence on {n} criteria").replace("{n}", rep.lines|string) }}</h3>
-<div class="rbar">{% if rep.lines %}<div style="width:{{ 100 * rep.simple.Ready / rep.lines }}%;background:#2fa36b"></div><div style="width:{{ 100 * rep.simple.Waiting / rep.lines }}%;background:#f0b93a"></div><div style="width:{{ 100 * rep.simple.Confirmed / rep.lines }}%;background:#14183a"></div>{% endif %}</div>
-{% for s in ("Ready", "Waiting", "Confirmed") %}<span class="s3 {{ s }}">{{ t(s) }} <bdi class="num">{{ rep.simple[s] }}</bdi></span> {% endfor %}</div>
-</div></div>
-
-<div class="rp c3">
-{% for x in rep.three %}{% set p = rep.parts[loop.index0] %}<div class="rbox"><h3>{{ loop.index }} · {{ t(x.title) }}</h3>
-<div class="rbig"><span class="pill {{ x.css }}">{{ t(x.value) }}</span></div>
-<small>{% if x.total %}<bdi class="num">{{ x.met }} / {{ x.total }}</bdi> {{ t("answers in favour") }}<br>{% for s in ("Ready", "Waiting", "Confirmed") %}{% if p[s] %}<bdi class="num">{{ p[s] }}</bdi> {{ t(s) }} {% endif %}{% endfor %}{% elif rep.btype == 'individual' and loop.index == 3 %}{{ t("Not asked of individuals") }}{% else %}{{ t(x.scope) }}{% endif %}</small></div>{% endfor %}
 </div>
 
-<div class="rp c2">
-<div class="rbox">{% if rep.against %}<h3>{{ t("What stops it") }}</h3><table>
-{% for r in rep.against %}<tr><td>{{ t(r.message) }}</td><td><small class="ref">{{ r.source }}</small></td></tr>{% endfor %}</table>
-{% else %}<h3>{{ t("What supports the result") }}</h3><table>
-{% for r in rep.supports %}<tr><td><span class="en-source" title="{{ r.question }}">{{ r.question|truncate(60, False, "…", 5) }}</span> <b>{{ t(r.answer) }}</b><br><small>{{ t(r.evidence.group) }} · <a class="ref" href="#annex-{{ r.annex }}">{{ t("Full rule text") }}</a></small></td></tr>{% endfor %}</table>
-<p class="help"><small>{{ t("Page references for every line are in Annex 1 and 2.") }}</small></p>{% endif %}</div>
-<div class="rbox"><h3>{{ t("What is waiting") }}</h3>
-{% if rep.waiting %}<table>
-{% for o in rep.waiting %}<tr><td>{{ t(o.label) }}<br><small>{{ t("From") }}: {{ t(o.who) }} · {{ t(o.when) }}</small></td></tr>{% endfor %}</table>
-{% else %}<p>{{ t("Nothing is waiting.") }}</p>{% endif %}
-<p style="margin:8px 0 0">{{ t("Still needed from the borrower") }}: <b><bdi class="num">{{ rep.borrower_owes }}</bdi></b></p>
-<p class="help">{{ t("The timing is our method, in draft.") }}</p></div>
+<div class="rbox nextbox">{% if rep.against %}<h3>{{ t("What stops it") }}</h3><ul class="plain">
+{% for r in rep.against %}<li>{{ t(r.message) }} <small class="ref">{{ r.source }}</small></li>{% endfor %}</ul>
+{% else %}<h3>{{ t("What happens next") }}</h3>
+{% if rep.waiting %}<ul class="plain">{% for o in rep.waiting %}<li><b>{{ t(o.label) }}</b><br><small>{{ t("From") }}: {{ t(o.who) }} · {{ t(o.when) }}</small></li>{% endfor %}</ul>
+<p class="help">{{ t("Still needed from the borrower") }}: <bdi class="num">{{ rep.borrower_owes }}</bdi>. {{ t("The timing is our method, in draft.") }}</p>
+{% else %}<p>{{ t("Nothing is waiting. The bank checks the documents in Annex 5 and confirms.") }}</p>{% endif %}{% endif %}
 </div>
 
-{% if rep.dnsh %}<h2 style="margin-top:22px">{{ t("Site and environment") }}</h2>
+{% if rep.dnsh %}<h2 class="newpage" style="margin-top:28px">{{ t("Site and environment") }}</h2>
 <div class="rp c2">
 <div class="rbox"><h3>{{ t("Map check at the pin") }}</h3>
 {% if rep.site and not rep.site_loaded %}<p>{{ t("The map layers are not loaded on this server, so the pin was not checked.") }}</p>
@@ -117,6 +113,7 @@
 <p class="help" style="margin-top:12px">{{ t("This report assembles the evidence. The bank verifies it. A supplier record or a declaration is evidence on file, not a verification.") }} {{ t("Ready: evidence is on file. Waiting: a named document is still owed. Confirmed: the bank has checked it.") }}</p>
 
 <h2 id="annex-1" style="break-before:page">{{ t("Annex") }} 1 · {{ t("Green eligibility") }}</h2>
+{% if act %}<p class="help"><small class="ref">{{ act.source_ref }}</small>{% if rep.product %}<br><small>{{ t("Supplier record") }}: {{ rep.product.name }} · {{ t("product record of") }} <span class="ref">{{ rep.product.on_file }}</span></small>{% endif %}{% if rep.pin %}<br><small>{{ t("Map pin") }} <span class="ref" dir="ltr">{{ "%.4f"|format(rep.pin.lat) }}, {{ "%.4f"|format(rep.pin.lon) }}</span></small>{% endif %}</p>{% endif %}
 {% if lang == 'ar' %}<p class="help">{{ t("Criteria are quoted in English, the language of the taxonomy text they were checked against.") }}</p>{% endif %}
 {{ table(rep.green) }}
 
