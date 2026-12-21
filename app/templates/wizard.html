@@ -63,6 +63,8 @@ function inputsFor(a) {
 // ---------- step definitions ----------
 function steps() {
   // EIB-style order: 1 select what is financed, 2 answer its questions, 3 the result. One screen per question.
+  // Business-only loan types (trucks and fleets): an individual goes back to the list, where they are not shown.
+  if (S.btype === 'individual' && (D.business_only || []).includes(S.activity)) { S.activity = null; S.purpose = null; S.plabel = null; S.answers = {}; delete S.sup; }
   const st = B ? [stIntro, stBorrowerType] : [stBorrowerType];
   if (S.btype && S.btype !== 'individual') st.push(stEmployees);
   if (B && S.btype === 'sme' && D.biz_sectors) st.push(stBizSector);
@@ -314,7 +316,7 @@ function stSelect() {
   // Demo: two activities are live. The rest of the taxonomy is listed as coming soon and cannot be picked.
   const fillLive = () => { cats.innerHTML = ''; q.hidden = true;
     const d = el(`<div class="cat"><p><b>${tr('Available now')}</b></p><div class="tiles"></div></div>`);
-    D.live.forEach(id => d.querySelector('.tiles').appendChild(tile(id))); cats.appendChild(d);
+    D.live.filter(id => !(S.btype === 'individual' && (D.business_only || []).includes(id))).forEach(id => d.querySelector('.tiles').appendChild(tile(id))); cats.appendChild(d);
     const o = el(`<div class="cat other"><p><b>${tr('Coming soon')}</b></p><div class="tiles"></div></div>`);
     const rest = D.guided.filter(id => !D.live.includes(id));
     rest.forEach(id => o.querySelector('.tiles').appendChild(soonTile(card(id).title, card(id).blurb)));

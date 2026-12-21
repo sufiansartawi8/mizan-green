@@ -25,6 +25,10 @@ EV_OK = {"vehicle_category": "M1 passenger car", "powertrain": "Battery electric
          "annual_km": 15000, "type_approved": True, "battery_eol": True,
          "climate_risk_screen": True, "env_compliance": True, "mss_ok": True,
          "proceeds_to_vehicle": True}
+FREIGHT_OK = {"powertrain": "Zero tailpipe CO2: battery electric, hydrogen or equivalent", "fossil_cargo": False,
+              "fleet_age_target": "Not applicable: zero-emission vehicle", "fleet_size": 6, "fleet_avg_age": 7,
+              "type_approved": True, "waste_ok": True, "climate_risk_screen": True, "env_compliance": True,
+              "mss_ok": True, "proceeds_to_vehicles": True}
 EE_OK = {"equipment_type": "Air-conditioner / heat pump / HVAC",
          "label_class": "JSMO label: one of the two highest populated classes", "annual_saving_kwh": 18000,
          "no_fossil_lock_in": True, "no_fossil_increase": True, "water_fixtures": "No water appliances", "hazardous_ok": True,
@@ -68,6 +72,10 @@ READY = [
     ("wait", "CASE-WAIT", "Zaytoon Bakery (rooftop solar)", "sme", "energy.solar_pv", 21000,
      "Industrial sector", None, {**SOLAR_OK, "capacity_kwp": 30, "annual_generation_kwh": 49000, "grid_permit": None,
                                  "employees": 8, "supplier_product": "shams-pv-grid"}),
+    # Trucks and fleets (draft line, businesses only): one electric light truck for a delivery firm.
+    ("fleet", "CASE-FLEET", "Nashmi Deliveries (electric light truck)", "sme", "transport.road_freight", 48000,
+     "Transport services, including air transport", "Railways and Road Transport",
+     {**FREIGHT_OK, "employees": 12, "supplier_product": "qafila-truck-bev"}),
     ("amber", "CASE-AMBER", "Al-Shifa Clinic (building retrofit)", "sme", "construction.building_retrofit", 52000,
      "Services and Public Facilities", "Educational, Healthcare, and Cultural Institutions", RETRO_AMBER),
     ("red", "CASE-RED", "Sami T. (hybrid car)", "individual", "transport.passenger_vehicles", 22000,

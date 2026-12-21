@@ -56,7 +56,7 @@ STATUS = "Starter recommendation by Ishara, not yet reviewed by ECO Consult's sp
 def measures(activity_id: str | None, answers: dict, hazard: dict | None, pin: dict | None, eia_res: dict | None) -> dict:
     """-> {"rows": [{card, finding, measure, who, receives, basis}], "note": str | None}"""
     if (activity_id or "").startswith("transport."):
-        return {"rows": [], "note": "Car loans: the location findings are information only (ruling of 20 Dec 2026). No measure is asked."}
+        return {"rows": [], "note": "Vehicle loans: the location findings are information only (ruling of 20 Dec 2026). No measure is asked."}
     if activity_id != "energy.solar_pv":
         return {"rows": [], "note": "Measures for this loan type are not written yet."}
     ground = str(answers.get("mounting") or "").startswith("Ground")

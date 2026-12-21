@@ -119,14 +119,14 @@ def test_three_lines_one_button_and_the_supplier_flow(tmp_path, monkeypatch):
         c.post("/demo/reset")
         home = c.get("/").text
         page = c.get("/apply").text
-        assert '"live": ["transport.passenger_vehicles", "energy.solar_pv", "construction.ee_equipment"]' in page
+        assert '"live": ["transport.passenger_vehicles", "energy.solar_pv", "construction.ee_equipment", "transport.road_freight"]' in page
         for key in ("ev", "green", "wait"):
             assert c.get(f"/demo/case/{key}/user").status_code == 200 and c.get(f"/demo/case/{key}/bank").status_code == 200
         assert '"start": "construction.ee_equipment"' in c.get("/apply?activity=construction.ee_equipment").text
         assert '"start": null' in c.get("/apply?activity=construction.new_buildings").text
         # borrower picks a registered installer, uploads the quotation, confirms one declaration
         sup = c.get("/suppliers").text
-        assert "Suppliers submit nothing on the tool" in sup and "Masar" in sup and "Qafila" not in sup
+        assert "Suppliers submit nothing on the tool" in sup and "Masar" in sup and "Qafila" in sup
         data = {"borrower": "1", "borrower_type": "sme", "borrower_name": "Test Bakery", "amount_jod": "15000",
                 "purpose_type": "asset", "activity_id": "energy.solar_pv", "supplier_product": "shams-pv-grid",
                 "governorate": "Capital Governorate", "lat": "31.95", "lon": "35.91", "declare": "1", "one_declaration": "1",

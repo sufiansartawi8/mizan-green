@@ -52,7 +52,7 @@ def _solar(kwp) -> tuple[str, str, str]:
 def lookup(activity_id: str | None, answers: dict | None = None, governorate: str | None = None) -> dict | None:
     if activity_id == "energy.solar_pv":
         hit = _solar((answers or {}).get("capacity_kwp"))
-    elif activity_id == "transport.passenger_vehicles":
+    elif activity_id in ("transport.passenger_vehicles", "transport.road_freight"):
         hit = NOT_A_SITE
     else:
         return None          # other activities: not read against the 2020 tables yet

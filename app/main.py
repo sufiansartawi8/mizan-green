@@ -288,8 +288,8 @@ def _start_page(request: Request, bank: dict | None, borrower: bool = False):
         "explain": EXPLAIN["questions"], "auto": auto, "cards": EXPLAIN["cards"],
         "guided": [i for i in EXPLAIN["cards"] if i in acts] + [a.id for a in guided if a.id not in EXPLAIN["cards"]],
         "borrower": borrower, "mvp": features.MVP,
-        "live": [i for i in LINES if i in acts] if features.MVP else None, "draft": DRAFT_ACTIVITIES,
-        "declared": sorted({f.key for i in order for f in acts[i].inputs if es.source_of(f.key) in es.DECLARED}),
+        "live": [i for i in LINES if i in acts] if features.MVP else None, "draft": DRAFT_ACTIVITIES, "business_only": BUSINESS_ONLY,
+        "declared": sorted({f.key for i in order for f in acts[i].inputs if es.source_of(f.key) in es.DECLARED} - ASKED_EVEN_WITH_SUPPLIER),
         "start": request.query_params.get("activity") if request.query_params.get("activity") in LINES else None,
         "bank": {"slug": bank["slug"], "name": bank["name"]} if bank else None,
         "banks": [{"slug": k, "name": v["name"], "name_ar": v.get("name_ar"), "tagline": v["tagline"],
@@ -480,7 +480,12 @@ def healthz():
 # The two activities that are live in the demo. Every other activity is shown as "Coming soon".
 LIVE_ACTIVITIES = ["transport.passenger_vehicles", "energy.solar_pv"]
 # Shown and clickable, marked "Draft, not yet offered": rule text open points listed in guide v5, section 3.
-DRAFT_ACTIVITIES = ["construction.ee_equipment"]
+DRAFT_ACTIVITIES = ["construction.ee_equipment", "transport.road_freight"]
+# Facts the one declaration does not cover, so they stay asked on the registered-supplier route: what the trucks
+# carry (fossil fuels = Red, JNGT p.105) and the fleet's age against the national renewal target (Amber, p.105).
+ASKED_EVEN_WITH_SUPPLIER = {"fossil_cargo", "fleet_age_target"}
+# Business borrowers only: not offered to individuals or households (Suf, 21 Dec 2026).
+BUSINESS_ONLY = ["transport.road_freight"]
 LINES = LIVE_ACTIVITIES + DRAFT_ACTIVITIES
 
 # Home page: one block per live activity. Each shows the same five plain steps, and every step opens
@@ -505,6 +510,7 @@ HOME_ACTIVITIES = [
 DEMO_CASES = [("green", "green", "Green", "Rooftop solar for a workshop"),
               ("ev", "green", "Green", "New electric car"),
               ("wait", "amber plain", "Waiting for the grid approval", "Rooftop solar, grid approval to come"),
+              ("fleet", "green", "Green", "Electric light truck for a delivery firm"),
               ("amber", "amber", "Amber", "Clinic building retrofit"),
               ("red", "red", "Red", "Hybrid car"),
               ("evidence", "insufficient_information", "Requiring further evidence", "Used electric car")]
@@ -522,10 +528,11 @@ def home(request: Request):
         if i in acts and i not in LIVE_ACTIVITIES:
             soon.append(c)
     lines = [{"id": i, "card": EXPLAIN["cards"].get(i, {}), "draft": i in DRAFT_ACTIVITIES,
-              "icon": {"transport.passenger_vehicles": "automobile", "energy.solar_pv": "sun"}.get(i, "light_bulb"),
+              "icon": {"transport.passenger_vehicles": "automobile", "energy.solar_pv": "sun", "transport.road_freight": "delivery_truck"}.get(i, "light_bulb"),
               "need": {"transport.passenger_vehicles": "A quotation from the dealer. The dealer's documents are on file.",
                        "energy.solar_pv": "A quotation from the installer. The installer gives you the grid approval to upload.",
-                       "construction.ee_equipment": "A quotation with model numbers. Not offered yet: the rule text has open points."}[i]}
+                       "construction.ee_equipment": "A quotation with model numbers. Not offered yet: the rule text has open points.",
+                       "transport.road_freight": "A quotation from the truck dealer. For businesses only. Not offered yet."}[i]}
              for i in LINES if i in acts]
     soon = [c for c in soon if c not in [EXPLAIN["cards"].get(i) for i in DRAFT_ACTIVITIES]]
     return templates.TemplateResponse(request, "home.html", {
@@ -767,7 +774,7 @@ def fill_declared(act, answers: dict, pin: dict | None) -> dict:
     finding stays open so an assessment is asked for (Box 4-7, p.20). Draft method, not JNGT text."""
     answers = dict(answers)
     for f in act.inputs:
-        if answers.get(f.key) not in (None, "") or es.source_of(f.key) not in es.DECLARED:
+        if answers.get(f.key) not in (None, "") or es.source_of(f.key) not in es.DECLARED or f.key in ASKED_EVEN_WITH_SUPPLIER:
             continue
         if f.type == "boolean":
             answers[f.key] = True

@@ -1877,3 +1877,17 @@ AR.update({
     "Supplier record": "سجل المورّد",
     "What stops it": "ما يمنع القبول",
 })
+
+# 21 Dec: trucks and fleets (draft line, businesses only)
+AR.update({
+    "Vehicle loans: the location findings are information only (ruling of 20 Dec 2026). No measure is asked.": "قروض المركبات: ملاحظات الموقع للمعلومية فقط (قرار 20 كانون الأول 2026). لا يُطلب أي إجراء.",
+    "Trucks and fleets": "الشاحنات والأساطيل",
+    "For businesses · draft": "للشركات · مسودة",
+    "A quotation from the truck dealer. For businesses only. Not offered yet.": "عرض سعر من وكيل الشاحنات. للشركات فقط. غير متاح بعد.",
+    "Electric light truck for a delivery firm": "شاحنة كهربائية خفيفة لشركة توصيل",
+    "Nashmi Deliveries (electric light truck)": "نشمي للتوصيل (شاحنة كهربائية خفيفة)",
+    "Nashmi Deliveries": "نشمي للتوصيل",
+    "Depot charging advice": "استشارات الشحن في المستودع",
+    "Electric light trucks for delivery and haulage firms, with type-approval papers and battery take-back.": "شاحنات كهربائية خفيفة لشركات التوصيل والنقل، مع وثائق اعتماد الطراز واسترجاع البطاريات.",
+    "Electric light and medium trucks": "شاحنات كهربائية خفيفة ومتوسطة",
+})

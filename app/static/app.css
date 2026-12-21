@@ -706,7 +706,7 @@ table.t3 input{max-width:160px;text-align:end}
 .pchecks i.ok::after{content:"";position:absolute;left:5px;top:2px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .pbtn{background:#14183a;color:#fff;text-align:center;border-radius:999px;padding:10px;font-weight:600;font-size:14px}
 @media(max-width:899px){.heromock{display:none}}
-.homelines{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0 0 26px}
+.homelines{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:0 0 26px}
 .hline{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px 10px;text-decoration:none;color:inherit;transition:transform .15s,box-shadow .15s}
 .hline:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(20,24,58,.08)}
 .hline img{width:52px;height:52px}.hline b{font-size:15px}.hline small{color:var(--mute);font-size:12.5px}
@@ -731,3 +731,4 @@ table.t3 input{max-width:160px;text-align:end}
   .hometrust{padding:36px 40px;gap:36px}
 }
 .hline span.ht{display:flex;flex-direction:column}
+@media(max-width:900px){.homelines{grid-template-columns:repeat(2,1fr)}}
