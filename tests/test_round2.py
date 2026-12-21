@@ -110,3 +110,18 @@ def test_sme_sub_sector_comes_from_cbj_rows_and_shows_on_report_and_dashboard(tm
         assert "Plastic Products" in page
     # a sub-row that is not under the chosen sector is dropped
     assert not any(x["sector"] == "Industrial sector" and x["section"] == "Air Transport" for x in main.CBJ_SECTIONS)
+
+
+def test_portfolio_prescreen_page_shows_five_groups_and_no_real_lender(tmp_path, monkeypatch):
+    monkeypatch.setenv("MIZAN_DB", str(tmp_path / "t.db"))
+    from app import features, main
+    monkeypatch.setattr(features, "MVP", True)
+    with TestClient(main.app) as c:
+        page = c.get("/portfolio-screen").text
+        for s in ("Likely Green", "Needs evidence", "Likely Red", "Not in the JNGT", "Cannot screen", "Coming soon",
+                  "JNGT FAQs 3.8, p.9", "Loans to send for evidence", "Illustrative figures, not a real portfolio"):
+            assert s in page, s
+        assert "JLGC" not in page and "Loan Guarantee" not in page
+    ex = main.PORTFOLIO_EXAMPLE
+    assert sum(b["loans"] for b in ex["buckets"]) == ex["loans"]
+    assert sum(b["balance_jod"] for b in ex["buckets"]) == ex["balance_jod"]

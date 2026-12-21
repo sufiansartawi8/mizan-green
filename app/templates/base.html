@@ -34,6 +34,7 @@
 <a href="/dashboard" class="{{ 'on' if path == '/dashboard' }}">{{ t("Dashboard") }}</a>
 <a href="/officer" class="{{ 'on' if path == '/officer' or path.startswith('/loan') }}">{{ t("Screened loans") if mode == 'api' else t("Tickets") }}</a>
 <a href="/report" class="{{ 'on' if path == '/report' }}">{{ t("CBJ report") }}</a>
+<a href="/portfolio-screen" class="{{ 'on' if path == '/portfolio-screen' }}">{{ t("Portfolio pre-screen") }}</a>
 {% if not mvp %}<a href="/portfolio" class="{{ 'on' if path == '/portfolio' }}">{{ t("Monitoring") }}</a>{% endif %}
 <a href="/admin" class="{{ 'on' if path == '/admin' }}">{{ t("Settings") }}</a>
 <a href="/workflow/bank">{{ t("How it works") }}</a></nav>

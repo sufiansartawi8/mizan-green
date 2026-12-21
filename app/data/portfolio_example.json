@@ -1,0 +1,32 @@
+{
+ "_note": "ILLUSTRATIVE figures for the demo. Not taken from any real institution's portfolio. The method follows a dry run on a real guaranteed-loan file (21 Dec 2026), whose data stays out of this repository.",
+ "lender": "A guarantee institution (example)",
+ "as_of": "2026-11-30",
+ "loans": 1000,
+ "balance_jod": 100000000,
+ "buckets": [
+  {"key": "green", "title": "Likely Green", "loans": 26, "balance_jod": 1450000,
+   "how": "The use-of-proceeds text names a loan type Ishara screens in full: rooftop solar, an electric car, an electric truck.",
+   "next": "Send each borrower the Ishara link. Green only after the evidence is checked."},
+  {"key": "evidence", "title": "Needs evidence", "loans": 49, "balance_jod": 3900000,
+   "how": "The text names something the taxonomy may cover, but a deciding fact is missing: a vehicle with no fuel type, equipment with no efficiency class, EV chargers or green supply-chain work.",
+   "next": "Ask the one missing fact listed below. Most answers come from the quotation."},
+  {"key": "red", "title": "Likely Red", "loans": 9, "balance_jod": 310000,
+   "how": "The text names something that fails the taxonomy outright: a hybrid or diesel vehicle (no Amber tier for cars, JNGT p.101).",
+   "next": "Nothing to send. Offer the green alternative when the loan is renewed."},
+  {"key": "out", "title": "Not in the JNGT", "loans": 466, "balance_jod": 64340000,
+   "how": "The text names an activity the taxonomy does not cover, such as working capital, trade stock or general services.",
+   "next": "Report as not green. Not a negative credit view (JNGT FAQs 1.6, p.2)."},
+  {"key": "blank", "title": "Cannot screen", "loans": 450, "balance_jod": 30000000,
+   "how": "No use-of-proceeds text in the file, so nothing can be read.",
+   "next": "Add a purpose field to the loan system so future files can be screened."}
+ ],
+ "evidence_list": [
+  {"id": "Loan 0007", "what": "Vehicle purchase, fuel type not stated", "jod": 42000, "ask": "Powertrain: battery electric, hybrid or fuel", "line": "Electric car"},
+  {"id": "Loan 0031", "what": "Delivery truck for a food distributor", "jod": 68000, "ask": "Powertrain, and whether the truck carries fuel", "line": "Trucks and fleets"},
+  {"id": "Loan 0058", "what": "Air-conditioning for a clinic", "jod": 23000, "ask": "Model numbers and efficiency label class", "line": "Energy-saving equipment"},
+  {"id": "Loan 0112", "what": "Solar system for a farm, size not stated", "jod": 35500, "ask": "Quotation with capacity in kWp and grid approval", "line": "Solar PV"},
+  {"id": "Loan 0140", "what": "EV chargers for a car park", "jod": 51000, "ask": "Charger specification and grid connection approval", "line": "Not offered yet"},
+  {"id": "Loan 0203", "what": "Vehicle purchase for a taxi driver", "jod": 18500, "ask": "Powertrain and new or used", "line": "Electric car"}
+ ]
+}
