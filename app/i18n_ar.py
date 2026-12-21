@@ -1891,3 +1891,6 @@ AR.update({
     "Electric light trucks for delivery and haulage firms, with type-approval papers and battery take-back.": "شاحنات كهربائية خفيفة لشركات التوصيل والنقل، مع وثائق اعتماد الطراز واسترجاع البطاريات.",
     "Electric light and medium trucks": "شاحنات كهربائية خفيفة ومتوسطة",
 })
+AR.update({"Factory rooftop solar, 250 kWp": "طاقة شمسية على سطح مصنع، 250 كيلوواط ذروة",
+           "Al-Bashir Plastics (factory rooftop solar)": "البشير للبلاستيك (طاقة شمسية على سطح المصنع)",
+           "Al-Bashir Plastics": "البشير للبلاستيك"})

@@ -504,6 +504,7 @@ HOME_ACTIVITIES = [
      "pick": "Solar panels, picked from a short list. No taxonomy wording to read.",
      "supplier": "The installer's product record answers the technical questions about the panels and the system.",
      "cases": [("green", "green", "Green", "Rooftop solar for a workshop"),
+               ("factory", "green", "Green", "Factory rooftop solar, 250 kWp"),
                ("wait", "amber plain", "Waiting for the grid approval", "Rooftop solar, grid approval to come")]},
 ]
 # Kept for the tests and the walkthrough script: every ready case, including ones not shown on the home page.
@@ -511,6 +512,7 @@ DEMO_CASES = [("green", "green", "Green", "Rooftop solar for a workshop"),
               ("ev", "green", "Green", "New electric car"),
               ("wait", "amber plain", "Waiting for the grid approval", "Rooftop solar, grid approval to come"),
               ("fleet", "green", "Green", "Electric light truck for a delivery firm"),
+              ("factory", "green", "Green", "Factory rooftop solar, 250 kWp"),
               ("amber", "amber", "Amber", "Clinic building retrofit"),
               ("red", "red", "Red", "Hybrid car"),
               ("evidence", "insufficient_information", "Requiring further evidence", "Used electric car")]

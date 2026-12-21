@@ -79,3 +79,16 @@ def test_trucks_line_is_draft_business_only_and_its_ready_case_is_green(tmp_path
         assert loan.borrower_type.value == "sme" and res.verdict.value == "green"
         page = c.get(f"/loan/{loan.id}/report").text
         assert "Qafila Electric Trucks (example)" in page and "Vehicle loans: the location findings are information only" in page
+
+
+def test_factory_rooftop_solar_case_is_an_sme_green_with_no_eia_application(tmp_path, monkeypatch):
+    monkeypatch.setenv("MIZAN_DB", str(tmp_path / "t.db"))
+    from app import features, main
+    monkeypatch.setattr(features, "MVP", True)
+    from app.demo import ready_case
+    with TestClient(main.app) as c:
+        c.post("/demo/reset")
+        loan, res, _ = ready_case("factory")
+        assert loan.borrower_type.value == "sme" and loan.answers["capacity_kwp"] == 250
+        assert res.eligibility == "green" and res.dnsh == "yes" and res.safeguards == "yes"
+        assert "Category 4" in c.get(f"/loan/{loan.id}/report").text

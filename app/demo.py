@@ -72,6 +72,10 @@ READY = [
     ("wait", "CASE-WAIT", "Zaytoon Bakery (rooftop solar)", "sme", "energy.solar_pv", 21000,
      "Industrial sector", None, {**SOLAR_OK, "capacity_kwp": 30, "annual_generation_kwh": 49000, "grid_permit": None,
                                  "employees": 8, "supplier_product": "shams-pv-grid"}),
+    # Factory rooftop solar: an SME manufacturer, 250 kWp on the factory roof (below 1 MW: no EIA application).
+    ("factory", "CASE-FACTORY", "Al-Bashir Plastics (factory rooftop solar)", "sme", "energy.solar_pv", 145000,
+     "Industrial sector", "Plastic Products", {**SOLAR_OK, "capacity_kwp": 250, "annual_generation_kwh": 410000,
+                                               "employees": 45, "supplier_product": "shams-pv-grid"}),
     # Trucks and fleets (draft line, businesses only): one electric light truck for a delivery firm.
     ("fleet", "CASE-FLEET", "Nashmi Deliveries (electric light truck)", "sme", "transport.road_freight", 48000,
      "Transport services, including air transport", "Railways and Road Transport",
