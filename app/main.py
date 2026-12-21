@@ -336,6 +336,10 @@ async def submit(request: Request):
                 answers[es.DECLARATION_KEY] = decl
     sec = form.get("cbj_section") or ""
     cbj_sector, _, cbj_section = sec.partition(" | ")
+    if cbj_section and not any(x["sector"] == cbj_sector and x["section"] == cbj_section for x in CBJ_SECTIONS):
+        cbj_section = ""                                     # only the CBJ's own sub-rows (Annex 2, Template 1 column B)
+    if form.get("borrower") == "1" and form.get("borrower_type") == "sme" and cbj_sector not in cbj.BUSINESS:
+        cbj_sector, cbj_section = "", ""
     if form.get("borrower") == "1" and not cbj_sector:      # borrower link: placed in the CBJ's sector list
         cbj_sector = cbj.sector_for(form.get("borrower_type") or "", act.id if act else None, form.get("cbj2_sector")) or ""
     bank = _bank(form["bank"]) if form.get("bank") else None

@@ -64,13 +64,13 @@ CASES = [
 # Fictional people and businesses. (key, reference, borrower, type, activity, amount JD, sector, section, answers)
 READY = [
     ("green", "CASE-GREEN", "Hadeel Carpentry", "sme", "energy.solar_pv", 38000,
-     "Industrial sector", None, {**SOLAR_OK, "capacity_kwp": 55, "annual_generation_kwh": 90000,
+     "Industrial sector", "Miscellaneous Industries", {**SOLAR_OK, "capacity_kwp": 55, "annual_generation_kwh": 90000,
                                  "employees": 14, "supplier_product": "shams-pv-grid"}),
     ("ev", "CASE-EV", "Lina K. (new electric car)", "individual", "transport.passenger_vehicles", 19000,
      "Cars Financing", None, {**EV_OK, "supplier_product": "masar-bev-new"}),
     # Registered installer, quotation uploaded by the borrower. Grid approval is still Waiting, so Green is provisional.
     ("wait", "CASE-WAIT", "Zaytoon Bakery (rooftop solar)", "sme", "energy.solar_pv", 21000,
-     "Industrial sector", None, {**SOLAR_OK, "capacity_kwp": 30, "annual_generation_kwh": 49000, "grid_permit": None,
+     "Industrial sector", "Food and beverage", {**SOLAR_OK, "capacity_kwp": 30, "annual_generation_kwh": 49000, "grid_permit": None,
                                  "employees": 8, "supplier_product": "shams-pv-grid"}),
     # Factory rooftop solar: an SME manufacturer, 250 kWp on the factory roof (below 1 MW: no EIA application).
     ("factory", "CASE-FACTORY", "Al-Bashir Plastics (factory rooftop solar)", "sme", "energy.solar_pv", 145000,

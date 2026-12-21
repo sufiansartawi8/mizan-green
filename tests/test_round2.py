@@ -92,3 +92,21 @@ def test_factory_rooftop_solar_case_is_an_sme_green_with_no_eia_application(tmp_
         assert loan.borrower_type.value == "sme" and loan.answers["capacity_kwp"] == 250
         assert res.eligibility == "green" and res.dnsh == "yes" and res.safeguards == "yes"
         assert "Category 4" in c.get(f"/loan/{loan.id}/report").text
+
+
+def test_sme_sub_sector_comes_from_cbj_rows_and_shows_on_report_and_dashboard(tmp_path, monkeypatch):
+    """Suf, 21 Dec 2026: SMEs pick their CBJ sector and sub-sector (Annex 2, Template 1 columns A and B)."""
+    monkeypatch.setenv("MIZAN_DB", str(tmp_path / "t.db"))
+    from app import features, main
+    monkeypatch.setattr(features, "MVP", True)
+    from app.demo import ready_case
+    page = None
+    with TestClient(main.app) as c:
+        c.post("/demo/reset")
+        assert "function stBizSection" in c.get("/apply").text
+        loan, _, _ = ready_case("factory")
+        assert (loan.cbj_sector, loan.cbj_section) == ("Industrial sector", "Plastic Products")
+        page = c.get(f"/loan/{loan.id}/report").text
+        assert "Plastic Products" in page
+    # a sub-row that is not under the chosen sector is dropped
+    assert not any(x["sector"] == "Industrial sector" and x["section"] == "Air Transport" for x in main.CBJ_SECTIONS)

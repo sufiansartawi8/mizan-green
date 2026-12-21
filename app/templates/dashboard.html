@@ -47,9 +47,10 @@
 </tr>{% endfor %}</table></div>{% else %}<p class="mute">{{ t("Nothing waiting.") if mode == 'api' else t("No open tickets.") }}</p>{% endif %}</section>
 
 <div class="split even">
-<section class="card"><h2>{{ t("Confirmed lending by CBJ sector") }}</h2>
+<section class="card"><h2>{{ t("Confirmed lending by CBJ sector and sub-sector") }}</h2>
 <div class="table"><table><thead><tr><th>{{ t("Sector") }}</th><th class="n">{{ t("Loans") }}</th><th class="n">{{ t("Green (JD)") }}</th><th class="n">{{ t("Amber (JD)") }}</th></tr></thead>
-{% for name, g in bd.cbj_sectors %}<tr><td>{{ t(name) }}</td><td class="n">{{ g.n }}</td><td class="n">{{ "{:,.0f}".format(g.green_stock) }}</td><td class="n">{{ "{:,.0f}".format(g.amber_stock) }}</td></tr>
+{% for name, g in bd.cbj_sectors %}<tr><td><b>{{ t(name) }}</b></td><td class="n">{{ g.n }}</td><td class="n">{{ "{:,.0f}".format(g.green_stock) }}</td><td class="n">{{ "{:,.0f}".format(g.amber_stock) }}</td></tr>
+{% for sn, sg in g.sections %}<tr><td style="padding-inline-start:22px"><small>{{ t(sn) }}</small></td><td class="n"><small>{{ sg.n }}</small></td><td class="n"><small>{{ "{:,.0f}".format(sg.green_stock) }}</small></td><td class="n"><small>{{ "{:,.0f}".format(sg.amber_stock) }}</small></td></tr>{% endfor %}
 {% else %}<tr><td colspan="4" class="mute">{{ t("No confirmed loans yet.") }}</td></tr>{% endfor %}</table></div>
 <p class="help">{{ t("The 13 sectors of the CBJ's Annex 2 (Templates 1 and 2). A business picks its sector when it applies; an individual's loan is placed by what it pays for (car loans under Cars Financing, the rest under Personal Loans, our draft placement).") }}</p></section>
 <section class="card"><h2>{{ t("Confirmed lending by sub-district") }}</h2>

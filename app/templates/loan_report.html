@@ -95,7 +95,7 @@
 </table></div>
 <div class="rbox"><h3>{{ t("CBJ reporting (Annex 2)") }}</h3><table class="kv kv2">
 <tr><td>{{ t("Template (3) line") }}</td><td>{% if rep.confirmed %}<b>{{ jd(rep.green_jod) }}</b> · {{ t("reportable") }}{% else %}<b>{{ t("Not reportable yet") }}</b>{% endif %}<br><small>{{ t("Direct green credit facilities aligned with the JNGT") }}</small></td></tr>
-{% if loan.cbj_sector %}<tr><td>{{ t("CBJ sector") }}</td><td>{{ t(loan.cbj_sector) }}</td></tr>{% endif %}
+{% if loan.cbj_sector %}<tr><td>{{ t("CBJ sector") }}</td><td>{{ t(loan.cbj_sector) }}{% if loan.cbj_section %}<br><small>{{ t(loan.cbj_section) }}</small>{% endif %}</td></tr>{% endif %}
 <tr><td>{{ t("Location") }}</td><td>{{ t(loan.governorate) if loan.governorate else t("Not given") }}{% if rep.district %} · {{ t(rep.district) }}{% endif %}</td></tr>
 </table><p class="help" style="margin:8px 0 0"><small class="ref">CBJ Regulations No.(1)/2026, Art.11(a), 12; Annex 2, Templates (1) to (3)</small></p></div>
 </div>
