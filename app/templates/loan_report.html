@@ -12,7 +12,7 @@
 <td><span class="pill plain {{ 'green' if r.passed else ('' if r.passed is none else 'red') }}">{{ t('Met') if r.passed else (t('Pending') if r.passed is none else t('Not met')) }}</span></td>
 <td><span class="en-source">{{ r.question }}</span><br><b>{{ t(r.answer) }}</b>{% if r.message %}<small class="bad">{{ t(r.message) }}</small>{% endif %}</td>
 <td data-l="{{ t("Evidence") }}"><span class="s3 {{ r.evidence.simple }}">{{ t(r.evidence.simple) }}</span><br><small>{{ t(r.evidence.group) }}{% if r.evidence.detail %} · {{ t(r.evidence.detail) }}{% endif %}</small></td>
-<td data-l="{{ t("Source") }}"><small class="ref">{{ r.source }}</small>{% if r.basis == 'faq' %}<br><small>{{ t("CBJ FAQ") }}</small>{% endif %}<br><small>{{ t(r.status) }}</small></td></tr>{% endfor %}
+<td data-l="{{ t("Source") }}"><small class="ref">{{ r.source }}</small>{% if r.basis == 'faq' %}<br><small>{{ t("CBJ FAQ") }}</small>{% endif %}<br><small>{{ t("Rule text") }}: {{ t(r.status) }}</small></td></tr>{% endfor %}
 </table>
 {% endmacro %}
 <div class="pagehead noprint"><div><p class="kicker"><a href="{{ back }}" class="back" style="display:inline-flex;gap:8px;align-items:center;text-decoration:none">{{ t("Back") }}</a></p></div>
@@ -26,6 +26,7 @@
 <style>
 .rp{display:grid;gap:12px;margin-top:12px}.rp.c2{grid-template-columns:1.15fr 1fr}.rp.c3{grid-template-columns:repeat(3,1fr)}
 @media screen and (max-width:760px){.rp.c2,.rp.c3{grid-template-columns:1fr}}
+@media screen and (max-width:760px){.mtab thead{display:none}.mtab,.mtab tbody,.mtab tr,.mtab td{display:block;width:auto}.mtab tr{border-top:1px solid var(--line,#d5d8e4);padding:6px 0}.mtab td{border:0;padding:2px 0}}
 .mtab td,.mtab th{font-size:13px}.mtab .card-id{font-family:var(--mono,monospace);font-size:11px;color:var(--mute,#5b6078)}
 .annexdoc{border:1px solid var(--line,#d5d8e4);border-radius:12px;padding:12px 14px;margin:10px 0;break-inside:avoid}.annexdoc .ph{margin-top:8px;border:1px dashed #b9bdd0;border-radius:8px;padding:18px;text-align:center;color:var(--mute,#5b6078);font-size:13px}
 .finding{margin:4px 0}.finding b{font-weight:600}
@@ -81,7 +82,7 @@
 {% for x in rep.three %}{% set cv = COND.get(x.value, x.value) %}<tr>
 <td><b>{{ loop.index }}. {{ t(CNAME[loop.index0]) }}</b><br><small class="cw">{{ t(CWHAT[loop.index0]) }}</small></td>
 <td><span class="cpill {{ CCSS.get(cv, '') }}">{{ t(cv) }}</span>{% if loop.index0 == 2 and not rep.depth.applies %}<br><small class="cw">{{ t("Individual borrower") }}</small>{% endif %}</td>
-<td><bdi class="num">{% if x.total %}{{ x.met }} / {{ x.total }}{% else %}–{% endif %}</bdi></td>
+<td><bdi class="num">{% if x.total %}{{ x.met }} / {{ x.total }}{% else %}–{% endif %}</bdi>{% set pw = (rep.parts[loop.index0] or {}).get('Waiting', 0) %}{% if pw and not rep.confirmed %}<br><small class="cw bad">{{ t("Based on the answers given.") }} <bdi class="num">{{ pw }}</bdi> {{ t("criteria still need evidence") }}</small>{% endif %}</td>
 <td><small class="ref">{{ CREF[loop.index0] }}</small></td></tr>{% endfor %}
 </table>
 <p class="help" style="margin:10px 0 0">{{ t("An activity is taxonomy-aligned only when all three conditions are met.") }} <small class="ref">JNGT, Glossary p.ix; JNGT FAQs 1.4, p.2</small></p></div>
@@ -100,6 +101,11 @@
 </table><p class="help" style="margin:8px 0 0"><small class="ref">CBJ Regulations No.(1)/2026, Art.11(a), 12; Annex 2, Templates (1) to (3)</small></p></div>
 </div>
 
+{% if impact or no_impact %}<div class="rbox" style="margin-top:12px"><h3>{{ t("Estimated impact a year") }}</h3>
+{% if impact %}<table class="kv kv2"><tr><td>{{ t("Energy generated or saved") }}</td><td><b><bdi class="num">{{ "{:,.0f}".format(impact.kwh) }}</bdi> kWh</b><br><small>{{ t(impact.basis) }}</small>{% if impact.per_kwp %}<br><small>{{ t("Check") }}: <bdi class="num">{{ "{:,}".format(impact.per_kwp) }}</bdi> {{ t("kWh per kWp on the quotation; Jordan average") }} <bdi class="num">{{ "{:,}".format(impact.yield_avg) }}</bdi></small>{% endif %}</td></tr>
+{% if impact.tco2e is defined %}<tr><td>{{ t("Grid emissions avoided") }}</td><td><b><bdi class="num">{{ impact.tco2e }}</bdi> tCO2e</b><br><small>kWh x <bdi class="num">{{ impact.ef }}</bdi> kgCO2e/kWh</small></td></tr>{% endif %}</table>
+<p class="help" style="margin:8px 0 0"><small>{{ t("Estimate, not measured. Template (3) asks for no impact figures; this is for the bank's own and lenders' reporting.") }} {{ t("Grid factor") }}: <span class="ref">{{ impact.ef_source }}</span>{% if impact.yield_source and not impact.per_kwp %} · <span class="ref">{{ impact.yield_source }}</span>{% endif %}</small></p>
+{% else %}<p class="help" style="margin:0">{{ t(no_impact) }}</p>{% endif %}</div>{% endif %}
 <div class="rbox nextbox">{% if rep.against %}<h3>{{ t("Conditions not met") }}</h3><ul class="plain">
 {% for r in rep.against %}<li>{{ t(r.message) }} <small class="ref">{{ r.source }}</small></li>{% endfor %}</ul>
 {% else %}<h3>{{ t("Outstanding documents") }}</h3>
@@ -132,7 +138,7 @@
 </div></div>
 {% if rep.eia %}<div class="rbox" style="margin-top:12px"><h3>{{ t("Environmental licence (Regulation 69/2020)") }}</h3>
 <p style="margin:0"><b>{{ t(rep.eia.headline) }}</b>{% if rep.eia.size %} · {{ t("from the quotation") }}: <bdi class="num">{{ rep.eia.size }}</bdi>{% endif %}</p>
-<p class="help" style="margin:4px 0 0">{{ t(rep.eia.detail) }}{% if rep.eia.rule %}<br>{{ t("Rule") }}: {{ t(rep.eia.rule) }}{% endif %}<br><small class="ref">{{ rep.eia.ref }}</small></p></div>{% endif %}
+<p class="help" style="margin:4px 0 0">{{ t(rep.eia.detail) }}{% if rep.eia.rule %}<br>{{ t("Rule") }}: {{ t(rep.eia.rule) }}{% endif %}<br><small class="ref">{{ rep.eia.ref }}</small>{% if rep.eia.footnote %}<br><small>* {{ t(rep.eia.footnote) }}</small>{% endif %}</p></div>{% endif %}
 {% if rep.measures %}<div class="rbox" style="margin-top:12px"><h3>{{ t("Mitigation required") }}</h3>
 {% if rep.measures.rows %}<table class="mtab"><tr><th>{{ t("Finding") }}</th><th>{{ t("What to do") }}</th><th>{{ t("Who") }}</th><th>{{ t("The bank receives") }}</th></tr>
 {% for m in rep.measures.rows %}<tr><td>{{ t(m.finding) }}<br><span class="card-id">{{ t("Rule") }} {{ m.card }} · {{ t("draft") }}</span></td><td>{{ t(m.measure) }}</td><td>{{ t(m.who) }}</td><td>{{ t(m.receives) }}</td></tr>{% endfor %}</table>
