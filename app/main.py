@@ -1863,6 +1863,16 @@ def _num(v: str | None) -> float | None:
         return None
 
 
+PORTFOLIO_EXAMPLE = json.loads((BASE / "data" / "portfolio_example.json").read_text(encoding="utf-8"))
+
+
+@app.get("/portfolio-screen", response_class=HTMLResponse)
+def portfolio_screen(request: Request):
+    """Bank side: a loan book pre-screened from its use-of-proceeds text into five groups. Upload is Coming soon;
+    the page shows an illustrative example (data/portfolio_example.json), never a real institution's data."""
+    return _staff(request, "portfolio_screen.html", {"ex": PORTFOLIO_EXAMPLE})
+
+
 @app.get("/report", response_class=HTMLResponse)
 def report(request: Request, period_end: str | None = None, total: float | None = None,
            bank_name: str | None = None, assets: float | None = None):

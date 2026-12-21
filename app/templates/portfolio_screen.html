@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}{{ t("Portfolio pre-screen") }}{% endblock %}
+{% block mainclass %}wide{% endblock %}
+{% block body %}
+<div class="pagehead"><div><h1>{{ t("Portfolio pre-screen") }}</h1>
+<p class="mute" style="margin:2px 0 0">{{ t("Upload a loan book and see, from its use-of-proceeds text, which loans are likely green, which need one more fact, and which cannot be read.") }}</p></div>
+<div class="acts"><span class="btn alt" aria-disabled="true" style="opacity:.6;cursor:default">{{ t("Upload a loan book") }} · {{ t("Coming soon") }}</span></div></div>
+
+<div class="banner">{{ t("Example result for") }} <b>{{ t(ex.lender) }}</b>, {{ "{:,}".format(ex.loans) }} {{ t("loans") }}, {{ t("balance") }} {{ jd(ex.balance_jod) }}. {{ t("Illustrative figures, not a real portfolio.") }}</div>
+
+<div class="pfgrid">
+{% for b in ex.buckets %}<section class="pfb pf-{{ b.key }}"><small>{{ t(b.title) }}</small>
+<div class="big">{{ "{:,}".format(b.loans) }} <span>{{ t("loans") }}</span></div>
+<p class="pfj">{{ jd(b.balance_jod) }} · <bdi class="num">{{ "%.1f"|format(100 * b.balance_jod / ex.balance_jod) }}%</bdi> {{ t("of balance") }}</p>
+<p class="pfh">{{ t(b.how) }}</p><p class="pfn"><b>{{ t("Next") }}:</b> {{ t(b.next) }}</p></section>{% endfor %}
+</div>
+
+<p class="help" style="margin-top:14px">{{ t("\"Likely\" is a pre-screen from text, not a taxonomy conclusion. Where a deciding fact is missing, the loan is not claimed as aligned: it is described as requiring further evidence.") }} <small class="ref">JNGT FAQs 3.8, p.9</small></p>
+
+<section class="card" style="margin-top:18px"><h2>{{ t("Loans to send for evidence") }}</h2>
+<p class="mute">{{ t("Each needs one fact to move it to Green or Red. The borrower answers through the Ishara link; the bank checks the document.") }}</p>
+<div class="table"><table><thead><tr><th>{{ t("Loan") }}</th><th>{{ t("What the file says") }}</th><th class="n">{{ t("Balance (JD)") }}</th><th>{{ t("Fact to ask for") }}</th><th>{{ t("Ishara line") }}</th></tr></thead>
+{% for r in ex.evidence_list %}<tr><td><span class="ref">{{ r.id }}</span></td><td>{{ t(r.what) }}</td><td class="n">{{ "{:,.0f}".format(r.jod) }}</td><td>{{ t(r.ask) }}</td><td>{{ t(r.line) }}</td></tr>{% endfor %}
+</table></div>
+<p class="help">{{ t("In the live version this list is exported, and each borrower gets the link by SMS.") }} · {{ t("Coming soon") }}</p></section>
+
+<section class="card" style="margin-top:18px"><h2>{{ t("How the pre-screen reads a loan book") }}</h2>
+<ol class="plainol">
+<li>{{ t("Reads the use-of-proceeds and sector columns of each loan.") }}</li>
+<li>{{ t("Matches the text to a taxonomy activity, in Arabic and English.") }}</li>
+<li>{{ t("Sorts each loan into one of the five groups above, and names the missing fact where there is one.") }}</li>
+<li>{{ t("Nothing is counted in Template 3 until the bank has checked the evidence.") }} <small class="ref">JNGT FAQs 3.3, p.7; 3.8, p.9</small></li>
+</ol>
+<p class="help">{{ t("The loan file stays with the bank. Names and contact details are not needed and are not kept.") }}</p></section>
+<style>
+.pfgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:16px}
+@media(max-width:1280px){.pfgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:1100px){.pfgrid{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.pfgrid{grid-template-columns:1fr}}
+.pfb{border:1px solid var(--line);border-radius:16px;padding:16px;background:#fff;border-top:5px solid #8a8fa8}
+.pfb.pf-green{border-top-color:#0d6b3c}.pfb.pf-evidence{border-top-color:#c98a00}.pfb.pf-red{border-top-color:#9c2b1b}.pfb.pf-out{border-top-color:#5b6078}.pfb.pf-blank{border-top-color:#c9ccd8}
+.pfb small{text-transform:uppercase;letter-spacing:.5px;color:var(--mute);font-weight:600}.pfb .big{font-size:30px;font-weight:700;margin:6px 0 0}.pfb .big span{font-size:14px;font-weight:400;color:var(--mute)}
+.pfj{margin:2px 0 10px;font-size:14px}.pfh,.pfn{font-size:13.5px;line-height:1.45;margin:6px 0}.plainol li{margin:6px 0;line-height:1.5}
+</style>
+{% endblock %}
