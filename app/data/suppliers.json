@@ -96,6 +96,43 @@
    }
   },
   {
+   "id": "sup-harakeh",
+   "name": "Harakeh Motors and Drives (example)",
+   "name_ar": "حركة للمحركات والمحولات (مثال)",
+   "listing_url": null,
+   "products": [
+    {
+     "id": "harakeh-ie4-vsd",
+     "name": "IE4 motors with variable-speed drives (IE2)",
+     "name_ar": "محركات IE4 مع محولات سرعة متغيرة (IE2)",
+     "activity_id": "construction.ee_equipment",
+     "answers": {
+      "equipment_type": "Electric motors and variable-speed drives (factory or workshop)",
+      "label_class": "Motor or drive: datasheet shows the IE class required by EU Ecodesign Regulation 2019/1781 (motors IE3, or IE4 for 75-200 kW; variable-speed drives IE2)",
+      "hazardous_ok": true,
+      "water_fixtures": "No water appliances"
+     },
+     "documents": [
+      "Quotation with motor and drive model numbers and rated power",
+      "Manufacturer datasheets showing IE class (IEC 60034-30-1 motors, IEC 61800-9-2 drives)",
+      "Statement on recovery of the old motors (scrap metal dealer)"
+     ],
+     "on_file": "2026-12-21"
+    }
+   ],
+   "brief": "Industrial motors and variable-speed drives for pumps, fans and compressors, with datasheets showing the efficiency class.",
+   "services": [
+    "IE4 and IE5 motors",
+    "Variable-speed drives",
+    "Energy audit of motor systems"
+   ],
+   "contact": {
+    "city": "Sahab",
+    "phone": "06 400 0909 (example)",
+    "email": "sales@harakeh.example"
+   }
+  },
+  {
    "id": "sup-masar",
    "name": "Masar Electric Motors (example)",
    "name_ar": "مسار للسيارات الكهربائية (مثال)",

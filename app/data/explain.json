@@ -392,6 +392,7 @@
      "Air-conditioner / heat pump / HVAC",
      "LED or other efficient lighting",
      "Controls and monitoring: occupancy/daylight sensors, building automation, zoned thermostats, smart or heat meters",
+     "Electric motors and variable-speed drives (factory or workshop)",
      "Other equipment reducing electricity, gas or water use"
     ]
    },
@@ -407,6 +408,7 @@
      "Air-conditioner / heat pump / HVAC",
      "LED or other efficient lighting",
      "Controls and monitoring: occupancy/daylight sensors, building automation, zoned thermostats, smart or heat meters",
+     "Electric motors and variable-speed drives (factory or workshop)",
      "Other equipment reducing electricity, gas or water use"
     ]
    },
@@ -425,8 +427,8 @@
   "construction.ee_equipment": {
    "title": "Energy-saving equipment",
    "title_ar": "معدات موفرة للطاقة",
-   "blurb": "Efficient air-conditioning, heat pumps, LED lighting, insulation, windows, sensors and controls.",
-   "blurb_ar": "تكييف وكفاءة عالية، مضخات حرارية، إنارة LED، عزل، نوافذ، حساسات وأجهزة تحكم."
+   "blurb": "Efficient air-conditioning, heat pumps, LED lighting, insulation, windows, sensors and controls, and factory motors and variable-speed drives.",
+   "blurb_ar": "تكييف عالي الكفاءة، مضخات حرارية، إنارة LED، عزل، نوافذ، حساسات وأجهزة تحكم، ومحركات المصانع ومحولات السرعة المتغيرة."
   },
   "construction.building_retrofit": {
    "title": "Renovating an existing building",

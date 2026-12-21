@@ -5,7 +5,7 @@
  "name": "Installation of energy-efficient equipment (measures where proof is required)",
  "name_ar": "تركيب معدات موفرة للطاقة",
  "objective": "Climate change mitigation",
- "description": "Installation, maintenance and repair of energy- or water-saving equipment within or adjacent to buildings: efficient HVAC, lighting, windows, doors, insulation and similar. Solar PV and solar water heaters go under energy.solar_pv; EV chargers are Green A of this activity.",
+ "description": "Installation, maintenance and repair of energy- or water-saving equipment within or adjacent to buildings: efficient HVAC, lighting, windows, doors, insulation and similar. Solar PV and solar water heaters go under energy.solar_pv; EV chargers are Green A of this activity. Since 21 Dec 2026 also used for factory motors and variable-speed drives (Ishara's reading: the JNGT has no activity for buying them).",
  "source_ref": "JNGT Jan 2026, s.4.10 Construction, Activity 4, Green B, printed pp.126-127 (PDF pp.138-139). ISIC F.4220, F.4321, F.4322, F.4329, S.7110 (non-exhaustive).",
  "verification": {
   "status": "verified",
@@ -25,6 +25,7 @@
     "Energy-efficient windows or external doors",
     "Insulation of walls, roof, floors",
     "Controls and monitoring: occupancy/daylight sensors, building automation, zoned thermostats, smart or heat meters",
+    "Electric motors and variable-speed drives (factory or workshop)",
     "Other equipment reducing electricity, gas or water use",
     "Solar PV or solar water heater (use the solar activity)",
     "New boiler or heater burning diesel, gas or LPG"
@@ -39,11 +40,12 @@
     "JSMO label: one of the two highest populated classes",
     "JSMO label: lower class",
     "No JSMO label: meets a recognised international benchmark (EU Energy Label/Ecodesign, ASHRAE 90.1, Eurovent, ENERGY STAR or comparable)",
+    "Motor or drive: datasheet shows the IE class required by EU Ecodesign Regulation 2019/1781 (motors IE3, or IE4 for 75-200 kW; variable-speed drives IE2)",
     "Not applicable: control/monitoring equipment, eligible by function (no label exists)",
     "No label or benchmark exists: best available technology in the Jordanian market (evidence on file)",
     "No proof"
    ],
-   "help": "Controls and monitoring equipment is eligible by function. Every other product needs a label, benchmark or best-available-technology proof."
+   "help": "Controls and monitoring equipment is eligible by function. Every other product needs a label, benchmark or best-available-technology proof. Motors and drives: no JSMO label for motors was found, so the international benchmark route applies (JNGT p.126, Green B (ii), names EU Ecodesign). The supplier's datasheet gives the IE class (IEC 60034-30-1 for motors, IEC 61800-9-2 for drives). Using Ecodesign 2019/1781 minimum classes as the benchmark is Ishara's reading, ruling of 21 Dec 2026."
   },
   {
    "key": "annual_saving_kwh",
@@ -182,13 +184,14 @@
     "status": "verified",
     "verified_by": "Sufyan Sartawi",
     "verified_on": "2026-12-13",
-    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day."
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day. 21 Dec 2026: Suf ruled that factory motors and variable-speed drives are screened under this activity (the JNGT has no activity for buying them; Manufacturing Act.6, pp.56-57, covers their manufacture). Benchmark for them = EU Ecodesign Regulation 2019/1781 minimum IE classes. Ishara's reading, not JNGT text."
    },
    "value": [
     "JSMO label: one of the two highest populated classes",
     "No JSMO label: meets a recognised international benchmark (EU Energy Label/Ecodesign, ASHRAE 90.1, Eurovent, ENERGY STAR or comparable)",
     "No label or benchmark exists: best available technology in the Jordanian market (evidence on file)",
-    "Not applicable: control/monitoring equipment, eligible by function (no label exists)"
+    "Not applicable: control/monitoring equipment, eligible by function (no label exists)",
+    "Motor or drive: datasheet shows the IE class required by EU Ecodesign Regulation 2019/1781 (motors IE3, or IE4 for 75-200 kW; variable-speed drives IE2)"
    ]
   },
   {
@@ -394,6 +397,7 @@
  "required_documents": [
   "Supplier invoice/quotation with model numbers [Act.4 Green B, p.127]",
   "JSMO energy label, international benchmark certificate, or BAT evidence per item [p.126-127 Green B]",
+  "Motors and drives: manufacturer datasheet showing the IE efficiency class and rated power per item [p.126 Green B (ii); EU Ecodesign 2019/1781, Ishara's reading]",
   "Statement that the measure does not increase fossil fuel use or lock in fossil fuel infrastructure [p.127 DNSH mitigation; Box 4-2 p.18]",
   "Water fixture JSMO/label proof, if any installed [p.120]",
   "Contractor note on waste handling and no asbestos [pp.120-121]",

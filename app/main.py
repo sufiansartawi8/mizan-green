@@ -509,6 +509,7 @@ HOME_ACTIVITIES = [
      "supplier": "The installer's product record answers the technical questions about the panels and the system.",
      "cases": [("green", "green", "Green", "Rooftop solar for a workshop"),
                ("factory", "green", "Green", "Factory rooftop solar, 250 kWp"),
+              ("motors", "green", "Green", "Factory motors and variable-speed drives"),
                ("wait", "amber plain", "Waiting for the grid approval", "Rooftop solar, grid approval to come")]},
 ]
 # Kept for the tests and the walkthrough script: every ready case, including ones not shown on the home page.

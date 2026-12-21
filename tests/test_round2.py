@@ -125,3 +125,22 @@ def test_portfolio_prescreen_page_shows_five_groups_and_no_real_lender(tmp_path,
     ex = main.PORTFOLIO_EXAMPLE
     assert sum(b["loans"] for b in ex["buckets"]) == ex["loans"]
     assert sum(b["balance_jod"] for b in ex["buckets"]) == ex["balance_jod"]
+
+
+def test_factory_motors_and_drives_screen_green_under_energy_saving_equipment(tmp_path, monkeypatch):
+    """Suf, 21 Dec 2026: motors and drives under Construction Act.4 (pp.126-127), Ishara's reading; IE class from the datasheet."""
+    monkeypatch.setenv("MIZAN_DB", str(tmp_path / "t.db"))
+    from app import features, main
+    monkeypatch.setattr(features, "MVP", True)
+    from app.demo import ready_case
+    with TestClient(main.app) as c:
+        c.post("/demo/reset")
+        loan, res, _ = ready_case("motors")
+        assert loan.activity_id == "construction.ee_equipment" and (loan.cbj_sector, loan.cbj_section) == ("Industrial sector", "Food and beverage")
+        assert res.eligibility == "green" and res.dnsh == "yes"
+        page = c.get(f"/loan/{loan.id}/report").text
+        assert "Harakeh Motors and Drives (example)" in page and "2019/1781" in page
+        lower = {**loan.answers, "label_class": "No proof"}
+        from app.engine import screen
+        loan.answers = lower
+        assert screen(loan).verdict.value != "green"
