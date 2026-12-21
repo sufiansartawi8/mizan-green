@@ -25,6 +25,10 @@ EV_OK = {"vehicle_category": "M1 passenger car", "powertrain": "Battery electric
          "annual_km": 15000, "type_approved": True, "battery_eol": True,
          "climate_risk_screen": True, "env_compliance": True, "mss_ok": True,
          "proceeds_to_vehicle": True}
+FREIGHT_OK = {"powertrain": "Zero tailpipe CO2: battery electric, hydrogen or equivalent", "fossil_cargo": False,
+              "fleet_age_target": "Not applicable: zero-emission vehicle", "fleet_size": 6, "fleet_avg_age": 7,
+              "type_approved": True, "waste_ok": True, "climate_risk_screen": True, "env_compliance": True,
+              "mss_ok": True, "proceeds_to_vehicles": True}
 EE_OK = {"equipment_type": "Air-conditioner / heat pump / HVAC",
          "label_class": "JSMO label: one of the two highest populated classes", "annual_saving_kwh": 18000,
          "no_fossil_lock_in": True, "no_fossil_increase": True, "water_fixtures": "No water appliances", "hazardous_ok": True,
@@ -60,14 +64,22 @@ CASES = [
 # Fictional people and businesses. (key, reference, borrower, type, activity, amount JD, sector, section, answers)
 READY = [
     ("green", "CASE-GREEN", "Hadeel Carpentry", "sme", "energy.solar_pv", 38000,
-     "Industrial sector", None, {**SOLAR_OK, "capacity_kwp": 55, "annual_generation_kwh": 90000,
+     "Industrial sector", "Miscellaneous Industries", {**SOLAR_OK, "capacity_kwp": 55, "annual_generation_kwh": 90000,
                                  "employees": 14, "supplier_product": "shams-pv-grid"}),
     ("ev", "CASE-EV", "Lina K. (new electric car)", "individual", "transport.passenger_vehicles", 19000,
      "Cars Financing", None, {**EV_OK, "supplier_product": "masar-bev-new"}),
     # Registered installer, quotation uploaded by the borrower. Grid approval is still Waiting, so Green is provisional.
     ("wait", "CASE-WAIT", "Zaytoon Bakery (rooftop solar)", "sme", "energy.solar_pv", 21000,
-     "Industrial sector", None, {**SOLAR_OK, "capacity_kwp": 30, "annual_generation_kwh": 49000, "grid_permit": None,
+     "Industrial sector", "Food and beverage", {**SOLAR_OK, "capacity_kwp": 30, "annual_generation_kwh": 49000, "grid_permit": None,
                                  "employees": 8, "supplier_product": "shams-pv-grid"}),
+    # Factory rooftop solar: an SME manufacturer, 250 kWp on the factory roof (below 1 MW: no EIA application).
+    ("factory", "CASE-FACTORY", "Al-Bashir Plastics (factory rooftop solar)", "sme", "energy.solar_pv", 145000,
+     "Industrial sector", "Plastic Products", {**SOLAR_OK, "capacity_kwp": 250, "annual_generation_kwh": 410000,
+                                               "employees": 45, "supplier_product": "shams-pv-grid"}),
+    # Trucks and fleets (draft line, businesses only): one electric light truck for a delivery firm.
+    ("fleet", "CASE-FLEET", "Nashmi Deliveries (electric light truck)", "sme", "transport.road_freight", 48000,
+     "Transport services, including air transport", "Railways and Road Transport",
+     {**FREIGHT_OK, "employees": 12, "supplier_product": "qafila-truck-bev"}),
     ("amber", "CASE-AMBER", "Al-Shifa Clinic (building retrofit)", "sme", "construction.building_retrofit", 52000,
      "Services and Public Facilities", "Educational, Healthcare, and Cultural Institutions", RETRO_AMBER),
     ("red", "CASE-RED", "Sami T. (hybrid car)", "individual", "transport.passenger_vehicles", 22000,
@@ -143,14 +155,14 @@ def seed_if_empty() -> int:
     bank_files = [
         # Done-when check 1: solar with the grid approval still missing -> Provisional Green + condition
         (LoanRequest(bank_ref=f"DB-{stamp}-101", borrower_name="Zarqa Print House", borrower_type="sme",
-                     activity_id="energy.solar_pv", amount_jod=42000, governorate="Zarqa", granted_on=today,
+                     cbj_sector="Industrial sector", cbj_section="Paper and Paper Products", activity_id="energy.solar_pv", amount_jod=42000, governorate="Zarqa", granted_on=today,
                      answers={**SOLAR_OK, "capacity_kwp": 70, "annual_generation_kwh": 115000,
                               "grid_permit": None, "mss_ok": None}), "2026-12-13T09:12:00+00:00"),
-        (LoanRequest(bank_ref=f"DB-{stamp}-102", borrower_name="Lina H. (electric car)", borrower_type="individual",
+        (LoanRequest(bank_ref=f"DB-{stamp}-102", borrower_name="Lina H. (electric car)", borrower_type="individual", cbj_sector="Cars Financing",
                      activity_id="transport.passenger_vehicles", amount_jod=26000, governorate="Amman",
                      granted_on=today, answers={**EV_OK, "mss_ok": None}), "2026-12-13T10:40:00+00:00"),
         # Done-when check 2: hybrid -> Red with the electric alternative (not sent: nothing to offer)
-        (LoanRequest(bank_ref=f"DB-{stamp}-103", borrower_name="Omar K. (hybrid car)", borrower_type="individual",
+        (LoanRequest(bank_ref=f"DB-{stamp}-103", borrower_name="Omar K. (hybrid car)", borrower_type="individual", cbj_sector="Cars Financing", cbj_section="Including: Hybrid cars",
                      activity_id="transport.passenger_vehicles", amount_jod=23000, governorate="Irbid",
                      granted_on=today, answers={**EV_OK, "powertrain": "Hybrid (HEV)", "mss_ok": None}), None),
     ]
@@ -170,7 +182,7 @@ def seed_if_empty() -> int:
         if who:
             ws.log(slug, lid, who, "officer", "Ticket → In review")
     # Duplicate-asset example: a second request at the same bank for the car DEMO-04 already financed.
-    dup = LoanRequest(bank_ref=f"DB-{stamp}-104", borrower_name="Personal car loan, BEV (second request)",
+    dup = LoanRequest(bank_ref=f"DB-{stamp}-104", borrower_name="Personal car loan, BEV (second request)", cbj_sector="Cars Financing",
                       borrower_type="individual", activity_id="transport.passenger_vehicles", amount_jod=27500,
                       governorate="Capital Governorate", granted_on=today, answers=EV_OK, asset_id=DEMO_VIN.lower())
     lid = db.save(dup, screen(dup), {"bank": "demo-bank", "channel": "officer", "ticket": "in_review"})

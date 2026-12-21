@@ -150,14 +150,17 @@
      },
      "documents": [
       "Dealer quotation or pro-forma invoice: model, powertrain, new",
-      "Vehicle registration or type approval"
+      "Vehicle registration or type approval",
+      "Dealer or manufacturer battery take-back statement"
      ],
      "on_file": "2026-12-17"
     }
    ],
-   "brief": "Electric light trucks and vans for delivery fleets.",
+   "brief": "Electric light trucks for delivery and haulage firms, with type-approval papers and battery take-back.",
    "services": [
-    "Electric vans and light trucks"
+    "Electric light and medium trucks",
+    "Battery warranty and take-back",
+    "Depot charging advice"
    ],
    "contact": {
     "city": "Amman",

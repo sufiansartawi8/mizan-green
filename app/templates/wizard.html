@@ -63,9 +63,12 @@ function inputsFor(a) {
 // ---------- step definitions ----------
 function steps() {
   // EIB-style order: 1 select what is financed, 2 answer its questions, 3 the result. One screen per question.
+  // Business-only loan types (trucks and fleets): an individual goes back to the list, where they are not shown.
+  if (S.btype === 'individual' && (D.business_only || []).includes(S.activity)) { S.activity = null; S.purpose = null; S.plabel = null; S.answers = {}; delete S.sup; }
   const st = B ? [stIntro, stBorrowerType] : [stBorrowerType];
   if (S.btype && S.btype !== 'individual') st.push(stEmployees);
   if (B && S.btype === 'sme' && D.biz_sectors) st.push(stBizSector);
+  if (B && S.btype === 'sme' && S.bizsector && secsOf(S.bizsector).length > 1) st.push(stBizSection);
   if (!(D.start && S.activity === D.start)) st.push(stSelect);   // opened from a loan type on the home page: already chosen
   const p = D.purposes.find(x => x.id === S.purpose);
   // Same order as the path map: 1 who is borrowing, 2 what the loan pays for, where it is, the supplier,
@@ -85,8 +88,8 @@ function render() {
   const st = steps(); const box = document.getElementById('step');
   box.innerHTML = ''; box.appendChild(st[idx]());
   document.getElementById('bar').style.width = Math.round(100 * (idx + 1) / st.length) + '%';
-  const f = st[idx]; const one = [stIntro, stBorrowerType, stEmployees, stBizSector, stSelect].includes(f);
-  const lab = f === stIntro ? '' : f === stQuote ? tr('Documents') : [stBorrowerType, stEmployees, stBizSector].includes(f) ? tr('Borrower') : [stSelect, stSupplier].includes(f) ? tr('Project')
+  const f = st[idx]; const one = [stIntro, stBorrowerType, stEmployees, stBizSector, stBizSection, stSelect].includes(f);
+  const lab = f === stIntro ? '' : f === stQuote ? tr('Documents') : [stBorrowerType, stEmployees, stBizSector, stBizSection].includes(f) ? tr('Borrower') : [stSelect, stSupplier].includes(f) ? tr('Project')
     : [stBasics, stSector, stGovernorate, stAmount, stEligible].includes(f) ? tr('Loan details') : f === stReview ? tr('Review') : tr('Questions');
   document.getElementById('stage').textContent = lab;
   document.querySelectorAll('#s3 li').forEach((li, i) => li.className = i < (one ? 0 : 1) ? 'done' : i === (one ? 0 : 1) ? 'on' : '');
@@ -191,7 +194,13 @@ function stEmployees() {
 // 1b'. the business's sector, in the CBJ's own columns (Annex 2, Template 2), so the bank can report the loan by sector
 function stBizSector() {
   return choices(tr('What does your business do?'), tr('Your bank reports its lending by these sectors to the Central Bank.'),
-    D.biz_sectors.map(x => ({v: x, l: tr(x)})), 'bizsector');
+    D.biz_sectors.map(x => ({v: x, l: tr(x)})), 'bizsector', v => { if (!secsOf(v).includes(S.bizsection)) S.bizsection = null; });
+}
+// 1b''. the sub-sector, in the CBJ's own rows (Annex 2, Template 1 column B), e.g. Industrial sector -> Plastic Products
+const secsOf = sector => (D.sections || []).filter(x => x.sector === sector).map(x => x.section);
+function stBizSection() {
+  return choices(tr('Which of these fits best?'), tr(S.bizsector) + ' · ' + tr('the Central Bank\'s own sub-sectors'),
+    secsOf(S.bizsector).map(x => ({v: x, l: tr(x)})), 'bizsection');
 }
 // 1c. supplier product record: pre-fills the product questions
 function stSupplier() {
@@ -314,7 +323,7 @@ function stSelect() {
   // Demo: two activities are live. The rest of the taxonomy is listed as coming soon and cannot be picked.
   const fillLive = () => { cats.innerHTML = ''; q.hidden = true;
     const d = el(`<div class="cat"><p><b>${tr('Available now')}</b></p><div class="tiles"></div></div>`);
-    D.live.forEach(id => d.querySelector('.tiles').appendChild(tile(id))); cats.appendChild(d);
+    D.live.filter(id => !(S.btype === 'individual' && (D.business_only || []).includes(id))).forEach(id => d.querySelector('.tiles').appendChild(tile(id))); cats.appendChild(d);
     const o = el(`<div class="cat other"><p><b>${tr('Coming soon')}</b></p><div class="tiles"></div></div>`);
     const rest = D.guided.filter(id => !D.live.includes(id));
     rest.forEach(id => o.querySelector('.tiles').appendChild(soonTile(card(id).title, card(id).blurb)));
@@ -397,7 +406,7 @@ function stReview() {
 function submit() {
   const f = document.getElementById('submit'), p = D.purposes.find(x => x.id === S.purpose);
   const add = (k, v) => { if (v === undefined || v === null || v === '') return; const i = document.createElement('input'); i.name = k; i.value = v; f.appendChild(i); };
-  add('borrower_type', S.btype); add('borrower_name', S.bname); add('cbj_section', S.section);
+  add('borrower_type', S.btype); add('borrower_name', S.bname); add('cbj_section', S.btype === 'sme' && S.bizsector ? S.bizsector + ' | ' + (S.bizsection || (secsOf(S.bizsector).length === 1 ? secsOf(S.bizsector)[0] : '')) : S.section);
   add('governorate', S.gov); add('district', S.district); add('cbj2_sector', S.btype === 'sme' ? S.bizsector : ''); add('lat', S.lat); add('lon', S.lon); add('amount_jod', S.amount); add('granted_on', S.date); add('asset_id', S.asset); add('purpose', S.plabel || p.label);
   if (B) { add('borrower', '1'); add('bank', S.bank); if (QF.files[0]) { f.enctype = 'multipart/form-data'; QF.hidden = true; f.appendChild(QF); } }
   if (S.declare) add('declare', '1'); if (oneDecl()) add('one_declaration', '1');

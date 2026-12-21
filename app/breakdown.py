@@ -64,12 +64,14 @@ def compute(files, state_of, period_end: date) -> dict:
             # CBJ's own categories (Annex 2): the sector the loan reports under, and its sub-district
             placed = loan.cbj_sector or cbj.sector_for(loan.borrower_type.value, loan.activity_id, None)
             csec = cbj_secs.setdefault(placed or "Not recorded", _zero())
+            csub = csec.setdefault("sections", {}).setdefault(loan.cbj_section or "Not recorded", _zero())
             dist = dists.setdefault((loan.governorate or "Not recorded", (meta or {}).get("district") or "Not recorded"), _zero())
-            for bucket in (hit[1], hit[0]["total"], total, gov, csec, dist):
+            for bucket in (hit[1], hit[0]["total"], total, gov, csec, csub, dist):
                 bucket[f"{v}_stock"] += stock
                 bucket[f"{v}_new"] += new
                 bucket["n"] += 1
     return {"sectors": sectors, "total": total, "period_start": start, "period_end": end,
             "governorates": sorted(govs.items(), key=lambda kv: -(kv[1]["green_stock"] + kv[1]["amber_stock"])),
-            "cbj_sectors": sorted(cbj_secs.items(), key=lambda kv: -(kv[1]["green_stock"] + kv[1]["amber_stock"])),
+            "cbj_sectors": [(k, {**v, "sections": sorted(v.get("sections", {}).items(), key=lambda kv: -(kv[1]["green_stock"] + kv[1]["amber_stock"]))})
+                            for k, v in sorted(cbj_secs.items(), key=lambda kv: -(kv[1]["green_stock"] + kv[1]["amber_stock"]))],
             "districts": sorted(dists.items(), key=lambda kv: -(kv[1]["green_stock"] + kv[1]["amber_stock"]))}

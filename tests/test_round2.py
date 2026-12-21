@@ -62,3 +62,51 @@ def test_equipment_only_job_skips_rubble_and_timber():
     res = screen(loan)
     got = {r.field: r.passed for r in res.results}
     assert got["cd_waste"] is True and got["timber_70"] is True
+
+
+def test_trucks_line_is_draft_business_only_and_its_ready_case_is_green(tmp_path, monkeypatch):
+    """Suf, 21 Dec 2026: trucks and fleets as its own line, same workflow as EV, for businesses (JNGT Transport Act.3, pp.105-106)."""
+    monkeypatch.setenv("MIZAN_DB", str(tmp_path / "t.db"))
+    from app import features, main
+    monkeypatch.setattr(features, "MVP", True)
+    from app.demo import ready_case
+    assert "transport.road_freight" in main.DRAFT_ACTIVITIES and "transport.road_freight" in main.BUSINESS_ONLY
+    with TestClient(main.app) as c:
+        c.post("/demo/reset")
+        assert "Trucks and fleets" in c.get("/").text
+        assert '"business_only": ["transport.road_freight"]' in c.get("/apply").text
+        loan, res, _ = ready_case("fleet")
+        assert loan.borrower_type.value == "sme" and res.verdict.value == "green"
+        page = c.get(f"/loan/{loan.id}/report").text
+        assert "Qafila Electric Trucks (example)" in page and "Vehicle loans: the location findings are information only" in page
+
+
+def test_factory_rooftop_solar_case_is_an_sme_green_with_no_eia_application(tmp_path, monkeypatch):
+    monkeypatch.setenv("MIZAN_DB", str(tmp_path / "t.db"))
+    from app import features, main
+    monkeypatch.setattr(features, "MVP", True)
+    from app.demo import ready_case
+    with TestClient(main.app) as c:
+        c.post("/demo/reset")
+        loan, res, _ = ready_case("factory")
+        assert loan.borrower_type.value == "sme" and loan.answers["capacity_kwp"] == 250
+        assert res.eligibility == "green" and res.dnsh == "yes" and res.safeguards == "yes"
+        assert "Category 4" in c.get(f"/loan/{loan.id}/report").text
+
+
+def test_sme_sub_sector_comes_from_cbj_rows_and_shows_on_report_and_dashboard(tmp_path, monkeypatch):
+    """Suf, 21 Dec 2026: SMEs pick their CBJ sector and sub-sector (Annex 2, Template 1 columns A and B)."""
+    monkeypatch.setenv("MIZAN_DB", str(tmp_path / "t.db"))
+    from app import features, main
+    monkeypatch.setattr(features, "MVP", True)
+    from app.demo import ready_case
+    page = None
+    with TestClient(main.app) as c:
+        c.post("/demo/reset")
+        assert "function stBizSection" in c.get("/apply").text
+        loan, _, _ = ready_case("factory")
+        assert (loan.cbj_sector, loan.cbj_section) == ("Industrial sector", "Plastic Products")
+        page = c.get(f"/loan/{loan.id}/report").text
+        assert "Plastic Products" in page
+    # a sub-row that is not under the chosen sector is dropped
+    assert not any(x["sector"] == "Industrial sector" and x["section"] == "Air Transport" for x in main.CBJ_SECTIONS)
