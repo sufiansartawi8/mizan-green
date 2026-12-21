@@ -38,7 +38,8 @@ templates.env.globals["VERDICT_SHORT"] = {k: v.split(" (")[0] for k, v in VERDIC
 
 
 def _lang_ctx(request):
-    lang = request.cookies.get("lang", "en")
+    q = request.query_params.get("lang")      # the report can be printed in either language without switching the app
+    lang = q if q in ("en", "ar") else request.cookies.get("lang", "en")
     from .i18n import make_t, money
     t = make_t(lang)
     return {"lang": lang, "t": t, "mvp": features.MVP, "COMING_SOON": features.COMING_SOON,
@@ -1105,7 +1106,7 @@ def _report_page(request: Request, loan, res, meta, back: str, staff: bool):
     """The report for one loan: green result, DNSH with the tool lookups, minimum safeguards."""
     act = activity_of(res)
     ctx = {"loan": loan, "res": res, "act": act, "meta": meta, "state": _state(loan.id, res, meta),
-           "today": date.today().isoformat(), "back": back}
+           "today": date.today().isoformat(), "back": back, "bank": BANKS.get(meta.get("bank") or "demo-bank")}
     ctx["impact"] = impact(loan)
     ctx["no_impact"] = NO_IMPACT.get(res.activity_id) if not ctx["impact"] else None
     ctx["rep"] = loan_report.build(loan, res, act, ctx["state"], aligned_amount(loan, res), meta.get("mss_held", []), db.uploads_for(loan.id), meta)

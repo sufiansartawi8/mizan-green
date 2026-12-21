@@ -144,3 +144,21 @@ def test_factory_motors_and_drives_screen_green_under_energy_saving_equipment(tm
         from app.engine import screen
         loan.answers = lower
         assert screen(loan).verdict.value != "green"
+
+
+def test_report_is_a_one_page_summary_with_annexes_a_to_g_in_either_language(tmp_path, monkeypatch):
+    monkeypatch.setenv("MIZAN_DB", str(tmp_path / "t.db"))
+    monkeypatch.setattr(features, "MVP", True)
+    from app.demo import ready_case
+    from app.main import app
+    with TestClient(app) as c:
+        c.post("/demo/reset")
+        loan, _, _ = ready_case("wait")
+        en = c.get(f"/loan/{loan.id}/report").text
+        for s in ("Green Loan Compliance Summary", "verdit", "The three JNGT conditions", "What is missing", "Next steps for the bank",
+                  ">Annex A<", ">Annex D<", ">Annex G<", "Evidence register", "Method and sources"):
+            assert s in en, s
+        assert "Bank's existing KYC" not in en.split("Next steps for the bank")[0]    # the bank's own file is not "missing"
+        ar = c.get(f"/loan/{loan.id}/report?lang=ar").text
+        assert 'dir="rtl"' in ar and "ملخص امتثال القرض الأخضر" in ar and "بانتظار المستندات" in ar
+        assert 'dir="ltr"' in c.get(f"/loan/{loan.id}/report").text          # the query does not stick

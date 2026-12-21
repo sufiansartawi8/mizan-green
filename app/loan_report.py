@@ -105,13 +105,26 @@ def build(loan: LoanRequest, res: ScreeningResult, act: Activity | None, state=N
         for f in files:
             annex_docs.append({"no": len(annex_docs) + 1, "title": docs[key].label if key in docs else key, "from": "Borrower upload",
                                "file": f, "kind": "upload"})
+    measures = mitigation.measures(res.activity_id, answers, hz, site, eia_res) if dnsh else None
+    against = [x for x in every if x["passed"] is False]
+    # Evidence register (Annex D): every document once, with who gives it and where it stands.
+    register = [dict(o) for o in out_all]
+    for d in (state.docs if state else []):
+        if d.checked:
+            register.append({"label": d.label, "who": "Bank" if d.source == es.BANK else ("Borrower" if d.source == "borrower" else "Supplier"),
+                             "when": "", "status": "Verified by the bank", "simple": "Confirmed", "key": d.key})
+    trio = three(res)
+    owed = [o for o in waiting if o["who"] != "Bank"]     # the bank's own KYC file is not "missing" from the borrower
+    reasons = _reasons(trio, green, dnsh, mss, depth, site, measures, hz)
+    nxt = _next_steps(against, waiting, depth, measures, confirmed, res, state)
     return {
-        "three": three(res), "sc_ref": sc_ref(act), "green": green, "dnsh": dnsh, "mss": mss, "counts": [c for c in counts if c[1]], "lines": len(every),
+        "reasons": reasons, "next": nxt, "register": register, "missing": owed[:4], "missing_more": max(0, len(owed) - 4),
+        "three": trio, "sc_ref": sc_ref(act), "green": green, "dnsh": dnsh, "mss": mss, "counts": [c for c in counts if c[1]], "lines": len(every),
         "outstanding": out_all, "waiting": waiting, "simple": simple,
         "borrower_owes": sum(1 for o in waiting if o["who"] == "Borrower"),
         "parts": [part(green), part(dnsh), part(mss)],
         "supports": [x for x in every if x["passed"] and x["evidence"]["simple"] != "Waiting"][:5],
-        "against": [x for x in every if x["passed"] is False],
+        "against": against,
         "product": product, "from_supplier": sorted(from_supplier),
         "declaration": answers.get(es.DECLARATION_KEY), "declaration_text": es.DECLARATION_TEXT,
         "hazard": hz, "hazard_nodata": [h["name"] for h in (hz or {}).get("rows", []) if h["level"] == "no-data"],
@@ -119,8 +132,73 @@ def build(loan: LoanRequest, res: ScreeningResult, act: Activity | None, state=N
         "eia": eia_res, "pin": pin, "site": site,
         "site_loaded": bool(site) and any((site.get(k) or {}).get("loaded", True) is not False
                                           for k in ("biodiversity", "heritage", "groundwater_vulnerability")), "district": meta.get("district"),
-        "measures": mitigation.measures(res.activity_id, answers, hz, site, eia_res) if dnsh else None,
+        "measures": measures,
         "measures_status": mitigation.STATUS, "annex_docs": annex_docs,
         "depth": depth, "btype": btype, "draft": res.uses_draft_rules,
         "confirmed": confirmed, "green_jod": green_jod,
     }
+
+
+def _waiting_note(rows) -> str:
+    n = sum(1 for x in rows if x["evidence"]["simple"] == "Waiting")
+    return f"; {n} awaiting documents" if n else ""
+
+
+def _reasons(trio, green, dnsh, mss, depth, site, measures, hz) -> list[str]:
+    """One line per JNGT condition for page 1: why it stands where it stands."""
+    out = []
+    fail = next((x for x in green if x["passed"] is False), None)
+    if fail:
+        out.append(fail["message"] or fail["question"])
+    elif trio[0]["value"] in ("Not in the taxonomy",):
+        out.append("The financed activity is not listed in the JNGT")
+    else:
+        met = sum(1 for x in green if x["passed"])
+        out.append(f"{met} of {len(green)} technical screening criteria met{_waiting_note(green)}")
+    fail = next((x for x in dnsh if x["passed"] is False), None)
+    if fail:
+        out.append(fail["message"] or fail["question"])
+    elif not dnsh:
+        out.append("No DNSH criteria apply to this activity")
+    else:
+        bits = []
+        n_find = len((site or {}).get("findings") or [])
+        if n_find:
+            bits.append(f"{n_find} location finding{'s' if n_find > 1 else ''}")
+        n_meas = len((measures or {}).get("rows") or [])
+        if n_meas:
+            bits.append(f"{n_meas} mitigation measure{'s' if n_meas > 1 else ''} to apply")
+        if not bits:
+            bits.append("No significant harm found")
+        out.append(", ".join(bits) + _waiting_note(dnsh))
+    if not depth["applies"]:
+        out.append("Not required for individual borrowers")
+    else:
+        fail = next((x for x in mss if x["passed"] is False), None)
+        emp = f"{depth['employees']} employees, " if depth.get("employees") is not None else ""
+        pending = any(x["passed"] is None or x["evidence"]["simple"] == "Waiting" for x in mss)
+        out.append(fail["message"] if fail else (f"{emp}the bank checks the labour law evidence in Annex C" if pending
+                                                 else f"{emp}labour law evidence listed in Annex C"))
+    return out
+
+
+def _next_steps(against, waiting, depth, measures, confirmed, res, state) -> list[str]:
+    """At most three actions for the bank, most urgent first."""
+    steps = []
+    if against:
+        steps.append("Do not report this facility as green. The condition not met is shown above.")
+        steps.append("Tell the borrower which change would make it aligned, if any (Annex A).")
+        return steps
+    if confirmed:
+        steps.append("Report the aligned amount in CBJ Template (3) at the next half-yearly return.")
+        steps.append("Keep this report and Annex D on the credit file.")
+        return steps
+    if any(o["who"] != "Bank" for o in waiting):
+        steps.append("Collect the missing items listed above.")
+    steps.append("Check each Ready item in Annex D against the original and mark it Confirmed.")
+    if depth["applies"]:
+        steps.append("Hold the minimum safeguards evidence listed in Annex C.")
+    if (measures or {}).get("rows"):
+        steps.append("Make the measures in Annex B conditions of the facility.")
+    steps.append("Once all three conditions are confirmed, report the facility in CBJ Template (3).")
+    return steps[:3]

@@ -60,8 +60,69 @@ AR.update({
     "Not estimated. It needs the distance and load a year; neither is asked.": "لم يتم تقديرها. يتطلب الأمر معرفة المسافة والحمولة السنوية؛ ولم يُطلب أي منهما.",
     "Solar PV below 1 MW is Category 4 (Table 4, item 19): the general environmental conditions apply and no application is made (Art.9).":
         "تندرج محطات الطاقة الشمسية الكهروضوئية التي تقل قدرتها عن 1 ميغاواط ضمن الفئة 4 (الجدول 4، البند 19): تنطبق عليها الشروط البيئية العامة ولا يلزم تقديم طلب (المادة 9).",
-    "The 2024 consolidated tables list no Category 4 line for solar PV. Read that way, a system below 1 MW would be Category 3 (environmental approval). Ishara applies the 1 MW rule above; the Ministry of Environment has the final word.":
-        "لا تتضمن الجداول الموحدة لعام 2024 أي بند من الفئة 4 خاص بالطاقة الشمسية الكهروضوئية. وبناءً على ذلك، فإن أي نظام تقل قدرته عن 1 ميجاوات سيُصنف ضمن الفئة 3 (الموافقة البيئية). وتطبق «إشارة» القاعدة المذكورة أعلاه المتعلقة بـ 1 ميجاوات؛ وتكون الكلمة الفصل لوزارة البيئة.",
+    "The 2024 consolidated tables list no Category 4 line for solar PV. Read that way, a system below 1 MW would be Category 3 (environmental approval). This report applies the 1 MW rule above; the Ministry of Environment has the final word.":
+        "لا تتضمن الجداول الموحدة لعام 2024 أي بند من الفئة 4 خاص بالطاقة الشمسية الكهروضوئية. وبناءً على ذلك، فإن أي نظام تقل قدرته عن 1 ميجاوات سيُصنف ضمن الفئة 3 (الموافقة البيئية). ويطبق هذا التقرير القاعدة المذكورة أعلاه المتعلقة بـ 1 ميجاوات؛ وتكون الكلمة الفصل لوزارة البيئة.",
 })
 PATTERNS.append((re.compile(r"^Estimate: ([\d.,]+) kWp x ([\d,]+) kWh per kWp a year \(Jordan average\)$"),
                  "التقدير: {0} كيلوواط ذروة × {1} كيلوواط ساعة لكل كيلوواط ذروة سنويًا (المتوسط في الأردن)"))
+
+# ---- 21 Dec: Verdit compliance summary report (DeepL draft, corrected for banking terms; native check needed)
+AR.update({
+    "All criteria used here were checked against the taxonomy PDF.": "رُوجعت جميع المعايير المستخدمة هنا مقابل نص التصنيف (PDF).",
+    "CBJ Template (3), direct green credit facilities": "النموذج (3) للبنك المركزي الأردني، التسهيلات الائتمانية الخضراء المباشرة",
+    "CBJ reporting": "الإفصاح للبنك المركزي الأردني",
+    "CBJ sector · location": "قطاع البنك المركزي · الموقع",
+    "Check each Ready item in Annex D against the original and mark it Confirmed.": "طابِق كل بند «جاهز» في الملحق D مع الأصل، ثم ضع عليه علامة «مؤكد».",
+    "Collect the missing items listed above.": "استكمل المستندات الناقصة المذكورة أعلاه.",
+    "Demo build. A screening record, not a credit decision.": "نسخة تجريبية. سجل فحص، وليس قرارًا ائتمانيًا.",
+    "Do not report this facility as green. The condition not met is shown above.": "لا تُفصح عن هذا التسهيل على أنه أخضر. الشرط غير المستوفى مبيّن أعلاه.",
+    "Eligible = the activity is listed in the JNGT. Aligned = all three conditions are met.": "«مؤهل» = النشاط مدرج في التصنيف الأخضر الوطني. «متوافق» = الشروط الثلاثة مستوفاة جميعها.",
+    "Estimated impact": "الأثر المقدَّر",
+    "Example supplier. In the live service the supplier's file is attached here.": "مورّد مثال. في الخدمة الفعلية يُرفق ملف المورّد هنا.",
+    "Facility amount": "مبلغ التسهيل",
+    "Governorate level, not the site": "على مستوى المحافظة، لا الموقع",
+    "Green Loan Compliance Summary": "ملخص امتثال القرض الأخضر",
+    "Hold the minimum safeguards evidence listed in Annex C.": "احتفظ بأدلة الحد الأدنى من الضمانات الاجتماعية الواردة في الملحق C.",
+    "JNGT reference": "المرجع في التصنيف",
+    "Jordan National Green Taxonomy (JNGT) · CBJ Regulations No.(1)/2026": "التصنيف الأخضر الوطني الأردني (JNGT) · تعليمات البنك المركزي الأردني رقم (1)/2026",
+    "Jordan National Green Taxonomy, January 2026, and its official FAQs": "التصنيف الأخضر الوطني الأردني، كانون الثاني 2026، وأسئلته الشائعة الرسمية",
+    "Key Biodiversity Areas, UNESCO World Heritage, groundwater vulnerability (MWI and BGR, 2018). Reserve, antiquities and marine boundaries are not held yet.":
+        "المناطق الرئيسية للتنوع الحيوي، ومواقع التراث العالمي لليونسكو، وهشاشة المياه الجوفية (وزارة المياه وBGR، 2018). حدود المحميات والمواقع الأثرية والمحمية البحرية غير متوفرة بعد.",
+    "Map layers": "طبقات الخريطة", "Method and sources": "المنهجية والمصادر", "Needed": "مطلوب",
+    "Next steps for the bank": "الخطوات التالية للبنك",
+    "No significant harm found": "لم يُرصد ضرر جسيم",
+    "Not reportable": "غير قابل للإفصاح", "Not reportable yet": "غير قابل للإفصاح بعد", "Reportable now": "قابل للإفصاح الآن",
+    "Not required for individual borrowers": "غير مطلوب للمقترضين الأفراد",
+    "Nothing. Every document is on file.": "لا شيء. جميع المستندات موجودة في الملف.",
+    "Once all three conditions are confirmed, report the facility in CBJ Template (3).": "بعد تأكيد الشروط الثلاثة، أفصِح عن التسهيل في النموذج (3) للبنك المركزي الأردني.",
+    "Prepared by Verdit from the borrower's declaration and the supplier's records. The bank verifies the evidence and owns the classification. This is not a credit assessment.":
+        "أعدّته فيرديت استنادًا إلى إقرار المقترض وسجلات المورّد. يتحقق البنك من الأدلة ويتحمّل مسؤولية التصنيف. هذا ليس تقييمًا ائتمانيًا.",
+    "Protected and sensitive areas": "المناطق المحمية والحساسة", "Reason": "السبب", "Report language": "لغة التقرير",
+    "Site": "الموقع", "Site screening": "فحص الموقع", "Taxonomy": "التصنيف", "Terms": "المصطلحات",
+    "Tell the borrower which change would make it aligned, if any (Annex A).": "أبلغ المقترض بالتعديل الذي يجعله متوافقًا، إن وُجد (الملحق A).",
+    "The three JNGT conditions": "شروط التصنيف الثلاثة", "What is missing": "المستندات الناقصة",
+    "after the bank confirms the evidence": "بعد أن يؤكد البنك الأدلة",
+    "estimate, see Annex E": "تقدير، انظر الملحق E", "grid factor": "معامل انبعاثات الشبكة", "kWh a year": "ك.و.س سنويًا",
+    "no map pin, governorate only": "لا يوجد دبوس على الخريطة، المحافظة فقط",
+    "tCO2e avoided a year": "طن مكافئ CO2 متجنَّب سنويًا",
+    "the bank checks the labour law evidence in Annex C": "يتحقق البنك من أدلة قانون العمل في الملحق C",
+    "labour law evidence listed in Annex C": "أدلة قانون العمل واردة في الملحق C",
+    "Rule status": "حالة القواعد", "Climate hazards": "المخاطر المناخية",
+    "Draft: some criteria have not yet been verified against the taxonomy PDF.": "مسودة: بعض المعايير لم تُراجع بعد مقابل نص التصنيف.",
+    "No documents are needed for this result.": "لا حاجة لمستندات لهذه النتيجة.", "more in Annex D": "إضافية في الملحق D",
+    "No DNSH criteria apply to this activity": "لا تنطبق معايير عدم الإضرار الجسيم (DNSH) على هذا النشاط",
+    "The financed activity is not listed in the JNGT": "النشاط المموَّل غير مدرج في التصنيف الأخضر الوطني",
+    "Report the aligned amount in CBJ Template (3) at the next half-yearly return.": "أفصِح عن المبلغ المتوافق في النموذج (3) للبنك المركزي الأردني في الإفصاح نصف السنوي القادم.",
+    "Keep this report and Annex D on the credit file.": "احتفظ بهذا التقرير والملحق D في الملف الائتماني.",
+    "Make the measures in Annex B conditions of the facility.": "اجعل التدابير الواردة في الملحق B شروطًا للتسهيل.",
+    "Not in or near a Key Biodiversity Area or a World Heritage site; groundwater not mapped as highly vulnerable.":
+        "ليس داخل أو قرب منطقة رئيسية للتنوع الحيوي أو موقع تراث عالمي؛ والمياه الجوفية غير مصنفة شديدة الهشاشة.",
+})
+PATTERNS[:0] = [
+    (re.compile(r"^(.+); (\d+) awaiting documents$"), lambda m, lk: f"{lk(m.group(1)) or m.group(1)}؛ {m.group(2)} بانتظار المستندات"),
+    (re.compile(r"^(\d+) of (\d+) technical screening criteria met$"), "استُوفي {0} من {1} من معايير الفحص الفني"),
+    (re.compile(r"^(\d+) location findings?, (\d+) mitigation measures? to apply$"), "ملاحظات على الموقع: {0}، تدابير تخفيف مطلوبة: {1}"),
+    (re.compile(r"^(\d+) location findings?$"), "ملاحظات على الموقع: {0}"),
+    (re.compile(r"^(\d+) mitigation measures? to apply$"), "تدابير تخفيف مطلوبة: {0}"),
+    (re.compile(r"^(\d+) employees, (.+)$"), lambda m, lk: f"{m.group(1)} موظفًا، {lk(m.group(2)) or m.group(2)}"),
+]
