@@ -108,7 +108,7 @@
      "activity_id": "construction.ee_equipment",
      "answers": {
       "equipment_type": "Electric motors and variable-speed drives (factory or workshop)",
-      "label_class": "Motor or drive: datasheet shows the IE class required by EU Ecodesign Regulation 2019/1781 (motors IE3, or IE4 for 75-200 kW; variable-speed drives IE2)",
+      "label_class": "Motor or drive: datasheet shows one of the two highest IE classes (motors IE4 or IE5 under IEC 60034-30-1; variable-speed drives IE2 under IEC 61800-9-2)",
       "hazardous_ok": true,
       "water_fixtures": "No water appliances"
      },

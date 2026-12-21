@@ -139,7 +139,7 @@ def test_factory_motors_and_drives_screen_green_under_energy_saving_equipment(tm
         assert loan.activity_id == "construction.ee_equipment" and (loan.cbj_sector, loan.cbj_section) == ("Industrial sector", "Food and beverage")
         assert res.eligibility == "green" and res.dnsh == "yes"
         page = c.get(f"/loan/{loan.id}/report").text
-        assert "Harakeh Motors and Drives (example)" in page and "2019/1781" in page
+        assert "Harakeh Motors and Drives (example)" in page and "IE4 or IE5" in page
         lower = {**loan.answers, "label_class": "No proof"}
         from app.engine import screen
         loan.answers = lower

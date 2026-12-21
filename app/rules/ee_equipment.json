@@ -40,12 +40,12 @@
     "JSMO label: one of the two highest populated classes",
     "JSMO label: lower class",
     "No JSMO label: meets a recognised international benchmark (EU Energy Label/Ecodesign, ASHRAE 90.1, Eurovent, ENERGY STAR or comparable)",
-    "Motor or drive: datasheet shows the IE class required by EU Ecodesign Regulation 2019/1781 (motors IE3, or IE4 for 75-200 kW; variable-speed drives IE2)",
+    "Motor or drive: datasheet shows one of the two highest IE classes (motors IE4 or IE5 under IEC 60034-30-1; variable-speed drives IE2 under IEC 61800-9-2)",
     "Not applicable: control/monitoring equipment, eligible by function (no label exists)",
     "No label or benchmark exists: best available technology in the Jordanian market (evidence on file)",
     "No proof"
    ],
-   "help": "Controls and monitoring equipment is eligible by function. Every other product needs a label, benchmark or best-available-technology proof. Motors and drives: no JSMO label for motors was found, so the international benchmark route applies (JNGT p.126, Green B (ii), names EU Ecodesign). The supplier's datasheet gives the IE class (IEC 60034-30-1 for motors, IEC 61800-9-2 for drives). Using Ecodesign 2019/1781 minimum classes as the benchmark is Ishara's reading, ruling of 21 Dec 2026."
+   "help": "Controls and monitoring equipment is eligible by function. Every other product needs a label, benchmark or best-available-technology proof. Motors and drives: no JSMO label for motors was found, so the international benchmark route applies (JNGT p.126, Green B (ii), names EU Ecodesign). The supplier's datasheet gives the IE class (IEC 60034-30-1 for motors, IEC 61800-9-2 for drives). Ishara asks for the two highest IE classes (motors IE4 or IE5; drives IE2), applying the 'two highest populated efficiency classes' test of p.126 Green B (i) to the international IE scale. Ishara's reading, ruling of 21 Dec 2026."
   },
   {
    "key": "annual_saving_kwh",
@@ -184,14 +184,14 @@
     "status": "verified",
     "verified_by": "Sufyan Sartawi",
     "verified_on": "2026-12-13",
-    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day. 21 Dec 2026: Suf ruled that factory motors and variable-speed drives are screened under this activity (the JNGT has no activity for buying them; Manufacturing Act.6, pp.56-57, covers their manufacture). Benchmark for them = EU Ecodesign Regulation 2019/1781 minimum IE classes. Ishara's reading, not JNGT text."
+    "note": "Wording checked against the JNGT PDF by Reine and Youssef on 13 Dec 2026 (VERIFY Part A, 50 of 50 rows OK); signed off by Suf the same day. 21 Dec 2026: Suf ruled that factory motors and variable-speed drives are screened under this activity (the JNGT has no activity for buying them; Manufacturing Act.6, pp.56-57, covers their manufacture). Benchmark for them = the two highest IE classes (motors IE4 or IE5 under IEC 60034-30-1; drives IE2 under IEC 61800-9-2), mirroring the p.126 Green B (i) 'two highest populated efficiency classes' test; the EU Ecodesign 2019/1781 minimum (IE3) is not enough. Ishara's reading, not JNGT text; Suf ruled IE4/IE5 on 21 Dec 2026."
    },
    "value": [
     "JSMO label: one of the two highest populated classes",
     "No JSMO label: meets a recognised international benchmark (EU Energy Label/Ecodesign, ASHRAE 90.1, Eurovent, ENERGY STAR or comparable)",
     "No label or benchmark exists: best available technology in the Jordanian market (evidence on file)",
     "Not applicable: control/monitoring equipment, eligible by function (no label exists)",
-    "Motor or drive: datasheet shows the IE class required by EU Ecodesign Regulation 2019/1781 (motors IE3, or IE4 for 75-200 kW; variable-speed drives IE2)"
+    "Motor or drive: datasheet shows one of the two highest IE classes (motors IE4 or IE5 under IEC 60034-30-1; variable-speed drives IE2 under IEC 61800-9-2)"
    ]
   },
   {
@@ -397,7 +397,7 @@
  "required_documents": [
   "Supplier invoice/quotation with model numbers [Act.4 Green B, p.127]",
   "JSMO energy label, international benchmark certificate, or BAT evidence per item [p.126-127 Green B]",
-  "Motors and drives: manufacturer datasheet showing the IE efficiency class and rated power per item [p.126 Green B (ii); EU Ecodesign 2019/1781, Ishara's reading]",
+  "Motors and drives: manufacturer datasheet showing the IE efficiency class and rated power per item [p.126 Green B (i)-(ii); two highest IE classes, Ishara's reading]",
   "Statement that the measure does not increase fossil fuel use or lock in fossil fuel infrastructure [p.127 DNSH mitigation; Box 4-2 p.18]",
   "Water fixture JSMO/label proof, if any installed [p.120]",
   "Contractor note on waste handling and no asbestos [pp.120-121]",

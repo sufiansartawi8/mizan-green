@@ -2060,7 +2060,7 @@ AR.update({
 # 21 Dec: factory motors and variable-speed drives under energy-saving equipment (Ishara's reading, Suf's ruling)
 AR.update({
     "Electric motors and variable-speed drives (factory or workshop)": "محركات كهربائية ومحولات سرعة متغيرة (مصنع أو ورشة)",
-    "Motor or drive: datasheet shows the IE class required by EU Ecodesign Regulation 2019/1781 (motors IE3, or IE4 for 75-200 kW; variable-speed drives IE2)": "محرك أو محول: نشرة البيانات تبيّن فئة IE المطلوبة في لائحة التصميم البيئي الأوروبية 2019/1781 (المحركات IE3، أو IE4 للقدرات 75-200 كيلوواط؛ محولات السرعة IE2)",
+    "Motor or drive: datasheet shows one of the two highest IE classes (motors IE4 or IE5 under IEC 60034-30-1; variable-speed drives IE2 under IEC 61800-9-2)": "محرك أو محول: نشرة البيانات تبيّن إحدى أعلى فئتين من فئات IE (المحركات IE4 أو IE5 وفق IEC 60034-30-1؛ محولات السرعة المتغيرة IE2 وفق IEC 61800-9-2)",
     "Harakeh Motors and Drives (example)": "حركة للمحركات والمحولات (مثال)",
     "IE4 motors with variable-speed drives (IE2)": "محركات IE4 مع محولات سرعة متغيرة (IE2)",
     "Quotation with motor and drive model numbers and rated power": "عرض سعر بأرقام طرازات المحركات والمحولات وقدرتها الاسمية",
