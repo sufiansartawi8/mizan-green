@@ -543,6 +543,7 @@ HOME_ACTIVITIES = [
 ]
 # Kept for the tests and the walkthrough script: every ready case, including ones not shown on the home page.
 DEMO_CASES = [("green", "green", "Green", "Rooftop solar for a workshop"),
+              ("kba", "green", "Green", "Ground-mounted solar inside a Key Biodiversity Area"),
               ("ev", "green", "Green", "New electric car"),
               ("wait", "amber plain", "Waiting for the grid approval", "Rooftop solar, grid approval to come"),
               ("fleet", "green", "Green", "Electric light truck for a delivery firm"),

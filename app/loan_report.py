@@ -195,10 +195,13 @@ def _next_steps(against, waiting, depth, measures, confirmed, res, state) -> lis
         return steps
     if any(o["who"] != "Bank" for o in waiting):
         steps.append("Collect the missing items listed above.")
+    located = any("map check" in (m.get("basis") or "") for m in (measures or {}).get("rows") or [])
+    if located:         # a finding at the map pin: its measure comes before the routine checks
+        steps.append("Make the measures in Annex B conditions of the facility.")
     steps.append("Check each Ready item in Annex D against the original and mark it Confirmed.")
     if depth["applies"]:
         steps.append("Hold the minimum safeguards evidence listed in Annex C.")
-    if (measures or {}).get("rows"):
+    if (measures or {}).get("rows") and not located:
         steps.append("Make the measures in Annex B conditions of the facility.")
     steps.append("Once all three conditions are confirmed, report the facility in CBJ Template (3).")
     return steps[:3]

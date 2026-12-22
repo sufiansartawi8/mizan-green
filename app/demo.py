@@ -60,6 +60,11 @@ CASES = [
 ]
 
 
+# Where a ready case is, when not the default (Capital Governorate, no pin): key -> (governorate, map pin)
+SITE = {"wait": ("Capital Governorate", {"lat": 31.9539, "lon": 35.9106}),
+        "kba": ("Karak Governorate", {"lat": 31.1853, "lon": 35.7048})}
+
+
 # Ready demo cases: one per result, each a borrower application the home page opens on the user side and the bank side.
 # Fictional people and businesses. (key, reference, borrower, type, activity, amount JD, sector, section, answers)
 READY = [
@@ -86,6 +91,12 @@ READY = [
     ("fleet", "CASE-FLEET", "Nashmi Deliveries (electric light truck)", "sme", "transport.road_freight", 48000,
      "Transport services, including air transport", "Railways and Road Transport",
      {**FREIGHT_OK, "employees": 12, "supplier_product": "qafila-truck-bev"}),
+    # Ground-mounted solar inside a Key Biodiversity Area (Karak). The borrower declared "No" for sensitive area;
+    # the map check at the pin finds the KBA and high groundwater vulnerability, so the report shows the
+    # location findings and the measures D9 and D12. Demo of the DNSH location screen.
+    ("kba", "CASE-KBA", "Wadi Karak Farm (ground-mounted solar)", "sme", "energy.solar_pv", 98000,
+     "Agriculture sector", None, {**SOLAR_OK, "mounting": "Ground-mounted / standalone site", "capacity_kwp": 150,
+                                  "annual_generation_kwh": 255000, "employees": 9, "supplier_product": "shams-pv-grid"}),
     ("amber", "CASE-AMBER", "Al-Shifa Clinic (building retrofit)", "sme", "construction.building_retrofit", 52000,
      "Services and Public Facilities", "Educational, Healthcare, and Cultural Institutions", RETRO_AMBER),
     ("red", "CASE-RED", "Sami T. (hybrid car)", "individual", "transport.passenger_vehicles", 22000,
@@ -106,7 +117,7 @@ def seed_ready_cases() -> None:
         if ready_case(key):                          # already there: startup tops up cases added after the first seed
             continue
         loan = LoanRequest(bank_ref=ref, borrower_name=name, borrower_type=btype, activity_id=act, amount_jod=amt,
-                           cbj_sector=sector, cbj_section=section, governorate="Capital Governorate",
+                           cbj_sector=sector, cbj_section=section, governorate=SITE.get(key, ("Capital Governorate",))[0],
                            granted_on=today, answers=answers,
                            purpose=_CARDS.get(act, {}).get("title"))
         from . import evidence_sources as es
@@ -116,8 +127,8 @@ def seed_ready_cases() -> None:
         res = screen(loan)
         meta = {"bank": "demo-bank", "channel": "borrower_link", "sme_token": f"case-{key}", "case": key,
                 "district": cbj.example_district(loan.governorate, 0)}
-        if key == "wait":
-            meta |= {"pin": {"lat": 31.9539, "lon": 35.9106}}
+        if key in SITE:
+            meta |= {"pin": SITE[key][1]}
         sent = res.verdict.value != "red"            # a Red result has nothing to send: the borrower sees why, and stops
         if sent:
             meta |= {"sent_at": f"{today.isoformat()}T08:00:00+00:00", "ticket": "new",
