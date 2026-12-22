@@ -107,6 +107,11 @@ def build(loan: LoanRequest, res: ScreeningResult, act: Activity | None, state=N
             annex_docs.append({"no": len(annex_docs) + 1, "title": docs[key].label if key in docs else key, "from": "Borrower upload",
                                "file": f, "kind": "upload"})
     measures = mitigation.measures(res.activity_id, answers, hz, site, eia_res) if dnsh else None
+    climate = climate_rows(res.activity_id, hz, measures)
+    if measures and climate:      # hazard measures are shown in the climate table, not twice
+        measures = {**measures, "other": [m for m in measures["rows"] if m["card"] not in _HAZ_CARDS]}
+    elif measures:
+        measures = {**measures, "other": measures["rows"]}
     against = [x for x in every if x["passed"] is False]
     # Evidence register (Annex D): every document once, with who gives it and where it stands.
     register = [dict(o) for o in out_all]
@@ -114,6 +119,14 @@ def build(loan: LoanRequest, res: ScreeningResult, act: Activity | None, state=N
         if d.checked:
             register.append({"label": d.label, "who": "Bank" if d.source == es.BANK else ("Borrower" if d.source == "borrower" else "Supplier"),
                              "when": "", "status": "Verified by the bank", "simple": "Confirmed", "key": d.key})
+    # A criterion line must not say "Waiting" for a document the register already holds (e.g. the supplier's quotation).
+    held = {r["label"]: r for r in register if r["simple"] != "Waiting"}
+    for x in every:
+        ev = x["evidence"]
+        if ev.get("simple") == "Waiting" and ev.get("group") == "Due":
+            hit = held.get((ev.get("detail") or "").rsplit(": ", 1)[0])
+            if hit:
+                ev.update(simple=hit["simple"], group=hit["status"], detail=hit["label"])
     trio = three(res)
     owed = [o for o in waiting if o["who"] != "Bank"]     # the bank's own KYC file is not "missing" from the borrower
     # A map finding whose measure is due before approval keeps DNSH open, whatever the borrower declared.
@@ -146,7 +159,7 @@ def build(loan: LoanRequest, res: ScreeningResult, act: Activity | None, state=N
         "site_loaded": bool(site) and any((site.get(k) or {}).get("loaded", True) is not False
                                           for k in ("biodiversity", "heritage", "groundwater_vulnerability")), "district": meta.get("district"),
         "measures": measures,
-        "measures_status": mitigation.STATUS, "annex_docs": annex_docs,
+        "measures_status": mitigation.STATUS, "climate": climate, "annex_docs": annex_docs,
         "depth": depth, "btype": btype, "draft": res.uses_draft_rules,
         "confirmed": confirmed, "green_jod": green_jod,
     }
@@ -220,8 +233,10 @@ def _reasons(trio, green, dnsh, mss, depth, site, measures, hz) -> list[str]:
         fail = next((x for x in mss if x["passed"] is False), None)
         emp = f"{depth['employees']} employees, " if depth.get("employees") is not None else ""
         pending = any(x["passed"] is None or x["evidence"]["simple"] == "Waiting" for x in mss)
-        out.append(fail["message"] if fail else (f"{emp}the bank checks the labour law evidence in Annex C" if pending
-                                                 else f"{emp}labour law evidence listed in Annex C"))
+        out.append(fail["message"] if fail else ((f"{emp}the bank checks the labour law evidence in Annex C" if pending
+                                                  else f"{emp}labour law evidence listed in Annex C") if emp else
+                                                 ("The bank checks the labour law evidence in Annex C" if pending
+                                                  else "Labour law evidence listed in Annex C")))
     return out
 
 
@@ -249,6 +264,31 @@ def _next_steps(against, waiting, depth, measures, confirmed, res, state) -> lis
     steps.append("Once all three conditions are confirmed, report the facility in CBJ Template (3).")
     return steps[:3]
 
+
+_HAZ_CARDS = {v[0] for v in mitigation.HAZARD.values()}
+_ROOF_WHY = {"LS": "Not relevant to a rooftop: the array sits on an existing building, not on a slope.",
+             "DG": "Not relevant to a rooftop: the system uses water only for occasional panel cleaning."}
+
+
+def climate_rows(activity_id: str | None, hz: dict | None, measures: dict | None) -> list[dict]:
+    """One row per hazard rated High or Medium: what it means for this loan and what the bank receives."""
+    by_card = {m["card"]: m for m in (measures or {}).get("rows", [])}
+    out = []
+    for h in (hz or {}).get("rows", []):
+        if h["level"] not in ("HIG", "MED"):
+            continue
+        card = mitigation.HAZARD.get(h["code"], (None,))[0]
+        row = {"name": h["name"], "title": h["title"], "level": h["level"], "card": card, "receives": "Nothing"}
+        if card in by_card:
+            row.update(action=by_card[card]["measure"], receives=by_card[card]["receives"], asked=True)
+        elif (activity_id or "").startswith("transport."):
+            row["action"] = "Information only for a vehicle loan. No measure is asked."
+        elif activity_id != "energy.solar_pv":
+            row["action"] = "No measure is written yet for this loan type."
+        else:
+            row["action"] = _ROOF_WHY.get(h["code"], "No measure is written for this hazard.")
+        out.append(row)
+    return out
 
 _PG = re.compile(r"printed (pp?)\.\s?([\d]+(?:-[\d]+)?)")
 _PG2 = re.compile(r"\b(pp?)\.\s?([\dxvi]+(?:-[\d]+)?)")

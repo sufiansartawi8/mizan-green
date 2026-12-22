@@ -332,3 +332,20 @@ AR.update({
     "Signed in as": "تم الدخول باسم", "Switch bank or user": "تغيير البنك أو المستخدم",
     "Find a borrower or a ticket number": "ابحث عن مقترض أو رقم طلب", "Find": "بحث",
 })
+
+# 22 Dec 2026: climate table in Annex B. Claude draft, needs a native reader; rooftop reasons need Ibrahim's review.
+AR.update({
+    "Answer": "الإجابة", "Hazard": "الخطر", "Level": "المستوى", "What it means for this loan": "ما يعنيه لهذا القرض", "Other measures": "إجراءات أخرى",
+    "Rated for the whole governorate, not for the site. High means the hazard exists somewhere in the governorate. A map pin does not change this rating.": "التصنيف على مستوى المحافظة كاملة وليس الموقع. «مرتفع» يعني أن الخطر موجود في مكان ما من المحافظة. تحديد الموقع على الخريطة لا يغيّر هذا التصنيف.",
+    "Not relevant to a rooftop: the array sits on an existing building, not on a slope.": "لا ينطبق على أنظمة الأسطح: الألواح مثبّتة على مبنى قائم وليس على منحدر.",
+    "Not relevant to a rooftop: the system uses water only for occasional panel cleaning.": "لا ينطبق على أنظمة الأسطح: النظام يستخدم الماء فقط لتنظيف الألواح بين حين وآخر.",
+    "Information only for a vehicle loan. No measure is asked.": "للعلم فقط في قروض المركبات. لا يُطلب أي إجراء.",
+    "No measure is written yet for this loan type.": "لم تُكتب إجراءات لهذا النوع من القروض بعد.",
+    "No measure is written for this hazard.": "لا يوجد إجراء مكتوب لهذا الخطر.",
+})
+AR.update({
+    "The loan meets the transition (Amber) threshold, not the Green one. It is not reported as green in CBJ Template (3).": "القرض يستوفي عتبة النشاط الانتقالي (كهرماني) وليس الأخضر. لا يُفصح عنه كقرض أخضر في النموذج (3) للبنك المركزي.",
+    "The result is not decided yet. It depends on the missing documents listed below.": "النتيجة غير محسومة بعد. تعتمد على المستندات الناقصة المذكورة أدناه.",
+    "The bank checks the labour law evidence in Annex C": "يتحقق البنك من أدلة قانون العمل في الملحق C",
+    "Labour law evidence listed in Annex C": "أدلة قانون العمل مدرجة في الملحق C",
+})

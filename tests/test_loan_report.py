@@ -70,7 +70,7 @@ def test_report_opens_on_both_sides_for_the_green_example(tmp_path, monkeypatch)
         assert rep["hazard"] and rep["areas"] and rep["declaration"]["name"] and rep["eia"]["status"] == "cat4" and rep["depth"]["employees"] == 14
         c.get("/demo/case/green/bank", follow_redirects=True)
         page = c.get(f"/loan/{loan.id}/report").text
-        for s in ("Green Loan Compliance Summary", "verdit", "On file from supplier", "Declared by borrower", "Environmental licence", "Rule: Solar PV: below 1 MW Category 4", "Mitigation required", "Protected and sensitive areas",
+        for s in ("Green Loan Compliance Summary", "verdit", "On file from supplier", "Declared by borrower", "Environmental licence", "Rule: Solar PV: below 1 MW Category 4", "What it means for this loan", "Protected and sensitive areas",
                   "Evidence register", "before disbursement", "on completion", "What is missing", "The three JNGT conditions", "Substantial contribution", "CBJ Template (3)", "Ready", "Waiting", "Physical climate risk", "Extreme heat",
                   "Supplier and borrower documents", "Method and sources", "annex-5", "SME, 10 or more workers", "Art.55", "id=\"annex-1\""):
             assert s in page, s

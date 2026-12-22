@@ -21,11 +21,11 @@
 {% else %}{% set CLS = "Assessment incomplete" %}{% endif %}
 {% macro table(rows) %}
 <table class="vt">
-<thead><tr><th style="width:15%">{{ t("Result") }}</th><th>{{ t("Criterion and answer") }}</th><th style="width:27%">{{ t("Evidence") }}</th><th style="width:14%">{{ t("JNGT reference") }}</th></tr></thead>
+<thead><tr><th style="width:13%">{{ t("Result") }}</th><th>{{ t("Criterion and answer") }}</th><th style="width:30%">{{ t("Evidence") }}</th><th style="width:13%">{{ t("JNGT reference") }}</th></tr></thead>
 {% for r in rows %}<tr>
 <td><span class="st {{ 'green' if r.passed else ('wait' if r.passed is none else 'red') }}">{{ t('Met') if r.passed else (t('Pending') if r.passed is none else t('Not met')) }}</span></td>
-<td><span class="en-source">{{ t(r.question) }}</span><br><b>{{ t(r.answer) }}</b>{% if r.message %}<br><small class="bad">{{ t(r.message) }}</small>{% endif %}</td>
-<td><span class="s3 {{ r.evidence.simple }}">{{ t(r.evidence.simple) }}</span><br><small>{{ t(r.evidence.group) }}{% if r.evidence.detail %} · {{ t(r.evidence.detail) }}{% endif %}</small></td>
+<td><div class="cq">{{ t(r.question) }}</div><div class="ca">{{ t("Answer") }}: <b>{{ t(r.answer) }}</b></div>{% if r.message %}<small class="bad">{{ t(r.message) }}</small>{% endif %}</td>
+<td><span class="s3 {{ r.evidence.simple }}">{{ t(r.evidence.simple) }}</span><small class="ev">{{ t(r.evidence.group) }}{% if r.evidence.detail %} · {{ t(r.evidence.detail) }}{% endif %}</small></td>
 <td><small class="ref">{{ sref(r.source, lang) }}</small></td></tr>{% endfor %}
 </table>
 {% endmacro %}
@@ -71,6 +71,7 @@ ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;border-top:1px solid
 ol.steps li{counter-increment:s;padding:9px 0 9px 30px;position:relative;border-bottom:1px solid var(--l2)}[dir=rtl] ol.steps li{padding:9px 30px 9px 0}
 ol.steps li::before{content:counter(s);position:absolute;inset-inline-start:0;top:10px;width:20px;height:20px;border-radius:50%;border:1px solid var(--k);font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .note{margin:10px 0 0;font-size:12.5px;color:var(--m)}
+.cq{color:#3d4458}.ca{margin-top:3px}.vt small.ev{display:block;margin-top:4px;line-height:1.4}
 .lead{margin:0 0 10px;font-size:13px;color:#3d4458}.inshort{margin:10px 0 2px;padding:8px 12px;border-inline-start:3px solid #12B76A;background:#f6f8f7;font-size:13px;line-height:1.45}
 @media print{.inshort{font-size:8.4pt;padding:3px 9px;margin:5px 0 0}.lead{font-size:8.6pt}}
 .sign{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:28px}
@@ -121,7 +122,7 @@ ol.steps li::before{content:counter(s);position:absolute;inset-inline-start:0;to
 <div class="vscale" aria-hidden="true"><i class="sr {{ 'on' if hv == 'red' }}">{{ t("Not aligned") }}</i><i class="sa {{ 'on' if hv == 'amber' }}">{{ t("Transition") }}</i><i class="sg {{ 'on' if hv == 'green' }}">{{ t("Aligned") }}</i></div></div>
 <div class="vt3"><small>{{ t("CBJ Template (3), direct green credit facilities") }}</small>{% if rep.confirmed %}<b>{{ t("Reportable now") }}</b><span>{{ jd(rep.green_jod) }}</span>{% elif rep.against or hv in ('red', 'out_of_scope') %}<b>{{ t("Not reportable") }}</b>{% else %}<b>{{ t("Not reportable yet") }}</b><span>{{ t("after the bank confirms the evidence") }}</span>{% endif %}</div></div>
 
-<p class="inshort"><b>{{ t("In short") }}:</b> {% if rep.confirmed %}{{ t("The bank has checked the evidence. This loan can be reported as green in CBJ Template (3).") }}{% elif hv == 'out_of_scope' %}{{ t("The taxonomy does not cover this activity, so the loan is not reported as green.") }}{% elif rep.against or hv == 'red' %}{{ t("The loan does not meet the taxonomy criteria, so it is not reported as green. The table below shows which condition failed.") }}{% else %}{{ t("Based on the borrower's and supplier's statements. Reportable to the CBJ only after the bank checks the documents.") }}{% endif %}</p>
+<p class="inshort"><b>{{ t("In short") }}:</b> {% if rep.confirmed %}{{ t("The bank has checked the evidence. This loan can be reported as green in CBJ Template (3).") }}{% elif hv == 'out_of_scope' %}{{ t("The taxonomy does not cover this activity, so the loan is not reported as green.") }}{% elif hv == 'amber' %}{{ t("The loan meets the transition (Amber) threshold, not the Green one. It is not reported as green in CBJ Template (3).") }}{% elif hv not in ('green', 'red') and not rep.against %}{{ t("The result is not decided yet. It depends on the missing documents listed below.") }}{% elif rep.against or hv == 'red' %}{{ t("The loan does not meet the taxonomy criteria, so it is not reported as green. The table below shows which condition failed.") }}{% else %}{{ t("Based on the borrower's and supplier's statements. Reportable to the CBJ only after the bank checks the documents.") }}{% endif %}</p>
 <div class="kf">
 <div><small>{{ t("Criteria met") }}</small><b><bdi>{{ n_met }}</bdi> <span>{{ t("of") }} <bdi>{{ allrows|length }}</bdi></span></b></div>
 <div><small>{{ t("Documents on file") }}</small><b><bdi>{{ n_onfile }}</bdi> <span>{{ t("of") }} <bdi>{{ rep.register|length }}</bdi></span></b></div>
@@ -172,13 +173,17 @@ ol.steps li::before{content:counter(s);position:absolute;inset-inline-start:0;to
 <tr><td>{{ t("Protected and sensitive areas") }}</td><td>{% if sf %}{% for f in sf %}<span class="st amber">{{ t("Finding") }}</span> {{ t(f.text) }} <span class="ref">{{ sref("JNGT Box " ~ f.box, lang) }}</span><br>{% endfor %}{% else %}<span class="st green">{{ t("No finding") }}</span> {{ t("Not in or near a Key Biodiversity Area or a World Heritage site; groundwater not mapped as highly vulnerable.") }}{% endif %}</td></tr>
 {% elif rep.site %}<tr><td>{{ t("Protected and sensitive areas") }}</td><td>{{ t("The map layers are not loaded on this server, so the pin was not checked.") }}</td></tr>
 {% elif rep.areas %}<tr><td>{{ t("Protected and sensitive areas") }}</td><td>{% if rep.areas.here %}{{ t("Reserves listed in this governorate:") }} {{ rep.areas.here|join(", ") }}{% else %}{{ t("The reserve list places none in this governorate.") }}{% endif %}</td></tr>{% endif %}
-{% if rep.hazard %}<tr><td>{{ t("Physical climate risk") }}</td><td>{% for h in rep.hazard.rows if h.level in ('HIG', 'MED') %}<span class="st {{ 'red' if h.level == 'HIG' else 'amber' }}">{{ t(h.name) }}: {{ t(h.title) }}</span> {% else %}{{ t("No hazard is rated High or Medium.") }}{% endfor %}<br><small>{{ t("Governorate level, not the site") }} · <span class="ref">{{ sref("JNGT Box 4-3, pp.18-19", lang) }}</span></small></td></tr>{% endif %}
 {% if rep.eia %}<tr><td>{{ t("Environmental licence (Regulation 69/2020)") }}</td><td><b>{{ t(rep.eia.headline) }}</b>{% if rep.eia.size %} · <bdi class="num">{{ rep.eia.size }}</bdi>{% endif %}<br><small>{{ t(rep.eia.detail) }}{% if rep.eia.rule %} {{ t("Rule") }}: {{ t(rep.eia.rule) }}{% endif %}</small> <span class="ref">{{ t(rep.eia.ref) }}</span>{% if rep.eia.footnote %}<br><small>* {{ t(rep.eia.footnote) }}</small>{% endif %}</td></tr>{% endif %}
 </table>
-{% if rep.measures and rep.measures.rows %}<h3>{{ t("Mitigation required") }}</h3>
+{% if rep.hazard %}<h3>{{ t("Physical climate risk") }}</h3>
+<p class="lead">{{ t("Rated for the whole governorate, not for the site. High means the hazard exists somewhere in the governorate. A map pin does not change this rating.") }} <span class="ref">{{ sref("JNGT Box 4-3, pp.18-19", lang) }}</span></p>
+{% if rep.climate %}<table class="vt"><thead><tr><th style="width:17%">{{ t("Hazard") }}</th><th style="width:11%">{{ t("Level") }}</th><th>{{ t("What it means for this loan") }}</th><th style="width:24%">{{ t("The bank receives") }}</th></tr></thead>
+{% for c in rep.climate %}<tr><td><b>{{ t(c.name) }}</b></td><td><span class="st {{ 'red' if c.level == 'HIG' else 'amber' }}">{{ t(c.title) }}</span></td><td>{{ t(c.action) }}{% if c.asked %} <span class="ref">{{ c.card }}</span>{% endif %}</td><td>{{ t(c.receives) }}</td></tr>{% endfor %}</table>
+{% else %}<p>{{ t("No hazard is rated High or Medium.") }}</p>{% endif %}{% endif %}
+{% if rep.measures and rep.measures.other %}<h3>{{ t("Other measures") }}</h3>
 <table class="vt"><thead><tr><th>{{ t("Finding") }}</th><th>{{ t("What to do") }}</th><th style="width:16%">{{ t("Who") }}</th><th style="width:22%">{{ t("The bank receives") }}</th></tr></thead>
-{% for m in rep.measures.rows %}<tr><td>{{ t(m.finding) }}<br><span class="ref">{{ m.card }}</span></td><td>{{ t(m.measure) }}</td><td>{{ t(m.who) }}</td><td>{{ t(m.receives) }}</td></tr>{% endfor %}</table>
-{% elif rep.measures and rep.measures.note %}<p style="font-size:12.5px">{{ t(rep.measures.note) }}</p>{% endif %}
+{% for m in rep.measures.other %}<tr><td>{{ t(m.finding) }}<br><span class="ref">{{ m.card }}</span></td><td>{{ t(m.measure) }}</td><td>{{ t(m.who) }}</td><td>{{ t(m.receives) }}</td></tr>{% endfor %}</table>
+{% elif rep.measures and rep.measures.note and not rep.climate %}<p style="font-size:12.5px">{{ t(rep.measures.note) }}</p>{% endif %}
 {% else %}<p>{{ t("No DNSH criteria apply to this activity") }}</p>{% endif %}</section>
 
 {# ---------- Annex C ---------- #}
