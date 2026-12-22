@@ -674,8 +674,15 @@ def my_dashboard(request: Request, aid: int):
     qs = [f for f in open_questions(act, res) if not (features.MVP and f.key in BANK_SIDE_FIELDS)
           and not (supplier_led and f.key == "grid_permit")]
     todo = len(qs) + sum(1 for x in docs if not x["ups"] and not x["checked"]) + (0 if with_bank or not ok or features.MVP else 1)
+    try:      # the same measures the bank sees in Annex B, for the borrower to pass on to the supplier
+        rep = loan_report.build(loan, res, act, st, aligned_amount(loan, res), meta.get("mss_held", []), ups, meta)
+        steps = [{"what": c["action"], "why": c["name"], "lvl": c["title"], "gets": c["receives"]} for c in rep.get("climate") or [] if c.get("asked")]
+        steps += [{"what": m["measure"], "why": m["finding"], "gets": m["receives"], "first": m.get("before_approval")}
+                  for m in (rep.get("measures") or {}).get("other") or [] if m.get("who") != "-"]
+    except Exception:
+        steps = []
     return templates.TemplateResponse(request, "my.html", {
-        "aid": aid, "loan": loan, "res": res, "act": act, "state": st, "meta": meta, "card": sme_card(act, res, st), "hide_q": {"grid_permit"} if supplier_led else set(),
+        "aid": aid, "steps": steps if res.verdict.value != "red" else [], "loan": loan, "res": res, "act": act, "state": st, "meta": meta, "card": sme_card(act, res, st), "hide_q": {"grid_permit"} if supplier_led else set(),
         "tips": suggestions(loan, res), "with_bank": with_bank, "ok": ok, "todo": todo,
         "more": [o for o in matching_offers(res.activity_id) if o["bank"]["slug"] not in have] if ok and res.activity_id not in DRAFT_ACTIVITIES else [],
         "draft": res.activity_id in DRAFT_ACTIVITIES,

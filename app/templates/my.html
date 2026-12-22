@@ -121,6 +121,13 @@
 </section>
 
 {% if not mvp %}{{ offers_block }}{% endif %}
+{% if steps %}<section class="card" id="measures">
+<h2>{{ t("Measures for your project") }}</h2>
+<p class="mute" style="margin-top:-4px">{{ t("Your site screening asks for these. Show this list to your supplier or installer, or do them yourself. The bank will ask for the item in the last column.") }}</p>
+<div class="table"><table class="rows"><thead><tr><th>{{ t("What to do") }}</th><th>{{ t("Why") }}</th><th>{{ t("The bank receives") }}</th></tr></thead>
+{% for m in steps %}<tr><td>{{ t(m.what) }}{% if m.first %}<br><span class="pill amber plain">{{ t("Before approval") }}</span>{% endif %}</td><td data-l="{{ t("Why") }}">{{ t(m.why) }}{% if m.lvl %}: {{ t(m.lvl) }}{% endif %}</td><td data-l="{{ t("The bank receives") }}">{{ t(m.gets) }}</td></tr>{% endfor %}</table></div>
+<p class="help" style="margin-bottom:0"><a href="/my/{{ aid }}/report">{{ t("Open the full report") }}</a> · <a href="#measures" onclick="window.print();return false">{{ t("Print this page") }}</a></p>
+</section>{% endif %}
 </div>
 
 <aside>
