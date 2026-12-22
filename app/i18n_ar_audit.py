@@ -244,3 +244,83 @@ AR.update({
 })
 
 AR.update({"Site assessment due before approval": "تقييم الموقع مطلوب قبل الموافقة"})
+
+AR.update({"More figures: by CBJ sector and by district": "أرقام إضافية: حسب قطاعات البنك المركزي وحسب اللواء"})
+
+
+# 22 Dec 2026 (Suf: "the arabic report has some english in it"). Claude draft, needs a native reader.
+# Supplier and product names come from the register; the Arabic is already held there.
+def _register_names():
+    import json
+    from pathlib import Path
+    data = json.loads((Path(__file__).parent / "data" / "suppliers.json").read_text(encoding="utf-8"))
+    for s in data.get("suppliers", []):
+        if s.get("name_ar"):
+            AR.setdefault(s["name"], s["name_ar"])
+            AR.setdefault(s["name"].replace(" (example)", ""), s["name_ar"].replace(" (مثال)", ""))
+        for p in s.get("products", []):
+            if p.get("name_ar"):
+                AR.setdefault(p["name"], p["name_ar"])
+    gov = json.loads((Path(__file__).parent / "data" / "governorates.json").read_text(encoding="utf-8"))
+    for names in gov.get("governorates", {}).values():
+        for n in names:
+            if n.startswith("Qasabah ") and n.endswith(" (Capital Department)"):
+                city = _CITY.get(n[8:-21])
+                if city:
+                    AR.setdefault(n, "قصبة " + city)
+
+
+_CITY = {"Amman": "عمّان", "Irbid": "إربد", "Salt": "السلط", "Karak": "الكرك", "Ma'an": "معان", "Zarqa": "الزرقاء",
+         "Mafraq": "المفرق", "Tafilah": "الطفيلة", "Madaba": "مادبا", "Jerash": "جرش", "Ajloun": "عجلون", "Aqaba": "العقبة"}
+_register_names()
+
+AR.update({
+    # sub-districts (CBJ Annex 2, Template 2 rows 8-58)
+    "Marka": "ماركا", "Al-Qwesmeh": "القويسمة", "University": "الجامعة", "Wadi As-sir": "وادي السير", "Sahab": "سحاب",
+    "Al-Jizah": "الجيزة", "Muwaqqar": "الموقر", "Naour": "ناعور", "Ar-Ramtha": "الرمثا", "Kourah": "الكورة",
+    "Bani Kinanah": "بني كنانة", "Aghwar Al-Shamaliyyeh": "الأغوار الشمالية", "Bani Obaid": "بني عبيد",
+    "Al-Mazar Al-Shamali": "المزار الشمالي", "Taybeh": "الطيبة", "Wasatieh": "الوسطية",
+    "Ash-Shunah Al-Janubiyah": "الشونة الجنوبية", "Deir Alla": "دير علا", "Ain Al-Basha": "عين الباشا",
+    "Mahis and Fuheis": "ماحص والفحيص", "Al-Mazar Al-Janubi": "المزار الجنوبي", "Al-Qasr": "القصر",
+    "Aghwar Al-Janubiyah": "الأغوار الجنوبية", "Aii": "عي", "Faqou'": "فقوع", "Qatraneh": "القطرانة", "Patra": "البتراء",
+    "Shoubak": "الشوبك", "Husseiniya": "الحسينية", "Ar-Rusayfah": "الرصيفة", "Al-Hashimiyah": "الهاشمية",
+    "Badiah Shamaliyah": "البادية الشمالية", "Badiah Shamaliyah Gharbiyah": "البادية الشمالية الغربية", "Rwaished": "الرويشد",
+    "Busaira": "بصيرا", "Al-Hasa": "الحسا", "Dhiban": "ذيبان", "Kofranjah": "كفرنجة", "Al-Quwairah": "القويرة",
+    # demo borrowers
+    "Hadeel Carpentry": "منجرة هديل", "Al-Shifa Clinic": "عيادة الشفاء", "Al-Shifa Clinic (building retrofit)": "عيادة الشفاء (تأهيل مبنى)",
+    "Rana S.": "رنا س.", "Rana S. (used electric car)": "رنا س. (سيارة كهربائية مستعملة)", "Lina K.": "لينا ك.", "Sami T.": "سامي ط.",
+    "Wadi Karak Farm": "مزرعة وادي الكرك", "Wadi Karak Farm (ground-mounted solar)": "مزرعة وادي الكرك (طاقة شمسية أرضية)",
+    "Zaytoon Bakery": "مخبز زيتون", "Zaytoon Bakery (rooftop solar)": "مخبز زيتون (طاقة شمسية على السطح)",
+    "Al-Bashir Plastics": "البشير للبلاستيك", "Nashmi Deliveries": "نشمي للتوصيل", "Rawabi Food Industries": "روابي للصناعات الغذائية",
+    # references that are not JNGT pages
+    "CBJ Regulations No.(1)/2026, Art.11(a), 12; Annex 2, Template (3)": "تعليمات البنك المركزي الأردني رقم (1)/2026، المادتان 11(أ) و12؛ الملحق 2، النموذج (3)",
+    "JNGT (Jan 2026) Glossary p.ix; JNGT FAQs 1.4, 1.6 (p.2), 3.3 (p.7); CBJ Regulations No.(1)/2026, Annex 2, Template (3).":
+        "التصنيف الأخضر الوطني (يناير 2026)، المصطلحات ص ix؛ الأسئلة الشائعة للتصنيف 1.4 و1.6 (ص 2) و3.3 (ص 7)؛ تعليمات البنك المركزي الأردني رقم (1)/2026، الملحق 2، النموذج (3).",
+    "Regulation No. 69 of 2020, Art.3, Art.4, Art.9, Art.25(a); Tables 1-4 (2020 text and 2024 consolidation; Arabic; draft reading)":
+        "نظام رقم 69 لسنة 2020، المواد 3 و4 و9 و25(أ)؛ الجداول 1-4 (نص 2020 والنص الموحّد 2024؛ قراءة أولية)",
+    "Labour Law No. 8 of 1996, Art.44(b) (to verify against the Arabic text)": "قانون العمل رقم 8 لسنة 1996، المادة 44(ب) (يُتحقق منها مقابل النص العربي)",
+    "Labour Law No. 8 of 1996, Art.55 (to verify against the Arabic text)": "قانون العمل رقم 8 لسنة 1996، المادة 55 (يُتحقق منها مقابل النص العربي)",
+    "ThinkHazard! (GFDRR, World Bank), classified hazard levels, CC BY": "ThinkHazard (البنك الدولي، GFDRR)، مستويات المخاطر المصنّفة، رخصة CC BY",
+    "Groundwater vulnerability mapped as High within 5 km": "حساسية المياه الجوفية مصنّفة «عالية» ضمن 5 كم",
+    # plain-language lines, report v5
+    "In short": "باختصار",
+    "The bank has checked the evidence. This loan can be reported as green in CBJ Template (3).": "تحقق البنك من الأدلة. يمكن الإفصاح عن هذا القرض كقرض أخضر في النموذج (3) للبنك المركزي.",
+    "The taxonomy does not cover this activity, so the loan is not reported as green.": "هذا النشاط غير مشمول في التصنيف، لذلك لا يُفصح عن القرض كقرض أخضر.",
+    "The loan does not meet the taxonomy criteria, so it is not reported as green. The table below shows which condition failed.": "القرض لا يستوفي معايير التصنيف، لذلك لا يُفصح عنه كقرض أخضر. يبيّن الجدول أدناه الشرط غير المستوفى.",
+    "Based on the borrower's and supplier's statements. Reportable to the CBJ only after the bank checks the documents.": "نتيجة مبنية على إفادات المقترض والمورّد. لا يُفصح عنها للبنك المركزي إلا بعد تحقق البنك من المستندات.",
+    "Does the financed item meet the technical criteria of the taxonomy? One row per criterion.": "هل يستوفي الأصل المموَّل المعايير الفنية للتصنيف؟ سطر لكل معيار.",
+    "Could the project harm the environment? The criteria come first, then the site check and the measures to take.": "هل يمكن أن يضرّ المشروع بالبيئة؟ المعايير أولاً، ثم فحص الموقع والإجراءات المطلوبة.",
+    "Does the borrower respect basic labour and social rules?": "هل يلتزم المقترض بالقواعد الأساسية للعمل والحماية الاجتماعية؟",
+    "Every document behind this result: who gives it and whether it is on file.": "كل مستند تستند إليه هذه النتيجة: من يقدّمه وهل هو محفوظ في الملف.",
+    "A rough estimate of the yearly benefit. The CBJ return does not ask for it.": "تقدير تقريبي للأثر السنوي. لا يطلبه نموذج البنك المركزي.",
+    "Where the rules and the data in this report come from.": "مصدر القواعد والبيانات الواردة في هذا التقرير.",
+})
+
+PATTERNS.extend([
+    (re.compile(r"^Inside a Key Biodiversity Area: (.+)$"), lambda m, lk: f"داخل منطقة تنوّع حيوي رئيسية: {lk(m.group(1)) or m.group(1)}"),
+    (re.compile(r"^(.+), (\d{4}-\d\d-\d\d)$"), lambda m, lk: f"{lk(m.group(1)) or m.group(1)}، {m.group(2)}"),
+    (re.compile(r"^DRAFT: Jordan First Biennial Transparency Report, p\.13.*$"), lambda m, lk: "أولي: تقرير الشفافية الأول لفترة السنتين (الأردن)، ص 13، نقلاً عن البلاغ الوطني الرابع (2023). نوع المعامل وسنته: غير موجود"),
+    (re.compile(r"^Jordan average practical PV potential \(PVOUT\) 5\.32.*$"), lambda m, lk: "متوسط الإنتاج العملي للخلايا الشمسية في الأردن 5.32 ك.و.س لكل ك.و ذروة يومياً × 365 = 1,942. المصدر: Al-Salaymeh وآخرون، AIMS Energy 14(3)، 2026، ص 530"),
+])
+AR["Wadi Ibn Hammad - Haditha"] = "وادي ابن حماد - الحديثة"
+AR.update({"tCO2e": "طن CO2e", "kWh": "ك.و.س", "kgCO2e per kWh": "كغ CO2e لكل ك.و.س"})

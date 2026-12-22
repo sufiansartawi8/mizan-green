@@ -5,14 +5,6 @@
 <div class="pagehead"><div><h1>{{ t("Green lending dashboard") }}</h1><p class="mute" style="margin:2px 0 0">{{ t("Figures as of") }} <span>{{ f.period_end|nice }}</span> {{ t("period end") }}</p></div>
 <div class="acts">{% if can("report") %}<a class="btn" href="/report/template3.xlsx">{{ t("Download Template 3") }}</a>{% else %}<a class="btn alt" href="/report">{{ t("CBJ report") }}</a>{% endif %}</div></div>
 
-<h2 class="sechead">{{ t("Services") }}</h2>
-<div class="svctiles">
-<a class="svct" href="/officer"><span class="sico">{{ icon("clipboard", 22) }}</span><b>{{ t("Screened loans") if mode == 'api' else t("Tickets") }}</b><small>{{ t("Review applications and confirm documents") }}</small></a>
-<a class="svct" href="/report"><span class="sico">{{ icon("chart", 22) }}</span><b>{{ t("CBJ report") }}</b><small>{{ t("Template 3, filled from confirmed loans") }}</small></a>
-<a class="svct" href="/portfolio-screen"><span class="sico">{{ icon("building", 22) }}</span><b>{{ t("Portfolio pre-screen") }}</b><small>{{ t("Sort an existing loan book into five groups") }}</small></a>
-{% if mode != 'api' %}<a class="svct" href="/start"><span class="sico">{{ icon("user", 22) }}</span><b>{{ t("Walk-in application") }}</b><small>{{ t("Enter a customer who applied at the branch") }}</small></a>{% endif %}
-</div>
-<h2 class="sechead">{{ t("At a glance") }}</h2>
 <div class="stats">
 {% if mode == 'api' %}<a class="stat" href="/officer"><span class="sico">{{ icon("clipboard", 22) }}</span><small>{{ t("Loans to verify") }}</small><div class="big">{{ stage.verify }}</div><span>{{ t("{n} loans on file").replace("{n}", rows|length|string) }}</span></a>
 {% else %}<a class="stat" href="/officer"><span class="sico">{{ icon("clipboard", 22) }}</span><small>{{ t("Open tickets") }}</small><div class="big">{{ kpi.open }}</div><span>{{ t("{a} new, {b} missing documents").replace("{a}", counts.new|string).replace("{b}", counts.docs_missing|string) }}</span></a>{% endif %}
@@ -21,6 +13,18 @@
 <div class="stat"><span class="sico">{{ icon("zap", 22) }}</span><small>{{ t("Clean energy") }}</small><div class="big">{{ "{:,.0f}".format(kpi.mwh) }}</div><span>{{ t("MWh per year") }}</span></div>
 {% endif %}<a class="stat" href="/report"><span class="sico">{{ icon("chart", 22) }}</span><small>{{ t("CBJ Template 3, cell B5") }}</small><div class="big">{{ "{:,.1f}".format(kpi.t3) }}</div><span>{{ t("thousand JD") }}</span></a>
 </div>
+
+<section class="card"><div class="lanehead" style="margin-bottom:8px"><h2>{{ t("Loans that need work") if mode == 'api' else t("Tickets that need work") }}</h2><a class="btn alt go" href="/officer?status=all">{{ t("All loans") if mode == 'api' else t("All tickets") }}</a></div>
+{% if recent %}<div class="table"><table class="rows">
+<thead><tr><th>{{ t("Borrower") }}</th><th>{{ t("Received") }}</th><th>{{ t("Source") if mode == 'api' else t("Ticket") }}</th><th>{{ t("Result") }}</th><th class="n">{{ t("Amount (JD)") }}</th><th></th></tr></thead>
+{% for r in recent %}<tr>
+<td><a class="rowlink" href="/loan/{{ r.loan.id }}">{{ t(r.loan.borrower_name) }}</a><br><small class="ref">{{ r.loan.bank_ref }}</small></td>
+<td data-l="{{ t("Received") }}"><span class="num">{{ r.sent|nice }}</span></td>
+<td>{% if mode == 'api' or r.meta.channel == 'api' %}<span class="pill plain">{{ t(SOURCE.get(r.meta.channel, 'Walk-in')) }}</span>{% else %}<span class="pill {{ TICKET[r.ticket][1] }}">{{ t(TICKET[r.ticket][0]) }}</span>{% endif %}</td>
+<td class="wide-cell">{% if r.state.headline %}<span class="pill {{ 'lapsed' if r.state.status == 'lapsed' else r.state.potential }}">{{ t(r.state.headline) }}</span>{% else %}<span class="pill {{ r.res.verdict.value }}">{{ t(VERDICT_SHORT[r.res.verdict.value]) }}</span>{% endif %}</td>
+<td class="n" data-l="{{ t("Amount (JD)") }}">{{ "{:,.0f}".format(r.loan.amount_jod) }}</td>
+<td class="wide-cell"><a class="btn pri sm" href="/loan/{{ r.loan.id }}/report">{{ t("Green Report") }}</a></td>
+</tr>{% endfor %}</table></div>{% else %}<p class="mute">{{ t("Nothing waiting.") if mode == 'api' else t("No open tickets.") }}</p>{% endif %}</section>
 
 <div class="grid21">
 <section class="card"><h2>{{ t("Confirmed lending paid out per month") }}</h2>
@@ -44,17 +48,8 @@
 </section>
 </div>
 
-<section class="card"><div class="lanehead" style="margin-bottom:8px"><h2>{{ t("Loans that need work") if mode == 'api' else t("Tickets that need work") }}</h2><a class="btn alt go" href="/officer?status=all">{{ t("All loans") if mode == 'api' else t("All tickets") }}</a></div>
-{% if recent %}<div class="table"><table class="rows">
-<thead><tr><th>{{ t("Borrower") }}</th><th>{{ t("Received") }}</th><th>{{ t("Source") if mode == 'api' else t("Ticket") }}</th><th>{{ t("Result") }}</th><th class="n">{{ t("Amount (JD)") }}</th></tr></thead>
-{% for r in recent %}<tr>
-<td><a class="rowlink" href="/loan/{{ r.loan.id }}">{{ t(r.loan.borrower_name) }}</a><br><small class="ref">{{ r.loan.bank_ref }}</small></td>
-<td data-l="{{ t("Received") }}"><span class="num">{{ r.sent|nice }}</span></td>
-<td>{% if mode == 'api' or r.meta.channel == 'api' %}<span class="pill plain">{{ t(SOURCE.get(r.meta.channel, 'Walk-in')) }}</span>{% else %}<span class="pill {{ TICKET[r.ticket][1] }}">{{ t(TICKET[r.ticket][0]) }}</span>{% endif %}</td>
-<td class="wide-cell">{% if r.state.headline %}<span class="pill {{ 'lapsed' if r.state.status == 'lapsed' else r.state.potential }}">{{ t(r.state.headline) }}</span>{% else %}<span class="pill {{ r.res.verdict.value }}">{{ t(VERDICT_SHORT[r.res.verdict.value]) }}</span>{% endif %}</td>
-<td class="n" data-l="{{ t("Amount (JD)") }}">{{ "{:,.0f}".format(r.loan.amount_jod) }}</td>
-</tr>{% endfor %}</table></div>{% else %}<p class="mute">{{ t("Nothing waiting.") if mode == 'api' else t("No open tickets.") }}</p>{% endif %}</section>
 
+<details class="card morefig"><summary>{{ t("More figures: by CBJ sector and by district") }}</summary>
 <div class="split even">
 <section class="card"><h2>{{ t("Confirmed lending by CBJ sector and sub-sector") }}</h2>
 <div class="table"><table><thead><tr><th>{{ t("Sector") }}</th><th class="n">{{ t("Loans") }}</th><th class="n">{{ t("Green (JD)") }}</th><th class="n">{{ t("Amber (JD)") }}</th></tr></thead>
@@ -68,5 +63,6 @@
 {% else %}<tr><td colspan="5" class="mute">{{ t("No confirmed loans yet.") }}</td></tr>{% endfor %}</table></div>
 <p class="help">{{ t("The 51 districts and sub-districts of the CBJ's Annex 2, Template 2 (rows 8 to 58). Loans received before this question was added show Not recorded.") }}</p></section>
 </div>
+</details>
 {% if not mvp %}<p class="help">{{ t("Monitoring compares the borrower's meter readings with the estimate at 6 and 12 months. CO₂ uses a draft grid factor until an official one is confirmed.") }}</p>{% endif %}
 {% endblock %}
