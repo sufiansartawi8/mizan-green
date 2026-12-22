@@ -150,7 +150,7 @@ function stIntro() {
   const n = el(`<div><p class="kicker">${tr('Free green check · about 5 minutes · no account')}</p><h1>${tr('Find out if your project qualifies for a green loan')}</h1>
     <div class="steps3">
       <div><span><b>${tr('Tell us about your project')}</b><small>${tr('One short question per screen. Not sure? Tap "Not sure yet" and carry on.')}</small></span></div>
-      <div><span><b>${tr('Get your green score')}</b><small>${tr('See why, and what would raise it.')}</small></span></div>
+      <div><span><b>${tr('Get your result')}</b><small>${tr('Three answers: is it green, does it avoid harm, are labour rules respected.')}</small></span></div>
       <div><span><b>${D.mvp ? tr('Send it to your bank') : tr('Compare green loan offers')}</b><small>${D.mvp ? tr('Pick your bank and send in one tap. Follow it with a code, no password.') : tr('Banks with a matching green loan. Pick one and send in one tap. Follow it with a code, no password.')}</small></span></div>
     </div><button type="button" class="next go">${tr('Start')}</button></div>`);
   n.querySelector('.next').onclick = () => go(1);
