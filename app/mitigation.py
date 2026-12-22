@@ -24,7 +24,7 @@ HAZARD = {   # ThinkHazard code -> (card, measure, who, the bank receives, groun
     "EQ": ("D6", "Design the mounting structure to the applicable Jordanian building code.",
            INST, "Installer's structural statement", False),
     "DG": ("D7", "Use low-water panel cleaning.",
-           "The operator, for large arrays only", "Nothing for rooftop", True),
+           "The operator", "Nothing, advice only", True),
 }
 PIN = {      # location_screen finding code -> (card, measure for rooftop, measure for ground-mounted, who, receives)
     "kba_inside": ("D9", "Finding shown, nothing asked for a rooftop.", "An appropriate assessment before approval.",
@@ -42,6 +42,10 @@ PIN = {      # location_screen finding code -> (card, measure for rooftop, measu
     "gw_vulnerability_very_high": ("D12", "With a battery: place it on a sealed base with spill containment. Store no fuel on site.",
                                    "Place batteries on a sealed base with spill containment. Store no fuel on site.", INST, "Installer note"),
 }
+NO_BATTERY = "Store no fuel or oil on site. If a battery is added later, place it on a sealed base with spill containment."
+BEFORE_APPROVAL = {"kba_inside": "Ecological assessment of the site (Annex B)",
+                   "whc_within": "Heritage authority reply or permit (Annex B)",
+                   "whc_near": "Heritage authority reply or permit (Annex B)"}
 EIA = {      # eia.lookup code -> (measure, receives)
     "cat4": ("No application. Keep to the general environmental conditions (Regulation 69 of 2020, Art.9).", "Nothing beyond the quotation showing the size"),
     "cat3": ("Ask for the Ministry of Environment's environmental approval (Category 3).", "The Ministry's approval"),
@@ -77,7 +81,10 @@ def measures(activity_id: str | None, answers: dict, hazard: dict | None, pin: d
         card, roof, grd, who, gets = PIN[f["code"]]
         if f["code"].startswith("gw_") and not (battery or ground):
             continue
+        if f["code"].startswith("gw_") and ground and not battery:
+            grd = NO_BATTERY
         rows.append({"card": card, "finding": f["text"], "measure": grd if ground else roof,
+                     "before_approval": ground and f["code"] in BEFORE_APPROVAL,
                      "who": who if ground or f["code"].startswith("gw_") else "-", "receives": gets if ground or f["code"].startswith("gw_") else "Nothing",
                      "basis": f"JNGT Box {f['box']}, printed pp.19-20 · map check at the pin"})
     if eia_res and eia_res.get("status") in EIA:
