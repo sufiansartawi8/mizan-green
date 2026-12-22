@@ -193,3 +193,52 @@ AR.update({
     "At a glance": "نظرة سريعة",
     "Loan type": "نوع القرض",
 })
+
+# 22 Dec 2026: supplier names are shown without "(example)"; keep their Arabic reachable under the plain key.
+for _k, _v in list(AR.items()):
+    if _k.endswith(" (example)"):
+        AR.setdefault(_k[:-10], _v.replace(" (مثال)", ""))
+
+# 22 Dec 2026: How it works page, Demo control, ticket "What is missing". Claude draft, needs a native reader.
+AR.update({
+    "Demo": "تجريبي",
+    "Nothing is missing. Every document is confirmed.": "لا يوجد نقص. جميع المستندات مؤكدة.",
+    "Received and ready for your check": "مستلمة وجاهزة لتحققك",
+    "One application, three parties. Each does its part once.": "طلب واحد وثلاثة أطراف. كل طرف يقوم بدوره مرة واحدة.",
+    "A person or a business asking for a green loan": "فرد أو شركة يطلب قرضاً أخضر",
+    "A dealer, installer or equipment seller": "وكيل أو شركة تركيب أو بائع معدات",
+    "The green lending desk and credit risk": "مكتب الإقراض الأخضر ومخاطر الائتمان",
+    "Choose what you want to finance": "اختر ما تريد تمويله",
+    "A car, solar panels, energy-saving equipment or delivery vehicles.": "سيارة أو ألواح شمسية أو معدات موفرة للطاقة أو مركبات توصيل.",
+    "Get a quotation from a registered supplier": "احصل على عرض سعر من مورّد مسجّل",
+    "Their product documents are already on file, so most technical questions are answered for you.": "مستندات منتجاته محفوظة لدينا، فتُجاب معظم الأسئلة الفنية عنك.",
+    "Answer a few questions and mark the site on the map": "أجب عن أسئلة قليلة وحدّد الموقع على الخريطة",
+    "About five minutes, in English or Arabic. No account needed.": "نحو خمس دقائق، بالعربية أو الإنجليزية. دون حاجة إلى حساب.",
+    "Confirm once": "أكّد مرة واحدة",
+    "You sign one declaration for everything you stated.": "توقّع إقراراً واحداً عن كل ما صرّحت به.",
+    "Choose a bank and follow your request": "اختر بنكاً وتابع طلبك",
+    "Track it with your phone number or reference.": "تابعه برقم هاتفك أو بالرقم المرجعي.",
+    "Tell us who you are": "عرّفنا بنفسك",
+    "A short form. We contact you within two working days.": "نموذج قصير. نتواصل معك خلال يومي عمل.",
+    "Give your product documents once": "قدّم مستندات منتجاتك مرة واحدة",
+    "Datasheets, certificates, warranties and take-back commitments.": "نشرات البيانات والشهادات والكفالات وتعهدات الاسترجاع.",
+    "We keep them on file against your products": "نحفظها في الملف مقابل منتجاتك",
+    "Listed only with your agreement.": "لا تُدرج إلا بموافقتك.",
+    "Quote your customer as usual": "قدّم عرض السعر لعميلك كالمعتاد",
+    "The customer uploads your quotation when they apply.": "يرفع العميل عرض سعرك عند تقديم الطلب.",
+    "Nothing to submit per loan": "لا شيء تقدّمه عن كل قرض",
+    "The bank receives the application with your documents already attached.": "يستلم البنك الطلب ومستنداتك مرفقة به.",
+    "Applications arrive as tickets": "تصل الطلبات على شكل تذاكر",
+    "From your borrower link, a branch walk-in or your loan system.": "من رابط المقترضين الخاص بكم، أو من الفرع، أو من نظام القروض لديكم.",
+    "Each ticket carries a Green Report": "كل تذكرة معها تقرير أخضر",
+    "The three JNGT conditions, what is missing and the next steps, on one page.": "شروط التصنيف الثلاثة، والنواقص، والخطوات التالية، في صفحة واحدة.",
+    "Your officer checks each document": "يتحقق الموظف من كل مستند",
+    "Against the original, then marks it Confirmed.": "مقابل الأصل، ثم يضع عليه علامة مؤكد.",
+    "Confirmed loans fill CBJ Template 3": "القروض المؤكدة تعبئ النموذج (3) للبنك المركزي",
+    "Download the return as a spreadsheet.": "نزّل الكشف كجدول بيانات.",
+    "Pre-screen the existing loan book": "فحص أولي لمحفظة القروض القائمة",
+    "Sort it into five groups to see what could already count.": "صنّفها في خمس مجموعات لمعرفة ما يمكن احتسابه.",
+    "Who is responsible for what": "من المسؤول عن ماذا",
+    "Verdit prepares the screening package from the borrower's declaration and the supplier's records. The bank verifies the evidence and owns the classification. Verdit certifies no one and makes no credit decision.": "تُعدّ فيرديت ملف الفحص من إقرار المقترض وسجلات المورّد. البنك يتحقق من الأدلة وهو صاحب قرار التصنيف. فيرديت لا تمنح شهادات ولا تتخذ قراراً ائتمانياً.",
+    "Follow one example request through every step": "تابع طلباً تجريبياً خطوة بخطوة",
+})

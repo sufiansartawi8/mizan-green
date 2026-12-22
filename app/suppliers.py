@@ -11,7 +11,21 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-DATA = json.loads((Path(__file__).parent / "data" / "suppliers.json").read_text(encoding="utf-8"))
+
+
+def _plain(x):
+    """The register file marks every fictional name and number "(example)". On screen that label sits once,
+    on the Demo control and in the page notes, so it is taken off the individual names here."""
+    if isinstance(x, str):
+        return x.replace(" (example)", "").replace(" (مثال)", "")
+    if isinstance(x, list):
+        return [_plain(v) for v in x]
+    if isinstance(x, dict):
+        return {k: _plain(v) for k, v in x.items()}
+    return x
+
+
+DATA = _plain(json.loads((Path(__file__).parent / "data" / "suppliers.json").read_text(encoding="utf-8")))
 ANSWER_KEY = "supplier_product"      # kept with the loan's answers: which product record was used
 
 # Questions a supplier can answer, per activity. From the path map (JNGT_path_map_v4.xlsx, column
