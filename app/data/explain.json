@@ -324,6 +324,30 @@
    "why": "Green equipment must not lock the building into fuel-burning systems for the long term.",
    "q_ar": "هل تؤكد أن المعدات لا تربط المبنى بالديزل أو الغاز لسنوات قادمة؟",
    "why_ar": "المعدات الخضراء يجب ألا تُبقي المبنى معتمدًا على أنظمة حرق الوقود على المدى الطويل."
+  },
+  "power_before_kw": {
+   "q": "How much power does the old equipment draw?",
+   "why": "In kW, from its nameplate or the supplier. For lights, add up all the lamps. Used only to estimate the saving. It does not change whether the equipment is green.",
+   "na": "Optional. Leave it empty if you do not know.",
+   "q_ar": "ما قدرة المعدات القديمة؟",
+   "why_ar": "بالكيلوواط، من لوحة البيانات أو من المورّد. للإنارة اجمع قدرة كل المصابيح. يُستخدم فقط لتقدير التوفير، ولا يغيّر كون المعدات خضراء.",
+   "na_ar": "اختياري. اتركه فارغًا إن لم تكن تعرف."
+  },
+  "power_after_kw": {
+   "q": "How much power does the new equipment draw?",
+   "why": "In kW, from the supplier's datasheet. Used only to estimate the saving.",
+   "na": "Optional. Leave it empty if you do not know.",
+   "q_ar": "ما قدرة المعدات الجديدة؟",
+   "why_ar": "بالكيلوواط، من نشرة بيانات المورّد. يُستخدم فقط لتقدير التوفير.",
+   "na_ar": "اختياري. اتركه فارغًا إن لم تكن تعرف."
+  },
+  "hours_per_year": {
+   "q": "How many hours does it run in a year?",
+   "why": "For example, a pump running 8 hours a day for 300 days is 2,400 hours. Used only to estimate the saving.",
+   "na": "Optional. Leave it empty if you do not know.",
+   "q_ar": "كم ساعة تعمل في السنة؟",
+   "why_ar": "مثلاً: مضخة تعمل 8 ساعات يومياً لمدة 300 يوم = 2,400 ساعة. يُستخدم فقط لتقدير التوفير.",
+   "na_ar": "اختياري. اتركه فارغًا إن لم تكن تعرف."
   }
  },
  "auto": [

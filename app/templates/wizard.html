@@ -59,7 +59,8 @@ function pickSup(id) {
 // by the one declaration on the review screen, and the grid approval is uploaded later (it shows as Waiting).
 const oneDecl = () => B && !!supProd();
 function inputsFor(a) {
-  const skip = autos().map(x => x.field).concat(supKeys()).concat(oneDecl() ? D.declared.concat(['grid_permit']) : []);
+  const skip = autos().map(x => x.field).concat(supKeys()).concat(oneDecl() ? D.declared.concat(['grid_permit']) : [])
+    .concat((S.answers || {}).annual_saving_kwh ? ['power_before_kw', 'power_after_kw', 'hours_per_year'] : []);   // the supplier's yearly saving already gives the estimate
   return a.inputs.filter(f => !skip.includes(f.key));
 }
 // ---------- step definitions ----------

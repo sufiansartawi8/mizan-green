@@ -367,3 +367,15 @@ AR.update({
     "Estimate, not measured. World average figures, draft: a Jordan average was Not found.": "تقدير وليس قياساً. أرقام متوسطات عالمية أولية: لم يُعثر على متوسط أردني.",
     "Not estimated. Enter the distance driven a year to get an estimate. A Jordan average distance was Not found.": "غير مقدَّر. أدخل المسافة المقطوعة سنوياً للحصول على تقدير. لم يُعثر على متوسط أردني للمسافة.",
 })
+
+# 22 Dec 2026: impact round 2. Claude draft, needs a native reader.
+AR.update({
+    "Petrol not bought": "بنزين لن يُشترى", "about": "نحو", "litres a year": "لتر سنوياً", "Charging instead uses": "الشحن يستهلك بدلاً من ذلك",
+    "Multiply each by today's price to see the money saved.": "اضرب كل رقم بسعر اليوم لمعرفة المبلغ الموفَّر.",
+    "tCO₂e a year, estimate on confirmed loans": "طن CO₂e سنوياً، تقدير للقروض المؤكدة",
+    "Do not report this facility as green: it is a transition (Amber) activity.": "لا تُفصح عن هذا التسهيل كأخضر: هو نشاط انتقالي (كهرماني).",
+    "Collect the missing items listed above if the bank records transition lending.": "استكمل المستندات الناقصة المذكورة أعلاه إذا كان البنك يسجّل التمويل الانتقالي.",
+    "Tell the borrower which change would make it Green (Annex A).": "أبلغ المقترض بالتغيير الذي يجعله أخضر (الملحق A).",
+})
+PATTERNS.append((re.compile(r"^Estimate: ([\d.]+) kW less power x ([\d,]+) hours a year, as stated by the borrower$"),
+                 lambda m, lk: f"تقدير: انخفاض القدرة {m.group(1)} ك.و × {m.group(2)} ساعة سنوياً، بحسب إفادة المقترض"))

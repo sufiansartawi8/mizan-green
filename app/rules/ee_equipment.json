@@ -57,6 +57,33 @@
    "help": "Supplier estimate. Impact estimate only, not alignment."
   },
   {
+   "key": "power_before_kw",
+   "label": "Power of the equipment being replaced",
+   "label_ar": "قدرة المعدات المستبدَلة",
+   "type": "number",
+   "unit": "kW",
+   "required": false,
+   "help": "Impact estimate only, not alignment. Added 22 Dec 2026 on Suf's instruction; not a JNGT criterion."
+  },
+  {
+   "key": "power_after_kw",
+   "label": "Power of the new equipment",
+   "label_ar": "قدرة المعدات الجديدة",
+   "type": "number",
+   "unit": "kW",
+   "required": false,
+   "help": "Impact estimate only, not alignment. Added 22 Dec 2026 on Suf's instruction; not a JNGT criterion."
+  },
+  {
+   "key": "hours_per_year",
+   "label": "Hours the equipment runs in a year",
+   "label_ar": "ساعات تشغيل المعدات في السنة",
+   "type": "number",
+   "unit": "h/yr",
+   "required": false,
+   "help": "Impact estimate only, not alignment. Added 22 Dec 2026 on Suf's instruction; not a JNGT criterion."
+  },
+  {
    "key": "no_fossil_lock_in",
    "label": "The measure does not lead to long-term dependence (lock-in) on GHG-intensive fossil fuel infrastructure where lower-emissions alternatives are economically feasible",
    "label_ar": "الإجراء لا يؤدي إلى اعتماد طويل الأمد على بنية تحتية للوقود الأحفوري كثيفة الانبعاثات حيث تتوفر بدائل أقل انبعاثاً ومجدية اقتصادياً",
