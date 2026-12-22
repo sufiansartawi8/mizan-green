@@ -180,3 +180,16 @@ AR.update({
     "The operator": "المشغّل",
     "Store no fuel or oil on site. If a battery is added later, place it on a sealed base with spill containment.": "لا تخزّن وقوداً أو زيوتاً في الموقع. وإذا أُضيفت بطارية لاحقاً فتوضع على قاعدة محكمة مع احتواء للتسرب.",
 })
+
+# 22 Dec 2026: bank desk service tiles, Green Report button, suppliers filter. Claude draft, needs a native reader.
+AR.update({
+    "Green Report": "التقرير الأخضر",
+    "Compliance summary for the credit file": "ملخص الامتثال لملف الائتمان",
+    "Review applications and confirm documents": "مراجعة الطلبات وتأكيد المستندات",
+    "Template 3, filled from confirmed loans": "النموذج (3) معبأ من القروض المؤكدة",
+    "Sort an existing loan book into five groups": "تصنيف محفظة قروض قائمة في خمس مجموعات",
+    "Walk-in application": "طلب من الفرع",
+    "Enter a customer who applied at the branch": "إدخال عميل تقدّم بطلبه في الفرع",
+    "At a glance": "نظرة سريعة",
+    "Loan type": "نوع القرض",
+})

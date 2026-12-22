@@ -6,7 +6,7 @@
 {% set v = res.verdict.value %}
 {% set hv = "lapsed" if state.status == "lapsed" else (state.potential if state.potential else v) %}
 <p class="kicker"><a href="/officer" class="back" style="display:inline-flex;gap:8px;align-items:center;text-decoration:none">{{ t("Screened loans") if mode == 'api' else t("Tickets") }}</a></p>
-<div class="hero {{ hv }}">
+<div class="hero {{ hv }} herorow"><div class="heromain">
 <div class="sub"><b style="color:var(--ink)">{{ t(loan.borrower_name) }}</b> · <span class="ref">{{ loan.bank_ref }}</span> · {{ jd(loan.amount_jod) }}{% if loan.cbj_sector %} · {{ t("CBJ") }}: {{ t(loan.cbj_sector) }}{% if loan.cbj_section %} / {{ t(loan.cbj_section) }}{% endif %}{% endif %}{% if meta.channel == 'borrower_link' and home_bank %} · {{ t("from the {bank} borrower link").replace("{bank}", bname(home_bank)) }}{% elif meta.channel == 'api' %} · {{ t("from the bank's loan system") }}{% elif meta.channel == 'officer' %} · {{ t("Walk-in") }}{% endif %}</div>
 <h1>{% if state.headline %}{{ t(state.headline) }}{% elif v == 'red' and res.eligibility in ('green', 'amber') %}{{ t('Not aligned') }}{% else %}{{ t(VERDICT_LABEL[v]) }}{% endif %}</h1>
 <div class="sub">{% if act %}{{ aname(act) }} · <span class="ref">{{ act.source_ref.split(',')[0] }}</span>{% else %}{{ t(res.activity_name) }}{% endif %}</div>
@@ -15,6 +15,8 @@
 {% if state.status == 'verified' %}<span class="status">{{ t("Awaiting the second sign-off: not counted in Template 3 yet") }}</span>{% endif %}
 {% if state.status == 'provisional' %}<span class="status">{{ t("Requiring further evidence: not counted in Template 3 yet") }}</span>{% endif %}
 {% if mvp and state.status == 'confirmed' %}<span class="status">{{ t("Every document verified: counted in Template 3") }}</span>{% endif %}
+</div>
+<a class="btn pri herocta-report" href="/loan/{{ loan.id }}/report">{% from "_icons.html" import icon %}{{ icon("clipboard", 22) }}<span><b>{{ t("Green Report") }}</b><small>{{ t("Compliance summary for the credit file") }}</small></span></a>
 </div>
 {% from "_three.html" import three_results with context %}{{ three_results(res) }}
 <p class="help" style="margin:-6px 0 16px">{{ t("Three separate results. A loan counts as green only when the first is Green and the other two are Yes (JNGT FAQs Q1.4, p.2).") }}</p>
@@ -153,7 +155,6 @@
 {% if log %}<section class="card"><details {{ "" if mvp else "open" }}><summary><b>{{ t("Activity log") }}</b></summary><table class="log">
 {% for e in log %}<tr><td><small class="mute">{{ e.at[:16]|nice }}</small><br><b>{{ t(e.actor) }}</b> · {{ t(e.action) }}{% if e.detail %}<br><small>{{ t(e.detail) }}</small>{% endif %}</td></tr>{% endfor %}
 </table></details></section>{% endif %}
-<a class="btn" style="width:100%;margin-bottom:8px" href="/loan/{{ loan.id }}/report">{{ t("Green loan report") }}</a>
 <a class="btn alt" style="width:100%;margin-bottom:16px" href="/loan/{{ loan.id }}/memo">{{ t("Screening memo for the credit file") }}</a>
 {% if mvp %}<section class="card later"><details><summary>{{ t("Coming soon") }} <span class="pill plain">{{ COMING_SOON|length }}</span></summary>
 {% for a, b in COMING_SOON %}<p class="soon"><b>{{ t(a) }}</b><br><small>{{ t(b) }}</small></p>{% endfor %}</details></section>

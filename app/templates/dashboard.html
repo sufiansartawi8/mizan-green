@@ -5,6 +5,14 @@
 <div class="pagehead"><div><h1>{{ t("Green lending dashboard") }}</h1><p class="mute" style="margin:2px 0 0">{{ t("Figures as of") }} <span>{{ f.period_end|nice }}</span> {{ t("period end") }}</p></div>
 <div class="acts">{% if can("report") %}<a class="btn" href="/report/template3.xlsx">{{ t("Download Template 3") }}</a>{% else %}<a class="btn alt" href="/report">{{ t("CBJ report") }}</a>{% endif %}</div></div>
 
+<h2 class="sechead">{{ t("Services") }}</h2>
+<div class="svctiles">
+<a class="svct" href="/officer"><span class="sico">{{ icon("clipboard", 22) }}</span><b>{{ t("Screened loans") if mode == 'api' else t("Tickets") }}</b><small>{{ t("Review applications and confirm documents") }}</small></a>
+<a class="svct" href="/report"><span class="sico">{{ icon("chart", 22) }}</span><b>{{ t("CBJ report") }}</b><small>{{ t("Template 3, filled from confirmed loans") }}</small></a>
+<a class="svct" href="/portfolio-screen"><span class="sico">{{ icon("building", 22) }}</span><b>{{ t("Portfolio pre-screen") }}</b><small>{{ t("Sort an existing loan book into five groups") }}</small></a>
+{% if mode != 'api' %}<a class="svct" href="/start"><span class="sico">{{ icon("user", 22) }}</span><b>{{ t("Walk-in application") }}</b><small>{{ t("Enter a customer who applied at the branch") }}</small></a>{% endif %}
+</div>
+<h2 class="sechead">{{ t("At a glance") }}</h2>
 <div class="stats">
 {% if mode == 'api' %}<a class="stat" href="/officer"><span class="sico">{{ icon("clipboard", 22) }}</span><small>{{ t("Loans to verify") }}</small><div class="big">{{ stage.verify }}</div><span>{{ t("{n} loans on file").replace("{n}", rows|length|string) }}</span></a>
 {% else %}<a class="stat" href="/officer"><span class="sico">{{ icon("clipboard", 22) }}</span><small>{{ t("Open tickets") }}</small><div class="big">{{ kpi.open }}</div><span>{{ t("{a} new, {b} missing documents").replace("{a}", counts.new|string).replace("{b}", counts.docs_missing|string) }}</span></a>{% endif %}

@@ -15,7 +15,7 @@
 {% if not mvp %}<a href="?status=signoff" class="{{ 'on' if tab == 'signoff' }}">{{ t("Awaiting sign-off") }} <span class="ct">{{ n_signoff }}</span></a>{% endif %}
 <span class="tabsep"></span>{% for k, v in TICKET.items() %}<a href="?status={{ k }}" class="minor {{ 'on' if tab == k }}">{{ t(v[0]) }} <span class="ct">{{ counts[k] }}</span></a>{% endfor %}</div>{% endif %}
 <section class="card">{% if rows %}<div class="table"><table class="rows">
-<thead><tr><th>{{ t("Borrower") }}</th><th>{{ t("Received") }}</th><th>{{ t("Source") if api else t("Ticket") }}</th><th>{{ t("Result") }}</th><th class="n">{{ t("Amount (JD)") }}</th><th>{{ t("Documents") }}</th></tr></thead>
+<thead><tr><th>{{ t("Borrower") }}</th><th>{{ t("Received") }}</th><th>{{ t("Source") if api else t("Ticket") }}</th><th>{{ t("Result") }}</th><th class="n">{{ t("Amount (JD)") }}</th><th>{{ t("Documents") }}</th><th></th></tr></thead>
 {% for r in rows %}<tr>
 <td><a class="rowlink" href="/loan/{{ r.loan.id }}">{{ t(r.loan.borrower_name) }}</a><br><small class="ref">{{ r.loan.bank_ref }}</small></td>
 <td data-l="{{ t("Received") }}"><span class="num">{{ r.sent|nice }}</span>{% if not api and r.meta.channel in ('officer', 'api') %}<br><small>{{ t(SOURCE[r.meta.channel]) }}</small>{% endif %}</td>
@@ -24,6 +24,7 @@
 {% else %}<span class="pill {{ 'lapsed' if r.state.status == 'lapsed' else r.res.verdict.value }}">{{ t(r.state.headline) if r.state.headline else t(VERDICT_SHORT[r.res.verdict.value]) }}</span>{% endif %}</td>
 <td class="n" data-l="{{ t("Amount (JD)") }}">{{ "{:,.0f}".format(r.loan.amount_jod) }}</td>
 <td class="wide-cell">{% if r.state.docs %}{% if r.state.missing %}<span class="wait">{{ t("{n} missing").replace("{n}", r.state.missing|length|string) }}</span>{% else %}<span class="ok">{{ t("All checked") }}</span>{% endif %}{% endif %}</td>
+<td class="wide-cell"><a class="btn pri sm" href="/loan/{{ r.loan.id }}/report">{{ t("Green Report") }}</a></td>
 </tr>{% endfor %}</table></div>
 {% else %}<p class="mute">{{ t("Nothing here yet. Settings has a button that sends an example loan from the loan system.") if api else t("No tickets here.") }}</p>{% endif %}</section>
 <script>
