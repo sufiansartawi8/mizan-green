@@ -83,6 +83,6 @@ def measures(activity_id: str | None, answers: dict, hazard: dict | None, pin: d
     if eia_res and eia_res.get("status") in EIA:
         what, gets = EIA[eia_res["status"]]
         rows.append({"card": "D16", "finding": "Environmental category: " + eia_res["headline"], "measure": what,
-                     "who": "The borrower applies; the supplier usually prepares the file", "receives": gets,
+                     "who": "The borrower, nothing to file" if eia_res["status"] == "cat4" else "The borrower applies; the supplier usually prepares the file", "receives": gets,
                      "basis": "Regulation 69 of 2020 · JNGT Box 4-7, printed p.20"})
     return {"rows": rows, "note": None, "info": info}

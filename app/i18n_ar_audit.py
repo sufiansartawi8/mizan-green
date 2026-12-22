@@ -130,6 +130,9 @@ PATTERNS[:0] = [
 # 22 Dec 2026: Verdit home and report page 1. Written as a translator would, in Jordanian banking register; a native reader still checks.
 AR.update({
     "Verdit": "فيرديت",
+    "The borrower, nothing to file": "المقترض، ولا يلزم تقديم أي طلب",
+    "Air conditioning, lighting, motors": "تكييف وإنارة ومحركات",
+    "For businesses": "للشركات",
     "Signed by you in the application": "وقّعتَه ضمن طلبك",
     "Green credit, made clear.": "التمويل الأخضر بكل وضوح.",
     "Borrowers": "المقترضون",

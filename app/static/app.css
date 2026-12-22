@@ -809,3 +809,49 @@ main.vhome>.help{margin:22px 0 0;font-size:13px}
 @media(max-width:899px){.vhero-in{grid-template-columns:1fr;gap:36px;padding:44px 0 40px}.vhero .lead{font-size:16.5px}.vhero .herocta .btn{flex:1 1 100%}
   .vlines{grid-template-columns:1fr 1fr}.vline:nth-child(3){border-inline-start:0}.vline:nth-child(n+3){border-top:1px solid var(--line)}.vline{padding:20px 18px}
   .vsteps,.vwho-g,.vtrust{grid-template-columns:1fr;gap:22px}.vsec{padding-top:44px}.vsec-h h2{font-size:24px}.vtrust{margin-top:44px;padding-block:34px}.vbasis{gap:6px 18px;font-size:12.5px}}
+
+/* ================= v15 Verdit inner pages (22 Dec 2026) =================
+   Same system as the home page and the report: ink, one green, hairlines, 4px status tags, line icons. */
+body{display:flex;flex-direction:column;min-height:100vh}main,.shell{flex:1 0 auto;width:100%}
+h1{font-weight:700}
+.card,.offer,.door,.stat{box-shadow:none;border:1px solid var(--line)}
+.pill{border-radius:4px;padding:2px 9px;font-weight:600}
+.pill.green{background:var(--g-bg);color:var(--g)}.pill.amber{background:var(--a-bg);color:var(--a)}.pill.red{background:var(--r-bg);color:var(--r)}
+.banner{border-radius:8px;border-inline-start:3px solid var(--acc);background:var(--tint)}[dir=rtl] .banner{border-radius:8px}
+.banner.ok{background:var(--g-bg);color:var(--g)}
+.ic{flex:none}
+a.back,.kicker a{color:var(--mute)}
+/* hero panels inside pages (result, my application, users) */
+.heropanel{border-radius:12px;background:var(--navy)}
+.heropanel::before{width:55%;height:160%;top:-30%;inset-inline-end:-10%;border-radius:0;background:radial-gradient(closest-side,rgba(18,183,106,.2),rgba(18,183,106,0))}
+.heropanel::after{display:none}
+.heropanel p{color:#B9C4BD}.eyebrow{color:var(--acc)!important}
+.heroscore{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:10px}.heroscore small{color:#B9C4BD}
+.gauge.onhero .gv{stroke:var(--acc)}.gauge.onhero .gn{font-weight:700}
+.btn.light{color:var(--navy)}.btn.light:hover{background:var(--tint);border-color:var(--tint)}
+/* question screens */
+.s3{gap:0;border-bottom:1px solid var(--line);margin-bottom:18px}
+.s3 li{background:transparent;border-radius:0;padding:10px 4px 12px;outline:0!important;border-bottom:2px solid transparent;margin-bottom:-1px}
+.s3 li b{background:transparent;border:1px solid var(--line);color:var(--mute);font-weight:600}
+.s3 li.on{background:transparent;border-bottom-color:var(--acc);color:var(--ink)}
+.s3 li.on b{background:var(--ink);color:#fff}.s3 li.done b{background:var(--acc);color:#04130B}
+.progress{height:3px;border-radius:0}.progress>div{border-radius:0;background:var(--acc)}
+.tile{border-radius:10px;padding:16px 16px 14px;gap:6px;min-height:118px;transition:border-color .15s,background .15s}
+.tile .ic{color:var(--g);margin-bottom:6px}.tile.soon .ic{color:var(--mute)}
+.tile:hover,.tile.sel{border-color:var(--ink);background:#fff}.tile.sel{box-shadow:inset 0 0 0 1px var(--ink)}
+.tile .tag{border-radius:4px;border:0;background:var(--n-bg);padding:2px 8px;font-weight:600}.tile .tag.g{background:var(--g-bg);color:var(--g)}
+.choice{border-radius:8px}.choice:hover,.choice.sel,.choice:has(input:checked){border-color:var(--ink);background:#fff;box-shadow:inset 0 0 0 1px var(--ink)!important}
+.three-i{border-radius:10px}.three-i .pill{font-size:13px;padding:3px 10px}
+/* bank desk */
+.sidenav a{border-radius:6px;font-weight:500}
+.sidenav a.on{background:transparent;color:var(--ink);font-weight:700;box-shadow:inset 3px 0 0 var(--acc)}[dir=rtl] .sidenav a.on{box-shadow:inset -3px 0 0 var(--acc)}
+.sidenav a:hover{background:var(--n-bg)}
+.sidecta{border-radius:8px}
+.chips a{border-radius:6px}.chips a.on{background:var(--ink);border-color:var(--ink)}
+.stat{border-radius:10px}.stat .big{font-weight:700}
+.stat:first-child{background:var(--navy);border-color:var(--navy)}.stat:first-child small,.stat:first-child span{color:#B9C4BD}
+.sico{width:36px;height:36px;border-radius:8px;background:var(--g-bg);color:var(--g);display:grid;place-items:center}
+.stat:first-child .sico{background:rgba(255,255,255,.08);color:var(--acc)}
+@media(max-width:999px){.sidenav a.on{box-shadow:inset 0 -2px 0 var(--acc)}[dir=rtl] .sidenav a.on{box-shadow:inset 0 -2px 0 var(--acc)}}
+/* suppliers */
+.supcard{border-radius:10px}.supgrid{gap:18px}

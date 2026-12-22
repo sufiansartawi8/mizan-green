@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block title %}{{ t("New screening") }} · {{ t(BRAND) }}{% endblock %}
+{% from "_icons.html" import icon %}
 {% block body %}
+<script type="application/json" id="tile-icons">{{ {"transport.passenger_vehicles": icon("car", 26), "energy.solar_pv": icon("sun", 26), "construction.ee_equipment": icon("zap", 26), "transport.road_freight": icon("truck", 26), "construction.building_retrofit": icon("building", 26), "construction.new_buildings": icon("building", 26)}|tojson }}</script>
 <div class="wiz" id="wiz">
   <ol class="s3" id="s3"><li><b>1</b><span>{{ t("Select what you finance") }}</span></li><li><b>2</b><span>{{ t("Answer the questions") }}</span></li><li><b>3</b><span>{{ t("Your result") }}</span></li></ol>
   <div class="top">
@@ -313,8 +315,9 @@ function stSelect() {
   const cats = n.querySelector('#cats'), q = n.querySelector('#q');
   const pickAct = id => { if (S.activity !== id) { S.answers = {}; S.auto = {}; delete S.sup; } S.activity = id;
     const p = D.purposes.find(x => (x.suggest || [])[0] === id); S.purpose = p ? p.id : 'other'; S.plabel = card(id).title; go(1); };
+  const TILE_ICON = JSON.parse(document.getElementById('tile-icons').textContent);
   const tile = id => { const a = A[id], c = card(id), g = a.tier === 'guided';
-    const b = el(`<button type="button" class="tile ${S.activity === id ? 'sel' : ''}"><b>${esc(c.title)}</b><small>${esc(c.blurb || (AR ? '' : (a.description || '').replace(/\s+/g, ' ').slice(0, 110) + '…'))}</small><span class="tag ${g ? 'g' : ''}">${(D.draft || []).includes(id) ? tr('Draft, not yet offered') : g ? tr('Guided questions') : tr('Taxonomy wording check')}</span></button>`);
+    const b = el(`<button type="button" class="tile ${S.activity === id ? 'sel' : ''}">${TILE_ICON[id] || ''}<b>${esc(c.title)}</b><small>${esc(c.blurb || (AR ? '' : (a.description || '').replace(/\s+/g, ' ').slice(0, 110) + '…'))}</small><span class="tag ${g ? 'g' : ''}">${(D.draft || []).includes(id) ? tr('Draft, not yet offered') : g ? tr('Guided questions') : tr('Taxonomy wording check')}</span></button>`);
     b.onclick = () => pickAct(id); return b; };
   const group = (title, ids, open, note) => { if (!ids.length) return;
     const d = el(`<details class="cat" ${open ? 'open' : ''}><summary><b>${esc(title)}</b> <span class="pill plain">${ids.length}</span>${note ? `<small>${esc(note)}</small>` : ''}</summary><div class="tiles"></div></details>`);
