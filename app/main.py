@@ -170,6 +170,7 @@ templates.env.globals["asked"] = asked
 templates.env.globals["three"] = three
 templates.env.globals["three_site"] = loan_report.three_site
 templates.env.globals["site_due"] = loan_report.site_due
+templates.env.globals["sref"] = loan_report.sref
 
 
 def confirmed_ids(files) -> set[int]:

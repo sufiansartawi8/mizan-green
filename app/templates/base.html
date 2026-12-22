@@ -20,16 +20,11 @@
 {% from "_verdit.html" import verdit %}<a class="brand" href="/" aria-label="Verdit">{{ verdit(24, True, False, "#fff") }}</a>
 {% set on_users = path.startswith('/users') or path.startswith('/apply') or path.startswith('/track') or path.startswith('/my') or path == '/workflow/sme' %}
 <nav><a href="/" class="{{ 'on' if on_users or path == '/' }}">{{ t("Borrowers") }}</a><a href="/suppliers" class="{{ 'on' if path.startswith('/suppliers') }}">{{ t("Suppliers") }}</a><a href="/dashboard" class="{{ 'on' if staff_bank }}">{{ t("Banks") }}</a><a href="/how" class="{{ 'on' if path == '/how' }}">{{ t("How it works") }}</a>
-{% if staff_bank %}{% from "_logo.html" import logo %}<details class="democtl"><summary>{{ t("Demo") }}</summary><div class="demopop">
-<p>{{ t("Example data, no login. A live bank uses its own sign-in.") }}</p>
-{% if not lock_bank %}<small>{{ t("Bank") }}</small><span class="chips">{% for slug, b in all_banks.items() %}<a href="?bank={{ slug }}" class="{{ 'on' if slug == staff_bank.slug }}">{{ logo(b, 18) }} {{ bname(b) }}</a>{% endfor %}</span>{% endif %}
-<form method="get" class="who"><label for="viewas">{{ t("View as") }}</label>
-<select id="viewas" name="user" onchange="this.form.submit()">{% for u in bank_users %}<option value="{{ u.id }}" {{ 'selected' if u.id == staff_user.id }}>{{ t(u.name) }}</option>{% endfor %}</select></form></div></details>{% endif %}
 <a class="lang" href="/lang/{{ 'en' if lang=='ar' else 'ar' }}" lang="{{ 'en' if lang=='ar' else 'ar' }}">{{ "English" if lang=='ar' else "العربية" }}</a></nav>
 {% endif %}
 </div></header>
 {% if staff_bank %}<div class="shell">
-<aside class="side noprint"><div class="sidebank">{{ logo(staff_bank, 34) }}<span><b>{{ bname(staff_bank) }}</b><small>{{ t("Green lending desk") }}</small></span></div>
+<aside class="side noprint">{% from "_logo.html" import logo %}<div class="sidebank">{{ logo(staff_bank, 34) }}<span><b>{{ bname(staff_bank) }}</b><small>{{ t("Green lending desk") }}</small></span></div>
 <nav class="sidenav" aria-label="{{ t('Banks') }}">
 <a href="/dashboard" class="{{ 'on' if path == '/dashboard' }}">{{ t("Dashboard") }}</a>
 <a href="/officer" class="{{ 'on' if path == '/officer' or path.startswith('/loan') }}">{{ t("Screened loans") if mode == 'api' else t("Tickets") }}</a>
@@ -38,7 +33,10 @@
 {% if not mvp %}<a href="/portfolio" class="{{ 'on' if path == '/portfolio' }}">{{ t("Monitoring") }}</a>{% endif %}
 <a href="/admin" class="{{ 'on' if path == '/admin' }}">{{ t("Settings") }}</a>
 <a href="/how">{{ t("How it works") }}</a></nav>
-{% if mode != 'api' %}<a class="btn sidecta" href="/start">{{ t("Add a walk-in application") }}</a>{% else %}<p class="sidenote">{{ t("Loans arrive from the bank's loan system.") }}</p>{% endif %}</aside>
+{% if mode != 'api' %}<a class="btn sidecta" href="/start">{{ t("Add a walk-in application") }}</a>{% else %}<p class="sidenote">{{ t("Loans arrive from the bank's loan system.") }}</p>{% endif %}<form method="get" class="sideswitch">
+{% if not lock_bank %}<label for="swbank">{{ t("Bank") }}</label><select id="swbank" name="bank" onchange="this.form.submit()">{% for slug, b in all_banks.items() %}<option value="{{ slug }}" {{ 'selected' if slug == staff_bank.slug }}>{{ bname(b) }}</option>{% endfor %}</select>{% endif %}
+<label for="viewas">{{ t("View as") }}</label><select id="viewas" name="user" onchange="this.form.submit()">{% for u in bank_users %}<option value="{{ u.id }}" {{ 'selected' if u.id == staff_user.id }}>{{ t(u.name) }}</option>{% endfor %}</select>
+<small>{{ t("Example data, no login. A live bank uses its own sign-in.") }}</small></form></aside>
 <main class="wide inshell {% block mainclass %}{% endblock %}">
 {% block body %}{% endblock %}
 </main></div>

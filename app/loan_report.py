@@ -7,6 +7,7 @@ its question, answer, evidence source, status and printed page. Nothing is decid
 from __future__ import annotations
 
 import re
+from .i18n import make_t
 
 from . import dnsh_tools, eia, location_screen, mitigation, safeguards, suppliers
 from . import evidence_sources as es
@@ -247,3 +248,36 @@ def _next_steps(against, waiting, depth, measures, confirmed, res, state) -> lis
         steps.append("Make the measures in Annex B conditions of the facility.")
     steps.append("Once all three conditions are confirmed, report the facility in CBJ Template (3).")
     return steps[:3]
+
+
+_PG = re.compile(r"printed (pp?)\.\s?([\d]+(?:-[\d]+)?)")
+_PG2 = re.compile(r"\b(pp?)\.\s?([\dxvi]+(?:-[\d]+)?)")
+_BOX = re.compile(r"Box(?:es)? (\d-\d(?:, \d-\d)*)")
+_FAQ = re.compile(r"FAQs?(?: \(CBJ\))? (\d\.\d(?:, \d\.\d)*)")
+
+
+def sref(source: str, lang: str = "en") -> str:
+    """Short form of a taxonomy reference for the tables: the box or FAQ number and the printed page.
+    The full reference stays in the rule file. Text that is not a JNGT reference goes through the translator."""
+    s = source or ""
+    if not ("JNGT" in s or "New Buildings" in s or s.startswith("Act.")):
+        return make_t(lang)(s)
+    ar = lang == "ar"
+    first = s.split(";")[0]
+    faq, box = _FAQ.search(first), _BOX.search(first)
+    pg = _PG.search(s) if not (faq or box) else (_PG.search(first) or _PG2.search(first))
+    if not pg and not (faq or box):
+        pg = _PG2.search(s)
+    page = ""
+    if pg:
+        page = (("ص " if ar else "p.") if pg.group(1) == "p" else ("ص " if ar else "pp.")) + pg.group(2)
+    if faq and not _PG.search(first) and not box:
+        head = ("الأسئلة الشائعة للتصنيف " if ar else "JNGT FAQ ") + faq.group(1)
+    elif box:
+        head = ("التصنيف، المربع " if ar else "JNGT Box ") + box.group(1)
+    elif "Glossary" in first:
+        head = "التصنيف، المصطلحات" if ar else "JNGT Glossary"
+    else:
+        head = "التصنيف" if ar else "JNGT"
+    sep = "، " if ar else ", " if head not in ("JNGT",) else " "
+    return head + (sep + page if page else "")
