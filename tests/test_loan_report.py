@@ -20,7 +20,7 @@ def test_supplier_records_only_answer_supplier_questions_with_valid_options():
                 assert v in fields[k].options, (p["id"], k, v)
         # never site, safeguards or use-of-proceeds answers
         assert not {"mss_ok", "climate_risk_screen", "env_compliance", "sensitive_area", "grid_permit"} & set(p["answers"])
-    assert "(example)" in suppliers.DATA["suppliers"][0]["name"]
+    assert "(example)" not in suppliers.DATA["suppliers"][0]["name"]
 
 
 def test_supplier_prefill_is_evidence_not_a_pass():
@@ -86,7 +86,7 @@ def test_report_opens_on_both_sides_for_the_green_example(tmp_path, monkeypatch)
         assert "Held by the bank" in c.get(f"/loan/{loan.id}/report").text
         assert c.get("/demo/case/green/report", follow_redirects=True).url.path.endswith("/report")
         sup = c.get("/suppliers").text
-        assert "Naseem Cooling Supplies (example)" in sup and "Qafila Electric Trucks (example)" in sup and "Yanbou Water Fixtures (example)" not in sup   # MVP: suppliers of the offered loan types only
+        assert "Naseem Cooling Supplies" in sup and "Qafila Electric Trucks" in sup and "Yanbou Water Fixtures (example)" not in sup   # MVP: suppliers of the offered loan types only
         red = ready_case("red")[0]                 # individual: safeguards not asked
         c.get("/demo/case/red/user", follow_redirects=True)
         assert "Individuals and households are not asked" in c.get(f"/my/{red.id}/report").text

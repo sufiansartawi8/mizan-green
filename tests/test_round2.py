@@ -78,7 +78,7 @@ def test_trucks_line_is_draft_business_only_and_its_ready_case_is_green(tmp_path
         loan, res, _ = ready_case("fleet")
         assert loan.borrower_type.value == "sme" and res.verdict.value == "green"
         page = c.get(f"/loan/{loan.id}/report").text
-        assert "Qafila Electric Trucks (example)" in page and "Vehicle loans: the location findings are information only" in page
+        assert "Qafila Electric Trucks" in page and "Vehicle loans: the location findings are information only" in page
 
 
 def test_factory_rooftop_solar_case_is_an_sme_green_with_no_eia_application(tmp_path, monkeypatch):
@@ -139,7 +139,7 @@ def test_factory_motors_and_drives_screen_green_under_energy_saving_equipment(tm
         assert loan.activity_id == "construction.ee_equipment" and (loan.cbj_sector, loan.cbj_section) == ("Industrial sector", "Food and beverage")
         assert res.eligibility == "green" and res.dnsh == "yes"
         page = c.get(f"/loan/{loan.id}/report").text
-        assert "Harakeh Motors and Drives (example)" in page and "IE4 or IE5" in page
+        assert "Harakeh Motors and Drives" in page and "IE4 or IE5" in page
         lower = {**loan.answers, "label_class": "No proof"}
         from app.engine import screen
         loan.answers = lower

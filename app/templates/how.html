@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ t("How it works") }} · {{ t(BRAND) }}{% endblock %}
+{% block mainclass %}wide{% endblock %}
+{% from "_icons.html" import icon %}
+{% block body %}
+{% set COLS = [
+ ("user", "Borrowers", "A person or a business asking for a green loan", "/apply", "Start a project", [
+   ("Choose what you want to finance", "A car, solar panels, energy-saving equipment or delivery vehicles."),
+   ("Get a quotation from a registered supplier", "Their product documents are already on file, so most technical questions are answered for you."),
+   ("Answer a few questions and mark the site on the map", "About five minutes, in English or Arabic. No account needed."),
+   ("Confirm once", "You sign one declaration for everything you stated."),
+   ("Choose a bank and follow your request", "Track it with your phone number or reference.")]),
+ ("store", "Suppliers", "A dealer, installer or equipment seller", "/suppliers#join", "Onboard your supplier", [
+   ("Tell us who you are", "A short form. We contact you within two working days."),
+   ("Give your product documents once", "Datasheets, certificates, warranties and take-back commitments."),
+   ("We keep them on file against your products", "Listed only with your agreement."),
+   ("Quote your customer as usual", "The customer uploads your quotation when they apply."),
+   ("Nothing to submit per loan", "The bank receives the application with your documents already attached.")]),
+ ("bank", "Banks", "The green lending desk and credit risk", "/dashboard", "Open the bank desk", [
+   ("Applications arrive as tickets", "From your borrower link, a branch walk-in or your loan system."),
+   ("Each ticket carries a Green Report", "The three JNGT conditions, what is missing and the next steps, on one page."),
+   ("Your officer checks each document", "Against the original, then marks it Confirmed."),
+   ("Confirmed loans fill CBJ Template 3", "Download the return as a spreadsheet."),
+   ("Pre-screen the existing loan book", "Sort it into five groups to see what could already count.")]),
+] %}
+<div class="pagehead"><div><h1>{{ t("How it works") }}</h1>
+<p class="mute">{{ t("One application, three parties. Each does its part once.") }}</p></div></div>
+<div class="howgrid">
+{% for ic, who, sub, href, cta, steps in COLS %}<section class="card howcol">
+<div class="howhead"><span class="sico">{{ icon(ic, 22) }}</span><div><h2>{{ t(who) }}</h2><small>{{ t(sub) }}</small></div></div>
+<ol class="howsteps">{% for a, b in steps %}<li><b>{{ t(a) }}</b><span>{{ t(b) }}</span></li>{% endfor %}</ol>
+<a class="btn {{ 'pri' if loop.first else 'alt' }}" href="{{ href }}">{{ t(cta) }}</a>
+</section>{% endfor %}
+</div>
+<section class="card hownote"><h2>{{ t("Who is responsible for what") }}</h2>
+<p>{{ t("Verdit prepares the screening package from the borrower's declaration and the supplier's records. The bank verifies the evidence and owns the classification. Verdit certifies no one and makes no credit decision.") }} <small class="ref">JNGT FAQs 1.6 (p.2), 3.3 (p.7)</small></p>
+<p class="help"><a href="/workflow/bank">{{ t("Follow one example request through every step") }}</a> · <a href="/rules">{{ t("Rule library") }}</a></p></section>
+{% endblock %}

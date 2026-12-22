@@ -832,6 +832,12 @@ def _wf_id(request: Request) -> int | None:
         return None
 
 
+@app.get("/how", response_class=HTMLResponse)
+def how_page(request: Request):
+    """One page: what a borrower, a supplier and a bank each do, five steps each."""
+    return templates.TemplateResponse(request, "how.html", {})
+
+
 @app.get("/workflow")
 @app.get("/demo")
 def workflow_home():
