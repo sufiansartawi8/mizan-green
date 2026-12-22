@@ -103,7 +103,7 @@ ol.steps li::before{content:counter(s);position:absolute;inset-inline-start:0;to
 {% set allrows = rep.green + rep.dnsh + rep.mss %}
 {% set n_met = allrows|selectattr("passed")|list|length %}
 {% set n_onfile = rep.register|rejectattr("simple", "equalto", "Waiting")|list|length %}
-<div class="vhead"><div class="lg">{{ verdit(30, True, lang == 'ar') }}<small class="sl">{{ t("Green credit, made clear.") }}</small></div>
+<div class="vhead"><div class="lg">{{ verdit(30, True, lang == 'ar') }}<small class="sl">{{ t("One check. Three answers. One report.") }}</small></div>
 <div class="ttl"><b>{{ t("Green Loan Compliance Summary") }}</b><small>{{ t("Jordan National Green Taxonomy (JNGT) · CBJ Regulations No.(1)/2026") }}</small>
 <div class="no">{{ t("Report") }} <b dir="ltr">{{ loan.bank_ref }}</b> · <bdi class="num">{{ today|nice }}</bdi> · {{ bname(bank) if bank else "—" }}</div></div></div>
 <div class="facts">
