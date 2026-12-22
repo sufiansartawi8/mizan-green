@@ -134,7 +134,7 @@ AR.update({
     "Air conditioning, lighting, motors": "تكييف وإنارة ومحركات",
     "For businesses": "للشركات",
     "Signed by you in the application": "وقّعتَه ضمن طلبك",
-    "Green credit, made clear.": "التمويل الأخضر بكل وضوح.",
+    "One check. Three answers. CBJ-ready.": "فحص واحد. ثلاث إجابات. جاهز للبنك المركزي.",
     "Borrowers": "المقترضون",
     "Built on": "يستند إلى",
     "Jordan National Green Taxonomy, January 2026": "التصنيف الأخضر الوطني الأردني، كانون الثاني 2026",

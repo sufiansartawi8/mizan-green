@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="{{ bank.colour if bank else '#0B1411' }}">
+<meta name="theme-color" content="{{ bank.colour if bank else '#0E1726' }}">
 <title>{% block title %}{{ t(BRAND) }}{% endblock %}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -47,7 +47,7 @@
 </main>{% endif %}
 {% if bank %}<footer><span>{{ t("Green check by Ishara") }}</span><span>{{ t("Fictional bank for this demo. Not an offer of credit.") }}</span></footer>
 {% else %}<footer class="vfoot noprint"><div class="vf">
-<div class="vfb">{{ verdit(22, True, False, "#fff") }}<p>{{ t("Green credit, made clear.") }}</p></div>
+<div class="vfb">{{ verdit(22, True, False, "#fff") }}<p>{{ t("One check. Three answers. CBJ-ready.") }}</p></div>
 <nav aria-label="{{ t('Verdit') }}"><a href="/apply">{{ t("Start a project") }}</a><a href="/track">{{ t("Track a project") }}</a><a href="/suppliers">{{ t("Suppliers") }}</a><a href="/dashboard">{{ t("Banks") }}</a><a href="/rules">{{ t("Rule library") }}</a>{% if not mvp %}<a href="/portfolio">{{ t("Portfolio (later phase)") }}</a>{% endif %}</nav>
 <p class="vfn">{{ t("Example data and fictional banks. Rule wording follows the JNGT and the CBJ FAQs. Not a credit decision.") }}</p>
 </div></footer>{% endif %}
