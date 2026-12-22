@@ -349,3 +349,10 @@ AR.update({
     "The bank checks the labour law evidence in Annex C": "يتحقق البنك من أدلة قانون العمل في الملحق C",
     "Labour law evidence listed in Annex C": "أدلة قانون العمل مدرجة في الملحق C",
 })
+
+# 22 Dec 2026: measures on the borrower's page. Claude draft, needs a native reader.
+AR.update({
+    "Measures for your project": "إجراءات مطلوبة لمشروعك",
+    "Your site screening asks for these. Show this list to your supplier or installer, or do them yourself. The bank will ask for the item in the last column.": "هذه الإجراءات ناتجة عن فحص موقعك. اعرض القائمة على المورّد أو المركِّب، أو نفّذها بنفسك. سيطلب البنك المستند المذكور في العمود الأخير.",
+    "Why": "السبب", "Open the full report": "افتح التقرير الكامل", "Print this page": "اطبع هذه الصفحة",
+})
