@@ -115,8 +115,20 @@ def build(loan: LoanRequest, res: ScreeningResult, act: Activity | None, state=N
                              "when": "", "status": "Verified by the bank", "simple": "Confirmed", "key": d.key})
     trio = three(res)
     owed = [o for o in waiting if o["who"] != "Bank"]     # the bank's own KYC file is not "missing" from the borrower
+    # A map finding whose measure is due before approval keeps DNSH open, whatever the borrower declared.
+    due = [mitigation.BEFORE_APPROVAL[f["code"]] for f in (site or {}).get("findings") or []
+           if f["code"] in mitigation.BEFORE_APPROVAL
+           and any(m.get("before_approval") and m["finding"] == f["text"] for m in (measures or {}).get("rows") or [])]
+    due = list(dict.fromkeys(due))
+    if due and not confirmed and trio[1]["value"] == "Yes":
+        trio[1]["value"], trio[1]["css"] = engine_open()
+        owed = [{"label": d, "who": "Borrower", "when": "Before approval", "status": "Waiting", "simple": "Waiting"} for d in due] + owed
     reasons = _reasons(trio, green, dnsh, mss, depth, site, measures, hz)
+    if due and not confirmed and len(reasons) > 1 and not any(x["passed"] is False for x in dnsh):
+        reasons[1] = "Site assessment due before approval (Annex B)"
     nxt = _next_steps(against, waiting, depth, measures, confirmed, res, state)
+    if due and not confirmed and not against:
+        nxt = (["Do not approve before the site assessment is received."] + nxt)[:3]
     return {
         "reasons": reasons, "next": nxt, "register": register, "missing": owed[:3], "missing_more": max(0, len(owed) - 3),
         "three": trio, "sc_ref": sc_ref(act), "green": green, "dnsh": dnsh, "mss": mss, "counts": [c for c in counts if c[1]], "lines": len(every),
@@ -137,6 +149,11 @@ def build(loan: LoanRequest, res: ScreeningResult, act: Activity | None, state=N
         "depth": depth, "btype": btype, "draft": res.uses_draft_rules,
         "confirmed": confirmed, "green_jod": green_jod,
     }
+
+
+def engine_open():
+    from .engine import YES_NO
+    return YES_NO["open"]
 
 
 def _waiting_note(rows) -> str:

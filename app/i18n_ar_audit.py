@@ -168,3 +168,15 @@ AR.update({
     "January 2026": "كانون الثاني 2026",
     "Clause by clause references are in Annexes A to C and G.": "المراجع التفصيلية لكل بند واردة في الملاحق A إلى C والملحق G.",
 })
+
+# 22 Dec 2026: a map finding with a measure due before approval keeps DNSH pending. Claude draft, needs a native reader.
+AR.update({
+    "Site assessment due before approval (Annex B)": "تقييم الموقع مطلوب قبل الموافقة (الملحق B)",
+    "Do not approve before the site assessment is received.": "لا توافق على التسهيل قبل استلام تقييم الموقع.",
+    "Ecological assessment of the site (Annex B)": "تقييم بيئي للموقع (الملحق B)",
+    "Heritage authority reply or permit (Annex B)": "رد أو تصريح الجهة المختصة بالتراث (الملحق B)",
+    "Before approval": "قبل الموافقة",
+    "Nothing, advice only": "لا شيء، للإرشاد فقط",
+    "The operator": "المشغّل",
+    "Store no fuel or oil on site. If a battery is added later, place it on a sealed base with spill containment.": "لا تخزّن وقوداً أو زيوتاً في الموقع. وإذا أُضيفت بطارية لاحقاً فتوضع على قاعدة محكمة مع احتواء للتسرب.",
+})
