@@ -1,70 +1,16 @@
 {% extends "base.html" %}
-{% block title %}{{ t("Green loan report") }} · {{ loan.bank_ref }}{% endblock %}
+{% from "_verdit.html" import verdit %}
+{% block title %}{{ t("Green Loan Compliance Summary") }} · {{ loan.bank_ref }}{% endblock %}
 {% block mainclass %}wide{% endblock %}
 {% block body %}
+{# Page 1 decides, the annexes prove. Every fact appears once (Suf, 21 Dec 2026). #}
 {% set v = res.verdict.value %}
 {% set hv = "lapsed" if state.status == "lapsed" else (state.potential if state.potential else v) %}
-{% set GCSS = {"Verified by the bank": "ok", "On file from supplier": "ok", "Declared by borrower": "ok", "Due": "bad", "Not answered": "bad", "Stated, not yet declared": "bad"} %}
-{% macro table(rows) %}
-<table class="memotable">
-<thead><tr><th>{{ t("Result") }}</th><th>{{ t("Criterion and answer") }}</th><th>{{ t("Evidence") }}</th><th>{{ t("Source") }}</th></tr></thead>
-{% for r in rows %}<tr>
-<td><span class="pill plain {{ 'green' if r.passed else ('' if r.passed is none else 'red') }}">{{ t('Met') if r.passed else (t('Pending') if r.passed is none else t('Not met')) }}</span></td>
-<td><span class="en-source">{{ r.question }}</span><br><b>{{ t(r.answer) }}</b>{% if r.message %}<small class="bad">{{ t(r.message) }}</small>{% endif %}</td>
-<td data-l="{{ t("Evidence") }}"><span class="s3 {{ r.evidence.simple }}">{{ t(r.evidence.simple) }}</span><br><small>{{ t(r.evidence.group) }}{% if r.evidence.detail %} · {{ t(r.evidence.detail) }}{% endif %}</small></td>
-<td data-l="{{ t("Source") }}"><small class="ref">{{ r.source }}</small>{% if r.basis == 'faq' %}<br><small>{{ t("CBJ FAQ") }}</small>{% endif %}<br><small>{{ t("Rule text") }}: {{ t(r.status) }}</small></td></tr>{% endfor %}
-</table>
-{% endmacro %}
-<div class="pagehead noprint"><div><p class="kicker"><a href="{{ back }}" class="back" style="display:inline-flex;gap:8px;align-items:center;text-decoration:none">{{ t("Back") }}</a></p></div>
-<div class="acts"><button type="button" onclick="window.print()">{{ t("Print or save as PDF") }}</button></div></div>
-<article class="card memo">
-<div class="memohead"><div><p class="kicker">{{ t("Green loan report") }} · {{ t("Taxonomy alignment assessment under the Jordan National Green Taxonomy (JNGT)") }}</p>
-<h1>{{ t(loan.borrower_name) }}</h1></div>
-<div class="memoref"><span class="ref">{{ loan.bank_ref }}</span><br><small>{{ t("Printed") }} <span class="ref">{{ today }}</span></small></div></div>
-{% if rep.draft %}<div class="banner">{{ t("Draft rules: some criteria in this report have not yet been verified against the taxonomy PDF.") }}</div>{% endif %}
-
-<style>
-.rp{display:grid;gap:12px;margin-top:12px}.rp.c2{grid-template-columns:1.15fr 1fr}.rp.c3{grid-template-columns:repeat(3,1fr)}
-@media screen and (max-width:760px){.rp.c2,.rp.c3{grid-template-columns:1fr}}
-@media screen and (max-width:760px){.mtab thead{display:none}.mtab,.mtab tbody,.mtab tr,.mtab td{display:block;width:auto}.mtab tr{border-top:1px solid var(--line,#d5d8e4);padding:6px 0}.mtab td{border:0;padding:2px 0}}
-.mtab td,.mtab th{font-size:13px}.mtab .card-id{font-family:var(--mono,monospace);font-size:11px;color:var(--mute,#5b6078)}
-.annexdoc{border:1px solid var(--line,#d5d8e4);border-radius:12px;padding:12px 14px;margin:10px 0;break-inside:avoid}.annexdoc .ph{margin-top:8px;border:1px dashed #b9bdd0;border-radius:8px;padding:18px;text-align:center;color:var(--mute,#5b6078);font-size:13px}
-.finding{margin:4px 0}.finding b{font-weight:600}
-.rbox{border:1px solid var(--line,#d5d8e4);border-radius:12px;padding:12px 14px}.rbox h3{margin:0 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--mute,#5b6078)}
-.rbox table{width:100%}.rbox td,.rbox th{padding:5px 6px;font-size:14px;text-align:start;vertical-align:top;border-bottom:1px solid #eceef5}.rbox th{font-size:12px;color:var(--mute,#5b6078);font-weight:400}
-.rbox td{overflow-wrap:normal;word-break:normal;hyphens:none}.rbox .en-source{display:inline}.rres small{opacity:.85;color:#fff}
-.rbox .kv td:first-child{color:var(--mute,#5b6078);width:36%}
-.rres{border-radius:12px;padding:14px 16px;color:#fff;background:#5b6078}.rres.green{background:#0d6b3c}.rres.amber{background:#a86400}.rres.red{background:#9c2b1b}
-.rres .big{font-size:32px;font-weight:700;line-height:1.1}
-.rbar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0;background:#eceef5}.rbar div{height:100%}
-.s3{display:inline-block;border-radius:10px;padding:1px 9px;font-weight:700;font-size:12px;white-space:nowrap}.s3.Ready{background:#d9f2e3;color:#0d6b3c}.s3.Waiting{background:#fdebc4;color:#7a5200}.s3.Confirmed{background:#14183a;color:#fff}
-.rbig{font-size:20px;font-weight:700}
-.rp{gap:18px;margin-top:18px}.rbox{padding:16px 18px;border-radius:14px}.rbox td{padding:7px 8px;font-size:14.5px;line-height:1.45}
-.sumrow{grid-template-columns:1fr 1.2fr!important}
-.rres{padding:20px 22px;border-radius:14px}.rres .big{font-size:36px}.rsub{margin:6px 0 0;color:#fff;opacity:.9}.rsub.small{font-size:13px;margin-top:12px}
-.rthree{list-style:none;padding:0;margin:14px 0 0;border-top:1px solid rgba(255,255,255,.25)}
-.rthree li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.18);font-size:14.5px}.rthree li b{text-align:end;overflow-wrap:normal;word-break:normal;flex:0 1 auto}.rthree li span{flex:1 1 55%}
-@media print{.sumrow{grid-template-columns:1.1fr 1fr!important}.rthree li{font-size:10pt}.rres .big{font-size:26pt}}
-.nextbox{margin-top:18px}ul.plain{list-style:none;padding:0;margin:0}ul.plain li{padding:9px 0;border-bottom:1px solid #eceef5;line-height:1.45}ul.plain li:last-child{border-bottom:0}
-.memo h2{margin-top:30px}.memo .help{line-height:1.5}
-@media screen and (max-width:760px){.sumrow{grid-template-columns:1fr!important}}
-@media print{.rp{gap:14px;margin-top:14px}.rbox{padding:12px 14px}.newpage{break-before:page;margin-top:0!important}.rbox,.rres,.annexdoc{break-inside:avoid}
-  .memo{font-size:10.5pt;line-height:1.5}.memotable td,.memotable th{padding:6px 8px!important}}
-.ctab{width:100%;border-collapse:collapse}.ctab th{font-size:12px;color:var(--mute,#5b6078);font-weight:400;text-align:start;padding:6px 8px;border-bottom:1px solid #d5d8e4}
-.ctab td{padding:12px 8px;vertical-align:top;border-bottom:1px solid #eceef5;font-size:14.5px;line-height:1.45}.ctab td small{color:var(--mute,#5b6078)}
-.cpill{display:inline-block;border-radius:10px;padding:3px 10px;font-weight:700;font-size:13px;background:#eceef5;color:#14183a}.cpill.green{background:#d9f2e3;color:#0d6b3c}.cpill.amber{background:#fdebc4;color:#7a5200}.cpill.red{background:#f7d9d4;color:#9c2b1b}.cpill.insufficient_information{background:#fdebc4;color:#7a5200}
-.otab th{font-size:12px;color:var(--mute,#5b6078);font-weight:400;text-align:start}.disclaim{margin-top:14px;font-size:12.5px}
-.rres .big{font-size:30px}
-.ctab .cw{font-size:12.5px}.kv2 td:first-child{width:30%!important}
-@media print{.ctab .cw{font-size:8.5pt}.ctab td{line-height:1.35}.rp.c2{gap:12px;margin-top:12px!important}.nextbox{margin-top:12px}main,main.inshell{padding:0!important}.card.memo{padding:0!important;border:0!important;box-shadow:none!important;border-radius:0}.ctab td{padding:8px 6px;font-size:10pt}.rres .big{font-size:20pt}}
-</style>
-{% set WHO = {"sme": "SME", "individual": "Individual", "corporate": "Large company"} %}
 {% set COND = {"Green": "Met", "Yes": "Met", "Amber": "Met at the transition (Amber) threshold", "Red": "Not met", "No": "Not met",
-  "Requiring further evidence": "Evidence pending", "Not applicable": "Not applicable", "Not in the taxonomy": "Not covered"} %}
-{% set CCSS = {"Met": "green", "Met at the transition (Amber) threshold": "amber", "Not met": "red", "Evidence pending": "insufficient_information", "Not applicable": "out_of_scope", "Not covered": "out_of_scope"} %}
+  "Requiring further evidence": "Pending", "Not applicable": "Not applicable", "Not in the taxonomy": "Not covered"} %}
+{% set CCSS = {"Met": "green", "Met at the transition (Amber) threshold": "amber", "Not met": "red", "Pending": "wait", "Not applicable": "na", "Not covered": "na"} %}
 {% set CNAME = ["Substantial contribution", "Do No Significant Harm (DNSH)", "Minimum Social Safeguards (MSS)"] %}
-{% set CWHAT = ["The activity meets the JNGT technical screening criteria for its objective", "The activity does not significantly harm the other environmental objectives", "The borrower operates in line with national labour, health and safety law"] %}
-{% set CREF = [rep.sc_ref, "JNGT Boxes 4-2 to 4-7, pp.18-20, and the activity's DNSH criteria", "JNGT Box 4-1, p.17"] %}
+{% set WHO = {"sme": "SME", "individual": "Individual", "corporate": "Large company"} %}
 {% if state.status == "lapsed" and state.headline %}{% set CLS = state.headline %}
 {% elif hv == "green" and rep.confirmed %}{% set CLS = "Taxonomy-aligned (Green), verified by the bank" %}
 {% elif hv == "green" and (rep.waiting or v != "green") %}{% set CLS = "Taxonomy-aligned (Green), subject to conditions" %}
@@ -73,112 +19,155 @@
 {% elif hv == "red" %}{% set CLS = "Not aligned (Red)" %}
 {% elif hv == "out_of_scope" %}{% set CLS = "Not covered by the JNGT" %}
 {% else %}{% set CLS = "Assessment incomplete" %}{% endif %}
+{% macro table(rows) %}
+<table class="vt">
+<thead><tr><th style="width:15%">{{ t("Result") }}</th><th>{{ t("Criterion and answer") }}</th><th style="width:20%">{{ t("Evidence") }}</th><th style="width:20%">{{ t("JNGT reference") }}</th></tr></thead>
+{% for r in rows %}<tr>
+<td><span class="st {{ 'green' if r.passed else ('wait' if r.passed is none else 'red') }}">{{ t('Met') if r.passed else (t('Pending') if r.passed is none else t('Not met')) }}</span></td>
+<td><span class="en-source">{{ r.question }}</span><br><b>{{ t(r.answer) }}</b>{% if r.message %}<br><small class="bad">{{ t(r.message) }}</small>{% endif %}</td>
+<td><span class="s3 {{ r.evidence.simple }}">{{ t(r.evidence.simple) }}</span><br><small>{{ t(r.evidence.group) }}{% if r.evidence.detail %} · {{ t(r.evidence.detail) }}{% endif %}</small></td>
+<td><small class="ref">{{ r.source }}</small>{% if r.basis == 'faq' %}<br><small>{{ t("CBJ FAQ") }}</small>{% endif %}</td></tr>{% endfor %}
+</table>
+{% endmacro %}
+<style>
+.vr{font-size:14px;line-height:1.45;color:#0F1626}.vr .ref{font-family:var(--mono,monospace);font-size:11.5px;color:#5b6078}
+.vr h2{font-size:18px;margin:0 0 4px}.vr h3{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:#5b6078;margin:18px 0 6px;font-weight:600}
+.vhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2px solid #0F1626;padding-bottom:10px}
+.vhead .ttl{text-align:end}.vhead .ttl b{display:block;font-size:20px}.vhead .ttl small{color:#5b6078}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-bottom:1px solid #d5d8e4}
+.facts div{padding:8px 10px 8px 0}.facts small{display:block;color:#5b6078;font-size:11.5px}.facts b{font-weight:600}
+.badge{margin-top:14px;border-radius:12px;padding:14px 18px;color:#fff;background:#5b6078;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.badge.green{background:#0d6b3c}.badge.amber{background:#a86400}.badge.red{background:#9c2b1b}
+.badge small{opacity:.9;display:block;color:#fff!important;font-size:12px}.badge .big{font-size:24px;font-weight:700;line-height:1.15}.badge .t3{text-align:end;font-size:13px;min-width:30%}.badge .t3 b{display:block;font-size:15px}
+.vt{width:100%;border-collapse:collapse}.vt th{font-size:11.5px;color:#5b6078;font-weight:500;text-align:start;padding:6px 8px;border-bottom:1px solid #b9bdd0}
+.vt td{padding:8px;vertical-align:top;border-bottom:1px solid #eceef5}.vt small{color:#5b6078}.vt small.bad{color:#9c2b1b}
+.st{display:inline-block;border-radius:10px;padding:2px 10px;font-weight:700;font-size:12.5px;white-space:nowrap;background:#eceef5}
+.st.green{background:#d9f2e3;color:#0d6b3c}.st.amber{background:#fdebc4;color:#7a5200}.st.red{background:#f7d9d4;color:#9c2b1b}.st.wait{background:#fdebc4;color:#7a5200}.st.na{background:#eceef5;color:#5b6078}
+.s3{display:inline-block;border-radius:10px;padding:1px 9px;font-weight:700;font-size:12px;white-space:nowrap}.s3.Ready{background:#d9f2e3;color:#0d6b3c}.s3.Waiting{background:#fdebc4;color:#7a5200}.s3.Confirmed{background:#14183a;color:#fff}
+.impact{margin-top:10px;padding:8px 12px;background:#f3f5f9;border-radius:8px;font-size:13.5px}
+ol.steps{margin:0;padding-inline-start:20px}ol.steps li{padding:3px 0}
+.foot{margin-top:14px;padding-top:8px;border-top:1px solid #d5d8e4;font-size:12px;color:#5b6078}
+.annex{break-before:page;margin-top:36px}.annex>h2{display:flex;gap:10px;align-items:baseline;border-bottom:2px solid #0F1626;padding-bottom:6px;margin-bottom:10px}
+.annex>h2 .al{font-size:12px;color:#5b6078;font-weight:600;letter-spacing:.6px;text-transform:uppercase}
+.kv{width:100%;border-collapse:collapse}.kv td{padding:6px 8px;border-bottom:1px solid #eceef5;vertical-align:top}.kv td:first-child{color:#5b6078;width:32%}
+.annexdoc{border:1px solid #d5d8e4;border-radius:10px;padding:10px 12px;margin:8px 0;break-inside:avoid}.annexdoc .ph{margin-top:6px;border:1px dashed #b9bdd0;border-radius:8px;padding:14px;text-align:center;color:#5b6078;font-size:12.5px}
+.langpick{display:inline-flex;gap:6px;align-items:center}.langpick a{padding:6px 12px;border:1px solid #d5d8e4;border-radius:8px;text-decoration:none}.langpick a.on{background:#0F1626;color:#fff;border-color:#0F1626}
+@media screen and (max-width:760px){.facts{grid-template-columns:1fr 1fr}.badge{flex-direction:column;align-items:flex-start}.badge .t3{text-align:start}
+  .vt thead{display:none}.vt,.vt tbody,.vt tr,.vt td{display:block;width:auto!important}.vt tr{border-top:1px solid #d5d8e4;padding:6px 0}.vt td{border:0;padding:2px 0}}
+@media print{main,main.inshell{padding:0!important}.card.memo{padding:0!important;border:0!important;box-shadow:none!important}
+  .vr{font-size:9pt;line-height:1.35}.vr .ref{font-size:7.5pt}.vt td{padding:5px 6px}.vt th{padding:4px 6px}.badge .big{font-size:17pt}.vr h3{margin-top:12px}
+  .facts div{padding:3px 8px 3px 0}.annex{margin-top:0}.badge{padding:10px 14px;margin-top:10px}.vhead{padding-bottom:6px}
+  .vt td{padding:4px 6px;line-height:1.3}.impact{margin-top:6px;padding:5px 10px;font-size:9pt}ol.steps li{padding:1px 0}.foot{margin-top:8px;font-size:8pt}.vr h3{margin:10px 0 4px}.vt tr,.annexdoc,.kv tr{break-inside:avoid}}
+</style>
+<div class="pagehead noprint"><div><p class="kicker"><a href="{{ back }}" class="back" style="text-decoration:none">{{ t("Back") }}</a></p></div>
+<div class="acts"><span class="langpick">{{ t("Report language") }}: <a href="?lang=en" class="{{ 'on' if lang == 'en' }}" lang="en">English</a><a href="?lang=ar" class="{{ 'on' if lang == 'ar' }}" lang="ar">العربية</a></span>
+<button type="button" onclick="window.print()">{{ t("Print or save as PDF") }}</button></div></div>
+<article class="card memo vr">
 
-<div class="rres {{ hv }}"><small>{{ t("JNGT classification of the financed activity") }}</small><div class="big">{{ t(CLS) }}</div>
-<p class="rsub">{% if rep.confirmed %}{{ t("The bank has verified every document.") }}{% elif rep.against %}{{ t("At least one condition is not met. See below.") }}{% elif rep.waiting %}<bdi class="num">{{ rep.waiting|length }}</bdi> {{ t("documents outstanding before the facility can be reported as green.") }}{% else %}{{ t("All evidence is on file. The bank verifies it before reporting.") }}{% endif %}</p></div>
+{# ---------- Page 1: compliance summary ---------- #}
+<div class="vhead">{{ verdit(30, True, lang == 'ar') }}
+<div class="ttl"><b>{{ t("Green Loan Compliance Summary") }}</b><small>{{ t("Jordan National Green Taxonomy (JNGT) · CBJ Regulations No.(1)/2026") }}</small></div></div>
+<div class="facts">
+<div><small>{{ t("Report") }}</small><b class="ref" style="font-size:13px;color:#0F1626">{{ loan.bank_ref }}</b> · <span class="ref">{{ today }}</span></div>
+<div><small>{{ t("Bank") }}</small><b>{{ bname(bank) if bank else "—" }}</b></div>
+<div><small>{{ t("Borrower") }}</small><b>{{ t(loan.borrower_name) }}</b> · {{ t(WHO.get(loan.borrower_type.value, loan.borrower_type.value)) }}</div>
+<div><small>{{ t("Facility amount") }}</small><b>{{ jd(loan.amount_jod) }}</b></div>
+<div><small>{{ t("Use of proceeds") }}</small><b>{% if act %}{{ aname(act) }}{% else %}{{ t(res.activity_name) }}{% endif %}</b>{% if rep.product %}<br><small style="display:inline">{{ t("Supplier") }}: {{ (rep.product.supplier_ar if lang == 'ar' else none) or rep.product.supplier }}</small>{% endif %}</div>
+<div><small>{{ t("CBJ sector · location") }}</small><b>{{ t(loan.cbj_sector) if loan.cbj_sector else t("Not recorded") }}</b>{% if loan.cbj_section %} · {{ t(loan.cbj_section) }}{% endif %}<br><small style="display:inline">{{ t(loan.governorate) if loan.governorate else t("Not given") }}{% if rep.district %} · {{ t(rep.district) }}{% endif %}</small></div>
+</div>
 
-<div class="rbox" style="margin-top:18px"><h3>{{ t("The three JNGT conditions for alignment") }}</h3>
-<table class="ctab"><thead><tr><th>{{ t("Condition") }}</th><th>{{ t("Result") }}</th><th>{{ t("Criteria met") }}</th><th>{{ t("Basis") }}</th></tr></thead>
+<div class="badge {{ hv }}"><div><small>{{ t("JNGT classification of the financed activity") }}</small><div class="big">{{ t(CLS) }}</div></div>
+<div class="t3"><small>{{ t("CBJ Template (3), direct green credit facilities") }}</small>{% if rep.confirmed %}<b>{{ t("Reportable now") }}: {{ jd(rep.green_jod) }}</b>{% elif rep.against or hv in ('red', 'out_of_scope') %}<b>{{ t("Not reportable") }}</b>{% else %}<b>{{ t("Not reportable yet") }}</b><small>{{ t("after the bank confirms the evidence") }}</small>{% endif %}</div></div>
+
+<h3>{{ t("The three JNGT conditions") }}</h3>
+<table class="vt"><thead><tr><th style="width:31%">{{ t("Condition") }}</th><th style="width:17%">{{ t("Status") }}</th><th>{{ t("Reason") }}</th><th style="width:8%">{{ t("Annex") }}</th></tr></thead>
 {% for x in rep.three %}{% set cv = COND.get(x.value, x.value) %}<tr>
-<td><b>{{ loop.index }}. {{ t(CNAME[loop.index0]) }}</b><br><small class="cw">{{ t(CWHAT[loop.index0]) }}</small></td>
-<td><span class="cpill {{ CCSS.get(cv, '') }}">{{ t(cv) }}</span>{% if loop.index0 == 2 and not rep.depth.applies %}<br><small class="cw">{{ t("Individual borrower") }}</small>{% endif %}</td>
-<td><bdi class="num">{% if x.total %}{{ x.met }} / {{ x.total }}{% else %}–{% endif %}</bdi>{% set pw = (rep.parts[loop.index0] or {}).get('Waiting', 0) %}{% if pw and not rep.confirmed %}<br><small class="cw bad">{{ t("Based on the answers given.") }} <bdi class="num">{{ pw }}</bdi> {{ t("criteria still need evidence") }}</small>{% endif %}</td>
-<td><small class="ref">{{ CREF[loop.index0] }}</small></td></tr>{% endfor %}
+<td><b>{{ loop.index }}. {{ t(CNAME[loop.index0]) }}</b></td>
+<td><span class="st {{ CCSS.get(cv, 'na') }}">{{ t(cv) }}</span></td>
+<td>{{ t(rep.reasons[loop.index0]) }}</td>
+<td><b>{{ "ABC"[loop.index0] }}</b></td></tr>{% endfor %}
 </table>
-<p class="help" style="margin:10px 0 0">{{ t("An activity is taxonomy-aligned only when all three conditions are met.") }} <small class="ref">JNGT, Glossary p.ix; JNGT FAQs 1.4, p.2</small></p></div>
+<p style="margin:6px 0 0;font-size:12px;color:#5b6078">{{ t("An activity is taxonomy-aligned only when all three conditions are met.") }} <span class="ref">JNGT Glossary p.ix; FAQs 1.4, p.2</span></p>
+{% if impact %}<div class="impact"><b>{{ t("Estimated impact") }}:</b> <bdi class="num">{{ "{:,.0f}".format(impact.kwh) }}</bdi> {{ t("kWh a year") }}{% if impact.tco2e is defined %} · <bdi class="num">{{ impact.tco2e }}</bdi> {{ t("tCO2e avoided a year") }}{% endif %} · {{ t("estimate, see Annex E") }}</div>{% endif %}
 
-<div class="rp c2" style="margin-top:18px">
-<div class="rbox"><h3>{{ t("Credit facility") }}</h3><table class="kv kv2">
-<tr><td>{{ t("Borrower") }}</td><td><b>{{ t(loan.borrower_name) }}</b> · {{ t(WHO.get(loan.borrower_type.value, loan.borrower_type.value)) }}{% if rep.depth.employees is not none %} · <bdi class="num">{{ rep.depth.employees }}</bdi> {{ t("employees") }}{% endif %}</td></tr>
-<tr><td>{{ t("Amount") }}</td><td>{{ jd(loan.amount_jod) }}</td></tr>
-<tr><td>{{ t("Use of proceeds") }}</td><td>{% if act %}{{ aname(act) }}{% else %}{{ t(res.activity_name) }}{% endif %}</td></tr>
-{% if rep.product %}<tr><td>{{ t("Supplier") }}</td><td>{{ (rep.product.supplier_ar if lang == 'ar' else none) or rep.product.supplier }}</td></tr>{% endif %}
-</table></div>
-<div class="rbox"><h3>{{ t("CBJ reporting (Annex 2)") }}</h3><table class="kv kv2">
-<tr><td>{{ t("Template (3) line") }}</td><td>{% if rep.confirmed %}<b>{{ jd(rep.green_jod) }}</b> · {{ t("reportable") }}{% else %}<b>{{ t("Not reportable yet") }}</b>{% endif %}<br><small>{{ t("Direct green credit facilities aligned with the JNGT") }}</small></td></tr>
-{% if loan.cbj_sector %}<tr><td>{{ t("CBJ sector") }}</td><td>{{ t(loan.cbj_sector) }}{% if loan.cbj_section %}<br><small>{{ t(loan.cbj_section) }}</small>{% endif %}</td></tr>{% endif %}
-<tr><td>{{ t("Location") }}</td><td>{{ t(loan.governorate) if loan.governorate else t("Not given") }}{% if rep.district %} · {{ t(rep.district) }}{% endif %}</td></tr>
-</table><p class="help" style="margin:8px 0 0"><small class="ref">CBJ Regulations No.(1)/2026, Art.11(a), 12; Annex 2, Templates (1) to (3)</small></p></div>
-</div>
+{% if rep.missing %}<h3>{{ t("What is missing") }}</h3>
+<table class="vt"><thead><tr><th>{{ t("Item") }}</th><th style="width:26%">{{ t("Provided by") }}</th><th style="width:26%">{{ t("Needed") }}</th></tr></thead>
+{% for o in rep.missing %}<tr><td><b>{{ t(o.label) }}</b></td><td>{{ t(o.who) }}</td><td>{{ t(o.when) }}</td></tr>{% endfor %}</table>
+{% if rep.missing_more %}<p style="margin:4px 0 0;font-size:12px">+ <bdi class="num">{{ rep.missing_more }}</bdi> {{ t("more in Annex D") }}</p>{% endif %}
+{% elif not rep.against %}<h3>{{ t("What is missing") }}</h3><p style="margin:0">{{ t("Nothing. Every document is on file.") }}</p>{% endif %}
 
-{% if impact or no_impact %}<div class="rbox" style="margin-top:12px"><h3>{{ t("Estimated impact a year") }}</h3>
-{% if impact %}<table class="kv kv2"><tr><td>{{ t("Energy generated or saved") }}</td><td><b><bdi class="num">{{ "{:,.0f}".format(impact.kwh) }}</bdi> kWh</b><br><small>{{ t(impact.basis) }}</small>{% if impact.per_kwp %}<br><small>{{ t("Check") }}: <bdi class="num">{{ "{:,}".format(impact.per_kwp) }}</bdi> {{ t("kWh per kWp on the quotation; Jordan average") }} <bdi class="num">{{ "{:,}".format(impact.yield_avg) }}</bdi></small>{% endif %}</td></tr>
-{% if impact.tco2e is defined %}<tr><td>{{ t("Grid emissions avoided") }}</td><td><b><bdi class="num">{{ impact.tco2e }}</bdi> tCO2e</b><br><small>kWh x <bdi class="num">{{ impact.ef }}</bdi> kgCO2e/kWh</small></td></tr>{% endif %}</table>
-<p class="help" style="margin:8px 0 0"><small>{{ t("Estimate, not measured. Template (3) asks for no impact figures; this is for the bank's own and lenders' reporting.") }} {{ t("Grid factor") }}: <span class="ref">{{ impact.ef_source }}</span>{% if impact.yield_source and not impact.per_kwp %} · <span class="ref">{{ impact.yield_source }}</span>{% endif %}</small></p>
-{% else %}<p class="help" style="margin:0">{{ t(no_impact) }}</p>{% endif %}</div>{% endif %}
-<div class="rbox nextbox">{% if rep.against %}<h3>{{ t("Conditions not met") }}</h3><ul class="plain">
-{% for r in rep.against %}<li>{{ t(r.message) }} <small class="ref">{{ r.source }}</small></li>{% endfor %}</ul>
-{% else %}<h3>{{ t("Outstanding documents") }}</h3>
-{% if rep.waiting %}<table class="kv otab"><tr><th>{{ t("Document") }}</th><th>{{ t("Provided by") }}</th><th>{{ t("Due") }}</th></tr>{% for o in rep.waiting %}<tr><td><b>{{ t(o.label) }}</b></td><td>{{ t(o.who) }}</td><td>{{ t(o.when) }}</td></tr>{% endfor %}</table>
-{% else %}<p>{{ t("None. The bank checks the documents in Annex 5 and confirms.") }}</p>{% endif %}{% endif %}
-</div>
-<p class="help disclaim">{{ t("Prepared from the borrower's declaration and the supplier's records. The bank verifies the evidence and remains responsible for the classification. This is not a credit assessment.") }} <small class="ref">JNGT FAQs 1.6, p.2; 3.3, p.7</small></p>
+<h3>{{ t("Next steps for the bank") }}</h3>
+<ol class="steps">{% for s in rep.next %}<li>{{ t(s) }}</li>{% endfor %}</ol>
 
-{% if rep.dnsh %}<h2 style="margin-top:28px">{{ t("Condition 2 in detail: DNSH screening of the site") }}</h2>
-<div class="rp c2">
-<div class="rbox"><h3>{{ t("Protected and sensitive areas at the site") }}</h3>
-{% if rep.site and not rep.site_loaded %}<p>{{ t("The map layers are not loaded on this server, so the pin was not checked.") }}</p>
-{% elif rep.site %}{% set sf = rep.site.findings %}
-{% if sf %}{% for f in sf %}<p class="finding"><span class="pill plain amber">{{ t("Finding") }}</span> {{ t(f.text) }} <small class="ref">· JNGT Box {{ f.box }}</small></p>{% endfor %}
-{% else %}<p><span class="pill plain green">{{ t("No finding") }}</span> {{ t("The pin is not in or near a Key Biodiversity Area or a World Heritage site, and groundwater is not mapped as highly vulnerable there.") }}</p>{% endif %}
-<table class="kv" style="margin-top:6px">
-<tr><td>{{ t("Key Biodiversity Areas") }}</td><td>{% if rep.site.biodiversity.loaded is sameas false %}{{ t("Layer not loaded") }}{% elif rep.site.biodiversity.inside %}{{ t("Inside") }}: {{ rep.site.biodiversity.inside|map(attribute="name")|join(", ") }}{% elif rep.site.biodiversity.near %}{{ t("Near") }}: {% for a in rep.site.biodiversity.near %}{{ a.name }} ({{ a.km }} km){{ ", " if not loop.last }}{% endfor %}{% else %}{{ t("None within {n} km").replace("{n}", rep.site.near_km|int|string) }}{% endif %}</td></tr>
-<tr><td>{{ t("World Heritage sites") }}</td><td>{% if rep.site.heritage.loaded is sameas false %}{{ t("Layer not loaded") }}{% elif rep.site.heritage.within %}{{ t("Within") }}: {{ rep.site.heritage.within|map(attribute="name")|join(", ") }}{% elif rep.site.heritage.near %}{{ t("Near") }}: {% for a in rep.site.heritage.near %}{{ a.name }} ({{ a.km }} km){{ ", " if not loop.last }}{% endfor %}{% else %}{{ t("None within {n} km").replace("{n}", rep.site.near_km|int|string) }}{% endif %}</td></tr>
-<tr><td>{{ t("Groundwater") }}</td><td>{% if rep.site.groundwater_vulnerability.loaded is sameas false %}{{ t("Layer not loaded") }}{% else %}{{ t("Vulnerability") }}: {{ t(rep.site.groundwater_vulnerability.here) }}{% if rep.site.groundwater_basin and rep.site.groundwater_basin.name %} · {{ t("basin") }}: {{ rep.site.groundwater_basin.name }}{% endif %}{% endif %}</td></tr>
-</table>
-<p class="help"><small>{{ t("Demonstration map layers (Key Biodiversity Areas, UNESCO World Heritage, groundwater vulnerability by MWI and BGR, 2018). Reserve, antiquities and marine boundaries are not held yet. Information for the bank, not a pass or a fail.") }} JNGT Box 4-4, 4-5, 4-7, printed pp.19-20</small></p>
-{% else %}<p>{{ t("No map pin was dropped, so the nature, heritage and groundwater maps were not checked. Only the governorate was used.") }}</p>
-{% if rep.areas %}<p class="help">{% if rep.areas.here %}{{ t("Reserves listed in this governorate:") }} {{ rep.areas.here|join(", ") }}.{% else %}{{ t("The reserve list places none in this governorate.") }}{% endif %} <small class="ref">RSCN · {{ rep.areas.ref }}</small></p>{% endif %}{% endif %}
-</div>
-<div class="rbox"><h3>{{ t("Physical climate risk") }}{% if loan.governorate %} · {{ t(loan.governorate) }}{% endif %}</h3>
-{% if rep.hazard %}{% for h in rep.hazard.rows if h.level in ('HIG', 'MED') %}<span class="pill plain {{ 'red' if h.level == 'HIG' else 'amber' }}">{{ t(h.name) }}: {{ t(h.title) }}</span> {% else %}<p>{{ t("No hazard is rated High or Medium.") }}</p>{% endfor %}
-<p class="help" style="margin-top:8px">{{ t("Low or very low") }}: {% for h in rep.hazard.rows if h.level in ("LOW", "VLO") %}{{ t(h.name) }}{{ ", " if not loop.last }}{% endfor %}.{% if rep.hazard_nodata %} {{ t("Not rated for Jordan by ThinkHazard") }}: {% for h in rep.hazard_nodata %}{{ t(h) }}{{ ", " if not loop.last }}{% endfor %}.{% endif %}<br>
-<small class="ref">{{ rep.hazard.source }} · {{ t("retrieved") }} {{ rep.hazard.retrieved }} · {{ t("governorate level, not the site") }} · JNGT Box 4-3, printed pp.18-19</small></p>
-{% else %}<p>{{ t("No governorate was given, so the climate hazard lookup was not run.") }}</p>{% endif %}
-</div></div>
-{% if rep.eia %}<div class="rbox" style="margin-top:12px"><h3>{{ t("Environmental licence (Regulation 69/2020)") }}</h3>
-<p style="margin:0"><b>{{ t(rep.eia.headline) }}</b>{% if rep.eia.size %} · {{ t("from the quotation") }}: <bdi class="num">{{ rep.eia.size }}</bdi>{% endif %}</p>
-<p class="help" style="margin:4px 0 0">{{ t(rep.eia.detail) }}{% if rep.eia.rule %}<br>{{ t("Rule") }}: {{ t(rep.eia.rule) }}{% endif %}<br><small class="ref">{{ rep.eia.ref }}</small>{% if rep.eia.footnote %}<br><small>* {{ t(rep.eia.footnote) }}</small>{% endif %}</p></div>{% endif %}
-{% if rep.measures %}<div class="rbox" style="margin-top:12px"><h3>{{ t("Mitigation required") }}</h3>
-{% if rep.measures.rows %}<table class="mtab"><tr><th>{{ t("Finding") }}</th><th>{{ t("What to do") }}</th><th>{{ t("Who") }}</th><th>{{ t("The bank receives") }}</th></tr>
-{% for m in rep.measures.rows %}<tr><td>{{ t(m.finding) }}<br><span class="card-id">{{ t("Rule") }} {{ m.card }} · {{ t("draft") }}</span></td><td>{{ t(m.measure) }}</td><td>{{ t(m.who) }}</td><td>{{ t(m.receives) }}</td></tr>{% endfor %}</table>
-{% if rep.measures.info %}<p class="help" style="margin-top:6px">{{ t("Also rated High or Medium, nothing asked for a rooftop") }}: {% for x in rep.measures.info %}{{ t(x) }}{{ ", " if not loop.last }}{% endfor %}.</p>{% endif %}
-<p class="help"><small>{{ t(rep.measures_status) }}</small></p>
-{% else %}<p>{{ t(rep.measures.note) if rep.measures.note else t("No finding needs a measure.") }}</p>{% endif %}</div>{% endif %}
-{% endif %}
-<p class="help" style="margin-top:12px">{{ t("Evidence status: Ready = on file, the bank still verifies it. Waiting = not yet received. Confirmed = verified by the bank.") }}</p>
+<p class="foot">{{ t("Prepared by Verdit from the borrower's declaration and the supplier's records. The bank verifies the evidence and owns the classification. This is not a credit assessment.") }} <span class="ref">JNGT FAQs 1.6, p.2; 3.3, p.7</span></p>
 
-<h2 id="annex-1" style="break-before:page">{{ t("Annex") }} 1 · {{ t("Substantial contribution: technical screening criteria") }}</h2>
-{% if act %}<p class="help"><small class="ref">{{ act.source_ref }}</small>{% if rep.product %}<br><small>{{ t("Supplier record") }}: {{ rep.product.name }} · {{ t("product record of") }} <span class="ref">{{ rep.product.on_file }}</span></small>{% endif %}{% if rep.pin %}<br><small>{{ t("Map pin") }} <span class="ref" dir="ltr">{{ "%.4f"|format(rep.pin.lat) }}, {{ "%.4f"|format(rep.pin.lon) }}</span></small>{% endif %}</p>{% endif %}
-{% if lang == 'ar' %}<p class="help">{{ t("Criteria are quoted in English, the language of the taxonomy text they were checked against.") }}</p>{% endif %}
-{{ table(rep.green) }}
+{# ---------- Annex A ---------- #}
+<section class="annex" id="annex-1"><h2><span class="al">{{ t("Annex") }} A</span>{{ t("Substantial contribution") }}</h2>
+{% if act %}<p style="margin:0 0 8px"><span class="ref">{{ act.source_ref }}</span></p>{% endif %}
+{% if lang == 'ar' %}<p style="font-size:12.5px;color:#5b6078">{{ t("Criteria are quoted in English, the language of the taxonomy text they were checked against.") }}</p>{% endif %}
+{{ table(rep.green) }}</section>
 
-<h2 id="annex-2">{{ t("Annex") }} 2 · {{ t("Do No Significant Harm (DNSH) criteria") }}</h2>
+{# ---------- Annex B ---------- #}
+<section class="annex" id="annex-2"><h2><span class="al">{{ t("Annex") }} B</span>{{ t("Do No Significant Harm (DNSH)") }}</h2>
 {% if rep.dnsh %}{{ table(rep.dnsh) }}
-{% if rep.hazard %}<p class="help">{{ t("Climate hazards, map check, environmental approval and measures: see Site and environment above.") }}</p>{% endif %}
-{% else %}<p>{{ t("Not applicable") }}</p>{% endif %}
+<h3>{{ t("Site screening") }}</h3>
+<table class="kv">
+<tr><td>{{ t("Site") }}</td><td>{{ t(loan.governorate) if loan.governorate else t("Not given") }}{% if rep.district %} · {{ t(rep.district) }}{% endif %}{% if rep.pin %} · <span class="ref" dir="ltr">{{ "%.4f"|format(rep.pin.lat) }}, {{ "%.4f"|format(rep.pin.lon) }}</span>{% else %} · {{ t("no map pin, governorate only") }}{% endif %}</td></tr>
+{% if rep.site and rep.site_loaded %}{% set sf = rep.site.findings %}
+<tr><td>{{ t("Protected and sensitive areas") }}</td><td>{% if sf %}{% for f in sf %}<span class="st amber">{{ t("Finding") }}</span> {{ t(f.text) }} <span class="ref">Box {{ f.box }}</span><br>{% endfor %}{% else %}<span class="st green">{{ t("No finding") }}</span> {{ t("Not in or near a Key Biodiversity Area or a World Heritage site; groundwater not mapped as highly vulnerable.") }}{% endif %}</td></tr>
+{% elif rep.site %}<tr><td>{{ t("Protected and sensitive areas") }}</td><td>{{ t("The map layers are not loaded on this server, so the pin was not checked.") }}</td></tr>
+{% elif rep.areas %}<tr><td>{{ t("Protected and sensitive areas") }}</td><td>{% if rep.areas.here %}{{ t("Reserves listed in this governorate:") }} {{ rep.areas.here|join(", ") }}{% else %}{{ t("The reserve list places none in this governorate.") }}{% endif %}</td></tr>{% endif %}
+{% if rep.hazard %}<tr><td>{{ t("Physical climate risk") }}</td><td>{% for h in rep.hazard.rows if h.level in ('HIG', 'MED') %}<span class="st {{ 'red' if h.level == 'HIG' else 'amber' }}">{{ t(h.name) }}: {{ t(h.title) }}</span> {% else %}{{ t("No hazard is rated High or Medium.") }}{% endfor %}<br><small>{{ t("Governorate level, not the site") }} · <span class="ref">JNGT Box 4-3, pp.18-19</span></small></td></tr>{% endif %}
+{% if rep.eia %}<tr><td>{{ t("Environmental licence (Regulation 69/2020)") }}</td><td><b>{{ t(rep.eia.headline) }}</b>{% if rep.eia.size %} · <bdi class="num">{{ rep.eia.size }}</bdi>{% endif %}<br><small>{{ t(rep.eia.detail) }}{% if rep.eia.rule %} {{ t("Rule") }}: {{ t(rep.eia.rule) }}{% endif %}</small> <span class="ref">{{ rep.eia.ref }}</span>{% if rep.eia.footnote %}<br><small>* {{ t(rep.eia.footnote) }}</small>{% endif %}</td></tr>{% endif %}
+</table>
+{% if rep.measures and rep.measures.rows %}<h3>{{ t("Mitigation required") }}</h3>
+<table class="vt"><thead><tr><th>{{ t("Finding") }}</th><th>{{ t("What to do") }}</th><th style="width:16%">{{ t("Who") }}</th><th style="width:22%">{{ t("The bank receives") }}</th></tr></thead>
+{% for m in rep.measures.rows %}<tr><td>{{ t(m.finding) }}<br><span class="ref">{{ m.card }}</span></td><td>{{ t(m.measure) }}</td><td>{{ t(m.who) }}</td><td>{{ t(m.receives) }}</td></tr>{% endfor %}</table>
+{% elif rep.measures and rep.measures.note %}<p style="font-size:12.5px">{{ t(rep.measures.note) }}</p>{% endif %}
+{% else %}<p>{{ t("No DNSH criteria apply to this activity") }}</p>{% endif %}</section>
 
-<h2 id="annex-3">{{ t("Annex") }} 3 · {{ t("Minimum Social Safeguards (MSS)") }}</h2>
-{% if not rep.depth.applies %}<p><span class="pill out_of_scope">{{ t("Not applicable") }}</span> {{ t("Individuals and households are not asked for minimum safeguards.") }}<br><small class="ref">{{ rep.depth.source }}</small></p>
+{# ---------- Annex C ---------- #}
+<section class="annex" id="annex-3" style="break-before:auto"><h2><span class="al">{{ t("Annex") }} C</span>{{ t("Minimum Social Safeguards (MSS)") }}</h2>
+{% if not rep.depth.applies %}<p>{{ t("Individuals and households are not asked for minimum safeguards.") }} <span class="ref">{{ rep.depth.source }}</span></p>
 {% else %}{% if rep.mss %}{{ table(rep.mss) }}{% endif %}
 <h3>{{ t("Evidence the bank should hold") }} · {{ t(rep.depth.label) }}</h3>
-<table class="memotable"><thead><tr><th>{{ t("Document") }}</th><th>{{ t("Status") }}</th><th>{{ t("Source") }}</th></tr></thead>
-{% for i in rep.depth["items"] %}<tr><td>{{ t(i.text) }}</td><td><small class="{{ 'ok' if i.held else 'bad' }}">{{ t("Held by the bank") if i.held else t("Not yet recorded") }}</small></td><td><small class="ref">{{ i.source }}</small></td></tr>{% endfor %}</table>
-<p class="help">{{ t("The employee bands are our method, in draft. The taxonomy sets no headcount.") }}</p>{% endif %}
+<table class="vt"><thead><tr><th>{{ t("Document") }}</th><th style="width:20%">{{ t("Status") }}</th><th style="width:26%">{{ t("Source") }}</th></tr></thead>
+{% for i in rep.depth["items"] %}<tr><td>{{ t(i.text) }}</td><td><span class="s3 {{ 'Confirmed' if i.held else 'Waiting' }}">{{ t("Held by the bank") if i.held else t("Not yet recorded") }}</span></td><td><span class="ref">{{ i.source }}</span></td></tr>{% endfor %}</table>{% endif %}</section>
 
-{% if rep.outstanding %}<h2>{{ t("Annex") }} 4 · {{ t("Evidence register") }}</h2>
-<table class="memotable"><thead><tr><th>{{ t("Document") }}</th><th>{{ t("From") }}</th><th>{{ t("When") }}</th><th>{{ t("Status") }}</th></tr></thead>
-{% for o in rep.outstanding %}<tr><td>{{ t(o.label) }}</td><td>{{ t(o.who) }}</td><td>{{ t(o.when) }}</td><td><span class="s3 {{ o.simple }}">{{ t(o.simple) }}</span><br><small>{{ t(o.status) }}</small></td></tr>{% endfor %}</table>{% endif %}
+{# ---------- Annex D ---------- #}
+<section class="annex" id="annex-4"><h2><span class="al">{{ t("Annex") }} D</span>{{ t("Evidence register") }}</h2>
+{% if rep.register %}<table class="vt"><thead><tr><th>{{ t("Document") }}</th><th style="width:22%">{{ t("From") }}</th><th style="width:20%">{{ t("When") }}</th><th style="width:16%">{{ t("Status") }}</th></tr></thead>
+{% for o in rep.register %}<tr><td>{{ t(o.label) }}</td><td>{{ t(o.who) }}</td><td>{{ t(o.when) if o.when else "—" }}</td><td><span class="s3 {{ o.simple }}">{{ t(o.simple) }}</span></td></tr>{% endfor %}</table>
+<p style="font-size:12px;color:#5b6078">{{ t("Evidence status: Ready = on file, the bank still verifies it. Waiting = not yet received. Confirmed = verified by the bank.") }}</p>
+{% else %}<p>{{ t("No documents are needed for this result.") }}</p>{% endif %}</section>
 
-{% if rep.annex_docs %}<h2 id="annex-5" style="break-before:page">{{ t("Annex") }} 5 · {{ t("Supplier and borrower documents") }}</h2>
-<p class="help">{{ t("Each document on file is attached below, in the order of the list in Annex 4.") }}</p>
-{% for d in rep.annex_docs %}<div class="annexdoc"><p class="kicker" style="margin:0">{{ t("Annex") }} 5.{{ d.no }}</p><b>{{ t(d.title) }}</b><br>
-{% if d.kind == 'supplier' %}<small>{{ t("From") }} {{ d["from"] }} · {{ d.product }} · {{ t("product record of") }} <span class="ref">{{ d.on_file }}</span></small>
-<div class="ph">{{ t("Example supplier. In the live service the supplier's file, held on Ishara, is attached here.") }}</div>
+{# ---------- Annex E ---------- #}
+{% if impact or no_impact %}<section class="annex" id="annex-5" style="break-before:auto"><h2><span class="al">{{ t("Annex") }} E</span>{{ t("Estimated impact") }}</h2>
+{% if impact %}<table class="kv"><tr><td>{{ t("Energy generated or saved") }}</td><td><b><bdi class="num">{{ "{:,.0f}".format(impact.kwh) }}</bdi> {{ t("kWh a year") }}</b><br><small>{{ t(impact.basis) }}</small>{% if impact.per_kwp %}<br><small>{{ t("Check") }}: <bdi class="num">{{ "{:,}".format(impact.per_kwp) }}</bdi> {{ t("kWh per kWp on the quotation; Jordan average") }} <bdi class="num">{{ "{:,}".format(impact.yield_avg) }}</bdi></small>{% endif %}</td></tr>
+{% if impact.tco2e is defined %}<tr><td>{{ t("Grid emissions avoided") }}</td><td><b><bdi class="num">{{ impact.tco2e }}</bdi> tCO2e</b><br><small>kWh x <bdi class="num">{{ impact.ef }}</bdi> kgCO2e/kWh · {{ t("grid factor") }}: <span class="ref">{{ impact.ef_source }}</span></small></td></tr>{% endif %}</table>
+<p style="font-size:12px;color:#5b6078">{{ t("Estimate, not measured. Template (3) asks for no impact figures; this is for the bank's own and lenders' reporting.") }}{% if impact.yield_source %} <span class="ref">{{ impact.yield_source }}</span>{% endif %}</p>
+{% else %}<p>{{ t(no_impact) }}</p>{% endif %}</section>{% endif %}
+
+{# ---------- Annex F ---------- #}
+{% if rep.annex_docs %}<section class="annex" id="annex-6"><h2><span class="al">{{ t("Annex") }} F</span>{{ t("Supplier and borrower documents") }}</h2>
+{% for d in rep.annex_docs %}<div class="annexdoc"><span class="ref">F.{{ d.no }}</span> <b>{{ t(d.title) }}</b><br>
+{% if d.kind == 'supplier' %}<small>{{ d["from"] }} · {{ d.product }} · {{ t("product record of") }} <span class="ref">{{ d.on_file }}</span></small>
+<div class="ph">{{ t("Example supplier. In the live service the supplier's file is attached here.") }}</div>
 {% else %}<small>{{ t("Uploaded by the borrower") }} · <bdi class="file">{{ d.file.filename }}</bdi> · <span class="ref">{{ (d.file.uploaded_at or '')[:10] }}</span></small>
-<div class="ph"><a href="/upload/{{ d.file.id }}" target="_blank" rel="noopener">{{ t("Open the uploaded file") }}</a></div>{% endif %}
-</div>{% endfor %}{% endif %}
+<div class="ph noprint"><a href="/upload/{{ d.file.id }}" target="_blank" rel="noopener">{{ t("Open the uploaded file") }}</a></div>{% endif %}
+</div>{% endfor %}</section>{% endif %}
 
-<p class="help">{{ t("Screened against the Jordan National Green Taxonomy (January 2026). Demo build. A screening record, not a credit decision.") }}</p>
+{# ---------- Annex G ---------- #}
+<section class="annex" id="annex-7" style="break-before:auto"><h2><span class="al">{{ t("Annex") }} G</span>{{ t("Method and sources") }}</h2>
+<table class="kv">
+<tr><td>{{ t("Taxonomy") }}</td><td>{{ t("Jordan National Green Taxonomy, January 2026, and its official FAQs") }}{% if act %}<br><span class="ref">{{ act.source_ref }}</span>{% endif %}</td></tr>
+<tr><td>{{ t("Rule status") }}</td><td>{% if rep.draft %}{{ t("Draft: some criteria have not yet been verified against the taxonomy PDF.") }}{% else %}{{ t("All criteria used here were checked against the taxonomy PDF.") }}{% endif %}{% if rep.measures and rep.measures.rows %}<br><small>{{ t(rep.measures_status) }}</small>{% endif %}</td></tr>
+<tr><td>{{ t("Terms") }}</td><td>{{ t("Eligible = the activity is listed in the JNGT. Aligned = all three conditions are met.") }} <span class="ref">JNGT Glossary p.ix</span></td></tr>
+<tr><td>{{ t("CBJ reporting") }}</td><td><span class="ref">CBJ Regulations No.(1)/2026, Art.11(a), 12; Annex 2, Template (3)</span></td></tr>
+{% if rep.hazard %}<tr><td>{{ t("Climate hazards") }}</td><td><span class="ref">{{ rep.hazard.source }} · {{ t("retrieved") }} {{ rep.hazard.retrieved }}</span></td></tr>{% endif %}
+{% if rep.site %}<tr><td>{{ t("Map layers") }}</td><td>{{ t("Key Biodiversity Areas, UNESCO World Heritage, groundwater vulnerability (MWI and BGR, 2018). Reserve, antiquities and marine boundaries are not held yet.") }}</td></tr>{% endif %}
+{% if rep.product %}<tr><td>{{ t("Supplier record") }}</td><td>{{ rep.product.name }} · {{ t("product record of") }} <span class="ref">{{ rep.product.on_file }}</span></td></tr>{% endif %}
+</table>
+<p style="font-size:12px;color:#5b6078;margin-top:10px">{{ t("Demo build. A screening record, not a credit decision.") }}</p></section>
 </article>
 {% endblock %}

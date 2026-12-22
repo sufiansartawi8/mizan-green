@@ -23,7 +23,7 @@ NOT_A_SITE = ("not_listed", "No site project",
               "No category line was found for it.")
 FIELDS = {"env_compliance"}
 FOOT_2024 = ("The 2024 consolidated tables list no Category 4 line for solar PV. Read that way, a system below 1 MW "
-             "would be Category 3 (environmental approval). Ishara applies the 1 MW rule above; the Ministry of Environment "
+             "would be Category 3 (environmental approval). This report applies the 1 MW rule above; the Ministry of Environment "
              "has the final word.")
 RULE = "Solar PV: below 1 MW Category 4; 1 to 5 MW Category 3; 5 to 20 MW Category 2; above 20 MW Category 1."
 

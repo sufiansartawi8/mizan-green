@@ -73,8 +73,8 @@ def test_pages_and_integration_mode(tmp_path, monkeypatch):
         w = c.get("/start").text
         assert '"key": "proceeds_to_' not in w
         page = c.get("/loan/5").text
-        assert "Green eligibility" in page and "Do no significant harm" in page and "Minimum social safeguards" in page
-        assert "Green eligibility" in c.get("/loan/5/memo").text
+        assert "Substantial contribution" in page and "Do No Significant Harm (DNSH)" in page and "Minimum Social Safeguards (MSS)" in page
+        assert "Substantial contribution" in c.get("/loan/5/memo").text
         api = c.post("/api/screen", json={"bank_ref": "A", "borrower_name": "x", "borrower_type": "sme",
                                           "activity_id": "transport.passenger_vehicles", "amount_jod": 5,
                                           "answers": EV}).json()

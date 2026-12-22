@@ -26,7 +26,7 @@
 <p class="help" style="margin-top:6px">{{ t("This list is a placeholder until banks tell us which systems they run. No connector to any of them is built yet.") }}</p>{% endif %}
 <button class="next">{{ t("Save") }}</button>
 {% if not mvp and staff_bank.integration in ("api", "both") %}<details style="margin-top:14px" open><summary>{{ t("Screening API for the bank's system") }} · {{ t("preview") }}</summary>
-<p class="help">{{ t("The bank's system sends one loan request and receives the three results: green eligibility, do no significant harm, and minimum social safeguards. Nothing is saved by this call.") }}</p>
+<p class="help">{{ t("The bank's system sends one loan request and receives the three results: substantial contribution, Do No Significant Harm (DNSH) and Minimum Social Safeguards (MSS). Nothing is saved by this call.") }}</p>
 <pre class="tables" dir="ltr">POST {{ api_url }}
 {"bank_ref": "LOS-000123", "borrower_name": "Example Co", "borrower_type": "sme",
  "activity_id": "energy.solar_pv", "amount_jod": 45000,
