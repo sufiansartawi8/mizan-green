@@ -421,8 +421,8 @@
     ]
    },
    "set": "Not applicable: equipment only, no building works",
-   "because": "Not applicable because only equipment is fitted, with no building works. This is Ishara's reading of JNGT p.127, not the taxonomy's own words (ruling of 20 Dec 2026).",
-   "because_ar": "لا ينطبق لأن العمل تركيب معدات فقط دون أعمال بناء. هذه قراءة إشارة للصفحة 127 من التصنيف، وليست نصه (قرار 20 كانون الأول 2026)."
+   "because": "Not applicable because only equipment is fitted, with no building works. This is Verdit's reading of JNGT p.127, not the taxonomy's own words (ruling of 20 Dec 2026).",
+   "because_ar": "لا ينطبق لأن العمل تركيب معدات فقط دون أعمال بناء. هذه قراءة فيرديت للصفحة 127 من التصنيف، وليست نصه (قرار 20 كانون الأول 2026)."
   },
   {
    "activity": "construction.ee_equipment",
@@ -437,8 +437,8 @@
     ]
    },
    "set": "Not applicable: equipment only, no building works",
-   "because": "Not applicable because only equipment is fitted, with no building works. This is Ishara's reading of JNGT p.127, not the taxonomy's own words (ruling of 20 Dec 2026).",
-   "because_ar": "لا ينطبق لأن العمل تركيب معدات فقط دون أعمال بناء. هذه قراءة إشارة للصفحة 127 من التصنيف، وليست نصه (قرار 20 كانون الأول 2026)."
+   "because": "Not applicable because only equipment is fitted, with no building works. This is Verdit's reading of JNGT p.127, not the taxonomy's own words (ruling of 20 Dec 2026).",
+   "because_ar": "لا ينطبق لأن العمل تركيب معدات فقط دون أعمال بناء. هذه قراءة فيرديت للصفحة 127 من التصنيف، وليست نصه (قرار 20 كانون الأول 2026)."
   }
  ],
  "cards": {

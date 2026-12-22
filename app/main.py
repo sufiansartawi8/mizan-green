@@ -535,9 +535,9 @@ def healthz():
 
 
 # The two activities that are live in the demo. Every other activity is shown as "Coming soon".
-LIVE_ACTIVITIES = ["transport.passenger_vehicles", "energy.solar_pv"]
+LIVE_ACTIVITIES = ["transport.passenger_vehicles", "energy.solar_pv", "construction.ee_equipment"]   # equipment live on Suf's card of 22 Dec 2026
 # Shown and clickable, marked "Draft, not yet offered": rule text open points listed in guide v5, section 3.
-DRAFT_ACTIVITIES = ["construction.ee_equipment", "transport.road_freight"]
+DRAFT_ACTIVITIES = ["transport.road_freight"]
 # Facts the one declaration does not cover, so they stay asked on the registered-supplier route: what the trucks
 # carry (fossil fuels = Red, JNGT p.105) and the fleet's age against the national renewal target (Amber, p.105).
 ASKED_EVEN_WITH_SUPPLIER = {"fossil_cargo", "fleet_age_target"}
@@ -592,7 +592,7 @@ def home(request: Request):
               "icon": {"transport.passenger_vehicles": "automobile", "energy.solar_pv": "sun", "transport.road_freight": "delivery_truck"}.get(i, "light_bulb"),
               "need": {"transport.passenger_vehicles": "A quotation from the dealer. The dealer's documents are on file.",
                        "energy.solar_pv": "A quotation from the installer. The installer gives you the grid approval to upload.",
-                       "construction.ee_equipment": "A quotation with model numbers. Not offered yet: the rule text has open points.",
+                       "construction.ee_equipment": "A quotation with model numbers. The supplier's documents are on file.",
                        "transport.road_freight": "A quotation from the truck dealer. For businesses only. Not offered yet."}[i]}
              for i in LINES if i in acts]
     soon = [c for c in soon if c not in [EXPLAIN["cards"].get(i) for i in DRAFT_ACTIVITIES]]
