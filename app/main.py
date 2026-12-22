@@ -461,8 +461,7 @@ GRID_EF_SOURCE = os.environ.get("GRID_EF_SOURCE") or (
 
 PV_YIELD = _PARAMS["pv_yield_kwh_per_kwp_year"]
 NO_IMPACT = {
-    "transport.passenger_vehicles": "Not estimated. It needs the distance driven a year and the car's electricity use per km; "
-                                    "neither is asked, and a Jordan average distance was Not found.",
+    "transport.passenger_vehicles": "Not estimated. Enter the distance driven a year to get an estimate. A Jordan average distance was Not found.",
     "transport.road_freight": "Not estimated. It needs the distance and load a year; neither is asked.",
 }
 
@@ -470,6 +469,18 @@ NO_IMPACT = {
 def impact(loan: LoanRequest) -> dict:
     """Estimated energy and emissions a year. An estimate for the bank's own reporting; Template 3 asks for none."""
     a = loan.answers
+    if a.get("annual_km") and str(a.get("powertrain") or "").startswith("Battery electric") and GRID_EF:
+        try:      # electric car: petrol not burned, minus the grid electricity used to charge
+            km = float(a["annual_km"])
+            base = float(_PARAMS["car_baseline_kwh_per_km"]["value"]) * 3.6 * float(_PARAMS["petrol_co2_g_per_mj"]["value"])   # g CO2 per km
+            ev = _PARAMS["bev_kwh_per_km"]
+            lo = km * (base - float(ev["high"]) * float(GRID_EF) * 1000) / 1e6
+            hi = km * (base - float(ev["low"]) * float(GRID_EF) * 1000) / 1e6
+            return {"car": True, "km": km, "tco2e": round((lo + hi) / 2, 1), "tco2e_lo": round(lo, 1), "tco2e_hi": round(hi, 1),
+                    "base_g": round(base), "ev_lo": ev["low"] * 100, "ev_hi": ev["high"] * 100, "ef": float(GRID_EF), "ef_source": GRID_EF_SOURCE,
+                    "sources": [_PARAMS["car_baseline_kwh_per_km"]["source_ref"], _PARAMS["petrol_co2_g_per_mj"]["source_ref"], ev["source_ref"]]}
+        except (TypeError, ValueError):
+            pass
     basis = "From the quotation"
     kwh = a.get("annual_generation_kwh") or a.get("annual_saving_kwh")
     if not kwh and a.get("baseline_kwh") and a.get("energy_reduction_pct"):

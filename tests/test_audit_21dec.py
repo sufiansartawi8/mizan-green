@@ -29,4 +29,4 @@ def test_report_shows_impact_estimate_and_eia_rule(tmp_path, monkeypatch):
         assert "Estimated impact" in rep and "Annex E" in rep and "tCO2e" in rep and "kWh per kWp on the quotation" in rep
         assert "This report applies the 1 MW rule" in rep and "Ask the installer" not in rep
         ev = c.get("/demo/case/ev/myreport").text
-        assert "Not estimated." in ev
+        assert "km a year" in ev and "0.8-1.3" in ev and "Not found" in ev      # electric car: range from the stated distance, world-average factors

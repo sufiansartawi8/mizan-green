@@ -356,3 +356,14 @@ AR.update({
     "Your site screening asks for these. Show this list to your supplier or installer, or do them yourself. The bank will ask for the item in the last column.": "هذه الإجراءات ناتجة عن فحص موقعك. اعرض القائمة على المورّد أو المركِّب، أو نفّذها بنفسك. سيطلب البنك المستند المذكور في العمود الأخير.",
     "Why": "السبب", "Open the full report": "افتح التقرير الكامل", "Print this page": "اطبع هذه الصفحة",
 })
+
+# 22 Dec 2026: slope at the pin and the electric car impact estimate. Claude draft, needs a native reader.
+AR.update({
+    "Ground slope at the pin": "ميل الأرض عند الموقع المحدد", "elevation": "الارتفاع", "m": "م",
+    "Measured at the pin from open elevation data on a 30 m grid. It shows how steep the ground is, not whether it is stable.": "محسوب عند الموقع المحدد من بيانات ارتفاع مفتوحة بدقة 30 م. يبيّن شدة انحدار الأرض وليس مدى ثباتها.",
+    "Distance driven": "المسافة المقطوعة", "km a year": "كم سنوياً", "Stated by the borrower": "بحسب إفادة المقترض", "CO2 avoided": "انبعاثات CO2 المتجنَّبة",
+    "Compared with the average new car sold worldwide in 2022, run on petrol, at": "مقارنة بمتوسط السيارات الجديدة المباعة عالمياً في 2022، على أساس البنزين، عند", "g CO2 per km, less the grid electricity for charging at": "غ CO2 لكل كم، مطروحاً منه كهرباء الشبكة اللازمة للشحن عند",
+    "kWh per 100 km": "ك.و.س لكل 100 كم",
+    "Estimate, not measured. World average figures, draft: a Jordan average was Not found.": "تقدير وليس قياساً. أرقام متوسطات عالمية أولية: لم يُعثر على متوسط أردني.",
+    "Not estimated. Enter the distance driven a year to get an estimate. A Jordan average distance was Not found.": "غير مقدَّر. أدخل المسافة المقطوعة سنوياً للحصول على تقدير. لم يُعثر على متوسط أردني للمسافة.",
+})

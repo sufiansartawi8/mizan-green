@@ -155,7 +155,7 @@ def build(loan: LoanRequest, res: ScreeningResult, act: Activity | None, state=N
         "declaration": answers.get(es.DECLARATION_KEY), "declaration_text": es.DECLARATION_TEXT,
         "hazard": hz, "hazard_nodata": [h["name"] for h in (hz or {}).get("rows", []) if h["level"] == "no-data"],
         "areas": areas if fields & dnsh_tools.AREA_FIELDS else None,
-        "eia": eia_res, "pin": pin, "site": site,
+        "eia": eia_res, "pin": pin, "site": site, "slope": dnsh_tools.slope_at(pin["lat"], pin["lon"]) if pin and dnsh else None,
         "site_loaded": bool(site) and any((site.get(k) or {}).get("loaded", True) is not False
                                           for k in ("biodiversity", "heritage", "groundwater_vulnerability")), "district": meta.get("district"),
         "measures": measures,

@@ -69,3 +69,79 @@ def protected_areas(governorate: str | None) -> dict:
     unplaced = [a["name"] for a in PA["areas"] if not a["governorate"]]
     return {"governorate": governorate, "here": here, "unplaced": unplaced, "source": PA["source"],
             "retrieved": PA["retrieved"], "ref": PA_REF}
+
+
+# ---- Ground slope at the map pin, from open elevation tiles (Terrarium encoding, about 30 m a pixel at zoom 12). ----
+# A screening figure only: it says how steep the ground is at the pin, not whether a slope is stable.
+ELEV_URL = "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"
+ELEV_SOURCE = "Open elevation tiles (Terrarium, Mapzen/AWS Open Data), about 30 m grid"
+_SLOPE_CACHE: dict = {}
+
+
+def _png_rgb(data: bytes) -> list[list[tuple[int, int, int]]]:
+    """Decode an 8-bit RGB or RGBA PNG without extra libraries."""
+    import struct
+    import zlib
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError("not a PNG")
+    pos, idat, w = 8, b"", 0
+    while pos < len(data):
+        n, kind = struct.unpack(">I4s", data[pos:pos + 8])
+        body = data[pos + 8:pos + 8 + n]
+        if kind == b"IHDR":
+            w, h, depth, ctype = struct.unpack(">IIBB", body[:10])
+            if depth != 8 or ctype not in (2, 6):
+                raise ValueError("unsupported PNG")
+            bpp = 3 if ctype == 2 else 4
+        elif kind == b"IDAT":
+            idat += body
+        pos += 12 + n
+    raw, stride, rows, prev = zlib.decompress(idat), w * bpp, [], bytearray(w * bpp)
+    for r in range(h):
+        f, line = raw[r * (stride + 1)], bytearray(raw[r * (stride + 1) + 1:(r + 1) * (stride + 1)])
+        for i in range(stride):
+            a = line[i - bpp] if i >= bpp else 0
+            b, c = prev[i], (prev[i - bpp] if i >= bpp else 0)
+            if f == 1:
+                line[i] = (line[i] + a) & 255
+            elif f == 2:
+                line[i] = (line[i] + b) & 255
+            elif f == 3:
+                line[i] = (line[i] + (a + b) // 2) & 255
+            elif f == 4:
+                pa, pb, pc = abs(b - c), abs(a - c), abs(a + b - 2 * c)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        rows.append([(line[i], line[i + 1], line[i + 2]) for i in range(0, stride, bpp)])
+        prev = line
+    return rows
+
+
+def slope_at(lat: float, lon: float, z: int = 12) -> dict | None:
+    """-> {"deg", "pct", "elev_m", "source"} for the pin, or None when the lookup is off or fails."""
+    import math
+    if os.environ.get("ISHARA_LIVE_TOOLS", "1") != "1":
+        return None
+    key = (round(lat, 4), round(lon, 4))
+    if key in _SLOPE_CACHE:
+        return _SLOPE_CACHE[key]
+    try:
+        n = 2 ** z
+        fx = (lon + 180) / 360 * n
+        fy = (1 - math.asinh(math.tan(math.radians(lat))) / math.pi) / 2 * n
+        tx, ty = int(fx), int(fy)
+        req = urllib.request.Request(ELEV_URL.format(z=z, x=tx, y=ty), headers={"User-Agent": "green-loan-screening/1.0"})
+        with urllib.request.urlopen(req, timeout=4) as r:
+            px = _png_rgb(r.read())
+        size = len(px)
+        cx = min(max(int((fx - tx) * size), 1), size - 2)
+        cy = min(max(int((fy - ty) * size), 1), size - 2)
+        e = [[px[cy + j][cx + i][0] * 256 + px[cy + j][cx + i][1] + px[cy + j][cx + i][2] / 256 - 32768 for i in (-1, 0, 1)] for j in (-1, 0, 1)]
+        cell = 156543.03 * math.cos(math.radians(lat)) / n * (256 / size)
+        dzdx = ((e[0][2] + 2 * e[1][2] + e[2][2]) - (e[0][0] + 2 * e[1][0] + e[2][0])) / (8 * cell)
+        dzdy = ((e[2][0] + 2 * e[2][1] + e[2][2]) - (e[0][0] + 2 * e[0][1] + e[0][2])) / (8 * cell)
+        rise = math.hypot(dzdx, dzdy)
+        out = {"deg": round(math.degrees(math.atan(rise))), "pct": round(rise * 100), "elev_m": round(e[1][1]), "source": ELEV_SOURCE}
+    except Exception:
+        out = None
+    _SLOPE_CACHE[key] = out
+    return out
