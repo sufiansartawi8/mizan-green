@@ -140,10 +140,17 @@ def _bank(slug: str) -> dict:
     return {"slug": slug, "integration": "leads", "loan_system": LOAN_SYSTEMS[0], **b, **ws.bank_overrides(slug)}
 
 
+def _named(p: dict, activity_id: str | None) -> dict:
+    """The buildings product also covers equipment loans; show it under a name that fits the loan."""
+    if activity_id == "construction.ee_equipment" and p.get("name") == "Green Building Loan":
+        return {**p, "name": "Energy-Saving Equipment Loan"}
+    return p
+
+
 def offer_for(bank: dict, activity_id: str | None) -> dict:
     for p in bank["products"]:
         if activity_id in p["activities"]:
-            return p
+            return _named(p, activity_id)
     return next(p for p in bank["products"] if "*" in p["activities"])
 
 
@@ -155,7 +162,7 @@ def matching_offers(activity_id: str | None) -> list[dict]:
         b = _bank(slug)
         p = next((p for p in b["products"] if activity_id in p["activities"]), None)
         if p:
-            out.append({"bank": b, "offer": p})
+            out.append({"bank": b, "offer": _named(p, activity_id)})
     if not out:   # no dedicated product anywhere: show general green business loans
         out = [{"bank": _bank(s), "offer": offer_for(_bank(s), activity_id)} for s in takes_leads]
     return sorted(out, key=lambda o: -o["offer"]["max_tenor_months"])
@@ -540,7 +547,8 @@ LIVE_ACTIVITIES = ["transport.passenger_vehicles", "energy.solar_pv", "construct
 DRAFT_ACTIVITIES = ["transport.road_freight"]
 # Facts the one declaration does not cover, so they stay asked on the registered-supplier route: what the trucks
 # carry (fossil fuels = Red, JNGT p.105) and the fleet's age against the national renewal target (Amber, p.105).
-ASKED_EVEN_WITH_SUPPLIER = {"fossil_cargo", "fleet_age_target"}
+ASKED_EVEN_WITH_SUPPLIER = {"fossil_cargo", "fleet_age_target",
+                            "annual_km", "power_before_kw", "power_after_kw", "hours_per_year"}   # impact only: the supplier cannot know them
 # Business borrowers only: not offered to individuals or households (Suf, 21 Dec 2026).
 BUSINESS_ONLY = ["transport.road_freight"]
 LINES = LIVE_ACTIVITIES + DRAFT_ACTIVITIES
