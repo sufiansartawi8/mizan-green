@@ -737,8 +737,8 @@ table.t3 input{max-width:160px;text-align:end}
    Ink surfaces, one green accent taken from the logo, amber only as a signal. Square-ish corners,
    hairlines instead of shadows, line icons. Reports stay on white. */
 :root{
-  --desk:#F5F6F3; --sheet:#fff; --ink:#0E1512; --mute:#5F6B64; --line:#DDE2DC; --line-2:#EDF0EC;
-  --navy:#0B1411; --navy-d:#060C0A; --tint:#E9F5EE; --hi:#F5A524; --acc:#12B76A;
+  --desk:#F7F6F2; --sheet:#fff; --ink:#0E1726; --mute:#5F6B64; --line:#DDE2DC; --line-2:#EDF0EC;
+  --navy:#0E1726; --navy-d:#080E18; --tint:#E9F5EE; --hi:#F5A524; --acc:#12B76A;
   --g:#0A7A45; --g-bg:#E6F4EC; --a:#9A5B00; --a-bg:#FCF0D6; --r:#B42318; --r-bg:#FBE7E4; --n-bg:#EDF0EC;
   --rad:10px; --shadow:0 0 0 1px var(--line);
 }
@@ -855,3 +855,11 @@ a.back,.kicker a{color:var(--mute)}
 @media(max-width:999px){.sidenav a.on{box-shadow:inset 0 -2px 0 var(--acc)}[dir=rtl] .sidenav a.on{box-shadow:inset 0 -2px 0 var(--acc)}}
 /* suppliers */
 .supcard{border-radius:10px}.supgrid{gap:18px}
+
+/* ================= v16 Verdit final brand (22 Dec 2026) =================
+   Fraunces 600 for Latin headings (self-hosted, OFL). Body, tables and all Arabic stay in the sans. Ink #0E1726. */
+@font-face{font-family:Fraunces;src:url(/static/fonts/Fraunces400.ttf) format("truetype");font-weight:400;font-display:swap}
+@font-face{font-family:Fraunces;src:url(/static/fonts/Fraunces600.ttf) format("truetype");font-weight:600 800;font-display:swap}
+:root{--head:Fraunces,Georgia,serif}
+html:not([dir=rtl]) :is(h1,h2,.vr .ttl b){font-family:var(--head);font-weight:600;letter-spacing:-.015em}
+html:not([dir=rtl]) .vhero h1{font-weight:600;letter-spacing:-.02em}
