@@ -18,7 +18,7 @@
 </div>
 <a class="btn pri herocta-report" href="/loan/{{ loan.id }}/report">{% from "_icons.html" import icon %}{{ icon("clipboard", 22) }}<span><b>{{ t("Green Report") }}</b><small>{{ t("Compliance summary for the credit file") }}</small></span></a>
 </div>
-{% from "_three.html" import three_results with context %}{{ three_results(res) }}
+{% from "_three.html" import three_results with context %}{% set due = site_due(loan, res, meta, state) %}{{ three_results(res, False, False, due) }}
 <p class="help" style="margin:-6px 0 16px">{{ t("Three separate results. A loan counts as green only when the first is Green and the other two are Yes (JNGT FAQs Q1.4, p.2).") }}</p>
 {% if dups %}<div class="banner" id="dup"><b>{{ t("Same asset, already financed?") if dups[0].level == 'same' else t("Possible duplicate") }}</b>
 {% for d in dups %}<br><a href="/loan/{{ d.id }}"><span class="ref">{{ d.bank_ref }}</span></a> · {{ t(d.borrower) }} · {{ jd(d.amount_jod) }} · {{ t("same asset identifier") if d.level == 'same' else t("same borrower, activity and amount") }}{% endfor %}
@@ -32,7 +32,7 @@
 
 
 {% if state.docs %}<section class="card" id="missing"><h2>{{ t("What is missing") }}</h2>
-{% set miss = state.missing %}{% set nr = namespace(n=0) %}{% if miss %}<ul class="misslist">{% for d in miss %}{% set ds = doc_status(loan, res, d, uploads) %}{% if ds == 'Ready' %}{% set nr.n = nr.n + 1 %}{% else %}<li><span>{{ t(d.label) }}</span><span class="pill {{ STATUS_CSS[ds] }}">{{ t(ds) }}</span></li>{% endif %}{% endfor %}
+{% set miss = state.missing %}{% set nr = namespace(n=0) %}{% if miss or due %}<ul class="misslist">{% for d in due %}<li><span>{{ t(d) }}</span><span class="pill wait">{{ t("Before approval") }}</span></li>{% endfor %}{% for d in miss %}{% set ds = doc_status(loan, res, d, uploads) %}{% if ds == 'Ready' %}{% set nr.n = nr.n + 1 %}{% else %}<li><span>{{ t(d.label) }}</span><span class="pill {{ STATUS_CSS[ds] }}">{{ t(ds) }}</span></li>{% endif %}{% endfor %}
 {% if nr.n %}<li><span>{{ t("Received and ready for your check") }}</span><b><bdi class="num">{{ nr.n }}</bdi></b></li>{% endif %}</ul>
 {% else %}<p class="ok">{{ t("Nothing is missing. Every document is confirmed.") }}</p>{% endif %}</section>{% endif %}
 {% if state.docs %}

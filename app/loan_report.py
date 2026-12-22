@@ -151,6 +151,31 @@ def build(loan: LoanRequest, res: ScreeningResult, act: Activity | None, state=N
     }
 
 
+def site_due(loan, res, meta, state=None) -> list[str]:
+    """What a map finding makes due before approval (same rule as page 1 of the report). Empty once the bank
+    has confirmed the file, when there is no pin, or when no finding asks for it."""
+    pin = (meta or {}).get("pin")
+    if not pin or (state and state.status == "confirmed") or not any(r.kind == "dnsh" for r in res.results):
+        return []
+    try:
+        site = location_screen.screen(pin["lat"], pin["lon"])
+    except Exception:
+        return []
+    rows = mitigation.measures(res.activity_id, loan.answers or {}, None, site, None).get("rows") or []
+    due = [mitigation.BEFORE_APPROVAL[f["code"]] for f in site.get("findings") or []
+           if f["code"] in mitigation.BEFORE_APPROVAL and any(m.get("before_approval") and m["finding"] == f["text"] for m in rows)]
+    return list(dict.fromkeys(due))
+
+
+def three_site(res, due) -> list[dict]:
+    """The three results, with DNSH kept open while a site assessment is due."""
+    trio = three(res)
+    if due and trio[1]["value"] == "Yes":
+        trio[1]["value"], trio[1]["css"] = engine_open()
+        trio[1]["note"] = "Site assessment due before approval"
+    return trio
+
+
 def engine_open():
     from .engine import YES_NO
     return YES_NO["open"]

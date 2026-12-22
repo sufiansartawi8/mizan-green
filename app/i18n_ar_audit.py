@@ -242,3 +242,5 @@ AR.update({
     "Verdit prepares the screening package from the borrower's declaration and the supplier's records. The bank verifies the evidence and owns the classification. Verdit certifies no one and makes no credit decision.": "تُعدّ فيرديت ملف الفحص من إقرار المقترض وسجلات المورّد. البنك يتحقق من الأدلة وهو صاحب قرار التصنيف. فيرديت لا تمنح شهادات ولا تتخذ قراراً ائتمانياً.",
     "Follow one example request through every step": "تابع طلباً تجريبياً خطوة بخطوة",
 })
+
+AR.update({"Site assessment due before approval": "تقييم الموقع مطلوب قبل الموافقة"})

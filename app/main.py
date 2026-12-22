@@ -168,6 +168,8 @@ def _state(loan_id: int, res: ScreeningResult, meta: dict | None = None):
 
 templates.env.globals["asked"] = asked
 templates.env.globals["three"] = three
+templates.env.globals["three_site"] = loan_report.three_site
+templates.env.globals["site_due"] = loan_report.site_due
 
 
 def confirmed_ids(files) -> set[int]:
