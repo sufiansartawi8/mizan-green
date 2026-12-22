@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}{{ t("Bank sign-in") }}{% endblock %}
+{% block body %}
+<section class="card signin">
+<h1>{{ t("Bank sign-in") }}</h1>
+<p class="mute">{{ t("Choose your bank and your name to open the green lending desk.") }}</p>
+<form method="get" action="/signin/go">
+<label for="sbank">{{ t("Bank") }}</label>
+<select id="sbank" name="bank">{% for b in banks %}<option value="{{ b.slug }}" {{ 'selected' if b.slug == cur_bank }}>{{ bname(b.bank) }}</option>{% endfor %}</select>
+<label for="suser">{{ t("User") }}</label>
+<select id="suser" name="user">{% for b in banks %}{% for u in b.users %}<option value="{{ u.id }}" data-bank="{{ b.slug }}" {{ 'selected' if u.id|string == cur_user }}>{{ t(u.name) }}</option>{% endfor %}{% endfor %}</select>
+<button class="btn pri" type="submit">{{ t("Open the dashboard") }}</button>
+</form>
+<p class="signnote">{{ t("Example data, no password. A live bank uses its own sign-in.") }}</p>
+</section>
+<script>
+(function () {
+  var b = document.getElementById('sbank'), u = document.getElementById('suser');
+  var all = Array.prototype.slice.call(u.options);
+  function fill() {
+    var keep = u.value; u.innerHTML = '';
+    all.forEach(function (o) { if (o.dataset.bank === b.value) u.appendChild(o); });
+    if (Array.prototype.some.call(u.options, function (o) { return o.value === keep; })) u.value = keep; else u.selectedIndex = 0;
+  }
+  b.addEventListener('change', fill); fill();
+})();
+</script>
+{% endblock %}

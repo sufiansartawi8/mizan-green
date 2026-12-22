@@ -835,6 +835,30 @@ def _wf_id(request: Request) -> int | None:
         return None
 
 
+@app.get("/signin", response_class=HTMLResponse)
+def signin(request: Request):
+    """Demo sign-in for bank staff: pick the bank and the user. No password in the demo; a live bank uses its own sign-in."""
+    if request.cookies.get("staff_in") and "switch" not in request.query_params:
+        return RedirectResponse("/dashboard", status_code=303)
+    banks = [{"slug": slug, "bank": _bank(slug), "users": ws.users(slug)} for slug in BANKS]
+    return templates.TemplateResponse(request, "signin.html", {
+        "banks": banks, "cur_bank": request.cookies.get("staff_bank"), "cur_user": request.cookies.get("staff_user")})
+
+
+@app.get("/signin/go")
+def signin_go(request: Request, bank: str = "", user: str = ""):
+    slug = bank if bank in BANKS else next(iter(BANKS))
+    r = RedirectResponse("/dashboard", status_code=303)
+    r.set_cookie("staff_bank", slug, max_age=3600 * 24 * 30)
+    u = ws.get_user(user)
+    if u and u["bank"] == slug:
+        r.set_cookie("staff_user", str(u["id"]), max_age=3600 * 24 * 30)
+    else:
+        r.delete_cookie("staff_user")
+    r.set_cookie("staff_in", "1", max_age=3600 * 24 * 30)
+    return r
+
+
 @app.get("/how", response_class=HTMLResponse)
 def how_page(request: Request):
     """One page: what a borrower, a supplier and a bank each do, five steps each."""

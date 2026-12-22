@@ -324,3 +324,11 @@ PATTERNS.extend([
 ])
 AR["Wadi Ibn Hammad - Haditha"] = "وادي ابن حماد - الحديثة"
 AR.update({"tCO2e": "طن CO2e", "kWh": "ك.و.س", "kgCO2e per kWh": "كغ CO2e لكل ك.و.س"})
+
+# 22 Dec 2026: bank sign-in page and dashboard find. Claude draft, needs a native reader.
+AR.update({
+    "Bank sign-in": "دخول البنوك", "Choose your bank and your name to open the green lending desk.": "اختر البنك واسمك لفتح مكتب الإقراض الأخضر.",
+    "User": "المستخدم", "Open the dashboard": "فتح لوحة المتابعة", "Example data, no password. A live bank uses its own sign-in.": "بيانات تجريبية بدون كلمة مرور. البنك الفعلي يستخدم نظام الدخول الخاص به.",
+    "Signed in as": "تم الدخول باسم", "Switch bank or user": "تغيير البنك أو المستخدم",
+    "Find a borrower or a ticket number": "ابحث عن مقترض أو رقم طلب", "Find": "بحث",
+})
