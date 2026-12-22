@@ -424,9 +424,10 @@ def absorb(activities) -> None:
 
 def make_t(lang: str):
     def t(s: str) -> str:
-        if lang != "ar":
-            return s
-        return lookup(s) or s
+        out = s if lang != "ar" else (lookup(s) or s)
+        if "Ishara" in s:      # brand renamed to Verdit on 21 Dec 2026; the keys keep the old name so the Arabic table still matches
+            out = out.replace("Ishara", "Verdit").replace("إشارة", "فيرديت")
+        return out
     return t
 
 

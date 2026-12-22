@@ -26,80 +26,132 @@
 <td><span class="st {{ 'green' if r.passed else ('wait' if r.passed is none else 'red') }}">{{ t('Met') if r.passed else (t('Pending') if r.passed is none else t('Not met')) }}</span></td>
 <td><span class="en-source">{{ r.question }}</span><br><b>{{ t(r.answer) }}</b>{% if r.message %}<br><small class="bad">{{ t(r.message) }}</small>{% endif %}</td>
 <td><span class="s3 {{ r.evidence.simple }}">{{ t(r.evidence.simple) }}</span><br><small>{{ t(r.evidence.group) }}{% if r.evidence.detail %} · {{ t(r.evidence.detail) }}{% endif %}</small></td>
-<td><small class="ref">{{ r.source }}</small>{% if r.basis == 'faq' %}<br><small>{{ t("CBJ FAQ") }}</small>{% endif %}</td></tr>{% endfor %}
+<td><small class="ref">{{ r.source }}</small></td></tr>{% endfor %}
 </table>
 {% endmacro %}
 <style>
-.vr{font-size:14px;line-height:1.45;color:#0F1626}.vr .ref{font-family:var(--mono,monospace);font-size:11.5px;color:#5b6078}
-.vr h2{font-size:18px;margin:0 0 4px}.vr h3{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:#5b6078;margin:18px 0 6px;font-weight:600}
-.vhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;border-bottom:2px solid #0F1626;padding-bottom:10px}
-.vhead .ttl{text-align:end}.vhead .ttl b{display:block;font-size:20px}.vhead .ttl small{color:#5b6078}
-.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-bottom:1px solid #d5d8e4}
-.facts div{padding:8px 10px 8px 0}.facts small{display:block;color:#5b6078;font-size:11.5px}.facts b{font-weight:600}
-.badge{margin-top:14px;border-radius:12px;padding:14px 18px;color:#fff;background:#5b6078;display:flex;justify-content:space-between;align-items:center;gap:16px}
-.badge.green{background:#0d6b3c}.badge.amber{background:#a86400}.badge.red{background:#9c2b1b}
-.badge small{opacity:.9;display:block;color:#fff!important;font-size:12px}.badge .big{font-size:24px;font-weight:700;line-height:1.15}.badge .t3{text-align:end;font-size:13px;min-width:30%}.badge .t3 b{display:block;font-size:15px}
-.vt{width:100%;border-collapse:collapse}.vt th{font-size:11.5px;color:#5b6078;font-weight:500;text-align:start;padding:6px 8px;border-bottom:1px solid #b9bdd0}
-.vt td{padding:8px;vertical-align:top;border-bottom:1px solid #eceef5}.vt small{color:#5b6078}.vt small.bad{color:#9c2b1b}
-.st{display:inline-block;border-radius:10px;padding:2px 10px;font-weight:700;font-size:12.5px;white-space:nowrap;background:#eceef5}
-.st.green{background:#d9f2e3;color:#0d6b3c}.st.amber{background:#fdebc4;color:#7a5200}.st.red{background:#f7d9d4;color:#9c2b1b}.st.wait{background:#fdebc4;color:#7a5200}.st.na{background:#eceef5;color:#5b6078}
-.s3{display:inline-block;border-radius:10px;padding:1px 9px;font-weight:700;font-size:12px;white-space:nowrap}.s3.Ready{background:#d9f2e3;color:#0d6b3c}.s3.Waiting{background:#fdebc4;color:#7a5200}.s3.Confirmed{background:#14183a;color:#fff}
-.impact{margin-top:10px;padding:8px 12px;background:#f3f5f9;border-radius:8px;font-size:13.5px}
-ol.steps{margin:0;padding-inline-start:20px}ol.steps li{padding:3px 0}
-.foot{margin-top:14px;padding-top:8px;border-top:1px solid #d5d8e4;font-size:12px;color:#5b6078}
-.annex{break-before:page;margin-top:36px}.annex>h2{display:flex;gap:10px;align-items:baseline;border-bottom:2px solid #0F1626;padding-bottom:6px;margin-bottom:10px}
-.annex>h2 .al{font-size:12px;color:#5b6078;font-weight:600;letter-spacing:.6px;text-transform:uppercase}
-.kv{width:100%;border-collapse:collapse}.kv td{padding:6px 8px;border-bottom:1px solid #eceef5;vertical-align:top}.kv td:first-child{color:#5b6078;width:32%}
-.annexdoc{border:1px solid #d5d8e4;border-radius:10px;padding:10px 12px;margin:8px 0;break-inside:avoid}.annexdoc .ph{margin-top:6px;border:1px dashed #b9bdd0;border-radius:8px;padding:14px;text-align:center;color:#5b6078;font-size:12.5px}
-.langpick{display:inline-flex;gap:6px;align-items:center}.langpick a{padding:6px 12px;border:1px solid #d5d8e4;border-radius:8px;text-decoration:none}.langpick a.on{background:#0F1626;color:#fff;border-color:#0F1626}
-@media screen and (max-width:760px){.facts{grid-template-columns:1fr 1fr}.badge{flex-direction:column;align-items:flex-start}.badge .t3{text-align:start}
-  .vt thead{display:none}.vt,.vt tbody,.vt tr,.vt td{display:block;width:auto!important}.vt tr{border-top:1px solid #d5d8e4;padding:6px 0}.vt td{border:0;padding:2px 0}}
+/* Verdit report: white, official, roomy. Page 1 decides; the annexes prove. */
+.vr{--k:#0E1512;--m:#5F6B64;--l:#DDE2DC;--l2:#EDF0EC;--g:#0A7A45;--gb:#E6F4EC;--a:#9A5B00;--ab:#FCF0D6;--r:#B42318;--rb:#FBE7E4;
+  font-size:14.5px;line-height:1.55;color:var(--k);background:#fff}
+.vr .ref{font-family:inherit;font-size:11.5px;color:var(--m);letter-spacing:0}
+.vr h2{font-size:19px;margin:0 0 4px}
+.vr h3{font-size:11.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--m);margin:26px 0 8px;font-weight:700}
+[dir=rtl] .vr h3{letter-spacing:0;font-size:13px}
+.vhead{display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:2px solid var(--k);padding-bottom:14px}
+.vhead .lg small.sl{display:block;color:var(--m);font-size:11.5px;margin-top:5px}
+.vhead .ttl{text-align:end}.vhead .ttl b{display:block;font-size:21px;letter-spacing:-.01em;line-height:1.2}.vhead .ttl small{color:var(--m);font-size:12.5px;display:block;margin-top:3px}
+.vhead .ttl .no{margin-top:6px;font-size:12.5px}.vhead .ttl .no b{display:inline;font-size:12.5px;letter-spacing:.02em}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);column-gap:28px;row-gap:14px;padding:18px 0;border-bottom:1px solid var(--l)}
+.facts small{display:block;color:var(--m);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}[dir=rtl] .facts small{letter-spacing:0;font-size:12px}
+.facts b{font-weight:600}.facts span.fs{display:block;color:var(--m);font-size:12.5px}
+.verd{margin-top:20px;border:1px solid var(--l);border-inline-start:6px solid var(--m);border-radius:6px;display:grid;grid-template-columns:1.55fr 1fr}
+.verd.is-green{border-inline-start-color:#12B76A}.verd.is-amber{border-inline-start-color:#F5A524}.verd.is-red{border-inline-start-color:#D92D20}
+.verd>div{padding:18px 22px}.verd>div+div{border-inline-start:1px solid var(--l);background:#FAFBF9}
+.verd small{display:block;color:var(--m);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}[dir=rtl] .verd small{letter-spacing:0;font-size:12px}
+.verd .big{font-size:23px;font-weight:700;line-height:1.25;letter-spacing:-.01em}[dir=rtl] .verd .big{letter-spacing:0;line-height:1.5}
+.verd.is-green .big{color:var(--g)}.verd.is-amber .big{color:var(--a)}.verd.is-red .big{color:var(--r)}
+.verd .vt3 b{display:block;font-size:17px;line-height:1.3}.verd .vt3 span{display:block;color:var(--m);font-size:12.5px;margin-top:3px}
+.vscale{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:14px;max-width:420px}
+.vscale i{font-style:normal;font-size:11px;color:var(--m);padding-top:6px;border-top:5px solid var(--l);font-weight:600}
+.vscale i.on.sr{border-top-color:#D92D20;color:var(--r)}.vscale i.on.sa{border-top-color:#F5A524;color:var(--a)}.vscale i.on.sg{border-top-color:#12B76A;color:var(--g)}
+.kf{display:grid;grid-template-columns:repeat(4,1fr);margin-top:18px;border:1px solid var(--l);border-radius:6px}
+.kf div{padding:12px 16px}.kf div+div{border-inline-start:1px solid var(--l)}
+.kf small{display:block;color:var(--m);font-size:11.5px}.kf b{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}.kf b span{font-size:12.5px;font-weight:500;color:var(--m)}
+.vt{width:100%;border-collapse:collapse}.vt th{font-size:11.5px;color:var(--m);font-weight:600;text-align:start;padding:8px 10px;border-bottom:1px solid var(--k)}
+.vt td{padding:11px 10px;vertical-align:top;border-bottom:1px solid var(--l2)}.vt small{color:var(--m)}.vt small.bad{color:var(--r)}
+.vt td.ax{font-weight:700;color:var(--m);text-align:center}.vt th.ax{text-align:center}
+.st{display:inline-flex;align-items:baseline;gap:6px;border-radius:4px;padding:2px 9px;font-weight:600;font-size:12.5px;line-height:1.35;background:var(--l2);color:var(--m)}
+.st::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:currentColor}
+.st.green{background:var(--gb);color:var(--g)}.st.amber,.st.wait{background:var(--ab);color:var(--a)}.st.red{background:var(--rb);color:var(--r)}
+.s3{display:inline-block;border-radius:4px;padding:1px 9px;font-weight:600;font-size:12px;white-space:nowrap}.s3.Ready{background:var(--gb);color:var(--g)}.s3.Waiting{background:var(--ab);color:var(--a)}.s3.Confirmed{background:var(--k);color:#fff}
+.two{display:grid;grid-template-columns:1.25fr 1fr;gap:32px}
+.open{list-style:none;margin:0;padding:0}.open li{padding:9px 0;border-bottom:1px solid var(--l2)}.open li:first-child{border-top:1px solid var(--k)}
+.open b{display:block;font-weight:600}.open span{color:var(--m);font-size:12.5px}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;border-top:1px solid var(--k)}
+ol.steps li{counter-increment:s;padding:9px 0 9px 30px;position:relative;border-bottom:1px solid var(--l2)}[dir=rtl] ol.steps li{padding:9px 30px 9px 0}
+ol.steps li::before{content:counter(s);position:absolute;inset-inline-start:0;top:10px;width:20px;height:20px;border-radius:50%;border:1px solid var(--k);font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.note{margin:10px 0 0;font-size:12.5px;color:var(--m)}
+.sign{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:28px}
+.sign div{border-top:1px solid var(--k);padding-top:7px;font-size:12.5px}.sign small{display:block;color:var(--m);font-size:11.5px}.sign b{font-weight:600}
+.foot{margin-top:22px;padding-top:10px;border-top:1px solid var(--l);font-size:11.5px;color:var(--m);line-height:1.5}
+.annex{break-before:page;margin-top:48px}.annex>h2{display:flex;gap:12px;align-items:baseline;border-bottom:2px solid var(--k);padding-bottom:8px;margin-bottom:14px}
+.annex>h2 .al{font-size:11.5px;color:#fff;background:var(--k);border-radius:4px;padding:2px 8px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.kv{width:100%;border-collapse:collapse}.kv td{padding:10px;border-bottom:1px solid var(--l2);vertical-align:top}.kv td:first-child{color:var(--m);width:30%}
+.annexdoc{border:1px solid var(--l);border-radius:6px;padding:12px 14px;margin:10px 0;break-inside:avoid}.annexdoc .ph{margin-top:8px;border:1px dashed #b9c2ba;border-radius:6px;padding:14px;text-align:center;color:var(--m);font-size:12.5px}
+.langpick{display:inline-flex;gap:6px;align-items:center}.langpick a{padding:6px 12px;border:1px solid var(--l,#DDE2DC);border-radius:8px;text-decoration:none}.langpick a.on{background:#0E1512;color:#fff;border-color:#0E1512}
+@media screen{.card.memo.vr{padding:44px 48px;border-radius:4px;max-width:920px;margin-inline:auto}}
+@media screen and (max-width:760px){.card.memo.vr{padding:22px 18px}.vhead{flex-direction:column;align-items:flex-start}.vhead .ttl{text-align:start}
+  .facts{grid-template-columns:1fr 1fr;column-gap:16px}.verd{grid-template-columns:1fr}.verd>div+div{border-inline-start:0;border-top:1px solid var(--l)}
+  .kf{grid-template-columns:1fr 1fr}.kf div:nth-child(3){border-inline-start:0}.kf div:nth-child(n+3){border-top:1px solid var(--l)}
+  .two{grid-template-columns:1fr;gap:0}.sign{grid-template-columns:1fr;gap:14px}
+  .vt thead{display:none}.vt,.vt tbody,.vt tr,.vt td{display:block;width:auto!important}.vt tr{border-top:1px solid var(--l);padding:8px 0}.vt td{border:0;padding:2px 0}.vt td.ax{text-align:start}.vt td.ax::before{content:attr(data-l) " "}}
+@page{size:A4;margin:13mm 15mm 15mm;@bottom-left{content:"Verdit · {{ loan.bank_ref }}";font:8pt "Plus Jakarta Sans",sans-serif;color:#5F6B64}@bottom-right{content:counter(page) " / " counter(pages);direction:ltr;unicode-bidi:bidi-override;font:8pt "Plus Jakarta Sans",sans-serif;color:#5F6B64}}
 @media print{main,main.inshell{padding:0!important}.card.memo{padding:0!important;border:0!important;box-shadow:none!important}
-  .vr{font-size:9pt;line-height:1.35}.vr .ref{font-size:7.5pt}.vt td{padding:5px 6px}.vt th{padding:4px 6px}.badge .big{font-size:17pt}.vr h3{margin-top:12px}
-  .facts div{padding:3px 8px 3px 0}.annex{margin-top:0}.badge{padding:10px 14px;margin-top:10px}.vhead{padding-bottom:6px}
-  .vt td{padding:4px 6px;line-height:1.3}.impact{margin-top:6px;padding:5px 10px;font-size:9pt}ol.steps li{padding:1px 0}.foot{margin-top:8px;font-size:8pt}.vr h3{margin:10px 0 4px}.vt tr,.annexdoc,.kv tr{break-inside:avoid}}
+  .vr{font-size:9.4pt;line-height:1.45}.vr .ref{font-size:7.8pt}.vr h3{font-size:7.8pt;margin:13px 0 5px}.vhead .ttl b{font-size:15pt}.vhead{padding-bottom:9px}
+  .facts{padding:9px 0;row-gap:7px}.facts small{font-size:7.3pt}.verd{margin-top:12px}.verd>div{padding:9px 15px}.verd .big{font-size:15.5pt}.verd .vt3 b{font-size:12pt}.vscale{margin-top:9px}.vscale i{font-size:7.3pt;padding-top:4px}
+  .kf{margin-top:10px}.kf div{padding:6px 12px}.kf b{font-size:12.5pt}.kf small{font-size:7.8pt}
+  .vt td{padding:5px 8px}.vt th{padding:4px 8px;font-size:7.8pt}.note{margin-top:6px;font-size:8pt}.open li,ol.steps li{padding-top:5px;padding-bottom:5px}.open span{font-size:8pt}ol.steps li::before{top:5px;width:15px;height:15px;font-size:7.3pt}ol.steps li{padding-inline-start:24px!important}
+  .two{gap:24px}.sign{margin-top:13px;gap:20px}.sign div{font-size:8.5pt;padding-top:5px}.sign small{font-size:7.8pt}.foot{margin-top:9px;padding-top:6px;font-size:7.3pt;line-height:1.4}.annex{margin-top:0}.kv td{padding:7px 8px}
+  .vt tr,.annexdoc,.kv tr,.open li,.sign,.foot{break-inside:avoid}}
 </style>
 <div class="pagehead noprint"><div><p class="kicker"><a href="{{ back }}" class="back" style="text-decoration:none">{{ t("Back") }}</a></p></div>
 <div class="acts"><span class="langpick">{{ t("Report language") }}: <a href="?lang=en" class="{{ 'on' if lang == 'en' }}" lang="en">English</a><a href="?lang=ar" class="{{ 'on' if lang == 'ar' }}" lang="ar">العربية</a></span>
 <button type="button" onclick="window.print()">{{ t("Print or save as PDF") }}</button></div></div>
 <article class="card memo vr">
 
-{# ---------- Page 1: compliance summary ---------- #}
-<div class="vhead">{{ verdit(30, True, lang == 'ar') }}
-<div class="ttl"><b>{{ t("Green Loan Compliance Summary") }}</b><small>{{ t("Jordan National Green Taxonomy (JNGT) · CBJ Regulations No.(1)/2026") }}</small></div></div>
+{# ---------- Page 1: compliance summary. Order follows a credit bureau report: subject, result, key figures, factors, actions. ---------- #}
+{% set allrows = rep.green + rep.dnsh + rep.mss %}
+{% set n_met = allrows|selectattr("passed")|list|length %}
+{% set n_onfile = rep.register|rejectattr("simple", "equalto", "Waiting")|list|length %}
+<div class="vhead"><div class="lg">{{ verdit(30, True, lang == 'ar') }}<small class="sl">{{ t("Green credit, made clear.") }}</small></div>
+<div class="ttl"><b>{{ t("Green Loan Compliance Summary") }}</b><small>{{ t("Jordan National Green Taxonomy (JNGT) · CBJ Regulations No.(1)/2026") }}</small>
+<div class="no">{{ t("Report") }} <b dir="ltr">{{ loan.bank_ref }}</b> · <bdi class="num">{{ today|nice }}</bdi> · {{ bname(bank) if bank else "—" }}</div></div></div>
 <div class="facts">
-<div><small>{{ t("Report") }}</small><b class="ref" style="font-size:13px;color:#0F1626">{{ loan.bank_ref }}</b> · <span class="ref">{{ today }}</span></div>
-<div><small>{{ t("Bank") }}</small><b>{{ bname(bank) if bank else "—" }}</b></div>
-<div><small>{{ t("Borrower") }}</small><b>{{ t(loan.borrower_name) }}</b> · {{ t(WHO.get(loan.borrower_type.value, loan.borrower_type.value)) }}</div>
+<div><small>{{ t("Borrower") }}</small><b>{{ t(loan.borrower_name) }}</b><span class="fs">{{ t(WHO.get(loan.borrower_type.value, loan.borrower_type.value)) }}</span></div>
 <div><small>{{ t("Facility amount") }}</small><b>{{ jd(loan.amount_jod) }}</b></div>
-<div><small>{{ t("Use of proceeds") }}</small><b>{% if act %}{{ aname(act) }}{% else %}{{ t(res.activity_name) }}{% endif %}</b>{% if rep.product %}<br><small style="display:inline">{{ t("Supplier") }}: {{ (rep.product.supplier_ar if lang == 'ar' else none) or rep.product.supplier }}</small>{% endif %}</div>
-<div><small>{{ t("CBJ sector · location") }}</small><b>{{ t(loan.cbj_sector) if loan.cbj_sector else t("Not recorded") }}</b>{% if loan.cbj_section %} · {{ t(loan.cbj_section) }}{% endif %}<br><small style="display:inline">{{ t(loan.governorate) if loan.governorate else t("Not given") }}{% if rep.district %} · {{ t(rep.district) }}{% endif %}</small></div>
+<div><small>{{ t("Use of proceeds") }}</small><b>{% if act %}{{ aname(act) }}{% else %}{{ t(res.activity_name) }}{% endif %}</b></div>
+<div><small>{{ t("Supplier") }}</small><b>{% if rep.product %}{{ (rep.product.supplier_ar if lang == 'ar' else none) or rep.product.supplier }}{% else %}{{ t("Not recorded") }}{% endif %}</b></div>
+<div><small>{{ t("CBJ sector") }}</small><b>{{ t(loan.cbj_sector) if loan.cbj_sector else t("Not recorded") }}</b>{% if loan.cbj_section %}<span class="fs">{{ t(loan.cbj_section) }}</span>{% endif %}</div>
+<div><small>{{ t("Location") }}</small><b>{{ t(loan.governorate) if loan.governorate else t("Not given") }}</b>{% if rep.district %}<span class="fs">{{ t(rep.district) }}</span>{% endif %}</div>
 </div>
 
-<div class="badge {{ hv }}"><div><small>{{ t("JNGT classification of the financed activity") }}</small><div class="big">{{ t(CLS) }}</div></div>
-<div class="t3"><small>{{ t("CBJ Template (3), direct green credit facilities") }}</small>{% if rep.confirmed %}<b>{{ t("Reportable now") }}: {{ jd(rep.green_jod) }}</b>{% elif rep.against or hv in ('red', 'out_of_scope') %}<b>{{ t("Not reportable") }}</b>{% else %}<b>{{ t("Not reportable yet") }}</b><small>{{ t("after the bank confirms the evidence") }}</small>{% endif %}</div></div>
+<div class="verd is-{{ hv }}"><div><small>{{ t("JNGT classification of the financed activity") }}</small><div class="big">{{ t(CLS) }}</div>
+<div class="vscale" aria-hidden="true"><i class="sr {{ 'on' if hv == 'red' }}">{{ t("Not aligned") }}</i><i class="sa {{ 'on' if hv == 'amber' }}">{{ t("Transition") }}</i><i class="sg {{ 'on' if hv == 'green' }}">{{ t("Aligned") }}</i></div></div>
+<div class="vt3"><small>{{ t("CBJ Template (3), direct green credit facilities") }}</small>{% if rep.confirmed %}<b>{{ t("Reportable now") }}</b><span>{{ jd(rep.green_jod) }}</span>{% elif rep.against or hv in ('red', 'out_of_scope') %}<b>{{ t("Not reportable") }}</b>{% else %}<b>{{ t("Not reportable yet") }}</b><span>{{ t("after the bank confirms the evidence") }}</span>{% endif %}</div></div>
+
+<div class="kf">
+<div><small>{{ t("Criteria met") }}</small><b><bdi>{{ n_met }}</bdi> <span>{{ t("of") }} <bdi>{{ allrows|length }}</bdi></span></b></div>
+<div><small>{{ t("Documents on file") }}</small><b><bdi>{{ n_onfile }}</bdi> <span>{{ t("of") }} <bdi>{{ rep.register|length }}</bdi></span></b></div>
+<div><small>{{ t("Mitigation measures") }}</small><b><bdi>{{ (rep.measures.rows|length) if rep.measures and rep.measures.rows else 0 }}</bdi></b></div>
+<div><small>{{ t("Estimated impact") }}</small>{% if impact and impact.tco2e is defined %}<b><bdi>{{ impact.tco2e }}</bdi> <span>{{ t("tCO2e a year") }}</span></b>{% elif impact %}<b><bdi>{{ "{:,.0f}".format(impact.kwh) }}</bdi> <span>{{ t("kWh a year") }}</span></b>{% else %}<b><span>{{ t("Not estimated") }}</span></b>{% endif %}</div>
+</div>
 
 <h3>{{ t("The three JNGT conditions") }}</h3>
-<table class="vt"><thead><tr><th style="width:31%">{{ t("Condition") }}</th><th style="width:17%">{{ t("Status") }}</th><th>{{ t("Reason") }}</th><th style="width:8%">{{ t("Annex") }}</th></tr></thead>
+<table class="vt"><thead><tr><th style="width:30%">{{ t("Condition") }}</th><th style="width:22%">{{ t("Status") }}</th><th>{{ t("Reason") }}</th><th class="ax" style="width:9%">{{ t("Annex") }}</th></tr></thead>
 {% for x in rep.three %}{% set cv = COND.get(x.value, x.value) %}<tr>
-<td><b>{{ loop.index }}. {{ t(CNAME[loop.index0]) }}</b></td>
+<td><b>{{ t(CNAME[loop.index0]) }}</b></td>
 <td><span class="st {{ CCSS.get(cv, 'na') }}">{{ t(cv) }}</span></td>
 <td>{{ t(rep.reasons[loop.index0]) }}</td>
-<td><b>{{ "ABC"[loop.index0] }}</b></td></tr>{% endfor %}
+<td class="ax" data-l="{{ t('Annex') }}">{{ "ABC"[loop.index0] }}</td></tr>{% endfor %}
 </table>
-<p style="margin:6px 0 0;font-size:12px;color:#5b6078">{{ t("An activity is taxonomy-aligned only when all three conditions are met.") }} <span class="ref">JNGT Glossary p.ix; FAQs 1.4, p.2</span></p>
-{% if impact %}<div class="impact"><b>{{ t("Estimated impact") }}:</b> <bdi class="num">{{ "{:,.0f}".format(impact.kwh) }}</bdi> {{ t("kWh a year") }}{% if impact.tco2e is defined %} · <bdi class="num">{{ impact.tco2e }}</bdi> {{ t("tCO2e avoided a year") }}{% endif %} · {{ t("estimate, see Annex E") }}</div>{% endif %}
 
-{% if rep.missing %}<h3>{{ t("What is missing") }}</h3>
-<table class="vt"><thead><tr><th>{{ t("Item") }}</th><th style="width:26%">{{ t("Provided by") }}</th><th style="width:26%">{{ t("Needed") }}</th></tr></thead>
-{% for o in rep.missing %}<tr><td><b>{{ t(o.label) }}</b></td><td>{{ t(o.who) }}</td><td>{{ t(o.when) }}</td></tr>{% endfor %}</table>
-{% if rep.missing_more %}<p style="margin:4px 0 0;font-size:12px">+ <bdi class="num">{{ rep.missing_more }}</bdi> {{ t("more in Annex D") }}</p>{% endif %}
-{% elif not rep.against %}<h3>{{ t("What is missing") }}</h3><p style="margin:0">{{ t("Nothing. Every document is on file.") }}</p>{% endif %}
+<div class="two">
+<div><h3>{{ t("What is missing") }}</h3>
+{% if rep.missing %}<ul class="open">{% for o in rep.missing %}<li><b>{{ t(o.label) }}</b><span>{{ t(o.who) }}{% if o.when %} · {{ t(o.when) }}{% endif %}</span></li>{% endfor %}</ul>
+{% if rep.missing_more %}<p class="note">+ <bdi class="num">{{ rep.missing_more }}</bdi> {{ t("more in Annex D") }}</p>{% endif %}
+{% elif rep.against %}<ul class="open"><li><span>{{ t("No document changes this result.") }}</span></li></ul>
+{% else %}<ul class="open"><li><span>{{ t("Nothing. Every document is on file.") }}</span></li></ul>{% endif %}</div>
+<div><h3>{{ t("Next steps for the bank") }}</h3>
+<ol class="steps">{% for s in rep.next %}<li>{{ t(s) }}</li>{% endfor %}</ol></div>
+</div>
 
-<h3>{{ t("Next steps for the bank") }}</h3>
-<ol class="steps">{% for s in rep.next %}<li>{{ t(s) }}</li>{% endfor %}</ol>
+<div class="sign">
+<div><small>{{ t("Prepared by") }}</small><b>Verdit</b> · <bdi class="num">{{ today|nice }}</bdi></div>
+<div><small>{{ t("Evidence verified by the loan officer") }}</small><b>{{ t("Done") if state.status in ('verified', 'confirmed') else t("Not yet") }}</b></div>
+<div><small>{{ t("Second sign-off") }}</small><b>{{ t("Done") if state.status == 'confirmed' else t("Not yet") }}</b></div>
+</div>
 
-<p class="foot">{{ t("Prepared by Verdit from the borrower's declaration and the supplier's records. The bank verifies the evidence and owns the classification. This is not a credit assessment.") }} <span class="ref">JNGT FAQs 1.6, p.2; 3.3, p.7</span></p>
+<p class="foot">{{ t("An activity is taxonomy-aligned only when all three conditions are met.") }} {{ t("Prepared by Verdit from the borrower's declaration and the supplier's records. The bank verifies the evidence and owns the classification. This is not a credit assessment.") }}<br>{{ t("Basis") }}: <bdi dir="ltr">JNGT (Jan 2026) Glossary p.ix; JNGT FAQs 1.4, 1.6 (p.2), 3.3 (p.7); CBJ Regulations No.(1)/2026, Annex 2, Template (3).</bdi> {{ t("Clause by clause references are in Annexes A to C and G.") }}</p>
 
 {# ---------- Annex A ---------- #}
 <section class="annex" id="annex-1"><h2><span class="al">{{ t("Annex") }} A</span>{{ t("Substantial contribution") }}</h2>

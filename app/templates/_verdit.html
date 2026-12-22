@@ -1,7 +1,7 @@
 {# Verdit leaf tick, option 1 (amber to green): short leaf amber, long leaf green. Drawn from the brand kit sheet of 21 Dec 2026. #}
-{% macro verdit(h=30, word=True, ar=False) -%}
+{% macro verdit(h=30, word=True, ar=False, ink='#0E1512') -%}
 <span class="verdit" style="display:inline-flex;align-items:center;gap:{{ (h * 0.22)|round|int }}px">
 <svg width="{{ h }}" height="{{ h }}" viewBox="0 0 100 100" aria-hidden="true"><path d="M36 94C30 74 17 60 2 54C6 74 18 88 36 94Z" fill="#F5A524"/><path d="M36 94C44 54 66 22 96 4C93 42 72 76 36 94Z" fill="#12B76A"/></svg>
-{% if word %}<span style="display:inline-flex;flex-direction:column;line-height:1"><b style="font-size:{{ (h * 0.9)|round|int }}px;font-weight:800;letter-spacing:-.5px;color:#0F1626">verdit</b>{% if ar %}<small style="font-size:{{ (h * 0.38)|round|int }}px;color:#5b6078;margin-top:2px" lang="ar">فيرديت</small>{% endif %}</span>{% endif %}
+{% if word %}<span style="display:inline-flex;flex-direction:column;line-height:1"><b style="font-size:{{ (h * 0.9)|round|int }}px;font-weight:800;letter-spacing:-.5px;color:{{ ink }}">verdit</b>{% if ar %}<small style="font-size:{{ (h * 0.38)|round|int }}px;color:#5b6078;margin-top:2px" lang="ar">فيرديت</small>{% endif %}</span>{% endif %}
 </span>
 {%- endmacro %}

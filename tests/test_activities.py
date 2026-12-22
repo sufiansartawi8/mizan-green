@@ -97,7 +97,7 @@ def test_arabic_ui(tmp_path, monkeypatch):
     with TestClient(app) as c:
         c.cookies.set("lang", "ar")
         r = c.get("/")
-        assert 'dir="rtl"' in r.text and "إشارة" in r.text
+        assert 'dir="rtl"' in r.text and "فيرديت" in r.text      # brand renamed to Verdit, 22 Dec 2026
         assert c.get("/start").status_code == 200
         assert c.get("/screen/energy.solar_pv").status_code == 200
         assert c.get("/loan/1").status_code == 200

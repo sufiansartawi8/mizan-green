@@ -118,7 +118,7 @@ def build(loan: LoanRequest, res: ScreeningResult, act: Activity | None, state=N
     reasons = _reasons(trio, green, dnsh, mss, depth, site, measures, hz)
     nxt = _next_steps(against, waiting, depth, measures, confirmed, res, state)
     return {
-        "reasons": reasons, "next": nxt, "register": register, "missing": owed[:4], "missing_more": max(0, len(owed) - 4),
+        "reasons": reasons, "next": nxt, "register": register, "missing": owed[:3], "missing_more": max(0, len(owed) - 3),
         "three": trio, "sc_ref": sc_ref(act), "green": green, "dnsh": dnsh, "mss": mss, "counts": [c for c in counts if c[1]], "lines": len(every),
         "outstanding": out_all, "waiting": waiting, "simple": simple,
         "borrower_owes": sum(1 for o in waiting if o["who"] == "Borrower"),

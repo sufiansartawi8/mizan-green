@@ -1,42 +1,61 @@
 {% extends "base.html" %}
-{% block mainclass %}wide{% endblock %}
+{% from "_verdit.html" import verdit %}
+{% from "_icons.html" import icon %}
+{% block mainclass %}wide vhome{% endblock %}
 {% block body %}
-<section class="heropanel home2"><div class="herotext">
+<section class="vhero"><div class="vhero-in">
+<div class="vhero-t">
 <p class="eyebrow">{{ t("Green loans in Jordan") }}</p>
 <h1>{{ t("Does your project qualify for a green loan?") }}</h1>
-<p>{{ t("Get a quotation from your supplier, confirm once, and your bank receives a ready screening package. No account needed.") }}</p>
-<div class="herocta"><a class="btn light go" href="/apply">{{ t("Start a project") }}</a><a class="btn outline" href="/track">{{ t("Track a project") }}</a></div>
+<p class="lead">{{ t("Get a quotation from your supplier, confirm once, and your bank receives a ready screening package. No account needed.") }}</p>
+<div class="herocta"><a class="btn pri go" href="/apply">{{ t("Start a project") }}</a><a class="btn ghost" href="/track">{{ t("Track a project") }}</a></div>
 <p class="herofine">{{ t("Free · about 5 minutes · in English and Arabic") }}</p>
 </div>
-<div class="heromock" aria-hidden="true"><div class="phone">
-<div class="pbar"><span></span></div>
-<p class="pk">{{ t("Your result") }}</p>
-<div class="presult"><img src="/static/icons/check_mark_button.png" alt=""><div><b>{{ t("Green") }}</b><small>{{ t("Rooftop solar, 10 kWp") }}</small></div></div>
-<ul class="pchecks"><li><i class="ok"></i>{{ t("Substantial contribution") }}</li><li><i class="ok"></i>{{ t("Do No Significant Harm (DNSH)") }}</li><li><i class="ok"></i>{{ t("Documents ready for your bank") }}</li></ul>
-<div class="pbtn">{{ t("Send to my bank") }}</div>
+<div class="vprev" aria-hidden="true"><div class="vsheet">
+<div class="vs-h">{{ verdit(18) }}<span>{{ t("Green Loan Compliance Summary") }}</span></div>
+<p class="vs-k">{{ t("JNGT classification of the financed activity") }}</p>
+<p class="vs-v">{{ t("Taxonomy-aligned (Green), subject to conditions") }}</p>
+<div class="vs-scale"><i></i><i></i><i class="on"></i></div>
+<ul>
+<li><span>{{ t("Substantial contribution") }}</span><b class="w">{{ t("Pending") }}</b></li>
+<li><span>{{ t("Do No Significant Harm (DNSH)") }}</span><b>{{ t("Met") }}</b></li>
+<li><span>{{ t("Minimum Social Safeguards (MSS)") }}</span><b>{{ t("Met") }}</b></li>
+</ul>
+<div class="vs-f"><div><small>{{ t("Criteria met") }}</small><b>9 <span>{{ t("of") }} 11</span></b></div><div><small>{{ t("Documents on file") }}</small><b>5 <span>{{ t("of") }} 7</span></b></div></div>
 </div></div>
+</div>
+<div class="vbasis"><span>{{ t("Built on") }}</span><b>{{ t("Jordan National Green Taxonomy, January 2026") }}</b><b>{{ t("CBJ Regulations No.(1)/2026, Annex 2, Template (3)") }}</b><b>{{ t("JNGT official FAQs") }}</b></div>
 </section>
 
-<section class="homelines" aria-label="{{ t("What you can finance") }}">
-<a href="/apply?activity=transport.passenger_vehicles" class="hline"><img src="/static/icons/automobile.png" alt=""><span class="ht"><b>{{ t("Electric car") }}</b><small>{{ t("Available now") }}</small></span></a>
-<a href="/apply?activity=energy.solar_pv" class="hline"><img src="/static/icons/sun.png" alt=""><span class="ht"><b>{{ t("Solar panels") }}</b><small>{{ t("Available now") }}</small></span></a>
-<a href="/apply?activity=construction.ee_equipment" class="hline"><img src="/static/icons/light_bulb.png" alt=""><span class="ht"><b>{{ t("Energy-saving equipment") }}</b><small>{{ t("Draft, not yet offered") }}</small></span></a>
-<a href="/apply?activity=transport.road_freight" class="hline"><img src="/static/icons/delivery_truck.png" alt=""><span class="ht"><b>{{ t("Trucks and fleets") }}</b><small>{{ t("For businesses · draft") }}</small></span></a>
-</section>
+<section class="vsec" aria-labelledby="h-fin">
+<div class="vsec-h"><h2 id="h-fin">{{ t("What you can finance") }}</h2><p>{{ t("Four loan types today. More JNGT activities follow.") }}</p></div>
+<div class="vlines">
+<a href="/apply?activity=transport.passenger_vehicles" class="vline">{{ icon("car") }}<b>{{ t("Electric car") }}</b><small class="live">{{ t("Available now") }}</small></a>
+<a href="/apply?activity=energy.solar_pv" class="vline">{{ icon("sun") }}<b>{{ t("Solar panels") }}</b><small class="live">{{ t("Available now") }}</small></a>
+<a href="/apply?activity=construction.ee_equipment" class="vline">{{ icon("zap") }}<b>{{ t("Energy-saving equipment") }}</b><small>{{ t("Draft, not yet offered") }}</small></a>
+<a href="/apply?activity=transport.road_freight" class="vline">{{ icon("truck") }}<b>{{ t("Trucks and fleets") }}</b><small>{{ t("For businesses · draft") }}</small></a>
+</div></section>
 
-<section class="homehow">
-<h2>{{ t("How it works") }}</h2>
-<ol>
-<li><img src="/static/icons/clipboard.png" alt=""><b>{{ t("Answer a few questions") }}</b><span>{{ t("One question per screen. Pick a registered supplier and most technical questions are answered for you.") }}</span></li>
-<li><img src="/static/icons/page_facing_up.png" alt=""><b>{{ t("Upload the quotation") }}</b><span>{{ t("A phone photo is enough. Drop a pin on the map and we check climate, nature and heritage maps for you.") }}</span></li>
-<li><img src="/static/icons/bank.png" alt=""><b>{{ t("Send to your bank") }}</b><span>{{ t("Compare green loan offers and send the screening package to one bank. Follow it with a code.") }}</span></li>
-</ol>
-</section>
+<section class="vsec" aria-labelledby="h-how">
+<div class="vsec-h"><h2 id="h-how">{{ t("How it works") }}</h2></div>
+<ol class="vsteps">
+<li><b>{{ t("Answer a few questions") }}</b><span>{{ t("One question per screen. Pick a registered supplier and most technical questions are answered for you.") }}</span></li>
+<li><b>{{ t("Upload the quotation") }}</b><span>{{ t("A phone photo is enough. Drop a pin on the map and we check climate, nature and heritage maps for you.") }}</span></li>
+<li><b>{{ t("Send to your bank") }}</b><span>{{ t("Compare green loan offers and send the screening package to one bank. Follow it with a code.") }}</span></li>
+</ol></section>
 
-<section class="hometrust">
-<div><img src="/static/icons/balance_scale.png" alt=""><b>{{ t("Built on the national rules") }}</b><span>{{ t("Every answer is checked against the Jordan National Green Taxonomy, with the page cited.") }}</span></div>
-<div><img src="/static/icons/handshake.png" alt=""><b>{{ t("Your bank decides") }}</b><span>{{ t("We prepare the package. Your bank checks the documents and makes the credit decision.") }}</span></div>
-<div><img src="/static/icons/seedling.png" alt=""><b>{{ t("Free for borrowers") }}</b><span>{{ t("No account and no fee. Your data goes only to the bank you choose.") }}</span></div>
+<section class="vsec vwho" aria-labelledby="h-who">
+<div class="vsec-h"><h2 id="h-who">{{ t("One file, three sides") }}</h2></div>
+<div class="vwho-g">
+<a href="/apply">{{ icon("user") }}<b>{{ t("Borrowers") }}</b><span>{{ t("Check your project and send one ready file to your bank.") }}</span><em>{{ t("Start a project") }}</em></a>
+<a href="/suppliers">{{ icon("store") }}<b>{{ t("Suppliers") }}</b><span>{{ t("Register your products once. Your customers' technical answers are filled in for them.") }}</span><em>{{ t("Suppliers") }}</em></a>
+<a href="/dashboard">{{ icon("bank") }}<b>{{ t("Banks") }}</b><span>{{ t("Receive screened loans, verify the evidence and fill the CBJ green finance report.") }}</span><em>{{ t("Open the bank desk") }}</em></a>
+</div></section>
+
+<section class="vtrust">
+<div>{{ icon("scale") }}<b>{{ t("Built on the national rules") }}</b><span>{{ t("Every answer is checked against the Jordan National Green Taxonomy, with the page cited.") }}</span></div>
+<div>{{ icon("bank") }}<b>{{ t("Your bank decides") }}</b><span>{{ t("We prepare the package. Your bank checks the documents and makes the credit decision.") }}</span></div>
+<div>{{ icon("shield") }}<b>{{ t("Free for borrowers") }}</b><span>{{ t("No account and no fee. Your data goes only to the bank you choose.") }}</span></div>
 </section>
 <p class="help">{{ t("Every bank, supplier and borrower shown is fictional and all data is example data.") }}</p>
 {% endblock %}
