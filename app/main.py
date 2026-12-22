@@ -477,6 +477,8 @@ def impact(loan: LoanRequest) -> dict:
             lo = km * (base - float(ev["high"]) * float(GRID_EF) * 1000) / 1e6
             hi = km * (base - float(ev["low"]) * float(GRID_EF) * 1000) / 1e6
             return {"car": True, "km": km, "tco2e": round((lo + hi) / 2, 1), "tco2e_lo": round(lo, 1), "tco2e_hi": round(hi, 1),
+                    "litres": round(km * float(_PARAMS["car_baseline_l_per_100km"]["value"]) / 100),
+                    "charge_lo": round(km * float(ev["low"])), "charge_hi": round(km * float(ev["high"])),
                     "base_g": round(base), "ev_lo": ev["low"] * 100, "ev_hi": ev["high"] * 100, "ef": float(GRID_EF), "ef_source": GRID_EF_SOURCE,
                     "sources": [_PARAMS["car_baseline_kwh_per_km"]["source_ref"], _PARAMS["petrol_co2_g_per_mj"]["source_ref"], ev["source_ref"]]}
         except (TypeError, ValueError):
@@ -486,6 +488,14 @@ def impact(loan: LoanRequest) -> dict:
     if not kwh and a.get("baseline_kwh") and a.get("energy_reduction_pct"):
         kwh = float(a["baseline_kwh"]) * float(a["energy_reduction_pct"]) / 100
         basis = "Baseline use x the reduction on the energy assessment"
+    if not kwh and a.get("power_before_kw") and a.get("power_after_kw") and a.get("hours_per_year"):
+        try:
+            cut = float(a["power_before_kw"]) - float(a["power_after_kw"])
+            if cut > 0:
+                kwh = cut * float(a["hours_per_year"])
+                basis = f"Estimate: {cut:g} kW less power x {float(a['hours_per_year']):,.0f} hours a year, as stated by the borrower"
+        except (TypeError, ValueError):
+            kwh = None
     kwp = a.get("capacity_kwp")
     if not kwh and kwp not in (None, ""):
         try:
@@ -496,7 +506,7 @@ def impact(loan: LoanRequest) -> dict:
     if not kwh:
         return {}
     out = {"kwh": float(kwh), "basis": basis}
-    if basis.startswith("Estimate"):
+    if basis.startswith("Estimate") and "kWp" in basis:
         out["yield_source"] = PV_YIELD["source_ref"]
     try:
         if kwp not in (None, "") and basis == "From the quotation" and a.get("annual_generation_kwh"):

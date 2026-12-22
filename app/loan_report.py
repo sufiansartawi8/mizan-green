@@ -243,6 +243,12 @@ def _reasons(trio, green, dnsh, mss, depth, site, measures, hz) -> list[str]:
 def _next_steps(against, waiting, depth, measures, confirmed, res, state) -> list[str]:
     """At most three actions for the bank, most urgent first."""
     steps = []
+    if against and res.verdict.value == "amber":
+        steps.append("Do not report this facility as green: it is a transition (Amber) activity.")
+        if any(o["who"] != "Bank" for o in waiting):
+            steps.append("Collect the missing items listed above if the bank records transition lending.")
+        steps.append("Tell the borrower which change would make it Green (Annex A).")
+        return steps
     if against:
         steps.append("Do not report this facility as green. The condition not met is shown above.")
         steps.append("Tell the borrower which change would make it aligned, if any (Annex A).")

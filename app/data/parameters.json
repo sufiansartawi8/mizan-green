@@ -39,5 +39,13 @@
    "status": "draft",
    "note": "Unit as printed looks like a typo; verify."
   }
+ },
+ "car_baseline_l_per_100km": {
+  "value": 6.9,
+  "source_ref": "GFEI, Trends in the Global Vehicle Fleet 2023, s.2.2 p.8: new light-duty vehicles sold in 2022 averaged 6.9 Lge/100 km (0.64 kWh/km), world",
+  "verification": {
+   "status": "draft",
+   "note": "Litres of gasoline equivalent; world average, not Jordan."
+  }
  }
 }
