@@ -928,3 +928,7 @@ header.vd nav{overflow:visible}
 @media(max-width:999px){.sidewho{flex:1 0 100%;order:4;grid-template-columns:auto auto 1fr auto;align-items:baseline;gap:8px;margin-top:6px;padding-top:8px}.sidewho a{margin:0}}
 .dashfind{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 16px}.dashfind input[type=search]{flex:1 1 280px;max-width:420px;margin:0}.dashfind .btn{margin:0}
 .dashgo{display:flex;flex-wrap:wrap;gap:6px;margin-inline-start:auto}.dashgo a{padding:7px 12px;border:1px solid var(--line);border-radius:8px;background:#fff;font-size:13.5px;font-weight:600;text-decoration:none;color:var(--ink)}.dashgo a:hover{border-color:#12B76A}
+
+/* v21: borrower result block without a score */
+.heroresult{display:grid;align-content:center;gap:6px;min-width:190px;padding:22px 20px}.heroresult b{font-size:30px;font-family:Fraunces,Georgia,serif;font-weight:600;color:#12B76A}.heroresult.bad b{color:#F5A524}
+html[dir=rtl] .heroresult b{font-family:inherit;font-weight:800}
