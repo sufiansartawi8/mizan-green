@@ -1,18 +1,43 @@
 {
-  "grid_ef_kg_per_kwh": {
-    "value": 0.537,
-    "unit": "kgCO2e/kWh",
-    "source_ref": "Jordan First Biennial Transparency Report, p.13, citing 4th National Communication (2023). Factor type (operating/combined margin) and year: Not found.",
-    "verification": {
-      "status": "draft"
-    }
-  },
-  "pv_yield_kwh_per_kwp_year": {
-    "value": 1942,
-    "unit": "kWh per kWp a year",
-    "source_ref": "Jordan average practical PV potential (PVOUT) 5.32 kWh/kWp a day x 365 = 1,942. Al-Salaymeh, Ficarella et al., 'Solar energy resources in Jordan', AIMS Energy 14(3), 2026, p.530 (Global Solar Atlas data). Country average, not the site.",
-    "verification": {
-      "status": "draft"
-    }
+ "grid_ef_kg_per_kwh": {
+  "value": 0.537,
+  "unit": "kgCO2e/kWh",
+  "source_ref": "Jordan First Biennial Transparency Report, p.13, citing 4th National Communication (2023). Factor type (operating/combined margin) and year: Not found.",
+  "verification": {
+   "status": "draft"
   }
+ },
+ "pv_yield_kwh_per_kwp_year": {
+  "value": 1942,
+  "unit": "kWh per kWp a year",
+  "source_ref": "Jordan average practical PV potential (PVOUT) 5.32 kWh/kWp a day x 365 = 1,942. Al-Salaymeh, Ficarella et al., 'Solar energy resources in Jordan', AIMS Energy 14(3), 2026, p.530 (Global Solar Atlas data). Country average, not the site.",
+  "verification": {
+   "status": "draft"
+  }
+ },
+ "car_baseline_kwh_per_km": {
+  "value": 0.64,
+  "source_ref": "GFEI, Trends in the Global Vehicle Fleet 2023, s.2.2 p.8: new light-duty vehicles sold in 2022 averaged 6.9 Lge/100 km (0.64 kWh/km), world",
+  "verification": {
+   "status": "draft",
+   "note": "World average, not Jordan. Jordan fleet average: Not found."
+  }
+ },
+ "petrol_co2_g_per_mj": {
+  "value": 69.3,
+  "source_ref": "IPCC 2006 Guidelines, Vol.2 Ch.3, Table 3.2.1: motor gasoline default 69,300 kg CO2/TJ",
+  "verification": {
+   "status": "draft",
+   "note": "Quoted from memory of the table; verify against the PDF."
+  }
+ },
+ "bev_kwh_per_km": {
+  "low": 0.14,
+  "high": 0.2,
+  "source_ref": "GFEI, Trends in the Global Vehicle Fleet 2023, p.27: small battery electric cars 14-15, large electric SUVs 18-20 (printed as Wh/km; read as kWh/100 km)",
+  "verification": {
+   "status": "draft",
+   "note": "Unit as printed looks like a typo; verify."
+  }
+ }
 }
