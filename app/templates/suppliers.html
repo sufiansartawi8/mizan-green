@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}{{ t("Registered suppliers") }} · {{ t(BRAND) }}{% endblock %}
+{% block mainclass %}wide{% endblock %}
 {% block body %}
 {% set LT = {"transport.passenger_vehicles": "Electric cars", "energy.solar_pv": "Solar PV", "construction.ee_equipment": "Energy-saving equipment", "transport.road_freight": "Trucks and fleets"} %}
 <div class="pagehead"><div><h1>{{ t("Registered suppliers") }}</h1>

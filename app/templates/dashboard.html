@@ -1,16 +1,17 @@
 {% extends "base.html" %}
 {% block title %}{{ t("Dashboard") }} · {{ bname(staff_bank) }}{% endblock %}
+{% from "_icons.html" import icon %}
 {% block body %}
 <div class="pagehead"><div><h1>{{ t("Green lending dashboard") }}</h1><p class="mute" style="margin:2px 0 0">{{ t("Figures as of") }} <span>{{ f.period_end|nice }}</span> {{ t("period end") }}</p></div>
 <div class="acts">{% if can("report") %}<a class="btn" href="/report/template3.xlsx">{{ t("Download Template 3") }}</a>{% else %}<a class="btn alt" href="/report">{{ t("CBJ report") }}</a>{% endif %}</div></div>
 
 <div class="stats">
-{% if mode == 'api' %}<a class="stat" href="/officer"><img class="sico" src="/static/icons/clipboard.png" alt=""><small>{{ t("Loans to verify") }}</small><div class="big">{{ stage.verify }}</div><span>{{ t("{n} loans on file").replace("{n}", rows|length|string) }}</span></a>
-{% else %}<a class="stat" href="/officer"><img class="sico" src="/static/icons/clipboard.png" alt=""><small>{{ t("Open tickets") }}</small><div class="big">{{ kpi.open }}</div><span>{{ t("{a} new, {b} missing documents").replace("{a}", counts.new|string).replace("{b}", counts.docs_missing|string) }}</span></a>{% endif %}
-<div class="stat"><img class="sico" src="/static/icons/money_bag.png" alt=""><small>{{ t("Green loans confirmed") if mode == 'api' else t("Green loans approved") }}</small><div class="big">{{ "{:,.0f}".format(kpi.green_jod) }}</div><span>{{ t("JD") }} · {{ t("{n} confirmed files").replace("{n}", kpi.confirmed_n|string) }}{% if kpi.wait_signoff %} · <a href="/officer?status=signoff">{{ t("{n} awaiting sign-off").replace("{n}", kpi.wait_signoff|string) }}</a>{% endif %}</span></div>
-{% if not mvp %}<div class="stat"><img class="sico" src="/static/icons/seedling.png" alt=""><small>{{ t("CO₂ avoided") }}</small><div class="big">{{ "{:,.0f}".format(kpi.tco2) }}</div><span>{{ t("tCO₂e per year, draft grid factor") }}</span></div>
-<div class="stat"><img class="sico" src="/static/icons/high_voltage.png" alt=""><small>{{ t("Clean energy") }}</small><div class="big">{{ "{:,.0f}".format(kpi.mwh) }}</div><span>{{ t("MWh per year") }}</span></div>
-{% endif %}<a class="stat" href="/report"><img class="sico" src="/static/icons/bar_chart.png" alt=""><small>{{ t("CBJ Template 3, cell B5") }}</small><div class="big">{{ "{:,.1f}".format(kpi.t3) }}</div><span>{{ t("thousand JD") }}</span></a>
+{% if mode == 'api' %}<a class="stat" href="/officer"><span class="sico">{{ icon("clipboard", 22) }}</span><small>{{ t("Loans to verify") }}</small><div class="big">{{ stage.verify }}</div><span>{{ t("{n} loans on file").replace("{n}", rows|length|string) }}</span></a>
+{% else %}<a class="stat" href="/officer"><span class="sico">{{ icon("clipboard", 22) }}</span><small>{{ t("Open tickets") }}</small><div class="big">{{ kpi.open }}</div><span>{{ t("{a} new, {b} missing documents").replace("{a}", counts.new|string).replace("{b}", counts.docs_missing|string) }}</span></a>{% endif %}
+<div class="stat"><span class="sico">{{ icon("coins", 22) }}</span><small>{{ t("Green loans confirmed") if mode == 'api' else t("Green loans approved") }}</small><div class="big">{{ "{:,.0f}".format(kpi.green_jod) }}</div><span>{{ t("JD") }} · {{ t("{n} confirmed files").replace("{n}", kpi.confirmed_n|string) }}{% if kpi.wait_signoff %} · <a href="/officer?status=signoff">{{ t("{n} awaiting sign-off").replace("{n}", kpi.wait_signoff|string) }}</a>{% endif %}</span></div>
+{% if not mvp %}<div class="stat"><span class="sico">{{ icon("leaf", 22) }}</span><small>{{ t("CO₂ avoided") }}</small><div class="big">{{ "{:,.0f}".format(kpi.tco2) }}</div><span>{{ t("tCO₂e per year, draft grid factor") }}</span></div>
+<div class="stat"><span class="sico">{{ icon("zap", 22) }}</span><small>{{ t("Clean energy") }}</small><div class="big">{{ "{:,.0f}".format(kpi.mwh) }}</div><span>{{ t("MWh per year") }}</span></div>
+{% endif %}<a class="stat" href="/report"><span class="sico">{{ icon("chart", 22) }}</span><small>{{ t("CBJ Template 3, cell B5") }}</small><div class="big">{{ "{:,.1f}".format(kpi.t3) }}</div><span>{{ t("thousand JD") }}</span></a>
 </div>
 
 <div class="grid21">
