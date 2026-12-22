@@ -31,6 +31,7 @@ DOCS: dict[str, tuple[str, str]] = {
     "sensitive_area": ("Borrower declaration: site, climate risk and environmental compliance", BORROWER),
     "climate_risk_screen": ("Borrower declaration: site, climate risk and environmental compliance", BORROWER),
     "env_compliance": ("Borrower declaration: site, climate risk and environmental compliance", BORROWER),
+    "no_fossil_lock_in": ("Borrower declaration: site, climate risk and environmental compliance", BORROWER),
     "mss_ok": ("Bank's existing KYC / E&S due-diligence record", BANK),
     # vehicles
     "vehicle_category": ("Dealer quotation or pro-forma invoice: model, powertrain, new", THIRD),
@@ -112,7 +113,7 @@ def documents(act: Activity | None, res: ScreeningResult, checked: dict[str, boo
         if r.passed is False:      # failed on the borrower's own answers: no document fixes it
             continue
         f = r.field or fields.get(r.criterion_id)
-        label, src = DOCS.get(f, (f"Evidence for: {r.description[:80]}", BORROWER))
+        label, src = DOCS.get(f, (f"Evidence for: {r.description.split('. ')[0].split(':')[-1].strip()[:140]}", BORROWER))
         k = doc_key(label)
         d = out.setdefault(k, DocItem(k, label, src, [], bool(checked.get(k)), "C"))
         d.criteria.append(r.criterion_id)

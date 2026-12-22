@@ -382,3 +382,4 @@ PATTERNS.append((re.compile(r"^Estimate: ([\d.]+) kW less power x ([\d,]+) hours
 AR["A quotation with model numbers. The supplier's documents are on file."] = "عرض سعر يتضمن أرقام الموديلات. مستندات المورّد محفوظة في الملف."
 AR.update({"Result so far": "النتيجة حتى الآن", "Your bank confirms it.": "البنك هو من يؤكدها.", "Not green": "غير أخضر", "Not covered": "غير مشمول"})
 AR.update({"Get your result": "احصل على نتيجتك", "Three answers: is it green, does it avoid harm, are labour rules respected.": "ثلاث إجابات: هل هو أخضر، هل يتجنب الضرر، وهل تُحترم قواعد العمل."})
+AR["Energy-Saving Equipment Loan"] = "قرض المعدات الموفّرة للطاقة"
