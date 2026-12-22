@@ -78,7 +78,7 @@ def test_trucks_line_is_draft_business_only_and_its_ready_case_is_green(tmp_path
         loan, res, _ = ready_case("fleet")
         assert loan.borrower_type.value == "sme" and res.verdict.value == "green"
         page = c.get(f"/loan/{loan.id}/report").text
-        assert "Qafila Electric Trucks" in page and "Vehicle loans: the location findings are information only" in page
+        assert "Qafila Electric Trucks" in page and "Information only for a vehicle loan" in page
 
 
 def test_factory_rooftop_solar_case_is_an_sme_green_with_no_eia_application(tmp_path, monkeypatch):
