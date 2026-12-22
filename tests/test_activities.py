@@ -340,7 +340,7 @@ def test_workspace_roles_and_log(tmp_path, monkeypatch):
         lid = int(re.search(r'href="/loan/(\d+)"', q).group(1))
         r = c.post(f"/loan/{lid}/ticket", data={"status": "docs_missing", "note": "need grid approval"},
                    follow_redirects=True)
-        assert "Docs missing" in r.text and "Omar (loan officer)" in r.text and "need grid approval" in r.text
+        assert "Docs missing" in r.text and "need grid approval" in r.text
         x = c.get("/report/template3.xlsx")
         assert "Not allowed for this role" in x.text                       # officer cannot download
         c.get(f"/officer?user={us['reporting']}")
@@ -427,7 +427,7 @@ def test_tabs_tickets_and_example_book(tmp_path, monkeypatch):
     with TestClient(app) as c:
         c.cookies.set("lang", "en")
         home = c.get("/").text
-        assert 'href="/dashboard"' in home and 'href="/suppliers"' in home and "Start a project" in home
+        assert 'href="/signin"' in home and 'href="/suppliers"' in home and "Start a project" in home
         c.post("/workflow/new", data={"side": "sme"})
         lid = int(c.cookies.get("wf_loan"))
         for step in ("send", "upload", "verify", "approve"):

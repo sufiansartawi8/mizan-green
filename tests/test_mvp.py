@@ -12,7 +12,7 @@ def test_mvp_hides_extras_and_keeps_the_main_path(tmp_path, monkeypatch):
     with TestClient(app) as c:
         home = c.get("/").text
         assert 'href="/apply"' in home and 'href="/track"' in home and "Start a project" in home and "Track a project" in home
-        assert "How it works for banks" not in home and 'href="/dashboard"' in home      # home is for users; banks use the top tab
+        assert "How it works for banks" not in home and 'href="/signin"' in home      # home is for users; banks use the top tab
         files = {l.bank_ref: l.id for l, _, _ in db.all_files()}
         page = c.get(f"/loan/{files['DEMO-01']}").text
         assert "Substantial contribution" in page and "Do No Significant Harm (DNSH)" in page and "Documents" in page

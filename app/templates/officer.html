@@ -31,5 +31,6 @@
 const q = document.getElementById('q');
 if (q) q.addEventListener('input', () => { const v = q.value.trim().toLowerCase();
   document.querySelectorAll('table.rows tr').forEach(tr => { if (tr.closest('thead')) return; tr.hidden = !!v && !tr.textContent.toLowerCase().includes(v); }); });
+const q0 = new URLSearchParams(location.search).get('q'); if (q && q0) { q.value = q0; q.dispatchEvent(new Event('input')); }
 </script>
 {% endblock %}
