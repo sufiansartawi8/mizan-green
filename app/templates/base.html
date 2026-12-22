@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="{{ bank.colour if bank else '#14173d' }}">
+<meta name="theme-color" content="{{ bank.colour if bank else '#0B1411' }}">
 <title>{% block title %}{{ t(BRAND) }}{% endblock %}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -12,14 +12,14 @@
 </head>
 <body>
 {% set path = request.url.path %}
-<header><div class="hd">
+<header class="{{ 'bk' if bank else 'vd' }}"><div class="hd">
 {% if bank %}{% from "_logo.html" import logo %}
 <a class="brand" href="/b/{{ bank.slug }}">{{ logo(bank, 30) }}<span class="pn">{{ bname(bank) }}</span><span class="fict">{{ t("FICTIONAL") }}</span></a>
 <nav><a class="lang" href="/lang/{{ 'en' if lang=='ar' else 'ar' }}" lang="{{ 'en' if lang=='ar' else 'ar' }}">{{ "English" if lang=='ar' else "العربية" }}</a></nav>
 {% else %}
-<a class="brand" href="/"><svg class="mark" width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M13 4v18M8 22h10M4 8h18"/><path d="M4 8l-2.5 7h5zM22 8l-2.5 7h5z" stroke-linejoin="round"/></svg><span class="pn">{{ t(BRAND) }}</span></a>
+{% from "_verdit.html" import verdit %}<a class="brand" href="/" aria-label="Verdit">{{ verdit(24, True, False, "#fff") }}</a>
 {% set on_users = path.startswith('/users') or path.startswith('/apply') or path.startswith('/track') or path.startswith('/my') or path == '/workflow/sme' %}
-<nav><a href="/" class="{{ 'on' if on_users or path == '/' }}">{{ t("Users") }}</a><a href="/suppliers" class="{{ 'on' if path.startswith('/suppliers') }}">{{ t("Suppliers") }}</a><a href="/dashboard" class="{{ 'on' if staff_bank or path == '/workflow/bank' }}">{{ t("Banks") }}</a>
+<nav><a href="/" class="{{ 'on' if on_users or path == '/' }}">{{ t("Borrowers") }}</a><a href="/suppliers" class="{{ 'on' if path.startswith('/suppliers') }}">{{ t("Suppliers") }}</a><a href="/dashboard" class="{{ 'on' if staff_bank or path == '/workflow/bank' }}">{{ t("Banks") }}</a>
 <a class="lang" href="/lang/{{ 'en' if lang=='ar' else 'ar' }}" lang="{{ 'en' if lang=='ar' else 'ar' }}">{{ "English" if lang=='ar' else "العربية" }}</a></nav>
 {% endif %}
 </div></header>
@@ -46,6 +46,10 @@
 {{ self.body() }}
 </main>{% endif %}
 {% if bank %}<footer><span>{{ t("Green check by Ishara") }}</span><span>{{ t("Fictional bank for this demo. Not an offer of credit.") }}</span></footer>
-{% else %}<footer><span>{{ t(BRAND) }} · ECO Consult</span><span>{{ t("Example data and fictional banks. Rule wording follows the JNGT and the CBJ FAQs. Not a credit decision.") }}</span><a href="/rules">{{ t("Rule library") }}</a>{% if not mvp %}<a href="/portfolio">{{ t("Portfolio (later phase)") }}</a>{% endif %}</footer>{% endif %}
+{% else %}<footer class="vfoot noprint"><div class="vf">
+<div class="vfb">{{ verdit(22, True, False, "#fff") }}<p>{{ t("Green credit, made clear.") }}</p></div>
+<nav aria-label="{{ t('Verdit') }}"><a href="/apply">{{ t("Start a project") }}</a><a href="/track">{{ t("Track a project") }}</a><a href="/suppliers">{{ t("Suppliers") }}</a><a href="/dashboard">{{ t("Banks") }}</a><a href="/rules">{{ t("Rule library") }}</a>{% if not mvp %}<a href="/portfolio">{{ t("Portfolio (later phase)") }}</a>{% endif %}</nav>
+<p class="vfn">{{ t("Example data and fictional banks. Rule wording follows the JNGT and the CBJ FAQs. Not a credit decision.") }}</p>
+</div></footer>{% endif %}
 </body>
 </html>

@@ -12,7 +12,7 @@ AR.update({
     "Supplier, contractor or certifier": "المورد أو المقاول أو جهة إصدار الشهادات",
     "Category 4: conditions only, no application": "الفئة 4: الشروط فقط، دون تقديم طلب",
     "Solar PV below 1 MW is Category 4 in the 2020 tables (Table 4, item 19): the general environmental conditions apply and no application is made (Art.9). The 2024 tables list no Category 4 line for PV; if they apply, it is Category 3 (environmental approval). Ask the installer or the Ministry of Environment which one applies.":
-        "تُصنف محطات الطاقة الشمسية الكهروضوئية التي تقل قدرتها عن 1 ميجاوات ضمن الفئة 4 في جداول عام 2020 (الجدول 4، البند 19): حيث تنطبق الشروط البيئية العامة ولا يلزم تقديم طلب (المادة 9). ولا تتضمن جداول عام 2024 بندًا للفئة 4 فيما يتعلق بمحطات الطاقة الشمسية الكهروضوئية؛ وفي حال انطباقها، فإنها تندرج ضمن الفئة 3 (الموافقة البيئية). يرجى الاستفسار من المُركِّب أو وزارة البيئة عن الفئة التي تنطبق في هذه الحالة.",
+        "تُصنف محطات الطاقة الشمسية الكهروضوئية التي تقل قدرتها عن 1 ميغاواط ضمن الفئة 4 في جداول عام 2020 (الجدول 4، البند 19): حيث تنطبق الشروط البيئية العامة ولا يلزم تقديم طلب (المادة 9). ولا تتضمن جداول عام 2024 بندًا للفئة 4 فيما يتعلق بمحطات الطاقة الشمسية الكهروضوئية؛ وفي حال انطباقها، فإنها تندرج ضمن الفئة 3 (الموافقة البيئية). يرجى الاستفسار من المُركِّب أو وزارة البيئة عن الفئة التي تنطبق في هذه الحالة.",
     "The borrower applies; the supplier usually prepares the file": "يقدم المقترض الطلب؛ وعادةً ما يقوم المورد بإعداد الملف",
     "On file from supplier: bank to check against the record": "المستندات الموجودة لدى المورد: على البنك مطابقتها مع السجلات",
     "A car, van or motorbike": "سيارة أو شاحنة صغيرة أو دراجة نارية",
@@ -30,7 +30,7 @@ AR.update({
     "Based on the answers given.": "بناءً على الإجابات المقدمة.",
     "criteria still need evidence": "معايير لا تزال بحاجة إلى أدلة",
     "Fit a DC isolator that firefighters can reach. For a ground-mounted array, also clear the vegetation around it.":
-        "قم بتركيب قاطع تيار مستمر يمكن لرجال الإطفاء الوصول إليه. أما بالنسبة للمصفوفة المثبتة على الأرض، فقم أيضًا بإزالة النباتات المحيطة بها.",
+        "ركّب قاطع تيار مستمر يسهل وصول رجال الإطفاء إليه. وفي الأنظمة المثبّتة على الأرض، أزل النباتات المحيطة بها أيضًا.",
     "SME": "الشركات الصغيرة والمتوسطة",
     "Environmental category": "الفئة البيئية",
 })
@@ -61,7 +61,7 @@ AR.update({
     "Solar PV below 1 MW is Category 4 (Table 4, item 19): the general environmental conditions apply and no application is made (Art.9).":
         "تندرج محطات الطاقة الشمسية الكهروضوئية التي تقل قدرتها عن 1 ميغاواط ضمن الفئة 4 (الجدول 4، البند 19): تنطبق عليها الشروط البيئية العامة ولا يلزم تقديم طلب (المادة 9).",
     "The 2024 consolidated tables list no Category 4 line for solar PV. Read that way, a system below 1 MW would be Category 3 (environmental approval). This report applies the 1 MW rule above; the Ministry of Environment has the final word.":
-        "لا تتضمن الجداول الموحدة لعام 2024 أي بند من الفئة 4 خاص بالطاقة الشمسية الكهروضوئية. وبناءً على ذلك، فإن أي نظام تقل قدرته عن 1 ميجاوات سيُصنف ضمن الفئة 3 (الموافقة البيئية). ويطبق هذا التقرير القاعدة المذكورة أعلاه المتعلقة بـ 1 ميجاوات؛ وتكون الكلمة الفصل لوزارة البيئة.",
+        "لا تتضمن الجداول الموحدة لعام 2024 أي بند من الفئة 4 خاص بالطاقة الشمسية الكهروضوئية. وبناءً على ذلك، فإن أي نظام تقل قدرته عن 1 ميغاواط سيُصنف ضمن الفئة 3 (الموافقة البيئية). ويطبق هذا التقرير القاعدة المذكورة أعلاه المتعلقة بـ 1 ميغاواط؛ وتكون الكلمة الفصل لوزارة البيئة.",
 })
 PATTERNS.append((re.compile(r"^Estimate: ([\d.,]+) kWp x ([\d,]+) kWh per kWp a year \(Jordan average\)$"),
                  "التقدير: {0} كيلوواط ذروة × {1} كيلوواط ساعة لكل كيلوواط ذروة سنويًا (المتوسط في الأردن)"))
@@ -124,5 +124,43 @@ PATTERNS[:0] = [
     (re.compile(r"^(\d+) location findings?, (\d+) mitigation measures? to apply$"), "ملاحظات على الموقع: {0}، تدابير تخفيف مطلوبة: {1}"),
     (re.compile(r"^(\d+) location findings?$"), "ملاحظات على الموقع: {0}"),
     (re.compile(r"^(\d+) mitigation measures? to apply$"), "تدابير تخفيف مطلوبة: {0}"),
-    (re.compile(r"^(\d+) employees, (.+)$"), lambda m, lk: f"{m.group(1)} موظفًا، {lk(m.group(2)) or m.group(2)}"),
+    (re.compile(r"^(\d+) employees, (.+)$"), lambda m, lk: f"{m.group(1)} {'موظفين' if 3 <= int(m.group(1)) <= 10 else 'موظفًا'}، {lk(m.group(2)) or m.group(2)}"),
 ]
+
+# 22 Dec 2026: Verdit home and report page 1. Written as a translator would, in Jordanian banking register; a native reader still checks.
+AR.update({
+    "Verdit": "فيرديت",
+    "Green credit, made clear.": "التمويل الأخضر بكل وضوح.",
+    "Borrowers": "المقترضون",
+    "Built on": "يستند إلى",
+    "Jordan National Green Taxonomy, January 2026": "التصنيف الأخضر الوطني الأردني، كانون الثاني 2026",
+    "CBJ Regulations No.(1)/2026, Annex 2, Template (3)": "تعليمات البنك المركزي الأردني رقم (1)/2026، الملحق 2، النموذج (3)",
+    "JNGT official FAQs": "الأسئلة الشائعة الرسمية للتصنيف",
+    "What you can finance": "ما الذي يمكنك تمويله",
+    "Four loan types today. More JNGT activities follow.": "أربعة أنواع من القروض حاليًا، وستُضاف أنشطة أخرى من التصنيف.",
+    "One file, three sides": "ملف واحد وثلاثة أطراف",
+    "Check your project and send one ready file to your bank.": "تحقّق من مشروعك وأرسل ملفًا جاهزًا إلى بنكك.",
+    "Register your products once. Your customers' technical answers are filled in for them.": "سجّل منتجاتك مرة واحدة، فتُعبّأ الإجابات الفنية لعملائك تلقائيًا.",
+    "Receive screened loans, verify the evidence and fill the CBJ green finance report.": "استلم القروض بعد فحصها، وتحقّق من المستندات، وعبّئ تقرير التمويل الأخضر للبنك المركزي.",
+    "Open the bank desk": "افتح شاشة البنك",
+    "Criteria met": "المعايير المستوفاة",
+    "Documents on file": "المستندات في الملف",
+    "Mitigation measures": "تدابير التخفيف",
+    "of": "من",
+    "tCO2e a year": "طن مكافئ CO2 سنويًا",
+    "Not estimated": "غير مقدَّر",
+    "Not aligned": "غير متوافق",
+    "Transition": "انتقالي",
+    "Aligned": "متوافق",
+    "CBJ sector": "القطاع حسب البنك المركزي",
+    "Location": "الموقع",
+    "No document changes this result.": "لا يغيّر أي مستند هذه النتيجة.",
+    "Prepared by": "إعداد",
+    "Evidence verified by the loan officer": "تحقُّق موظف الائتمان من المستندات",
+    "Second sign-off": "الاعتماد الثاني",
+    "Done": "تم",
+    "Not yet": "لم يتم بعد",
+    "Basis": "الأساس",
+    "January 2026": "كانون الثاني 2026",
+    "Clause by clause references are in Annexes A to C and G.": "المراجع التفصيلية لكل بند واردة في الملاحق A إلى C والملحق G.",
+})
