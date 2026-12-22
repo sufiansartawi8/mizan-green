@@ -110,7 +110,7 @@
 {% for x in docs %}
 <form class="docrow" method="post" action="/my/{{ aid }}/docs" enctype="multipart/form-data">
 <div><b>{{ t(x.d.label) }}</b><br>
-{% set ds = doc_status(loan, res, x.d, ups) %}<span class="pill {{ STATUS_CSS[ds] }}">{{ t(ds) }}</span> <small>{% if ds == 'Confirmed' %}{{ t("Checked by a bank") }}{% elif x.ups %}{{ t("Received, waiting for the bank to check it") }}{% elif ds == 'Ready' %}{{ t("On file from your supplier") }}{% else %}{{ t("Expected later. You or your supplier can upload it.") }}{% endif %}{% for u in x.ups %} · <bdi class="file">{{ u.filename }}</bdi>{% endfor %}</small></div>
+{% set ds = doc_status(loan, res, x.d, ups) %}<span class="pill {{ STATUS_CSS[ds] }}">{{ t(ds) }}</span> <small>{% if ds == 'Confirmed' %}{{ t("Checked by a bank") }}{% elif x.ups %}{{ t("Received, waiting for the bank to check it") }}{% elif ds == 'Ready' and x.d.source == 'borrower' %}{{ t("Signed by you in the application") }}{% elif ds == 'Ready' %}{{ t("On file from your supplier") }}{% else %}{{ t("Expected later. You or your supplier can upload it.") }}{% endif %}{% for u in x.ups %} · <bdi class="file">{{ u.filename }}</bdi>{% endfor %}</small></div>
 {% if ds == 'Waiting' %}<div class="up"><input type="hidden" name="doc_key" value="{{ x.d.key }}">
 <input type="file" name="file" accept="image/*,application/pdf" required aria-label="{{ t(x.d.label) }}">
 <button class="btn alt">{{ t("Upload") }}</button></div>{% endif %}
