@@ -45,7 +45,7 @@
     "No label or benchmark exists: best available technology in the Jordanian market (evidence on file)",
     "No proof"
    ],
-   "help": "Controls and monitoring equipment is eligible by function. Every other product needs a label, benchmark or best-available-technology proof. Motors and drives: no JSMO label for motors was found, so the international benchmark route applies (JNGT p.126, Green B (ii), names EU Ecodesign). The supplier's datasheet gives the IE class (IEC 60034-30-1 for motors, IEC 61800-9-2 for drives). Ishara asks for the two highest IE classes (motors IE4 or IE5; drives IE2), applying the 'two highest populated efficiency classes' test of p.126 Green B (i) to the international IE scale. Ishara's reading, ruling of 21 Dec 2026."
+   "help": "Controls and monitoring equipment is eligible by function. Every other product needs a label, benchmark or best-available-technology proof. Motors and drives: no JSMO label for motors was found, so the international benchmark route applies (JNGT p.126, Green B (ii), names EU Ecodesign). The supplier's datasheet gives the IE class (IEC 60034-30-1 for motors, IEC 61800-9-2 for drives). Verdit asks for the two highest IE classes (motors IE4 or IE5; drives IE2), applying the 'two highest populated efficiency classes' test of p.126 Green B (i) to the international IE scale. Ishara's reading, ruling of 21 Dec 2026."
   },
   {
    "key": "annual_saving_kwh",
@@ -307,7 +307,7 @@
     "status": "verified",
     "verified_by": "Sufyan Sartawi",
     "verified_on": "2026-12-15",
-    "note": "The 'negligible waste' pass for equipment swaps was an ECO reading and is removed (sign-off sheet row 16). No answer means requiring further evidence. Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns. 20 Dec 2026: Suf ruled that an equipment-only job (no building works) is not applicable here. This is Ishara's reading of the p.127 cross-reference to New Buildings, not JNGT text, and is shown as such."
+    "note": "The 'negligible waste' pass for equipment swaps was an ECO reading and is removed (sign-off sheet row 16). No answer means requiring further evidence. Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns. 20 Dec 2026: Suf ruled that an equipment-only job (no building works) is not applicable here. This is Verdit's reading of the p.127 cross-reference to New Buildings, not JNGT text, and is shown as such."
    },
    "value": [
     "At least 40% by weight reused or recycled",
@@ -383,7 +383,7 @@
     "status": "verified",
     "verified_by": "Sufyan Sartawi",
     "verified_on": "2026-12-15",
-    "note": "JNGT p.127 applies the New Buildings biodiversity criteria to this activity; the tool did not ask them (sign-off sheet row 2). Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns. The 'No significant timber used' answer was removed on 15 Dec 2026 (not in JNGT p.121); no answer means requiring further evidence. 20 Dec 2026: Suf ruled that an equipment-only job (no building works) is not applicable here. This is Ishara's reading of the p.127 cross-reference to New Buildings, not JNGT text, and is shown as such."
+    "note": "JNGT p.127 applies the New Buildings biodiversity criteria to this activity; the tool did not ask them (sign-off sheet row 2). Changed on 15 Dec 2026 under Suf's instruction to keep only what the JNGT and CBJ text shows; sentence read on the cited page; approved by Suf by decision card the same day. Not checked by the interns. The 'No significant timber used' answer was removed on 15 Dec 2026 (not in JNGT p.121); no answer means requiring further evidence. 20 Dec 2026: Suf ruled that an equipment-only job (no building works) is not applicable here. This is Verdit's reading of the p.127 cross-reference to New Buildings, not JNGT text, and is shown as such."
    }
   },
   {
@@ -424,7 +424,7 @@
  "required_documents": [
   "Supplier invoice/quotation with model numbers [Act.4 Green B, p.127]",
   "JSMO energy label, international benchmark certificate, or BAT evidence per item [p.126-127 Green B]",
-  "Motors and drives: manufacturer datasheet showing the IE efficiency class and rated power per item [p.126 Green B (i)-(ii); two highest IE classes, Ishara's reading]",
+  "Motors and drives: manufacturer datasheet showing the IE efficiency class and rated power per item [p.126 Green B (i)-(ii); two highest IE classes, Verdit's reading]",
   "Statement that the measure does not increase fossil fuel use or lock in fossil fuel infrastructure [p.127 DNSH mitigation; Box 4-2 p.18]",
   "Water fixture JSMO/label proof, if any installed [p.120]",
   "Contractor note on waste handling and no asbestos [pp.120-121]",

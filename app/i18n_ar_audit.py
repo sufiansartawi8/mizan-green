@@ -379,3 +379,4 @@ AR.update({
 })
 PATTERNS.append((re.compile(r"^Estimate: ([\d.]+) kW less power x ([\d,]+) hours a year, as stated by the borrower$"),
                  lambda m, lk: f"تقدير: انخفاض القدرة {m.group(1)} ك.و × {m.group(2)} ساعة سنوياً، بحسب إفادة المقترض"))
+AR["A quotation with model numbers. The supplier's documents are on file."] = "عرض سعر يتضمن أرقام الموديلات. مستندات المورّد محفوظة في الملف."
