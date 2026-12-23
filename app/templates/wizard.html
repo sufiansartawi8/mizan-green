@@ -256,8 +256,8 @@ function toolBox(key) {
   }
   if (t.areas && t.area_fields.includes(key)) {
     const a = t.areas;
-    return `<div class="banner tool"><b>${tr('Looked up for you')} · ${esc(tr(a.governorate))}</b><p>${a.here.length ? tr('Listed in this governorate:') + ' <b>' + esc(a.here.join(', ')) + '</b>' : tr('The list places no reserve in this governorate.')}</p>
-      <p class="help">${tr('Reserves the list gives no governorate for:')} ${esc(a.unplaced.join(', '))}. ${tr('A list of names, not a map check.')}<br><small class="ref">RSCN · ${tr('retrieved')} ${esc(a.retrieved)}</small></p></div>`;
+    return `<div class="banner tool"><b>${tr('Looked up for you')} · ${esc(tr(a.governorate))}</b><p>${a.here.length ? tr('Listed in this governorate:') + ' <b>' + esc(a.here.map(tr).join(', ')) + '</b>' : tr('The list places no reserve in this governorate.')}</p>
+      <p class="help">${tr('Reserves the list gives no governorate for:')} ${esc(a.unplaced.map(tr).join(', '))}. ${tr('A list of names, not a map check.')}<br><small class="ref">RSCN · ${tr('retrieved')} ${esc(a.retrieved)}</small></p></div>`;
   }
   if (t.eia && t.eia_fields.includes(key)) {
     return `<div class="banner tool"><b>${tr('Environmental impact assessment')} · ${esc(tr(t.eia.headline))}</b><p>${esc(tr(t.eia.detail))}</p>

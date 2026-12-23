@@ -383,3 +383,10 @@ AR["A quotation with model numbers. The supplier's documents are on file."] = "�
 AR.update({"Result so far": "النتيجة حتى الآن", "Your bank confirms it.": "البنك هو من يؤكدها.", "Not green": "غير أخضر", "Not covered": "غير مشمول"})
 AR.update({"Get your result": "احصل على نتيجتك", "Three answers: is it green, does it avoid harm, are labour rules respected.": "ثلاث إجابات: هل هو أخضر، هل يتجنب الضرر، وهل تُحترم قواعد العمل."})
 AR["Energy-Saving Equipment Loan"] = "قرض المعدات الموفّرة للطاقة"
+AR["Sami T. (hybrid car)"] = "سامي ط. (سيارة هجينة)"
+# Reserve names (Claude draft from common Arabic usage; native reader to check against RSCN's own names)
+AR.update({"Ajloun Forest Biosphere Reserve": "محمية غابات عجلون للمحيط الحيوي", "Azraq Wetland Reserve": "محمية الأزرق المائية",
+           "Burqu Nature Reserve": "محمية برقع الطبيعية", "Dahek Nature Reserve": "محمية الضاحك الطبيعية",
+           "Dana Biosphere Reserve": "محمية ضانا للمحيط الحيوي", "Dibeen Forest Reserve": "محمية غابات دبين",
+           "Fifa Nature Reserve": "محمية فيفا الطبيعية", "Mujib Biosphere Reserve": "محمية الموجب للمحيط الحيوي",
+           "Shaumari Wildlife Reserve": "محمية الشومري للأحياء البرية", "Yarmouk Forest Reserve": "محمية غابات اليرموك"})
