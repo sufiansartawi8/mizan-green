@@ -382,6 +382,7 @@ AR.update({
 # glossary pass keeps the terms the same on every screen.
 from .i18n_ar import AR as _HAND, PATTERNS  # noqa: E402
 from . import i18n_ar_audit  # noqa: E402,F401  (adds to _HAND and PATTERNS)
+from . import i18n_ar_faq  # noqa: E402,F401  (public FAQ)
 
 AR.update(_HAND)
 _TERMS = [("القالب", "النموذج"), ("اللون الكهرماني", "كهرماني"), ("«Demo Bank»", "البنك التجريبي"), ("Demo Bank", "البنك التجريبي"),
