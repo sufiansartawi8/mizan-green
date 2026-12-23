@@ -26,7 +26,7 @@
 <div class="cols">
 <div>
 {% set sv = savings_of(loan) %}{% if sv and hv in ('green', 'amber', 'insufficient_information') %}<section class="card" id="savings"><h2>{{ t("Savings and repayment capacity") }}</h2>
-<p class="mute">{{ t("What the green asset saves, set against this loan's instalment. A guide for the credit analysis.") }}</p>
+<p class="mute">{{ t("What the green asset saves, set against this loan's instalment. A guide for the credit analysis.") }} <b>{{ t("Borrower's figures, not verified by the bank.") }}</b></p>
 {% from "_savings.html" import savings_panel with context %}{{ savings_panel(sv, loan) }}</section>{% endif %}
 {% set failed = res.results|selectattr("passed", "sameas", false)|list %}
 {% if failed %}<section class="card"><h2>{{ t("What stops it being green") }}</h2>

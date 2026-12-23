@@ -2146,4 +2146,7 @@ AR.update({
     'Estimated impact and savings': 'الأثر والوفورات المقدّرة',
     'JD from the project': 'دينار من المشروع',
     "with the project's savings and output counted": 'مع احتساب وفورات المشروع وزيادة إنتاجه',
+    "Savings and repayment capacity, from the borrower's own figures: see Annex E.": 'الوفورات والقدرة على السداد، من أرقام المقترض نفسه: انظر الملحق E.',
+    "Borrower's figures, not verified by the bank.": 'أرقام المقترض، لم يتحقق منها البنك.',
+    'Not part of the JNGT classification or CBJ Template (3).': 'ليست جزءًا من تصنيف التصنيف الأخضر الوطني ولا من النموذج (3) للبنك المركزي.',
 })

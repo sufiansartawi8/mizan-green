@@ -47,5 +47,6 @@ def test_motors_case_shows_savings_on_ticket_report_and_borrower_page(tmp_path, 
         ticket = c.get(f"/loan/{loan.id}").text
         assert "Savings and repayment capacity" in ticket and "of the monthly instalment" in ticket and "DSCR" in ticket
         rep = c.get(f"/loan/{loan.id}/report").text
-        assert "Instalment paid by the project" in rep and "Estimated impact and savings" in rep
+        assert "Instalment paid by the project" not in rep and "see Annex E" in rep and "Estimated impact and savings" in rep
+        assert "not verified by the bank" in rep and "not verified by the bank" in ticket
         assert "Green technical criteria" in rep
