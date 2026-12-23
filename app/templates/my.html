@@ -58,7 +58,7 @@
 <label for="dname">{{ t("Your full name") }}</label><input id="dname" name="name" required value="{{ loan.borrower_name }}">
 <label class="check" style="margin-top:10px"><span style="flex:1">{{ t(declaration_text) }}</span><input type="checkbox" name="declare" value="1" required></label>
 <button class="next" style="margin-top:12px">{{ t("Confirm") }}</button>
-</form>{% elif declaration %}<p class="help" id="declare" style="margin-top:12px"><span class="ok">{{ t("Declaration signed") }}</span> · {{ declaration.name }} · {{ declaration.at|nice }}</p>{% endif %}
+</form>{% elif declaration %}<p class="help" id="declare" style="margin-top:12px"><span class="ok">{{ t("Declaration signed") }}</span> · {{ t(declaration.name) }} · {{ declaration.at|nice }}</p>{% endif %}
 
 {% set offers_block %}{% if more and not (mvp and with_bank) %}
 <form class="card" id="offers" method="post" action="/my/{{ aid }}/send">
@@ -94,7 +94,7 @@
 {% for f in questions %}
 {% set x = explain(act.id, f.key, lang) %}{% set rr = rule_ref(act, f.key) %}
 <label for="q_{{ f.key }}">{{ x.q or t(f.label) }}{% if f.unit %} <small>({{ t(f.unit) }})</small>{% endif %}</label>
-{% if x.why %}<p class="qx"><b>{{ t("Why we ask") }}:</b> {{ x.why }}{% if x.na %} <b>{{ t("Does not apply to you?") }}</b> {{ x.na.replace("{o}", "“" ~ t(x.na_opt or "") ~ "”") }}{% endif %}{% if rr.ref %}<br><small class="ref">{{ rr.ref }}</small>{% endif %}</p>{% endif %}
+{% if x.why %}<p class="qx"><b>{{ t("Why we ask") }}:</b> {{ x.why }}{% if x.na %} <b>{{ t("Does not apply to you?") }}</b> {{ x.na.replace("{o}", "“" ~ t(x.na_opt or "") ~ "”") }}{% endif %}{% if rr.ref %}<br><small class="ref">{{ sref(rr.ref, lang) }}</small>{% endif %}</p>{% endif %}
 {% if f.type == 'boolean' %}<select id="q_{{ f.key }}" name="a_{{ f.key }}"><option value="">{{ t("Not sure yet") }}</option><option value="yes">{{ t("Yes") }}</option><option value="no">{{ t("No") }}</option></select>
 {% elif f.type == 'select' %}<select id="q_{{ f.key }}" name="a_{{ f.key }}"><option value="">{{ t("Not sure yet") }}</option>{% for o in f.options or [] %}<option value="{{ o }}">{{ t(o) }}</option>{% endfor %}</select>
 {% elif f.type == 'number' %}<input id="q_{{ f.key }}" name="a_{{ f.key }}" type="number" step="any" inputmode="decimal" dir="ltr">
@@ -149,7 +149,7 @@
 {% if act %}<tr><td>{{ t("Type") }}</td><td>{{ aname(act) }}</td></tr>{% endif %}
 <tr><td>{{ t("Amount") }}</td><td>{{ jd(loan.amount_jod) }}</td></tr>
 {% if loan.governorate %}<tr><td>{{ t("Where") }}</td><td>{{ t(loan.governorate) }}</td></tr>{% endif %}
-{% set pf = pin_findings(meta) %}{% if pf %}<tr><td>{{ t("Map pin") }}</td><td><bdi class="num">{{ pf.pin.lat }}, {{ pf.pin.lon }}</bdi>{% for f in pf.findings %}<br><small>{{ f.text }}</small>{% endfor %}{% if not pf.findings %}<br><small>{{ t("No mapped finding at this pin.") if pf.loaded else t("Map layers are not loaded on this site.") }}</small>{% endif %}</td></tr>{% endif %}
+{% set pf = pin_findings(meta) %}{% if pf %}<tr><td>{{ t("Map pin") }}</td><td><bdi class="num">{{ pf.pin.lat }}, {{ pf.pin.lon }}</bdi>{% for f in pf.findings %}<br><small>{{ t(f.text) }}</small>{% endfor %}{% if not pf.findings %}<br><small>{{ t("No mapped finding at this pin.") if pf.loaded else t("Map layers are not loaded on this site.") }}</small>{% endif %}</td></tr>{% endif %}
 {% if impact.tco2e is defined %}<tr><td>{{ t("CO₂ avoided") }}</td><td><bdi class="num">{{ impact.tco2e }}</bdi> {{ t("tonnes a year (estimate)") }}</td></tr>{% endif %}
 </table>
 <a class="btn noprint" style="width:100%;margin-top:12px" href="/my/{{ aid }}/report">{{ t("Green loan report") }}</a>
