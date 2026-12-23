@@ -1,0 +1,34 @@
+{# Savings and repayment: GEFF-style savings a year, set against the new instalment. sv = savings.compute(). #}
+{% macro savings_panel(sv, loan, form_url=None, report=False) -%}
+{% set a = loan.answers or {} %}
+<div class="sv">
+{% if sv %}
+<div class="svstats">
+{% if sv.kwh %}<div><small>{{ t("Energy saved") }}</small><b><bdi class="num">{{ "{:,.0f}".format(sv.kwh) }}</bdi></b><span>{{ t("kWh a year") }}</span></div>{% endif %}
+{% if sv.water %}<div><small>{{ t("Water saved") }}</small><b><bdi class="num">{{ "{:,.0f}".format(sv.water) }}</bdi></b><span>{{ t("m³ a year") }}</span></div>{% endif %}
+{% if sv.tco2e is not none %}<div><small>{{ t("CO₂ avoided") }}</small><b><bdi class="num">{{ sv.tco2e }}</bdi></b><span>{{ t("tCO₂e a year") }}</span></div>{% endif %}
+<div class="{{ 'hl' if sv.saved }}"><small>{{ t("Money saved") }}</small><b>{% if sv.saved %}<bdi class="num">{{ "{:,.0f}".format(sv.saved) }}</bdi>{% else %}-{% endif %}</b><span>{{ t("JD a year") }}</span></div>
+{% if sv.output %}<div class="hl"><small>{{ t("More output") }}</small><b><bdi class="num">{{ "{:,.0f}".format(sv.output) }}</bdi></b><span>{{ t("JD profit a year") }}</span></div>{% endif %}
+</div>
+{% if sv.instalment is defined %}
+<div class="svcover">
+<div class="svbar" role="img" aria-label="{{ (sv.cover * 100)|round|int }}%"><i style="width:{{ [sv.cover_saved * 100, 100]|min|round|int }}%"></i>{% if sv.output %}<i class="out" style="width:{{ [(sv.cover - sv.cover_saved) * 100, [100 - sv.cover_saved * 100, 0]|max]|min|round|int }}%"></i>{% endif %}</div>
+<p><b>{{ t("The project pays {p}% of the monthly instalment").replace("{p}", ((sv.cover * 100)|round|int)|string) }}</b>{% if sv.output %} <small>({{ t("savings") }} <bdi class="num">{{ (sv.cover_saved * 100)|round|int }}%</bdi> + {{ t("more output") }} <bdi class="num">{{ ((sv.cover - sv.cover_saved) * 100)|round|int }}%</bdi>)</small>{% endif %}<br>
+<small><bdi class="num">{{ "{:,.0f}".format(sv.month) }}</bdi> {{ t("JD a month from the project") }} · <bdi class="num">{{ "{:,.0f}".format(sv.instalment) }}</bdi> {{ t("JD instalment a month") }} ({{ jd(sv.principal) }}, <bdi class="num">{{ sv.rate|round(2) }}%</bdi>, <bdi class="num">{{ sv.months }}</bdi> {{ t("months") }})</small></p>
+</div>{% endif %}
+<table class="kv svt">
+{% for x in sv.lines %}<tr><td>{{ t(x.what) }}</td><td>{% if x.qty %}<bdi class="num">{{ "{:,.0f}".format(x.qty) }}</bdi> {{ t(x.unit) }} × <bdi class="num">{{ x.price }}</bdi> {{ t(x.price_unit) }} = {% endif %}<b><bdi class="num">{{ "{:,.0f}".format(x.jod) }}</bdi> {{ t("JD a year") }}</b><br><small>{{ t(x.source) }}</small></td></tr>{% endfor %}
+{% if sv.payback_years is defined %}<tr><td>{{ t("Simple payback") }}</td><td><b><bdi class="num">{{ sv.payback_years|round(1) }}</bdi> {{ t("years") }}</b><br><small>{{ t("Project cost") }} {{ jd(sv.cost) }} ÷ {{ t("JD a year from the project") }}</small></td></tr>{% endif %}
+{% if sv.saved_over_term is defined %}<tr><td>{{ t("Over the loan") }}</td><td><b><bdi class="num">{{ "{:,.0f}".format(sv.saved_over_term) }}</bdi> {{ t("JD from the project") }}</b> · <bdi class="num">{{ "{:,.0f}".format(sv.paid_total) }}</bdi> {{ t("JD repaid, interest included") }}</td></tr>{% endif %}
+{% if sv.dscr_with is defined %}<tr><td>{{ t("Debt service cover (DSCR)") }}</td><td><b><bdi class="num">{{ sv.dscr_without|round(2) }}</bdi> → <bdi class="num">{{ sv.dscr_with|round(2) }}</bdi></b> {{ t("with the project's savings and output counted") }}{% if sv.dscr_today %}<br><small>{{ t("Today, before this loan") }}: <bdi class="num">{{ sv.dscr_today|round(2) }}</bdi></small>{% endif %}<br><small>{{ t("Cash for loan payments ÷ all loan payments a year, as stated by the borrower. The bank uses its own figures.") }}</small></td></tr>{% endif %}
+</table>
+{% if sv.missing %}<p class="help"><b>{{ t("Still needed") }}:</b> {% for m in sv.missing %}{{ t(m) }}{{ ", " if not loop.last }}{% endfor %}.</p>{% endif %}
+{% else %}<p class="mute">{{ t("No saving estimated yet. Add the power of the old and new machine and the hours it runs, or the kWh saved from the quotation.") }}</p>{% endif %}
+<p class="help">{{ t("Estimate, not measured, and not a credit decision. Prices come from the borrower's bills; the bank checks the last 12 months of bills and runs its own cash-flow analysis.") }}</p>
+{% if form_url %}<details class="noprint" {{ 'open' if sv and sv.missing }}><summary>{{ t("Add the figures from your bills") }}</summary>
+<form method="post" action="{{ form_url }}" class="svform"><div class="svgrid">
+{% for k, label, unit, help in SAVINGS_FIELDS %}<div><label for="{{ k }}">{{ t(label) }} <small>({{ t(unit) }})</small></label>
+<input id="{{ k }}" name="{{ k }}" type="number" inputmode="decimal" step="any" min="0" value="{{ a.get(k) if a.get(k) is not none else '' }}"><small class="help">{{ t(help) }}</small></div>
+{% endfor %}</div><button class="next" style="margin-top:12px">{{ t("Save") }}</button></form></details>{% endif %}
+</div>
+{%- endmacro %}

@@ -9,7 +9,7 @@
 {% set COND = {"Green": "Met", "Yes": "Met", "Amber": "Met at the transition (Amber) threshold", "Red": "Not met", "No": "Not met",
   "Requiring further evidence": "Pending", "Not applicable": "Not applicable", "Not in the taxonomy": "Not covered"} %}
 {% set CCSS = {"Met": "green", "Met at the transition (Amber) threshold": "amber", "Not met": "red", "Pending": "wait", "Not applicable": "na", "Not covered": "na"} %}
-{% set CNAME = ["Substantial contribution", "Do No Significant Harm (DNSH)", "Minimum Social Safeguards (MSS)"] %}
+{% set CNAME = ["Green technical criteria", "Do No Significant Harm (DNSH)", "Minimum Social Safeguards (MSS)"] %}
 {% set WHO = {"sme": "SME", "individual": "Individual", "corporate": "Large company"} %}
 {% if state.status == "lapsed" and state.headline %}{% set CLS = state.headline %}
 {% elif hv == "green" and rep.confirmed %}{% set CLS = "Taxonomy-aligned (Green), verified by the bank" %}
@@ -54,7 +54,7 @@
 .vscale{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:14px;max-width:420px}
 .vscale i{font-style:normal;font-size:11px;color:var(--m);padding-top:6px;border-top:5px solid var(--l);font-weight:600}
 .vscale i.on.sr{border-top-color:#D92D20;color:var(--r)}.vscale i.on.sa{border-top-color:#F5A524;color:var(--a)}.vscale i.on.sg{border-top-color:#12B76A;color:var(--g)}
-.kf{display:grid;grid-template-columns:repeat(4,1fr);margin-top:18px;border:1px solid var(--l);border-radius:6px}
+.kf{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;margin-top:18px;border:1px solid var(--l);border-radius:6px}
 .kf div{padding:12px 16px}.kf div+div{border-inline-start:1px solid var(--l)}
 .kf small{display:block;color:var(--m);font-size:11.5px}.kf b{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums}.kf b span{font-size:12.5px;font-weight:500;color:var(--m)}
 .vt{width:100%;border-collapse:collapse}.vt th{font-size:11.5px;color:var(--m);font-weight:600;text-align:start;padding:8px 10px;border-bottom:1px solid var(--k)}
@@ -128,6 +128,7 @@ ol.steps li::before{content:counter(s);position:absolute;inset-inline-start:0;to
 <div><small>{{ t("Documents on file") }}</small><b><bdi>{{ n_onfile }}</bdi> <span>{{ t("of") }} <bdi>{{ rep.register|length }}</bdi></span></b></div>
 <div><small>{{ t("Mitigation measures") }}</small><b><bdi>{{ (rep.measures.rows|length) if rep.measures and rep.measures.rows else 0 }}</bdi></b></div>
 <div><small>{{ t("Estimated impact") }}</small>{% if impact and impact.car %}<b><bdi>{{ impact.tco2e_lo }}-{{ impact.tco2e_hi }}</bdi> <span>{{ t("tCO2e a year") }}</span></b>{% elif impact and impact.tco2e is defined %}<b><bdi>{{ impact.tco2e }}</bdi> <span>{{ t("tCO2e a year") }}</span></b>{% elif impact %}<b><bdi>{{ "{:,.0f}".format(impact.kwh) }}</bdi> <span>{{ t("kWh a year") }}</span></b>{% else %}<b><span>{{ t("Not estimated") }}</span></b>{% endif %}</div>
+{% set sv1 = savings_of(loan) %}{% if sv1 and sv1.instalment is defined %}<div><small>{{ t("Instalment paid by the project") }}</small><b><bdi>{{ (sv1.cover * 100)|round|int }}%</bdi> <span>{{ t("Annex") }} E</span></b></div>{% elif sv1 and sv1.year %}<div><small>{{ t("From the project") }}</small><b><bdi>{{ "{:,.0f}".format(sv1.year) }}</bdi> <span>{{ t("JD a year") }}</span></b></div>{% endif %}
 </div>
 
 <h3>{{ t("The three JNGT conditions") }}</h3>
@@ -158,7 +159,7 @@ ol.steps li::before{content:counter(s);position:absolute;inset-inline-start:0;to
 <p class="foot">{{ t("An activity is taxonomy-aligned only when all three conditions are met.") }} {{ t("Prepared by Verdit from the borrower's declaration and the supplier's records. The bank verifies the evidence and owns the classification. This is not a credit assessment.") }}<br>{{ t("Basis") }}: {{ t("JNGT (Jan 2026) Glossary p.ix; JNGT FAQs 1.4, 1.6 (p.2), 3.3 (p.7); CBJ Regulations No.(1)/2026, Annex 2, Template (3).") }} {{ t("Clause by clause references are in Annexes A to C and G.") }}</p>
 
 {# ---------- Annex A ---------- #}
-<section class="annex" id="annex-1"><h2><span class="al">{{ t("Annex") }} A</span>{{ t("Substantial contribution") }}</h2>
+<section class="annex" id="annex-1"><h2><span class="al">{{ t("Annex") }} A</span>{{ t("Green technical criteria") }}: {{ t("Substantial contribution") }}</h2>
 <p class="lead">{{ t("Does the financed item meet the technical criteria of the taxonomy? One row per criterion.") }}{% if act %} <span class="ref">{{ sref(act.source_ref, lang) }}</span>{% endif %}</p>
 {{ table(rep.green) }}</section>
 
@@ -205,7 +206,7 @@ ol.steps li::before{content:counter(s);position:absolute;inset-inline-start:0;to
 {% else %}<p>{{ t("No documents are needed for this result.") }}</p>{% endif %}</section>
 
 {# ---------- Annex E ---------- #}
-{% if impact or no_impact %}<section class="annex" id="annex-5" style="break-before:auto"><h2><span class="al">{{ t("Annex") }} E</span>{{ t("Estimated impact") }}</h2>
+{% if impact or no_impact %}<section class="annex" id="annex-5" style="break-before:auto"><h2><span class="al">{{ t("Annex") }} E</span>{{ t("Estimated impact and savings") }}</h2>
 <p class="lead">{{ t("A rough estimate of the yearly benefit. The CBJ return does not ask for it.") }}</p>
 {% if impact and impact.car %}<table class="kv">
 <tr><td>{{ t("Distance driven") }}</td><td><b><bdi class="num">{{ "{:,.0f}".format(impact.km) }}</bdi> {{ t("km a year") }}</b><br><small>{{ t("Stated by the borrower") }}</small></td></tr>
@@ -215,7 +216,9 @@ ol.steps li::before{content:counter(s);position:absolute;inset-inline-start:0;to
 {% elif impact %}<table class="kv"><tr><td>{{ t("Energy generated or saved") }}</td><td><b><bdi class="num">{{ "{:,.0f}".format(impact.kwh) }}</bdi> {{ t("kWh a year") }}</b><br><small>{{ t(impact.basis) }}</small>{% if impact.per_kwp %}<br><small>{{ t("Check") }}: <bdi class="num">{{ "{:,}".format(impact.per_kwp) }}</bdi> {{ t("kWh per kWp on the quotation; Jordan average") }} <bdi class="num">{{ "{:,}".format(impact.yield_avg) }}</bdi></small>{% endif %}</td></tr>
 {% if impact.tco2e is defined %}<tr><td>{{ t("Grid emissions avoided") }}</td><td><b><bdi class="num">{{ impact.tco2e }}</bdi> {{ t("tCO2e") }}</b><br><small>{{ t("kWh") }} × <bdi class="num">{{ impact.ef }}</bdi> {{ t("kgCO2e per kWh") }} · {{ t("grid factor") }}: <span class="ref">{{ t(impact.ef_source) }}</span></small></td></tr>{% endif %}</table>
 <p style="font-size:12px;color:#5b6078">{{ t("Estimate, not measured. Template (3) asks for no impact figures; this is for the bank's own and lenders' reporting.") }}{% if impact.yield_source %} <span class="ref">{{ t(impact.yield_source) }}</span>{% endif %}</p>
-{% else %}<p>{{ t(no_impact) }}</p>{% endif %}</section>{% endif %}
+{% else %}<p>{{ t(no_impact) }}</p>{% endif %}
+{% set sv = savings_of(loan) %}{% if sv %}<h3>{{ t("Savings and repayment capacity") }}</h3>
+{% from "_savings.html" import savings_panel with context %}{{ savings_panel(sv, loan) }}{% endif %}</section>{% endif %}
 
 {# ---------- Annex F ---------- #}
 {% if rep.annex_docs %}<section class="annex" id="annex-6"><h2><span class="al">{{ t("Annex") }} F</span>{{ t("Supplier and borrower documents") }}</h2>

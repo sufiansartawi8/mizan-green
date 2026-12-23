@@ -932,3 +932,14 @@ header.vd nav{overflow:visible}
 /* v21: borrower result block without a score */
 .heroresult{display:grid;align-content:center;gap:6px;min-width:190px;padding:22px 20px}.heroresult b{font-size:30px;font-family:Fraunces,Georgia,serif;font-weight:600;color:#12B76A}.heroresult.bad b{color:#F5A524}
 html[dir=rtl] .heroresult b{font-family:inherit;font-weight:800}
+/* Savings and repayment (GEFF-style tiles + instalment cover bar) */
+.svstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:4px 0 12px}
+.svstats>div{background:var(--sheet);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column}
+.svstats small{color:var(--mute);font-size:12.5px}.svstats b{font-size:22px;line-height:1.2}.svstats span{font-size:12.5px;color:var(--mute)}
+.svstats .hl{background:var(--g-bg);border-color:#bfe0cc}.svstats .hl b{color:var(--g)}
+.svcover{margin:0 0 10px}.svcover p{margin:6px 0 0}
+.svbar{height:12px;border-radius:6px;background:var(--n-bg);overflow:hidden;display:flex}
+.svbar i{display:block;height:100%;background:var(--g)}.svbar i.out{background:#6cc596}
+.svform label{display:block;margin-top:10px;font-weight:600;font-size:14px}.svform small.help{display:block;margin:2px 0 0}
+@media print{.svstats>div{break-inside:avoid}}
+.svgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}@media(max-width:640px){.svgrid{grid-template-columns:1fr}}

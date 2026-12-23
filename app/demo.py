@@ -85,6 +85,9 @@ READY = [
     ("motors", "CASE-MOTORS", "Rawabi Food Industries (motors and drives)", "sme", "construction.ee_equipment", 64000,
      "Industrial sector", "Food and beverage", {**EE_OK, "equipment_type": "Electric motors and variable-speed drives (factory or workshop)", "label_class": "Motor or drive: datasheet shows one of the two highest IE classes (motors IE4 or IE5 under IEC 60034-30-1; variable-speed drives IE2 under IEC 61800-9-2)",
                                                 "annual_saving_kwh": 160000, "employees": 60, "supplier_product": "harakeh-ie4-vsd",
+                                                # savings and repayment: EXAMPLE values (price as if read from the bill, offer's rate and tenor)
+                                                "fin_elec_price": 0.12, "fin_output_jod": 4000, "fin_rate_pct": 7.5, "fin_tenor_months": 60,
+                                                "fin_cash_jod": 60000, "fin_debt_jod": 12000,
                                                 "cd_waste": "Not applicable: equipment only, no building works",
                                                 "timber_70": "Not applicable: equipment only, no building works"}),
     # Trucks and fleets (draft line, businesses only): one electric light truck for a delivery firm.
