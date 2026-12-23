@@ -337,7 +337,7 @@ def three(res: ScreeningResult) -> list[dict]:
         rs = [r for r in res.results if r.kind in kinds]
         return sum(1 for r in rs if r.passed), len(rs)
     person = res.borrower_type == "individual"
-    rows = [("Substantial contribution", "Is the project green?", "The asset financed", ELIG_LABEL[elig], SC_KINDS, ""),
+    rows = [("Green technical criteria", "Is the project green?", "The asset financed", ELIG_LABEL[elig], SC_KINDS, ""),
             ("Do No Significant Harm (DNSH)", "Does it avoid harming the environment?", "The asset financed", YES_NO[dnsh],
              ("dnsh",), ""),
             ("Minimum Social Safeguards (MSS)", "Does the company respect labour and safety law?", "The company",

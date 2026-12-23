@@ -51,6 +51,9 @@
 
 {% include "_scorecard.html" %}
 <a class="btn noprint" style="margin-top:12px" href="/my/{{ aid }}/report">{{ t("See the full green loan report") }}</a>
+{% if res.verdict.value != 'red' %}<section class="card" id="savings" style="margin-top:16px"><h2>{{ t("Savings and repayment") }}</h2>
+<p class="mute">{{ t("What your project saves each year, and how much of the loan instalment it pays. Banks look at this to judge if you can repay.") }}</p>
+{% from "_savings.html" import savings_panel with context %}{{ savings_panel(savings_of(loan), loan, "/my/" ~ aid ~ "/savings") }}</section>{% endif %}
 {% if undeclared %}<form class="card" id="declare" method="post" action="/my/{{ aid }}/declare" style="margin-top:16px">
 <h2>{{ t("Confirm your answers") }}</h2>
 <p class="mute">{{ t("No document proves these answers, so the bank relies on your word. Confirm them once, with your name.") }}</p>

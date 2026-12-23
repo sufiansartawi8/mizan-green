@@ -25,7 +25,7 @@ from . import breakdown
 from . import cbj
 from . import duplicates
 from . import features
-from . import dnsh_tools, eia, loan_report, location_screen, safeguards, suppliers
+from . import dnsh_tools, eia, loan_report, location_screen, safeguards, savings, suppliers
 from . import evidence_sources as es
 from .scorecard import sme_card
 from .models import BorrowerType, LoanLine, LoanRequest, ScreeningResult
@@ -529,6 +529,10 @@ def impact(loan: LoanRequest) -> dict:
     return out
 
 
+templates.env.globals["SAVINGS_FIELDS"] = savings.FIELDS
+templates.env.globals["savings_of"] = lambda loan: savings.compute(loan, impact(loan))
+
+
 @app.get("/lang/{code}")
 def set_lang(code: str, request: Request):
     r = RedirectResponse(request.headers.get("referer") or "/", status_code=303)
@@ -759,6 +763,20 @@ async def my_answers(request: Request, aid: int):
     if changes:
         apps.answer(aid, changes)
     return RedirectResponse(f"/my/{aid}#todo", status_code=303)
+
+
+@app.post("/my/{aid}/savings")
+async def my_savings(request: Request, aid: int):
+    """The borrower adds prices from the bills, the offer's rate and tenor, and any output gain.
+    Kept in the answers of every bank copy; none of these keys is a JNGT criterion."""
+    rows = _my(request, aid)
+    if rows is None:
+        raise HTTPException(404)
+    form = await request.form()
+    changes = savings.clean(dict(form))
+    if changes:
+        apps.answer(aid, changes)
+    return RedirectResponse(f"/my/{aid}#savings", status_code=303)
 
 
 @app.post("/my/{aid}/declare")
