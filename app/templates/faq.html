@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ t("Questions and answers") }} · {{ t(BRAND) }}{% endblock %}
+{% block mainclass %}wide{% endblock %}
+{% from "_icons.html" import icon %}
+{% block body %}
+<div class="pagehead"><div><h1>{{ t("Questions and answers") }}</h1>
+<p class="mute">{{ t("Short answers on what Verdit does, what it does not do, and who decides.") }}</p></div></div>
+<div class="faqgrid">
+{% for ic, head, items in [("bank", "For banks", faq_banks), ("user", "For borrowers", faq_borrowers)] %}
+<section class="card faqcol" id="{{ 'banks' if loop.first else 'borrowers' }}">
+<div class="howhead"><span class="sico">{{ icon(ic, 22) }}</span><div><h2>{{ t(head) }}</h2></div></div>
+{% for q, a in items %}<details class="faq"{% if loop.first %} open{% endif %}><summary>{{ t(q) }}</summary><p>{{ t(a) }}</p></details>{% endfor %}
+</section>{% endfor %}
+</div>
+<p class="help"><a class="btn alt" href="/how">{{ t("See how it works") }}</a> <a class="btn pri" href="/apply">{{ t("Start a project") }}</a></p>
+{% endblock %}

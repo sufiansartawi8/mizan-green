@@ -19,7 +19,7 @@
 {% else %}
 {% from "_verdit.html" import verdit %}<a class="brand" href="/" aria-label="Verdit">{{ verdit(24, True, False, "#fff") }}</a>
 {% set on_users = path.startswith('/users') or path.startswith('/apply') or path.startswith('/track') or path.startswith('/my') or path == '/workflow/sme' %}
-<nav><a href="/" class="{{ 'on' if on_users or path == '/' }}">{{ t("Borrowers") }}</a><a href="/suppliers" class="{{ 'on' if path.startswith('/suppliers') }}">{{ t("Suppliers") }}</a><a href="/signin" class="{{ 'on' if staff_bank }}">{{ t("Banks") }}</a><a href="/how" class="{{ 'on' if path == '/how' }}">{{ t("How it works") }}</a>
+<nav><a href="/" class="{{ 'on' if on_users or path == '/' }}">{{ t("Borrowers") }}</a><a href="/suppliers" class="{{ 'on' if path.startswith('/suppliers') }}">{{ t("Suppliers") }}</a><a href="/signin" class="{{ 'on' if staff_bank }}">{{ t("Banks") }}</a><a href="/how" class="{{ 'on' if path == '/how' }}">{{ t("How it works") }}</a><a href="/faq" class="{{ 'on' if path == '/faq' }}">{{ t("Questions") }}</a>
 <a class="lang" href="/lang/{{ 'en' if lang=='ar' else 'ar' }}" lang="{{ 'en' if lang=='ar' else 'ar' }}">{{ "English" if lang=='ar' else "العربية" }}</a></nav>
 {% endif %}
 </div></header>
@@ -32,7 +32,7 @@
 <a href="/portfolio-screen" class="{{ 'on' if path == '/portfolio-screen' }}">{{ t("Portfolio pre-screen") }}</a>
 {% if not mvp %}<a href="/portfolio" class="{{ 'on' if path == '/portfolio' }}">{{ t("Monitoring") }}</a>{% endif %}
 <a href="/admin" class="{{ 'on' if path == '/admin' }}">{{ t("Settings") }}</a>
-<a href="/how">{{ t("How it works") }}</a></nav>
+<a href="/how">{{ t("How it works") }}</a><a href="/faq">{{ t("Questions") }}</a></nav>
 {% if mode != 'api' %}<a class="btn sidecta" href="/start">{{ t("Add a walk-in application") }}</a>{% else %}<p class="sidenote">{{ t("Loans arrive from the bank's loan system.") }}</p>{% endif %}<div class="sidewho"><small>{{ t("Signed in as") }}</small><b>{{ t(staff_user.name) }}</b><span>{{ bname(staff_bank) }}</span>
 <a href="/signin?switch=1">{{ t("Switch bank or user") }}</a></div></aside>
 <main class="wide inshell {% block mainclass %}{% endblock %}">
@@ -44,7 +44,7 @@
 {% if wl %}<footer><span>{{ t("Green check by Ishara") }}</span><span>{{ t("Fictional bank for this demo. Not an offer of credit.") }}</span></footer>
 {% else %}<footer class="vfoot noprint"><div class="vf">
 <div class="vfb">{{ verdit(22, True, False, "#fff") }}<p>{{ t("One check. Three answers. One report.") }}</p></div>
-<nav aria-label="{{ t('Verdit') }}"><a href="/apply">{{ t("Start a project") }}</a><a href="/track">{{ t("Track a project") }}</a><a href="/suppliers">{{ t("Suppliers") }}</a><a href="/signin">{{ t("Banks") }}</a><a href="/how">{{ t("How it works") }}</a><a href="/rules">{{ t("Rule library") }}</a>{% if not mvp %}<a href="/portfolio">{{ t("Portfolio (later phase)") }}</a>{% endif %}</nav>
+<nav aria-label="{{ t('Verdit') }}"><a href="/apply">{{ t("Start a project") }}</a><a href="/track">{{ t("Track a project") }}</a><a href="/suppliers">{{ t("Suppliers") }}</a><a href="/signin">{{ t("Banks") }}</a><a href="/how">{{ t("How it works") }}</a><a href="/faq">{{ t("Questions and answers") }}</a><a href="/rules">{{ t("Rule library") }}</a>{% if not mvp %}<a href="/portfolio">{{ t("Portfolio (later phase)") }}</a>{% endif %}</nav>
 <p class="vfn">{{ t("Example data and fictional banks. Rule wording follows the JNGT and the CBJ FAQs. Not a credit decision.") }}</p>
 </div></footer>{% endif %}
 </body>

@@ -919,6 +919,13 @@ def how_page(request: Request):
     return templates.TemplateResponse(request, "how.html", {})
 
 
+@app.get("/faq", response_class=HTMLResponse)
+def faq_page(request: Request):
+    """Public questions and answers for banks and borrowers (text approved 23 Dec 2026)."""
+    from . import faq
+    return templates.TemplateResponse(request, "faq.html", {"faq_banks": faq.BANKS, "faq_borrowers": faq.BORROWERS})
+
+
 @app.get("/workflow")
 @app.get("/demo")
 def workflow_home():
